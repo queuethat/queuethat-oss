@@ -31,6 +31,7 @@
     "phone": "Mobile number (optional)",
     "country": "Country code",
     "phoneHint": "So the business can reach you about this appointment. We don't text reminders.",
+    "phoneHintNoTexts": "So the business can call you if something changes with this appointment.",
     "phoneInvalid": "That doesn't look like a valid number. Fix it or clear it.",
     "email": "Email (optional)",
     "emailHint": "For a confirmation and reminders.",

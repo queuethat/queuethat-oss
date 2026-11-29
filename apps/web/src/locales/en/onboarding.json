@@ -32,7 +32,8 @@
     "defaultName": "Walk-ins",
     "service": "Service",
     "defaultService": "General",
-    "minutes": "Usual minutes per customer"
+    "minutes": "Usual minutes per customer",
+    "resume": "Your business is created. One last step: make your first line."
   },
   "errors": {
     "invalid_timezone": "Pick a time zone from the list.",
@@ -41,7 +42,9 @@
     "slug_taken": "Someone just took that join page address. Pick another.",
     "permission_denied": "This account can't create a business. Paired screens can't, for example.",
     "unknown": "Something went wrong. Your progress is saved; try again.",
-    "hasVisits": "This location already has guests today, so a template can't be applied."
+    "hasVisits": "This location already has guests today, so a template can't be applied.",
+    "templateTooBig": "This template makes {{count}} lines, but your plan allows {{limit}} at one location. Pick another template or start blank.",
+    "planLimitHint": "Choose fewer people, turn off the shared line, or start blank (one line)."
   },
   "templates": {
     "privacyNote": "Privacy: guests appear by ticket number only. Names are never shown on screens.",
@@ -113,7 +116,8 @@
     "use": "Use this",
     "basedOn": "Based on {{name}} v{{version}}",
     "change": "Change",
-    "startBlank": "Start blank instead"
+    "startBlank": "Start blank instead",
+    "cantFind": "Can't find your business type? Start blank"
   },
   "providers": {
     "heading": "Your {{noun}} lines",
@@ -123,6 +127,8 @@
     "defaultName": "{{noun}} {{n}}",
     "pool": "Add an “Anyone available” line",
     "poolHint": "For guests with no preference: any {{noun}} serves it once their own line is empty.",
+    "limitNote_one": "Your plan allows {{count}} line at one location, so this is the most that fits.",
+    "limitNote_other": "Your plan allows {{count}} lines at one location, so this is the most that fits.",
     "apply_one": "Set up {{count}} line",
     "apply_other": "Set up {{count}} lines"
   }

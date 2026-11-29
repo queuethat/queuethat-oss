@@ -1,7 +1,7 @@
 -- 3-CG10 (#335): staff see whether each live guest can receive texts; org B sees nothing.
 begin;
 \ir ../helpers/_setup.psql
-select plan(8);
+select plan(9);
 select tests.create_world();
 
 select tests.new_visit(n, 'queue_a') from unnest(array['tnone', 'toff', 'ton', 'tstop']) n;
@@ -21,6 +21,12 @@ create function tests.state(p text) returns text language sql as $$
 $$;
 grant execute on function tests.state(text) to authenticated;
 
+-- With texting off for the business, a number shows texting_off, not no_consent (#175).
+select tests.act_as('staff');
+select is(tests.state('toff'), 'texting_off', 'texting off for the location: texting_off');
+select tests.as_postgres();
+insert into app.provider_settings (org_id, channel, provider, mode, enabled, verified_at)
+values (tests.id('org_a'), 'sms', 'dev', 'own', true, now());
 select tests.act_as('staff');
 select is(tests.state('tnone'), 'none', 'no number: none');
 select is(tests.state('toff'), 'no_consent', 'a number without consent: no_consent');
