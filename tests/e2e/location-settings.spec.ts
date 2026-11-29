@@ -109,6 +109,14 @@ test.describe('as an owner', () => {
     await staff.reload();
     await expect(staff.getByLabel('Country')).toHaveValue('GB');
 
+    // A business with no line shows a closed join page; give it a blank queue first.
+    await staff.goto('/staff');
+    await expect(staff).toHaveURL(/\/onboarding/);
+    await staff.getByRole('button', { name: /Can't find your business type/ }).click();
+    await staff.getByLabel('Queue name').fill('Counter');
+    await staff.getByRole('button', { name: 'Create my business' }).click();
+    await expect(staff.getByText('Your line is live')).toBeVisible();
+
     await guest.goto(`/q/${slug}`);
     expect(await guest.evaluate(() => navigator.language)).toBe('en-US');
     await expect(guest.getByRole('combobox', { name: 'Country code' })).toHaveValue('GB');

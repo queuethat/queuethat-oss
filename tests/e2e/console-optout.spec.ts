@@ -70,7 +70,9 @@ test('a guest with a number but no consent shows No consent; no number shows not
     await expect(dialog).toHaveCount(0);
   }
   const silent = staff.getByTestId('visit').filter({ hasText: 'Silent Sam' });
-  await expect(silent.getByTestId('text-badge')).toHaveText('No consent', { timeout: 10_000 });
+  await expect(silent.getByTestId('text-badge')).toHaveAttribute('data-state', 'no_consent', {
+    timeout: 10_000,
+  });
   const none = staff.getByTestId('visit').filter({ hasText: 'Numberless Nia' });
   await expect(none.getByTestId('text-badge')).toHaveCount(0);
 });
