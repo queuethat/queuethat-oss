@@ -1,9 +1,5 @@
--- Two small follow-ups to the setup wizard (#172, #175).
--- 1. The public location payload loses sms_enabled: capabilities.texting is the one answer for what
---    a location can do, so the duplicate field goes (no legacy fields before launch).
--- 2. An owner or admin may rename their business (organizations.name), so Back in the setup wizard
---    edits the business it already made instead of creating another. The organizations_update policy
---    still limits who; this only adds the column grant.
+-- The public location payload loses sms_enabled: capabilities.texting is the one answer for what a
+-- location can do (#175), so the duplicate field goes (no legacy fields before launch).
 
 -- redefines api.get_location_public from 20261129072030_location_capabilities.sql
 -- The change: the sms_enabled column is no longer selected.
@@ -73,7 +69,5 @@ comment on function api.get_location_public(text) is
 
 
 alter type api.location_public drop attribute sms_enabled;
-
-grant update (name) on app.organizations to authenticated;
 
 notify pgrst, 'reload schema';
