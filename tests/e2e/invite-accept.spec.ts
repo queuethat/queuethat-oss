@@ -41,6 +41,15 @@ test('an invitee opens the emailed link and joins the team as staff', async ({ d
   expect((invited.body.invitation as { token: unknown }).token).toBeNull();
 
   await staff.goto(await authLinkFor(invitee, since));
+  // #178: the invitee is welcomed, not dropped into the console: name, then getting started.
+  await expect(staff).toHaveURL(/\/staff\/welcome$/);
+  await expect(staff.getByRole('heading', { name: 'Welcome to the team' })).toBeVisible();
+  await staff.getByLabel('Your name').fill('Casey Chosen');
+  await staff.getByRole('button', { name: 'Continue' }).click();
+  await expect(staff.getByRole('heading', { name: 'Getting started' })).toBeVisible();
+  await expect(staff.getByRole('heading', { name: 'The three taps' })).toBeVisible();
+  await expect(staff.getByRole('heading', { name: 'For managers' })).toHaveCount(0);
+  await staff.getByRole('button', { name: 'Open the console' }).click();
   await expect(staff).toHaveURL(/\/staff$/);
   await expect(staff.getByRole('button', { name: 'Sign out' })).toBeVisible();
 
@@ -50,7 +59,7 @@ test('an invitee opens the emailed link and joins the team as staff', async ({ d
     .schema('app')
     .from('memberships')
     .select('role, display_name, org_id')
-    .eq('display_name', 'Casey')
+    .eq('display_name', 'Casey Chosen')
     .eq('org_id', demo.orgId);
   expect(data?.some((m) => m.role === 'staff')).toBe(true);
 });
@@ -77,6 +86,8 @@ test('an existing user gets an invitation, not a sign-in code they never asked f
   expect(html).not.toMatch(/>\s*\d{8}\s*</);
 
   await staff.goto(await authLinkFor(email, since));
+  await expect(staff).toHaveURL(/\/staff\/welcome$/);
+  await staff.getByRole('button', { name: 'Skip for now' }).click();
   await expect(staff).toHaveURL(/\/staff$/);
   // Accepting clears the invitation wording from the account, so a later sign-in email is normal.
   const next = new Date();
