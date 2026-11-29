@@ -37,6 +37,7 @@
     "partySize_one": "{{count}} persona",
     "partySize_other": "{{count}} personas",
     "phoneHint": "Solo se usa para avisarte de tu lugar en la fila.",
+    "phoneHintNoTexts": "Para que el negocio pueda llamarle si hace falta. Este negocio no envía mensajes de texto.",
     "country": "Código del país",
     "email": "Correo electrónico (opcional)",
     "emailHint": "Te escribiremos cuando casi sea tu turno y cuando te llamen. Nada más.",

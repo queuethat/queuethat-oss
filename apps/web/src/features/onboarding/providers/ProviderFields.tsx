@@ -1,6 +1,7 @@
 import { Checkbox, Input } from '@qm/ui';
 import type { TFunction } from 'i18next';
 import { useTranslation } from '../../../lib/translation.tsx';
+import { ExtensionSlot } from '../../../extensions/ExtensionSlot.tsx';
 import type { CatalogEntry } from '../catalog/api.ts';
 import type { ProviderSetup } from '../templates.tsx';
 
@@ -30,6 +31,27 @@ export function allNamed(setup: ProviderSetup): boolean {
   return setup.names.length > 0 && setup.names.every((n) => n.trim() !== '');
 }
 
+/**
+ * Most personal lines that fit a plan's queue limit: the limit minus the shared "Anyone available"
+ * line when it is on, and never fewer than one. No limit means the usual maximum.
+ */
+export function maxPeople(limit: number | null | undefined, pool: boolean): number {
+  if (limit == null) return MAX_PROVIDERS;
+  return Math.min(MAX_PROVIDERS, Math.max(1, limit - (pool ? 1 : 0)));
+}
+
+/** True when one more line, the shared one, still fits `limit` beside `people` personal lines. */
+export function poolFits(limit: number | null | undefined, people: number): boolean {
+  return limit == null || people + 1 <= limit;
+}
+
+/** The setup cut down to fit `limit` lines in all: the shared line goes first, then the last names. */
+export function fitToLimit(setup: ProviderSetup, limit: number | null | undefined): ProviderSetup {
+  if (limit == null) return setup;
+  const pool = setup.pool && poolFits(limit, setup.names.length);
+  return { ...setup, pool, names: setup.names.slice(0, maxPeople(limit, pool)) };
+}
+
 /** Resizes the list to `count`, keeping the names already typed; new lines start unnamed. */
 export function resize(setup: ProviderSetup, count: number): ProviderSetup {
   const n = Math.min(Math.max(Math.trunc(count) || 1, 1), MAX_PROVIDERS);
@@ -44,11 +66,14 @@ export function ProviderFields({
   noun,
   value,
   onChange,
+  limit = null,
 }: {
   /** What one provider is called, from the template: "doctor". */
   noun: string;
   value: ProviderSetup;
   onChange: (next: ProviderSetup) => void;
+  /** Queues the plan allows at one location, when known; the count and the shared line fit it. */
+  limit?: number | null;
 }) {
   const { t } = useTranslation('onboarding');
   return (
@@ -60,10 +85,24 @@ export function ProviderFields({
         type="number"
         inputMode="numeric"
         min={1}
-        max={MAX_PROVIDERS}
+        max={maxPeople(limit, value.pool)}
         value={String(value.names.length)}
-        onChange={(e) => onChange(resize(value, Number(e.target.value)))}
+        onChange={(e) =>
+          onChange(
+            fitToLimit(
+              resize(value, Math.min(Number(e.target.value), maxPeople(limit, value.pool))),
+              limit,
+            ),
+          )
+        }
       />
+      {limit != null ? (
+        <ExtensionSlot name="feature.gated" props={{ feature: 'queues', limit }}>
+          <p role="status" className="text-sm">
+            {t('providers.limitNote', { count: limit })}
+          </p>
+        </ExtensionSlot>
+      ) : null}
       {value.names.map((name, i) => (
         <Input
           key={i}
@@ -81,6 +120,7 @@ export function ProviderFields({
         label={t('providers.pool')}
         hint={t('providers.poolHint', { noun })}
         checked={value.pool}
+        disabled={!value.pool && !poolFits(limit, value.names.length)}
         onChange={(e) => onChange({ ...value, pool: e.target.checked })}
       />
     </fieldset>

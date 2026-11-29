@@ -4,6 +4,7 @@ import type { CountryCode, PhoneState } from '@qm/ui/phone';
 import { useNavigate } from '@tanstack/react-router';
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from '../../lib/translation.tsx';
+import { useCapabilities } from '../../lib/capabilities.tsx';
 import {
   groupKeyFor,
   rememberGroup,
@@ -104,6 +105,7 @@ export function JoinPage({ slug, widget = false }: { slug: string; widget?: bool
   const firstOpen = lines.data?.find((l) => l.accepting)?.queue_id ?? null;
   const queueId = picked ?? linked ?? previousQueueId ?? firstOpen;
   const location = useLocationPublic(slug, queueId);
+  const texting = useCapabilities(location.data).texting;
   const wait = useLocationWait(slug, location.dataUpdatedAt);
   const join = useJoinQueue();
   const { mutate: joinMutate, isPending: joining } = join;
@@ -332,7 +334,7 @@ export function JoinPage({ slug, widget = false }: { slug: string; widget?: bool
     // With a choice of services none is pre-picked (G-1), so the guest must pick one.
     const noService = services.length > 1 && !service;
     const badPhone = phoneState === 'invalid';
-    const needPhone = textConsent && !phone && location.data?.sms_enabled === true;
+    const needPhone = textConsent && !phone && texting;
     const blankOther = others.some((n) => n.trim() === '');
     if (missing || noService || badPhone || needPhone || blankOther) {
       setNameMissing(missing);
@@ -351,7 +353,7 @@ export function JoinPage({ slug, widget = false }: { slug: string; widget?: bool
       groupKey: others.length > 0 ? groupKeyFor(scope) : null,
       members: [],
       consent:
-        textConsent && phone && location.data?.sms_enabled
+        textConsent && phone && texting && location.data
           ? {
               business: { name: location.data.name ?? '', contact: location.data.contact ?? null },
               locale: i18n.language,
@@ -518,7 +520,7 @@ export function JoinPage({ slug, widget = false }: { slug: string; widget?: bool
           <PhoneInput
             label={t('join.phone')}
             countryLabel={t('join.country')}
-            hint={t('join.phoneHint')}
+            hint={t(texting ? 'join.phoneHint' : 'join.phoneHintNoTexts')}
             defaultCountry={
               (location.data.country_code as CountryCode | null) ?? regionOf(i18n.language)
             }
@@ -538,7 +540,7 @@ export function JoinPage({ slug, widget = false }: { slug: string; widget?: bool
             locale={i18n.language}
           />
         </Suspense>
-        {location.data.name && location.data.sms_enabled ? (
+        {location.data.name && texting ? (
           <Suspense fallback={null}>
             <ConsentOptIn
               business={{ name: location.data.name, contact: location.data.contact ?? null }}

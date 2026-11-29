@@ -38,7 +38,8 @@
     "defaultName": "Laufkundschaft",
     "service": "Leistung",
     "defaultService": "Allgemein",
-    "minutes": "Übliche Minuten pro Person"
+    "minutes": "Übliche Minuten pro Person",
+    "resume": "Ihr Geschäft ist angelegt. Noch ein Schritt: Legen Sie Ihre erste Schlange an."
   },
   "errors": {
     "invalid_timezone": "Wähle eine Zeitzone aus der Liste.",
@@ -47,7 +48,9 @@
     "permission_denied": "Mit diesem Konto kann kein Unternehmen angelegt werden. Gekoppelte Bildschirme zum Beispiel können es nicht.",
     "unknown": "Etwas ist schiefgelaufen. Dein Fortschritt ist gespeichert; versuche es erneut.",
     "hasVisits": "An diesem Standort warten heute schon Gäste, daher kann keine Vorlage angewendet werden.",
-    "unnamed": "Gib jeder Linie einen Namen, bevor du weitergehst."
+    "unnamed": "Gib jeder Linie einen Namen, bevor du weitergehst.",
+    "templateTooBig": "Diese Vorlage legt {{count}} Schlangen an, Ihr Tarif erlaubt aber {{limit}} pro Standort. Wählen Sie eine andere Vorlage oder starten Sie leer.",
+    "planLimitHint": "Wählen Sie weniger Personen, schalten Sie die gemeinsame Schlange aus oder starten Sie leer (eine Schlange)."
   },
   "templates": {
     "privacyNote": "Datenschutz: Gäste erscheinen nur mit Ticketnummer. Namen werden nie auf Bildschirmen gezeigt.",
@@ -113,7 +116,8 @@
     "use": "Diese verwenden",
     "basedOn": "Basiert auf {{name}} v{{version}}",
     "change": "Ändern",
-    "startBlank": "Stattdessen leer beginnen"
+    "startBlank": "Stattdessen leer beginnen",
+    "cantFind": "Ihre Branche fehlt? Leer starten"
   },
   "providers": {
     "heading": "Ihre Linien ({{noun}})",
@@ -123,6 +127,8 @@
     "defaultName": "{{noun}} {{n}}",
     "pool": "Linie „Wer zuerst frei ist“ hinzufügen",
     "poolHint": "Für Gäste ohne Wunsch: jede Person ({{noun}}) bedient sie, sobald die eigene Linie leer ist.",
+    "limitNote_one": "Ihr Tarif erlaubt {{count}} Schlange pro Standort, mehr passt nicht.",
+    "limitNote_other": "Ihr Tarif erlaubt {{count}} Schlangen pro Standort, mehr passt nicht.",
     "apply_one": "{{count}} Linie einrichten",
     "apply_other": "{{count}} Linien einrichten"
   }

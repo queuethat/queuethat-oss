@@ -1,4 +1,5 @@
 import { errorCode, type ErrorCode } from '@qm/domain';
+import { asLimitReached, limitOf } from '../admin/limits.ts';
 import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '../../lib/supabase.ts';
 import { selectLocation } from '../auth/current.ts';
@@ -40,6 +41,8 @@ export class SetupError extends Error {
   constructor(
     readonly code: ErrorCode,
     readonly created: Created | null,
+    /** The queues the plan allows at one location, when the database refused with `plan_limit_reached`. */
+    readonly limit?: number,
   ) {
     super(code);
   }
@@ -138,13 +141,18 @@ export function useSetUpBusiness() {
         if (link.error) throw link.error;
         return created;
       } catch (error) {
-        throw new SetupError(errorCode(error), created);
+        throw new SetupError(
+          errorCode(error),
+          created,
+          limitOf(error) ?? asLimitReached(error)?.limit,
+        );
       }
     },
     onSuccess: async (created) => {
       selectLocation(created.locationId);
       await queryClient.invalidateQueries({ queryKey: ['auth', 'memberships'] });
       await queryClient.invalidateQueries({ queryKey: ['auth', 'locations'] });
+      await queryClient.invalidateQueries({ queryKey: ['onboarding', 'unfinished'] });
     },
   });
 }
@@ -180,4 +188,67 @@ export const suggestSlugQuery = (locationName: string, businessName: string, wan
     },
     enabled: locationName.trim().length > 0,
     staleTime: 0,
+  });
+
+/** The business a signed-in owner already created but never finished: a location and no queue. */
+export interface UnfinishedSetup {
+  orgId: string;
+  locationId: string;
+}
+
+/**
+ * The owner's business that has a location but no queue anywhere (null when there is none). An owner
+ * who closed the tab after the business was created lands back in the wizard at its last step, not
+ * on an empty console. Only an owner is sent back, since only they can finish it. A "no" answer is
+ * cached for a minute, a "yes" never, so finishing the setup takes effect at once.
+ */
+export const unfinishedSetupQuery = (userId: string) =>
+  queryOptions({
+    queryKey: ['onboarding', 'unfinished', userId],
+    staleTime: (query) => (query.state.data ? 0 : 60_000),
+    queryFn: async (): Promise<UnfinishedSetup | null> => {
+      const app = supabase.schema('app');
+      const { data: owned, error } = await app
+        .from('memberships')
+        .select('org_id')
+        .eq('user_id', userId)
+        .eq('role', 'owner');
+      if (error) throw error;
+      for (const { org_id: orgId } of owned) {
+        const { data: queues, error: queueError } = await app
+          .from('queues')
+          .select('id')
+          .eq('org_id', orgId)
+          .is('archived_at', null)
+          .limit(1);
+        if (queueError) throw queueError;
+        if (queues.length > 0) continue;
+        const { data: locations, error: locationError } = await app
+          .from('locations')
+          .select('id')
+          .eq('org_id', orgId)
+          .order('created_at')
+          .limit(1);
+        if (locationError) throw locationError;
+        if (locations[0]) return { orgId, locationId: locations[0].id };
+      }
+      return null;
+    },
+  });
+
+/**
+ * How many queues the org's plan allows at one location (`limit.queues` in `org_entitlements`), or
+ * null when it is unlimited or unknown. The wizard caps "How many?" to it once the business exists.
+ */
+export const queueLimitQuery = (orgId: string) =>
+  queryOptions({
+    queryKey: ['onboarding', 'queue-limit', orgId],
+    queryFn: async (): Promise<number | null> => {
+      const { data, error } = await supabase.rpc('org_entitlements');
+      if (error) throw error;
+      const value = (data as Record<string, Record<string, unknown>> | null)?.[orgId]?.[
+        'limit.queues'
+      ];
+      return typeof value === 'number' && value >= 0 ? value : null;
+    },
   });
