@@ -198,7 +198,7 @@ begin
          -- but this return value. A retry mints another and keeps the first (it may already be in a delivered mail).
          case when n.channel = 'email' and n.appointment_id is not null and n.template_key like 'appointment\_%'
               then private.mint_manage_path(n.appointment_id, n.id)
-              when n.channel = 'email' and n.visit_id is not null
+              when n.channel = 'email' and n.visit_id is not null and n.category = 'transactional'
               then private.mint_visit_path(n.visit_id, n.id) end
   from claimed n
   join app.organizations o on o.id = n.org_id

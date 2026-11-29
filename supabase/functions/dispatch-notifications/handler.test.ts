@@ -428,4 +428,5 @@ Deno.test('a visit email gets the ticket button from its one-off link (#174)', a
   assert.match(sent[0]!.html!, /href="https:\/\/app\.test\/v\/tok123"/);
   assert.match(sent[0]!.html!, /Open my ticket/);
   assert.match(sent[0]!.text, /Open my ticket: https:\/\/app\.test\/v\/tok123/);
+  assert.equal(sent[0]!.url, undefined, 'the relative path is never sent as a bare url');
 });

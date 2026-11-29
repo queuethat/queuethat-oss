@@ -262,7 +262,8 @@ async function outcome(
     fromName: job.channel === 'email' && typeof vars.brand_name === 'string' ? vars.brand_name : undefined,
     text,
     html,
-    url: managePath ? undefined : (job.status_url ?? undefined),
+    // A relative /a/ or /v/ path is a credential shown only as the button, never as a bare url.
+    url: managePath || job.status_url?.startsWith('/v/') ? undefined : (job.status_url ?? undefined),
     unsubscribeUrl,
     whatsapp,
     policy: {
