@@ -144,6 +144,7 @@ Deno.serve(
       }
       : undefined,
     appUrl: appOrigin(Deno.env.get('PUBLIC_URL')),
+    brandAssetsUrl: `${env('SUPABASE_URL')}/storage/v1/object/public/branding/`,
     log: observe.log,
     error: observe.error,
   })),

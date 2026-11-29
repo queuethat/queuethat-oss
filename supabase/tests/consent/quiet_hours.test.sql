@@ -1,7 +1,7 @@
 -- 3-CG9 (#334): non-urgent messages wait for the location's send window; DST-correct; called is exempt.
 begin;
 \ir ../helpers/_setup.psql
-select plan(33);
+select plan(35);
 select tests.create_world();
 
 create function tests.window_at(p_tz text, p_local text) returns timestamptz language sql as $$
@@ -66,6 +66,8 @@ select is(private.send_window_open(tests.id('loc_a'), 'reply_join', 'sms'), true
 select is(private.send_window_open(tests.id('loc_a'), 'almost_up', 'push'), true, 'C5: web push is exempt');
 select is(private.send_window_open(null, 'almost_up', 'email'), true, 'C5: account mail (no location) is exempt');
 select is(private.send_window_open(tests.id('loc_a'), 'almost_up', 'sms'), false, 'C5: almost_up is held at 23:00');
+select is(private.send_window_open(tests.id('loc_a'), 'almost_up', 'email'), true, '#174: quiet hours hold texts only, so email goes at 23:00');
+select is(private.send_window_open(tests.id('loc_a'), 'almost_up', 'whatsapp'), false, '#174: whatsapp is a text and is held');
 select is(private.send_window_open(tests.id('loc_a'), 'almost_up', 'sms',
   (current_date + time '12:00') at time zone (select tz from app.locations where id = tests.id('loc_a'))), true, 'C5: almost_up is open at noon local');
 -- A row queued after the deferral pass is still not claimed: the claim applies the window itself.

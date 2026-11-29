@@ -1,7 +1,7 @@
 -- N3 (#69): api.claim_outbox and api.report_outbox_result.
 begin;
 \ir ../helpers/_setup.psql
-select plan(20);
+select plan(23);
 select tests.create_world();
 update app.locations set tz = (select name from pg_timezone_names where extract(hour from now() at time zone name) = 12 and name !~ '^(posix|Etc|SystemV)' limit 1); -- a clock inside the send window (08:00-20:00), whatever time CI runs
 
@@ -21,6 +21,11 @@ insert into app.notifications (id, org_id, visit_id, channel, recipient_ref, tem
   (tests.new_id('n_sms'), tests.id('org_a'), tests.id('visit_a'), 'sms', tests.id('phone_s'), 'called', 1,
    '{}', 'n_sms');
 update app.notifications set created_at = now() - interval '1 minute', next_attempt_at = now() - interval '1 minute';
+
+update app.organizations set email_footer_note = 'Free parking behind the shop.' where id = tests.id('org_a');
+set local session_replication_role = replica; -- a name edit would queue messages of its own
+update app.visits set guest_name = 'Sam Smith' where id = tests.id('visit_a');
+set local session_replication_role = origin;
 
 create table tests.jobs of api.outbox_job;
 grant all on tests.jobs to service_role;
@@ -49,6 +54,14 @@ select is((select vars ->> 'location_name' from tests.jobs where id = tests.id('
   'a claimed job carries the location name, so "in line at {{location_name}}" is not "us"');
 select is((select vars ->> 'ticket' from tests.jobs where id = tests.id('n_email')), 'A001',
   'and keeps the values the row already had');
+select results_eq($$ select vars ->> 'brand_name', vars ->> 'brand_footer_note', vars ->> 'guest_first_name'
+                     from tests.jobs where id = tests.id('n_email') $$,
+  $$ values ((select name from app.organizations where id = tests.id('org_a')), 'Free parking behind the shop.', 'Sam') $$,
+  '#174: a guest email job carries the business name, footer note and the guest''s first name');
+select is((select vars ? 'brand_name' from tests.jobs where id = tests.id('n_sms')), false,
+  '#174: a text carries no branding vars');
+select is((select vars ? 'brand_name' from tests.jobs where id = tests.id('notification_a')), false,
+  '#174: a push row carries no branding vars');
 select is((select consent_id from app.notifications where id = tests.id('n_email')), tests.id('consent_email'),
   'the consent the send relies on is recorded on the row');
 select results_eq($$ select has_consent, is_suppressed from tests.jobs where id = tests.id('n_sms') $$,
