@@ -418,3 +418,14 @@ Deno.test('appOrigin keeps only an https origin', () => {
   assert.equal(appOrigin('not a url'), undefined);
   assert.equal(appOrigin(undefined), undefined);
 });
+
+Deno.test('a visit email gets the ticket button from its one-off link (#174)', async () => {
+  const { run, sent } = setup(
+    [[job('v', { status_url: '/v/tok123', vars: { ticket: 'A1', brand_name: 'Demo Barber' } })]],
+    { appUrl: 'https://app.test' },
+  );
+  await run();
+  assert.match(sent[0]!.html!, /href="https:\/\/app\.test\/v\/tok123"/);
+  assert.match(sent[0]!.html!, /Open my ticket/);
+  assert.match(sent[0]!.text, /Open my ticket: https:\/\/app\.test\/v\/tok123/);
+});

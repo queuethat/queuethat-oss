@@ -4045,6 +4045,38 @@ isOneToOne: false
       referencedColumns: ["org_id","id"]
     }
                   ]
+                },"visit_link_tokens": {
+                  Row: {
+                    "created_at": string,"id": string,"notification_id": string,"org_id": string,"token_hash": string,"visit_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"notification_id": string,"org_id": string,"token_hash": string,"visit_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"notification_id"?: string,"org_id"?: string,"token_hash"?: string,"visit_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "visit_link_tokens_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "visit_link_tokens_org_id_visit_id_fkey"
+      columns: ["org_id","visit_id"]
+isOneToOne: false
+      referencedRelation: "staff_visits"
+      referencedColumns: ["org_id","id"]
+    },{
+      foreignKeyName: "visit_link_tokens_org_id_visit_id_fkey"
+      columns: ["org_id","visit_id"]
+isOneToOne: false
+      referencedRelation: "visits"
+      referencedColumns: ["org_id","id"]
+    }
+                  ]
                 },"visit_messages": {
                   Row: {
                     "body": string,"created_at": string,"id": number,"idempotency_key": string | null,"location_id": string,"org_id": string,"read_at": string | null,"sender": string,"staff_user_id": string | null,"visit_id": string
