@@ -2,7 +2,7 @@
 -- arrives from the email can check in; it stops working when the appointment ends and never reaches another guest's visit.
 begin;
 \ir ../helpers/_setup.psql
-select plan(8);
+select plan(11);
 select tests.create_world();
 update app.payment_policies set mode = 'none';
 update app.locations set tz = case
@@ -50,6 +50,15 @@ select throws_ok($$ select api.get_visit_status((select ann_token from manage)) 
 select is((api.get_visit_status('tok-ann')).status::text, 'waiting', 'the booking token still does');
 select throws_ok($$ select api.guest_act((select ann_token from manage), 'check_in', gen_random_uuid()) $$, 'P0001', 'not_found',
   'nor does it act on it');
+
+-- a guest's own cancel of an appointment cannot be undone from the status page
+select tests.as_postgres();
+select pg_temp.appt('cat', now() + interval '10 minutes');
+select tests.as_anon();
+select is((api.guest_cancel_appointment('tok-cat', gen_random_uuid())).status, 'cancelled', 'a guest cancels their appointment');
+select throws_ok($$ select api.guest_act('tok-cat', 'undo_leave', gen_random_uuid()) $$, 'P0001', 'illegal_transition',
+  'and cannot bring its visit back with undo');
+select is('undo_leave' = any ((api.get_visit_status('tok-cat')).guest_actions), false, 'undo is not even offered');
 
 select * from finish();
 rollback;

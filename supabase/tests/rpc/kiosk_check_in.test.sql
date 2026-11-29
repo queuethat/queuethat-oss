@@ -1,7 +1,7 @@
 -- #173 AC3: a paired kiosk checks a booked guest in by first name and the last four phone digits, and learns only the ticket.
 begin;
 \ir ../helpers/_setup.psql
-select plan(14);
+select plan(15);
 select tests.create_world();
 update app.payment_policies set mode = 'none';
 update app.locations set tz = case
@@ -66,6 +66,13 @@ select tests.act_as('kiosk');
 select throws_ok($$ select api.kiosk_check_in('Ann', '4242', gen_random_uuid()) $$, 'P0001', 'rate_limited',
   'after ten misses this kiosk is rate limited');
 
+select tests.as_postgres();
+delete from private.kiosk_lookup_failures;
+update app.organizations set status = 'suspended' where id = tests.id('org_a');
+select tests.act_as('kiosk');
+select throws_ok($$ select api.kiosk_check_in('Cy', '0003', gen_random_uuid()) $$, 'P0001', 'not_found', 'a kiosk of a suspended business is refused');
+select tests.as_postgres();
+update app.organizations set status = 'active' where id = tests.id('org_a');
 select tests.act_as('staff');
 select throws_ok($$ select api.kiosk_check_in('Ann', '0001', gen_random_uuid()) $$, 'P0001', 'not_found', 'only a kiosk may ask');
 select tests.as_anon();

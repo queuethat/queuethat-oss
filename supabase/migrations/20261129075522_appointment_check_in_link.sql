@@ -10,7 +10,7 @@
 -- page and check-in work from either link. This widens 20261102231958_appointment_manage_links.sql, which kept the visit
 -- status page behind the booking token ("nothing else"): a manage token already lets its holder cancel or move the
 -- booking, and the status page shows no contact data (I-13), so the extra reach is the guest's own place in line and
--- the on-the-day actions (check in, on my way, a bit more time). It still dies when the appointment ends.
+-- everything the status link does: the status and on-the-day actions (check in, on my way, a bit more time, undo), alert preferences and push, companions, staff chat, the Telegram link and text consent. It still dies when the appointment ends.
 -- Alternatives (rule 7): a new anon "check in by manage token" RPC (rejected: a second guest entry point repeating
 -- guest_act's rules) vs redirecting the page to /v/<booking token> (impossible: the token is not stored) vs one more
 -- way into visit_by_token (chosen). Same signature and error: an unknown or expired token is still not_found.
@@ -116,9 +116,12 @@ declare
 begin
   select * into d from app.devices x
   where x.auth_user_id = (select auth.uid()) and x.revoked_at is null and x.kind = 'kiosk';
-  if not found then
+  -- private.is_device also requires an active organization, as every other kiosk entry point does.
+  if not found or not private.is_device(d.org_id, d.location_id) then
     raise exception 'not_found';
   end if;
+  -- One lookup at a time per kiosk, so parallel requests cannot all read the same miss count and probe past the limit.
+  perform pg_advisory_xact_lock(hashtextextended(d.id::text, 0));
   if p_idempotency_key is null or v_first = '' or length(v_first) > 60 or p_phone_last4 !~ '^[0-9]{4}$' then
     raise exception 'invalid_input';
   end if;
@@ -182,5 +185,29 @@ where org_id is null and queue_id is null and channel = 'email'
   and trigger in ('appointment_reminder', 'appointment_confirmed')
   and body like '%[Change or cancel your appointment: {manage_url}]%'
   and body not like '%{calendar_url}%';
+
+-- Cancelling an appointment is not a "leave" the guest can take back (security review of #173). The cancel of an
+-- appointment's visit is written as a guest cancel, which private.can_undo_leave accepted for 10 minutes: the guest
+-- could cancel (freeing the slot and releasing a deposit) and then undo to be served anyway, and a manage token now
+-- reaches that action too. A visit of a cancelled appointment can no longer be brought back by its guest.
+-- redefines private.can_undo_leave from 20261102211109_guest_undo_leave.sql
+create or replace function private.can_undo_leave(p_visit app.visits) returns boolean
+language sql stable set search_path = '' as $$
+  select p_visit.status = 'cancelled'
+     and p_visit.service_day = private.service_day(p_visit.location_id)
+     and exists (
+       select 1 from app.visit_events e
+       where e.id = (select max(x.id) from app.visit_events x where x.visit_id = p_visit.id)
+         and e.type = 'cancel' and e.actor_kind = 'guest'
+         and e.undone_by_event_id is null
+         -- A called guest cannot leave and undo to dodge the no-show or the snooze limit.
+         and e.from_status <> 'called'
+         and e.occurred_at > now() - interval '10 minutes')
+     -- One undo per visit, so leave/undo cannot be cycled to churn the line.
+     and not exists (select 1 from app.visit_events u
+                     where u.visit_id = p_visit.id and u.type = 'undo' and u.actor_kind = 'guest')
+     -- An appointment cancelled by its guest stays cancelled: its slot and any deposit are already released.
+     and not exists (select 1 from app.appointments a where a.visit_id = p_visit.id and a.status = 'cancelled')
+$$;
 
 notify pgrst, 'reload schema';
