@@ -8,7 +8,12 @@ import { usePrintSettings } from '../printing/api.ts';
 import { PrintSlip } from '../printing/PrintSlip.tsx';
 import { isQueued } from './offline/queue.ts';
 import { useSetVisitPriority, type PriorityClass } from '../admin/priority/api.ts';
-import { useAddGuest, useCaptureConsent, useLocationChannels, type ConsoleQueue } from './api.ts';
+import {
+  useAddGuest,
+  useCaptureConsent,
+  useLocationCapabilities,
+  type ConsoleQueue,
+} from './api.ts';
 
 const PhoneInput = lazy(() => import('@qm/ui/phone').then((m) => ({ default: m.PhoneInput })));
 
@@ -55,7 +60,7 @@ export function AddGuest({
   const [priorityId, setPriorityId] = useState('');
   const { location } = useCurrentLocation();
   const printSettings = usePrintSettings(location?.id);
-  const smsEnabled = useLocationChannels(location?.id).includes('sms');
+  const smsEnabled = useLocationCapabilities(location?.slug).texting;
   // The ticket staff chose to print from the confirmation toast.
   const [printing, setPrinting] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
@@ -224,7 +229,9 @@ export function AddGuest({
             <PhoneInput
               label={t('console.addGuest.phone')}
               countryLabel={t('console.addGuest.country')}
-              hint={t('console.addGuest.phoneHint')}
+              hint={t(
+                smsEnabled ? 'console.addGuest.phoneHint' : 'console.addGuest.phoneHintNoTexts',
+              )}
               defaultCountry={country}
               error={phoneInvalid ? t('console.addGuest.phoneInvalid') : undefined}
               onChange={setPhone}

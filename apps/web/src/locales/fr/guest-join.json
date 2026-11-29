@@ -37,6 +37,7 @@
     "partySize_one": "{{count}} personne",
     "partySize_other": "{{count}} personnes",
     "phoneHint": "Utilisé uniquement pour vous informer de votre place dans la file.",
+    "phoneHintNoTexts": "Pour que l'établissement puisse vous appeler si besoin. Il n'envoie pas de SMS.",
     "country": "Indicatif du pays",
     "email": "E-mail (facultatif)",
     "emailHint": "Nous vous écrirons quand ce sera bientôt votre tour et quand vous serez appelé. Rien d'autre.",

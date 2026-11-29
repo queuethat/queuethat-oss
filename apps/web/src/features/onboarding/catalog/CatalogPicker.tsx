@@ -26,6 +26,7 @@ export function CatalogPicker({
   busy = false,
   select = false,
   initialKey = null,
+  onStartBlank,
 }: {
   /** The template in use, or null while choosing. */
   chosen: CatalogEntry | null;
@@ -41,6 +42,8 @@ export function CatalogPicker({
   select?: boolean;
   /** Template to preselect, so a restored draft shows the same pick. */
   initialKey?: string | null;
+  /** The wizard's "Start blank": offered when nothing matches and under the list, so nobody dead-ends. */
+  onStartBlank?: () => void;
 }) {
   const { t, i18n } = useTranslation('onboarding');
   const name = useTemplateName();
@@ -110,8 +113,20 @@ export function CatalogPicker({
           }))}
         />
       ) : (
-        <p role="status">{t('catalog.noMatch')}</p>
+        <div className="flex flex-col items-start gap-2">
+          <p role="status">{t('catalog.noMatch')}</p>
+          {onStartBlank ? (
+            <Button variant="secondary" onClick={onStartBlank}>
+              {t('catalog.startBlank')}
+            </Button>
+          ) : null}
+        </div>
       )}
+      {onStartBlank && shown.length ? (
+        <Button variant="secondary" className="self-start" onClick={onStartBlank}>
+          {t('catalog.cantFind')}
+        </Button>
+      ) : null}
       {preview ? (
         <>
           <TemplatePreview entry={preview} />

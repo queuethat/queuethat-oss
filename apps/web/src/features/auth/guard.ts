@@ -1,5 +1,6 @@
 import type { QueryClient } from '@tanstack/react-query';
 import { redirect, type ParsedLocation } from '@tanstack/react-router';
+import { unfinishedSetupQuery } from '../onboarding/api.ts';
 import { membershipsQuery, sessionQuery } from './api.ts';
 import { needsMfaChallenge } from './mfa/api.ts';
 import { nextSearch } from './next.ts';
@@ -39,9 +40,25 @@ export async function requireMember(args: GuardContext) {
     throw redirect({ to: '/auth/mfa', search: nextSearch(args.location.href) });
 }
 
-/** Guard for `/onboarding`: signed in and not yet a member of anything. */
-export async function requireNonMember(args: GuardContext) {
+/**
+ * Guard for `/staff`, after `requireMember`: an owner whose business has no queue yet goes back to
+ * the wizard's last step instead of an empty console.
+ */
+export async function requireSetupDone(args: GuardContext) {
+  const session = await requireSession(args);
+  const unfinished = await args.context.queryClient.fetchQuery(
+    unfinishedSetupQuery(session.user.id),
+  );
+  if (unfinished) throw redirect({ to: '/onboarding' });
+}
+
+/** Guard for `/onboarding`: signed in and either not yet a member of anything or an owner who never made a queue. */
+export async function requireNeedsSetup(args: GuardContext) {
   const session = await requireSession(args);
   const memberships = await args.context.queryClient.fetchQuery(membershipsQuery(session.user.id));
-  if (memberships.length > 0) throw redirect({ to: '/staff' });
+  if (memberships.length === 0) return;
+  const unfinished = await args.context.queryClient.fetchQuery(
+    unfinishedSetupQuery(session.user.id),
+  );
+  if (!unfinished) throw redirect({ to: '/staff' });
 }

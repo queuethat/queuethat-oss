@@ -34,22 +34,83 @@ describe('renderEmail', () => {
     });
   });
 
-  it('adds the source link, with the product name unless the org hides it', () => {
-    const source = { sourceUrl: 'https://src.test/repo', productName: 'QueueThat' };
-    const shown = renderEmail({ text: 'Hi', source });
-    expect(shown.ok && shown.text).toBe(
-      'Hi\n\nPowered by QueueThat · Source code: https://src.test/repo',
-    );
-    expect(shown.ok && shown.html).toContain(
-      'Powered by QueueThat · <a href="https://src.test/repo">Source code</a>',
-    );
-    const hidden = renderEmail({
-      text: 'Hi',
-      source: { sourceUrl: source.sourceUrl, productName: null },
+  describe('branded layout', () => {
+    const brand = {
+      name: 'Demo Barber',
+      locationName: 'Portage Ave',
+      address: '412 Portage Ave, Winnipeg MB',
+      logoUrl: 'https://x.supabase.co/storage/v1/object/public/branding/org/1/branding/logo.png',
+      color: '#1f6f5c',
+      footerNote: 'Free parking behind the shop.',
+      poweredBy: { name: 'QueueThat' },
+    };
+    const base = {
+      text: 'Please come to the front desk.',
+      heading: "It's your turn (A002)",
+      guestFirstName: 'Sam Smith',
+      button: { label: 'Open my ticket', url: 'https://app.test/v/tok' },
+      brand,
+    };
+
+    it('shows business, greeting, one button and the powered-by line, with a text part', () => {
+      const r = renderEmail(base);
+      expect(r.ok && r.html).toContain('Demo Barber');
+      expect(r.ok && r.html).toContain('Hi Sam,');
+      expect(r.ok && r.html).toContain('href="https://app.test/v/tok"');
+      expect(r.ok && r.html).toContain('background:#1f6f5c;color:#ffffff');
+      expect(r.ok && r.html).toContain('Powered by <b>QueueThat</b>');
+      expect(r.ok && r.html).toContain('src="https://x.supabase.co/');
+      expect(r.ok && r.text).toContain('Open my ticket: https://app.test/v/tok');
+      expect(r.ok && r.text).toContain('412 Portage Ave, Winnipeg MB');
+      expect(r.ok && r.html).not.toContain('Source code');
     });
-    expect(hidden.ok && hidden.text).toBe('Hi\n\nSource code: https://src.test/repo');
-    expect(hidden.ok && hidden.html).not.toContain('QueueThat');
-    expect(hidden.ok && hidden.html).toContain('<a href="https://src.test/repo">Source code</a>');
+
+    it('drops the greeting without a name and the powered-by line when hidden', () => {
+      const r = renderEmail({
+        ...base,
+        guestFirstName: null,
+        brand: { ...brand, poweredBy: null },
+      });
+      expect(r.ok && r.html).not.toContain('Hi ');
+      expect(r.ok && r.html).not.toContain('QueueThat');
+    });
+
+    it('escapes tenant and guest values and refuses unsafe links, images and colours', () => {
+      const r = renderEmail({
+        ...base,
+        guestFirstName: '<script>x</script>',
+        button: { label: 'Go', url: 'javascript:alert(1)' },
+        brand: {
+          ...brand,
+          name: '<b>Evil</b>',
+          footerNote: '<img src=x>',
+          logoUrl: 'http://x/a.png',
+          color: 'red;}',
+        },
+      });
+      expect(r.ok && r.html).not.toContain('<script>');
+      expect(r.ok && r.html).not.toContain('<img src=x>');
+      expect(r.ok && r.html).not.toContain('javascript:');
+      expect(r.ok && r.html).not.toContain('http://x/a.png');
+      expect(r.ok && r.html).not.toContain('red;}');
+      expect(r.ok && r.html).toContain('&#60;b&#62;Evil');
+    });
+
+    it('speaks the guest language and picks readable text on a pale colour', () => {
+      const r = renderEmail({ ...base, locale: 'es', brand: { ...brand, color: '#ffee88' } });
+      expect(r.ok && r.html).toContain('Hola Sam,');
+      expect(r.ok && r.html).toContain('Con tecnología de');
+      expect(r.ok && r.html).toContain('background:#ffee88;color:#16201c');
+    });
+
+    it('still carries the marketing footer', () => {
+      const r = renderEmail({
+        ...base,
+        footer: { postalAddress: '1 Main St', unsubscribeUrl: 'https://u.test/x' },
+      });
+      expect(r.ok && r.html).toContain('Unsubscribe');
+      expect(r.ok && r.text).toContain('Unsubscribe: https://u.test/x');
+    });
   });
 
   it('never turns a non-http URL into a link', () => {

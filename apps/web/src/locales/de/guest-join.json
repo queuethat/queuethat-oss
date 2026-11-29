@@ -37,6 +37,7 @@
     "partySize_one": "{{count}} Person",
     "partySize_other": "{{count}} Personen",
     "phoneHint": "Wird nur verwendet, um Sie über Ihren Platz in der Warteschlange zu informieren.",
+    "phoneHintNoTexts": "Damit das Geschäft Sie bei Bedarf anrufen kann. Dieses Geschäft sendet keine SMS.",
     "country": "Landesvorwahl",
     "email": "E-Mail (optional)",
     "emailHint": "Wir schicken Ihnen eine E-Mail, wenn Sie bald an der Reihe sind und wenn Sie aufgerufen werden. Sonst nichts.",

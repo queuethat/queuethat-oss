@@ -37,6 +37,7 @@
     "partySize_one": "{{count}} person",
     "partySize_other": "{{count}} people",
     "phoneHint": "Only used to tell you about your place in line.",
+    "phoneHintNoTexts": "So the business can call you if needed. This business does not send texts.",
     "country": "Country code",
     "email": "Email (optional)",
     "emailHint": "We'll email you when it's almost your turn and when you're called. Nothing else.",

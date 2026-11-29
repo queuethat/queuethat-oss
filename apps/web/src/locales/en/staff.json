@@ -163,11 +163,13 @@
     },
     "texts": {
       "on": "Texts on",
-      "no_consent": "No consent",
+      "no_consent": "No texts",
+      "texting_off": "No texts",
       "opted_out": "Opted out",
       "retryBlocked": {
         "opted_out": "This guest opted out of texts, so it can't be sent again.",
-        "no_consent": "This guest hasn't agreed to texts, so it can't be sent again."
+        "no_consent": "This guest hasn't agreed to texts, so it can't be sent again.",
+        "texting_off": "Texting is off for this business, so it can't be sent."
       }
     },
     "addGuest": {
@@ -180,6 +182,7 @@
       "phone": "Mobile number (optional)",
       "country": "Country code",
       "phoneHint": "For a text when it is their turn.",
+      "phoneHintNoTexts": "So staff can call them if needed.",
       "cancel": "Cancel",
       "submit": "Add to the line",
       "adding": "Adding…",
@@ -738,6 +741,10 @@
       "closeBodyPast": "Closing time has passed. Stop taking new guests on {{lines}}? Everyone already waiting stays in line, so you can keep serving them.",
       "dismiss": "Not now",
       "working": "Saving…"
+    },
+    "textsReason": {
+      "no_consent": "No texts: the guest hasn't agreed to texts",
+      "texting_off": "No texts: texting is off for this business"
     }
   },
   "presence": {

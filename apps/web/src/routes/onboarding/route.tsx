@@ -5,11 +5,11 @@ import { StaffLayout } from '../../layouts/StaffLayout.tsx';
 // Signed-in users with no organization land here. Outside /admin so its guard can't loop.
 export const Route = createFileRoute('/onboarding')({
   beforeLoad: async (args) => {
-    const [{ requireNonMember }] = await Promise.all([
+    const [{ requireNeedsSetup }] = await Promise.all([
       import('../../features/auth/guard.ts'),
       loadNamespaces('onboarding', 'admin-setup', 'auth', 'admin-integrations', 'admin-templates'),
     ]);
-    await requireNonMember(args);
+    await requireNeedsSetup(args);
   },
   component: () => <StaffLayout area="onboarding" />,
 });

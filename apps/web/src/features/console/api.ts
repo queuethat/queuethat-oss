@@ -7,6 +7,7 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query';
+import { useCapabilities, type Capabilities } from '../../lib/capabilities.tsx';
 import { useLiveQuery } from '../../lib/live.ts';
 import { supabase } from '../../lib/supabase.ts';
 import { callOrQueue } from './offline/queue.ts';
@@ -465,22 +466,22 @@ export function useAddGuest() {
 export const ATTESTATION_TEXT_VERSION = 1;
 
 /**
- * The channels the business has switched on (`location_channels`). The add-guest form offers the
- * text opt-in only when `sms` is among them; until it answers, nothing is offered.
+ * What the current location can do (`capabilities` of `get_location_public`): the add-guest form
+ * offers the text opt-in only with `texting`. Until it answers, nothing is promised.
  */
-export function useLocationChannels(locationId: string | undefined): string[] {
+export function useLocationCapabilities(slug: string | undefined): Capabilities {
   const query = useQuery({
-    queryKey: ['console', 'channels', locationId],
-    enabled: !!locationId,
+    queryKey: ['console', 'capabilities', slug],
+    enabled: !!slug,
     queryFn: async () => {
-      const { data, error } = await supabase.rpc('location_channels', {
-        p_location_id: locationId!,
+      const { data, error } = await supabase.rpc('get_location_public', {
+        p_location_slug: slug!,
       });
       if (error) throw error;
-      return data as string[];
+      return data;
     },
   });
-  return query.data ?? [];
+  return useCapabilities(query.data);
 }
 
 /**

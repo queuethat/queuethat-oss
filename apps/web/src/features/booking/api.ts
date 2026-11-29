@@ -1,5 +1,6 @@
 import { errorCode } from '@qm/domain';
 import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
+import { capabilitiesOf } from '../../lib/capabilities.tsx';
 import { joinPass, uuid } from '../guest/api.ts';
 import { guestRpc } from '../guest/client.ts';
 import { addDays, localDate, type Slot } from './slots.ts';
@@ -52,6 +53,7 @@ export function useBookingLocation(slug: string, enabled = true) {
         countryCode: location.country_code,
         retentionDays: location.retention_days,
         captchaSiteKey: location.captcha_site_key ?? null,
+        texting: capabilitiesOf(location).texting,
         services: [...services].map(([id, s]) => ({ id, ...s })),
       };
     },
