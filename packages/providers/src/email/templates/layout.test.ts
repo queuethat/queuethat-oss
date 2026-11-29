@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { renderEmail } from './layout.ts';
+import { EMAIL_CHROME, detailRows, renderEmail } from './layout.ts';
 
 describe('renderEmail', () => {
   it('lays text out as escaped paragraphs and links the status page', () => {
@@ -116,5 +116,57 @@ describe('renderEmail', () => {
   it('never turns a non-http URL into a link', () => {
     const r = renderEmail({ text: 'x', url: 'javascript:alert(1)' });
     expect(r.ok && r.html).not.toContain('href="javascript');
+  });
+});
+
+describe('detailRows', () => {
+  const chrome = EMAIL_CHROME.en!;
+  it('words the service, people ahead and the database wait for a waiting visit', () => {
+    expect(
+      detailRows(
+        {
+          brand_service: 'Haircut',
+          brand_ahead: 3,
+          brand_eta: { eta_state: 'ok', eta_low: 10, eta_high: 20 },
+        },
+        chrome,
+        'America/Winnipeg',
+        'en',
+      ),
+    ).toEqual([
+      ['Service', 'Haircut'],
+      ['People ahead', '3'],
+      ['Estimated wait', 'About 10–20 min'],
+    ]);
+  });
+  it('leaves out waits that say nothing and keeps zero people ahead', () => {
+    expect(
+      detailRows({ brand_ahead: 0, brand_eta: { eta_state: 'uncertain' } }, chrome, null, 'en'),
+    ).toEqual([['People ahead', '0']]);
+    expect(detailRows({ brand_eta: { eta_state: 'next' } }, chrome, null, 'en')).toEqual([
+      ['Estimated wait', "You're next"],
+    ]);
+  });
+  it('shows an appointment time in the location zone and its length', () => {
+    const rows = detailRows(
+      { brand_when: '2026-12-02T20:30:00+00:00', brand_minutes: 30 },
+      chrome,
+      'UTC',
+      'en',
+    );
+    expect(rows[0]![1]).toContain('8:30');
+    expect(rows[1]).toEqual(['Length', '30 min']);
+  });
+  it('ignores values of the wrong type and renders rows escaped in the email', () => {
+    expect(
+      detailRows({ brand_service: 5, brand_ahead: 'x', brand_when: 'nope' }, chrome, null, 'en'),
+    ).toEqual([]);
+    const r = renderEmail({
+      text: 'x',
+      brand: { name: 'B' },
+      details: [['Service', '<b>Cut</b>']],
+    });
+    expect(r.ok && r.html).toContain('&#60;b&#62;Cut');
+    expect(r.ok && r.text).toContain('Service: <b>Cut</b>');
   });
 });
