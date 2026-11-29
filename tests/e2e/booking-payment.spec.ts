@@ -40,6 +40,7 @@ async function requirePayment(orgId: string, serviceId: string, kind: 'hold' | '
     provider: 'stripe',
     mode: 'own',
     enabled: true,
+    // clock-ok: a verification stamp, not a booking time.
     verified_at: new Date().toISOString(),
   });
   if (connected.error) throw new Error(connected.error.message);
