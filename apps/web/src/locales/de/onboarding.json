@@ -23,6 +23,7 @@
     "nameHint": "Zum Beispiel die Straße oder das Viertel. Er wird zur Adresse deiner Beitrittsseite.",
     "slug": "Adresse der Beitrittsseite",
     "slugHint": "Gäste öffnen {{url}}. Sie steht auf Ihren Aushängen, wählen Sie sie also jetzt.",
+    "slugFixed": "Für Ihre Poster bereits reserviert und deshalb nicht mehr änderbar.",
     "slugHintEmpty": "Geben Sie den Namen des Standorts ein, um die Adresse Ihrer Beitrittsseite zu sehen.",
     "slugTaken": "Diese Adresse ist bereits vergeben. {{suggestion}} ist frei.",
     "slugUse": "{{suggestion}} verwenden",

@@ -32,6 +32,8 @@ export interface Created {
   orgId: string;
   locationId: string;
   queueId?: string;
+  /** The join address the database gave the location; fixed once it exists. */
+  slug?: string;
   /** Set once a template has been applied; the key makes a retry a no-op. */
   template?: TemplateResult;
 }
@@ -77,32 +79,7 @@ export function useSetUpBusiness() {
           });
           if (error) throw error;
           created = { orgId: data.org_id!, locationId: data.location_id! };
-          // The country follows the time zone (#88), so guests' phone fields start on the right
-          // calling code; the owner can change it in the location settings.
-          const country = countryOfZone(setup.timeZone);
-          const details = {
-            ...(setup.address.trim() ? { address: setup.address.trim() } : {}),
-            ...(country ? { country_code: country } : {}),
-          };
-          if (Object.keys(details).length > 0) {
-            const { error: detailsError } = await supabase
-              .schema('app')
-              .from('locations')
-              .update(details)
-              .eq('id', created.locationId);
-            if (detailsError) throw detailsError;
-          }
-          const ownerName = setup.ownerName?.trim();
-          if (ownerName) {
-            const { data: me } = await supabase.auth.getUser();
-            const { error: nameError } = await supabase
-              .schema('app')
-              .from('memberships')
-              .update({ display_name: ownerName })
-              .eq('org_id', created.orgId)
-              .eq('user_id', me.user!.id);
-            if (nameError) throw nameError;
-          }
+          created = { ...created, slug: await writeDetails(created, setup) };
         }
         if (createOnly) return created;
         if (setup.templateKey) {
@@ -163,6 +140,64 @@ export function useSetUpBusiness() {
       await queryClient.invalidateQueries({ queryKey: ['auth', 'memberships'] });
       await queryClient.invalidateQueries({ queryKey: ['auth', 'locations'] });
       await queryClient.invalidateQueries({ queryKey: ['onboarding', 'unfinished'] });
+    },
+  });
+}
+
+/**
+ * Writes what steps 1 and 2 collect onto the business that exists: the location's name, time
+ * zone, address and country, and the owner's own name. The country follows the time zone (#88), so
+ * guests' phone fields start on the right calling code; the owner can change it in the location
+ * settings. Used when the business is made and again when the owner goes Back and edits it.
+ */
+async function writeDetails(created: Created, setup: BusinessSetup): Promise<string> {
+  const app = supabase.schema('app');
+  const { data: location, error } = await app
+    .from('locations')
+    .update({
+      name: setup.locationName.trim(),
+      tz: setup.timeZone,
+      address: setup.address.trim() || null,
+      country_code: countryOfZone(setup.timeZone) ?? null,
+    })
+    .eq('id', created.locationId)
+    .select('slug')
+    .single();
+  if (error) throw error;
+  const ownerName = setup.ownerName?.trim();
+  if (ownerName) {
+    const { data: me } = await supabase.auth.getUser();
+    const { error: nameError } = await app
+      .from('memberships')
+      .update({ display_name: ownerName })
+      .eq('org_id', created.orgId)
+      .eq('user_id', me.user!.id);
+    if (nameError) throw nameError;
+  }
+  return location.slug;
+}
+
+/**
+ * Back in the wizard edits the business that already exists instead of making another: renames it
+ * and rewrites the location's details. The join address is not touched; it is printed on posters,
+ * so the database keeps it fixed once the business exists.
+ */
+export function useUpdateBusiness() {
+  return useMutation({
+    mutationFn: async ({ created, setup }: { created: Created; setup: BusinessSetup }) => {
+      try {
+        const { data, error } = await supabase
+          .schema('app')
+          .from('organizations')
+          .update({ name: setup.businessName.trim() })
+          .eq('id', created.orgId)
+          .select('id');
+        if (error) throw error;
+        if (data.length === 0) throw new Error('permission_denied');
+        await writeDetails(created, setup);
+      } catch (error) {
+        throw new SetupError(errorCode(error), created);
+      }
     },
   });
 }

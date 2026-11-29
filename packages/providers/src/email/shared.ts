@@ -16,7 +16,7 @@ export interface HttpEmailOptions {
 
 /** "Name <a@b>" with the name quoted, or the bare address. */
 export function formatAddress({ email, name }: { email: string; name?: string }): string {
-  return name ? `"${name.replace(/["\\\r\n]/g, '')}" <${email}>` : email;
+  return name ? `"${name.replace(/["\\\r\n<>]/g, '')}" <${email}>` : email;
 }
 
 export function textBody(msg: OutboundMessage): string {

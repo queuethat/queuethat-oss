@@ -22,8 +22,8 @@ import type {
   Recipient,
   SendResult,
 } from '@qm/providers';
-import { PRODUCT_NAME, SOURCE_CODE_URL } from '../../../packages/domain/src/source.ts';
-import { renderEmail } from '../../../packages/providers/src/email/templates/layout.ts';
+import { PRODUCT_NAME } from '../../../packages/domain/src/source.ts';
+import { EMAIL_CHROME, detailRows, renderEmail } from '../../../packages/providers/src/email/templates/layout.ts';
 import { unsubscribeLink } from '../_shared/unsubscribe-token.ts';
 
 export type OutboxJob = Database['api']['CompositeTypes']['outbox_job'];
@@ -89,6 +89,8 @@ export interface DispatchDeps {
    * sentence is dropped. It comes only from here, never from stored vars.
    */
   appUrl?: string;
+  /** Public base of the `branding` storage bucket, ending in `/`; logos load only from here. */
+  brandAssetsUrl?: string;
 }
 
 /**
@@ -207,14 +209,36 @@ async function outcome(
   let text = render(job.body, vars);
   let html: string | undefined;
   if (job.channel === 'email') {
+    const brandName = typeof vars.brand_name === 'string' ? vars.brand_name : '';
+    const lang = (job.locale ?? 'en').slice(0, 2);
+    const chrome = EMAIL_CHROME[lang] ?? EMAIL_CHROME.en!;
+    const logoPath = typeof vars.brand_logo_path === 'string' ? vars.brand_logo_path : '';
+    const pick = (k: string) => (typeof vars[k] === 'string' ? (vars[k] as string) : null);
+    const button = managePath && deps.appUrl
+      ? { label: chrome.appointment, url: deps.appUrl + managePath }
+      : job.status_url && deps.appUrl && job.status_url.startsWith('/v/')
+        ? { label: chrome.ticket, url: deps.appUrl + job.status_url }
+        : undefined;
     const parts = renderEmail({
       text,
-      url: managePath ? undefined : (job.status_url ?? undefined),
-      // AGPL s13: the source link always; the product name unless the org hides it (claim_outbox sets the var).
-      source: {
-        sourceUrl: SOURCE_CODE_URL,
-        productName: vars.org_hide_product_branding === true ? null : PRODUCT_NAME,
-      },
+      url: brandName ? undefined : managePath ? undefined : (job.status_url ?? undefined),
+      locale: job.locale ?? 'en',
+      // Branded layout for guest mail; account and operator mail keeps the plain one.
+      ...(brandName && {
+        heading: job.subject ? render(job.subject, vars) : undefined,
+        guestFirstName: pick('guest_first_name'),
+        details: detailRows(vars, chrome, job.location_tz, job.locale ?? 'en'),
+        button,
+        brand: {
+          name: brandName,
+          locationName: pick('brand_location'),
+          address: pick('brand_address'),
+          color: pick('brand_color'),
+          footerNote: pick('brand_footer_note'),
+          logoUrl: logoPath && deps.brandAssetsUrl ? deps.brandAssetsUrl + logoPath : null,
+          poweredBy: vars.org_hide_product_branding === true ? null : { name: PRODUCT_NAME },
+        },
+      }),
       // CAN-SPAM: marketing mail names its sender and can be stopped, or it is not sent at all.
       footer:
         job.category === 'marketing'
@@ -236,9 +260,11 @@ async function outcome(
     trigger: job.template_key as NotificationTrigger,
     to: job.recipient as unknown as Recipient,
     subject: job.subject ? render(job.subject, vars) : undefined,
+    fromName: job.channel === 'email' && typeof vars.brand_name === 'string' ? vars.brand_name : undefined,
     text,
     html,
-    url: managePath ? undefined : (job.status_url ?? undefined),
+    // A relative /a/ or /v/ path is a credential shown only as the button, never as a bare url.
+    url: managePath || job.status_url?.startsWith('/v/') ? undefined : (job.status_url ?? undefined),
     unsubscribeUrl,
     whatsapp,
     policy: {

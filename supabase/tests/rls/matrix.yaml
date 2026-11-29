@@ -742,6 +742,12 @@ tables:
     insert: (org_id, appointment_id, notification_id, token_hash) values (tests.id('org_a'), tests.id('appointment_a'), gen_random_uuid(), '\x00')
     allow: {}
 
+  app.visit_link_tokens: # hashes of mailed status links; no policy, no grant, definer functions only
+    where: org_id = tests.id('org_a')
+    update: org_id = org_id
+    insert: (org_id, visit_id, notification_id, token_hash) values (tests.id('org_a'), tests.id('visit_a'), gen_random_uuid(), '\x00')
+    allow: {}
+
   app.appointment_series: # written only by api.create_appointment_series
     where: id = tests.id('series_a')
     update: rule = rule

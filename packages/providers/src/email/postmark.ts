@@ -42,7 +42,7 @@ export function postmarkEmailChannel({
         new URL('/email', baseUrl).href,
         { 'X-Postmark-Server-Token': apiKey },
         {
-          From: formatAddress(from),
+          From: formatAddress({ ...from, name: msg.fromName?.trim() || from.name }),
           To: msg.to.value,
           ...(replyTo ? { ReplyTo: replyTo } : {}),
           Subject: msg.subject ?? '',

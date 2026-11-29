@@ -24,17 +24,20 @@ export function Timeline({
   now,
   onCheckIn,
   busy,
+  day = null,
 }: {
   visits: ConsoleVisit[];
   timeZone: string;
   now: number;
   onCheckIn: (visit: ConsoleVisit) => void;
   busy?: string | null;
+  /** Today's opening span in minutes after local midnight (api.get_day_hours); null when none. */
+  day?: { opens: number; closes: number } | null;
 }) {
   const { t, i18n } = useTranslation('staff');
   const entries = timelineEntries(visits, timeZone, now);
   const nowMinute = localMinute(now, timeZone);
-  const hours = hourRange(entries, nowMinute);
+  const hours = hourRange(entries, nowMinute, day);
   const hourLabel = (h: number) =>
     new Intl.DateTimeFormat(i18n.language, { hour: 'numeric', timeZone: 'UTC' }).format(
       Date.UTC(2000, 0, 1, h),

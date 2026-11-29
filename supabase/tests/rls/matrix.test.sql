@@ -2,7 +2,7 @@
 -- Source: supabase/tests/rls/matrix.yaml
 begin;
 \ir ../helpers/_setup.psql
-select plan(3521);
+select plan(3553);
 
 select tests.create_world();
 
@@ -2859,6 +2859,38 @@ select is(tests.probe('staff', 'with x as (delete from app.appointment_manage_to
 select is(tests.probe('display', 'with x as (delete from app.appointment_manage_tokens where org_id = tests.id(''org_a'') returning 1) select count(*) from x'), 'deny', 'app.appointment_manage_tokens delete as display: deny');
 select is(tests.probe('kiosk', 'with x as (delete from app.appointment_manage_tokens where org_id = tests.id(''org_a'') returning 1) select count(*) from x'), 'deny', 'app.appointment_manage_tokens delete as kiosk: deny');
 select is(tests.probe('other_owner', 'with x as (delete from app.appointment_manage_tokens where org_id = tests.id(''org_a'') returning 1) select count(*) from x'), 'deny', 'app.appointment_manage_tokens delete as other_owner: deny');
+select is(tests.probe('anon', 'select count(*) from app.visit_link_tokens where org_id = tests.id(''org_a'')'), 'deny', 'app.visit_link_tokens select as anon: deny');
+select is(tests.probe('owner', 'select count(*) from app.visit_link_tokens where org_id = tests.id(''org_a'')'), 'deny', 'app.visit_link_tokens select as owner: deny');
+select is(tests.probe('admin', 'select count(*) from app.visit_link_tokens where org_id = tests.id(''org_a'')'), 'deny', 'app.visit_link_tokens select as admin: deny');
+select is(tests.probe('manager', 'select count(*) from app.visit_link_tokens where org_id = tests.id(''org_a'')'), 'deny', 'app.visit_link_tokens select as manager: deny');
+select is(tests.probe('staff', 'select count(*) from app.visit_link_tokens where org_id = tests.id(''org_a'')'), 'deny', 'app.visit_link_tokens select as staff: deny');
+select is(tests.probe('display', 'select count(*) from app.visit_link_tokens where org_id = tests.id(''org_a'')'), 'deny', 'app.visit_link_tokens select as display: deny');
+select is(tests.probe('kiosk', 'select count(*) from app.visit_link_tokens where org_id = tests.id(''org_a'')'), 'deny', 'app.visit_link_tokens select as kiosk: deny');
+select is(tests.probe('other_owner', 'select count(*) from app.visit_link_tokens where org_id = tests.id(''org_a'')'), 'deny', 'app.visit_link_tokens select as other_owner: deny');
+select is(tests.probe('anon', 'with x as (insert into app.visit_link_tokens (org_id, visit_id, notification_id, token_hash) values (tests.id(''org_a''), tests.id(''visit_a''), gen_random_uuid(), ''\x00'') returning 1) select count(*) from x'), 'deny', 'app.visit_link_tokens insert as anon: deny');
+select is(tests.probe('owner', 'with x as (insert into app.visit_link_tokens (org_id, visit_id, notification_id, token_hash) values (tests.id(''org_a''), tests.id(''visit_a''), gen_random_uuid(), ''\x00'') returning 1) select count(*) from x'), 'deny', 'app.visit_link_tokens insert as owner: deny');
+select is(tests.probe('admin', 'with x as (insert into app.visit_link_tokens (org_id, visit_id, notification_id, token_hash) values (tests.id(''org_a''), tests.id(''visit_a''), gen_random_uuid(), ''\x00'') returning 1) select count(*) from x'), 'deny', 'app.visit_link_tokens insert as admin: deny');
+select is(tests.probe('manager', 'with x as (insert into app.visit_link_tokens (org_id, visit_id, notification_id, token_hash) values (tests.id(''org_a''), tests.id(''visit_a''), gen_random_uuid(), ''\x00'') returning 1) select count(*) from x'), 'deny', 'app.visit_link_tokens insert as manager: deny');
+select is(tests.probe('staff', 'with x as (insert into app.visit_link_tokens (org_id, visit_id, notification_id, token_hash) values (tests.id(''org_a''), tests.id(''visit_a''), gen_random_uuid(), ''\x00'') returning 1) select count(*) from x'), 'deny', 'app.visit_link_tokens insert as staff: deny');
+select is(tests.probe('display', 'with x as (insert into app.visit_link_tokens (org_id, visit_id, notification_id, token_hash) values (tests.id(''org_a''), tests.id(''visit_a''), gen_random_uuid(), ''\x00'') returning 1) select count(*) from x'), 'deny', 'app.visit_link_tokens insert as display: deny');
+select is(tests.probe('kiosk', 'with x as (insert into app.visit_link_tokens (org_id, visit_id, notification_id, token_hash) values (tests.id(''org_a''), tests.id(''visit_a''), gen_random_uuid(), ''\x00'') returning 1) select count(*) from x'), 'deny', 'app.visit_link_tokens insert as kiosk: deny');
+select is(tests.probe('other_owner', 'with x as (insert into app.visit_link_tokens (org_id, visit_id, notification_id, token_hash) values (tests.id(''org_a''), tests.id(''visit_a''), gen_random_uuid(), ''\x00'') returning 1) select count(*) from x'), 'deny', 'app.visit_link_tokens insert as other_owner: deny');
+select is(tests.probe('anon', 'with x as (update app.visit_link_tokens set org_id = org_id where org_id = tests.id(''org_a'') returning 1) select count(*) from x'), 'deny', 'app.visit_link_tokens update as anon: deny');
+select is(tests.probe('owner', 'with x as (update app.visit_link_tokens set org_id = org_id where org_id = tests.id(''org_a'') returning 1) select count(*) from x'), 'deny', 'app.visit_link_tokens update as owner: deny');
+select is(tests.probe('admin', 'with x as (update app.visit_link_tokens set org_id = org_id where org_id = tests.id(''org_a'') returning 1) select count(*) from x'), 'deny', 'app.visit_link_tokens update as admin: deny');
+select is(tests.probe('manager', 'with x as (update app.visit_link_tokens set org_id = org_id where org_id = tests.id(''org_a'') returning 1) select count(*) from x'), 'deny', 'app.visit_link_tokens update as manager: deny');
+select is(tests.probe('staff', 'with x as (update app.visit_link_tokens set org_id = org_id where org_id = tests.id(''org_a'') returning 1) select count(*) from x'), 'deny', 'app.visit_link_tokens update as staff: deny');
+select is(tests.probe('display', 'with x as (update app.visit_link_tokens set org_id = org_id where org_id = tests.id(''org_a'') returning 1) select count(*) from x'), 'deny', 'app.visit_link_tokens update as display: deny');
+select is(tests.probe('kiosk', 'with x as (update app.visit_link_tokens set org_id = org_id where org_id = tests.id(''org_a'') returning 1) select count(*) from x'), 'deny', 'app.visit_link_tokens update as kiosk: deny');
+select is(tests.probe('other_owner', 'with x as (update app.visit_link_tokens set org_id = org_id where org_id = tests.id(''org_a'') returning 1) select count(*) from x'), 'deny', 'app.visit_link_tokens update as other_owner: deny');
+select is(tests.probe('anon', 'with x as (delete from app.visit_link_tokens where org_id = tests.id(''org_a'') returning 1) select count(*) from x'), 'deny', 'app.visit_link_tokens delete as anon: deny');
+select is(tests.probe('owner', 'with x as (delete from app.visit_link_tokens where org_id = tests.id(''org_a'') returning 1) select count(*) from x'), 'deny', 'app.visit_link_tokens delete as owner: deny');
+select is(tests.probe('admin', 'with x as (delete from app.visit_link_tokens where org_id = tests.id(''org_a'') returning 1) select count(*) from x'), 'deny', 'app.visit_link_tokens delete as admin: deny');
+select is(tests.probe('manager', 'with x as (delete from app.visit_link_tokens where org_id = tests.id(''org_a'') returning 1) select count(*) from x'), 'deny', 'app.visit_link_tokens delete as manager: deny');
+select is(tests.probe('staff', 'with x as (delete from app.visit_link_tokens where org_id = tests.id(''org_a'') returning 1) select count(*) from x'), 'deny', 'app.visit_link_tokens delete as staff: deny');
+select is(tests.probe('display', 'with x as (delete from app.visit_link_tokens where org_id = tests.id(''org_a'') returning 1) select count(*) from x'), 'deny', 'app.visit_link_tokens delete as display: deny');
+select is(tests.probe('kiosk', 'with x as (delete from app.visit_link_tokens where org_id = tests.id(''org_a'') returning 1) select count(*) from x'), 'deny', 'app.visit_link_tokens delete as kiosk: deny');
+select is(tests.probe('other_owner', 'with x as (delete from app.visit_link_tokens where org_id = tests.id(''org_a'') returning 1) select count(*) from x'), 'deny', 'app.visit_link_tokens delete as other_owner: deny');
 select is(tests.probe('anon', 'select count(*) from app.appointment_series where id = tests.id(''series_a'')'), 'deny', 'app.appointment_series select as anon: deny');
 select is(tests.probe('owner', 'select count(*) from app.appointment_series where id = tests.id(''series_a'')'), 'allow', 'app.appointment_series select as owner: allow');
 select is(tests.probe('admin', 'select count(*) from app.appointment_series where id = tests.id(''series_a'')'), 'allow', 'app.appointment_series select as admin: allow');

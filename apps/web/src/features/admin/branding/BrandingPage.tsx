@@ -13,9 +13,11 @@ import {
   useSetHideProductBranding,
   type BrandingSettings,
 } from './api.ts';
+import { EmailPreview } from './EmailPreview.tsx';
 import { isAcceptedImage, reencode } from './image.ts';
 
 const WELCOME_MAX = 500;
+const NOTE_MAX = 300;
 const isHttps = (value: string) => value === '' || /^https:\/\/\S+$/.test(value);
 
 /**
@@ -36,6 +38,7 @@ export function BrandingPage() {
       key={location.id}
       orgId={org.id}
       orgName={org.name}
+      locationName={location.name}
       locationId={location.id}
       saved={query.data}
       readOnly={org.role !== 'owner' && org.role !== 'admin'}
@@ -47,6 +50,7 @@ export function BrandingPage() {
 function BrandingForm({
   orgId,
   orgName,
+  locationName,
   locationId,
   saved,
   readOnly,
@@ -54,6 +58,7 @@ function BrandingForm({
 }: {
   orgId: string;
   orgName: string;
+  locationName: string;
   locationId: string;
   saved: BrandingSettings;
   readOnly: boolean;
@@ -116,6 +121,14 @@ function BrandingForm({
         </div>
         {form.welcomeText ? <p>{form.welcomeText}</p> : null}
       </div>
+      <EmailPreview
+        orgName={orgName}
+        locationName={locationName}
+        logoPath={logoPath}
+        colour={form.brandPrimary}
+        note={form.emailFooterNote}
+        showProduct={!saved.hideProductBranding}
+      />
       {imageError ? (
         <p role="alert" className="text-danger-strong font-medium">
           {imageError}
@@ -161,6 +174,14 @@ function BrandingForm({
           readOnly={readOnly}
           value={form.welcomeText}
           onChange={(event) => set({ welcomeText: event.target.value })}
+        />
+        <Textarea
+          label={t('branding.email.note')}
+          hint={t('branding.email.noteHint', { count: form.emailFooterNote.length, max: NOTE_MAX })}
+          maxLength={NOTE_MAX}
+          readOnly={readOnly}
+          value={form.emailFooterNote}
+          onChange={(event) => set({ emailFooterNote: event.target.value })}
         />
         <Input
           label={t('branding.terms')}

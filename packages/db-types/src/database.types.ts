@@ -428,6 +428,11 @@ export type Database = {
         isOneToOne: false
         isSetofReturn: true
       } },
+"get_call_order":
+{ Args: { "p_counter_id": string,"p_queue_id": string }; Returns: {
+              "rank": number,"visit_id": string
+            }[]
+                           },
 "get_channel_config":
 { Args: { "p_channel": string,"p_org_id": string }; Returns: Database["api"]['CompositeTypes']["channel_config"]
                           SetofOptions: {
@@ -436,6 +441,11 @@ export type Database = {
         isOneToOne: true
         isSetofReturn: false
       } },
+"get_day_hours":
+{ Args: { "p_location_id": string }; Returns: {
+              "closes_minute": number,"opens_minute": number
+            }[]
+                           },
 "get_guest":
 { Args: { "p_guest_id": string }; Returns: Database["api"]['CompositeTypes']["guest_profile"]
                           SetofOptions: {
@@ -471,6 +481,11 @@ export type Database = {
         isOneToOne: false
         isSetofReturn: true
       } },
+"get_location_open_state":
+{ Args: { "p_location_id": string }; Returns: {
+              "accepting": boolean,"manual_state": string,"next_change_at": string,"not_accepting_reason": string,"open_now": boolean,"queue_id": string,"suggestion": string
+            }[]
+                           },
 "get_location_public":
 { Args: { "p_location_slug": string }; Returns: Database["api"]['CompositeTypes']["location_public"]
                           SetofOptions: {
@@ -1144,6 +1159,9 @@ export type Database = {
         isOneToOne: true
         isSetofReturn: false
       } },
+"set_my_name":
+{ Args: { "p_name": string,"p_org_id": string }; Returns: undefined
+                           },
 "set_my_pin":
 { Args: { "p_org_id": string,"p_pin": string }; Returns: undefined
                            },
@@ -1508,7 +1526,7 @@ export type Database = {
                       },"location_overview": {
                         "location_id": string | null,"location_name": string | null,"queues_open": number | null,"waiting_count": number | null,"longest_wait_min": number | null,"eta_low": number | null,"eta_high": number | null,"as_of": string | null
                       },"location_public": {
-                        "id": string | null,"name": string | null,"slug": string | null,"tz": string | null,"address": string | null,"contact": string | null,"queues": (Database["api"]['CompositeTypes']["public_queue"])[] | null,"country_code": string | null,"captcha_site_key": string | null,"retention_days": number | null,"routing": boolean | null,"sms_enabled": boolean | null,"privacy_contact": Json | null,"capabilities": Json | null
+                        "id": string | null,"name": string | null,"slug": string | null,"tz": string | null,"address": string | null,"contact": string | null,"queues": (Database["api"]['CompositeTypes']["public_queue"])[] | null,"country_code": string | null,"captcha_site_key": string | null,"retention_days": number | null,"routing": boolean | null,"privacy_contact": Json | null,"capabilities": Json | null
                       },"membership_row": {
                         "id": string | null,"org_id": string | null,"user_id": string | null,"email": string | null,"display_name": string | null,"role": string | null,"location_ids": (string)[] | null,"has_pin": boolean | null,"created_at": string | null,"removed_at": string | null
                       },"notification_status": {
@@ -3059,14 +3077,14 @@ isOneToOne: true
                   ]
                 },"organizations": {
                   Row: {
-                    "brand_accent": string | null,"brand_primary": string | null,"created_at": string,"created_by": string | null,"default_locale": string,"deletion_requested_at": string | null,"deletion_scheduled_for": string | null,"external_purged_at": string | null,"feedback_ask_nps": boolean,"feedback_enabled": boolean,"feedback_include_no_show": boolean,"health_tagged": boolean,"hide_product_branding": boolean,"id": string,"legal_name": string | null,"logo_path": string | null,"name": string,"postal_address": string | null,"require_mfa_for_admins": boolean,"retention_days": number,"scope_staff_to_lines": boolean,"single_active_visit": Database["app"]['Enums']["single_active_scope"],"status": Database["app"]['Enums']["org_status"],"support_contact": string | null,"suspended_at": string | null,"suspended_by": string | null,"suspended_reason": string | null,"updated_at": string,"waiver_retention_days": number
+                    "brand_accent": string | null,"brand_primary": string | null,"created_at": string,"created_by": string | null,"default_locale": string,"deletion_requested_at": string | null,"deletion_scheduled_for": string | null,"email_footer_note": string | null,"external_purged_at": string | null,"feedback_ask_nps": boolean,"feedback_enabled": boolean,"feedback_include_no_show": boolean,"health_tagged": boolean,"hide_product_branding": boolean,"id": string,"legal_name": string | null,"logo_path": string | null,"name": string,"postal_address": string | null,"require_mfa_for_admins": boolean,"retention_days": number,"scope_staff_to_lines": boolean,"single_active_visit": Database["app"]['Enums']["single_active_scope"],"status": Database["app"]['Enums']["org_status"],"support_contact": string | null,"suspended_at": string | null,"suspended_by": string | null,"suspended_reason": string | null,"updated_at": string,"waiver_retention_days": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "brand_accent"?: string | null,"brand_primary"?: string | null,"created_at"?: string,"created_by"?: string | null,"default_locale"?: string,"deletion_requested_at"?: string | null,"deletion_scheduled_for"?: string | null,"external_purged_at"?: string | null,"feedback_ask_nps"?: boolean,"feedback_enabled"?: boolean,"feedback_include_no_show"?: boolean,"health_tagged"?: boolean,"hide_product_branding"?: boolean,"id"?: string,"legal_name"?: string | null,"logo_path"?: string | null,"name": string,"postal_address"?: string | null,"require_mfa_for_admins"?: boolean,"retention_days"?: number,"scope_staff_to_lines"?: boolean,"single_active_visit"?: Database["app"]['Enums']["single_active_scope"],"status"?: Database["app"]['Enums']["org_status"],"support_contact"?: string | null,"suspended_at"?: string | null,"suspended_by"?: string | null,"suspended_reason"?: string | null,"updated_at"?: string,"waiver_retention_days"?: number
+                    "brand_accent"?: string | null,"brand_primary"?: string | null,"created_at"?: string,"created_by"?: string | null,"default_locale"?: string,"deletion_requested_at"?: string | null,"deletion_scheduled_for"?: string | null,"email_footer_note"?: string | null,"external_purged_at"?: string | null,"feedback_ask_nps"?: boolean,"feedback_enabled"?: boolean,"feedback_include_no_show"?: boolean,"health_tagged"?: boolean,"hide_product_branding"?: boolean,"id"?: string,"legal_name"?: string | null,"logo_path"?: string | null,"name": string,"postal_address"?: string | null,"require_mfa_for_admins"?: boolean,"retention_days"?: number,"scope_staff_to_lines"?: boolean,"single_active_visit"?: Database["app"]['Enums']["single_active_scope"],"status"?: Database["app"]['Enums']["org_status"],"support_contact"?: string | null,"suspended_at"?: string | null,"suspended_by"?: string | null,"suspended_reason"?: string | null,"updated_at"?: string,"waiver_retention_days"?: number
                   }
                   Update: {
-                    "brand_accent"?: string | null,"brand_primary"?: string | null,"created_at"?: string,"created_by"?: string | null,"default_locale"?: string,"deletion_requested_at"?: string | null,"deletion_scheduled_for"?: string | null,"external_purged_at"?: string | null,"feedback_ask_nps"?: boolean,"feedback_enabled"?: boolean,"feedback_include_no_show"?: boolean,"health_tagged"?: boolean,"hide_product_branding"?: boolean,"id"?: string,"legal_name"?: string | null,"logo_path"?: string | null,"name"?: string,"postal_address"?: string | null,"require_mfa_for_admins"?: boolean,"retention_days"?: number,"scope_staff_to_lines"?: boolean,"single_active_visit"?: Database["app"]['Enums']["single_active_scope"],"status"?: Database["app"]['Enums']["org_status"],"support_contact"?: string | null,"suspended_at"?: string | null,"suspended_by"?: string | null,"suspended_reason"?: string | null,"updated_at"?: string,"waiver_retention_days"?: number
+                    "brand_accent"?: string | null,"brand_primary"?: string | null,"created_at"?: string,"created_by"?: string | null,"default_locale"?: string,"deletion_requested_at"?: string | null,"deletion_scheduled_for"?: string | null,"email_footer_note"?: string | null,"external_purged_at"?: string | null,"feedback_ask_nps"?: boolean,"feedback_enabled"?: boolean,"feedback_include_no_show"?: boolean,"health_tagged"?: boolean,"hide_product_branding"?: boolean,"id"?: string,"legal_name"?: string | null,"logo_path"?: string | null,"name"?: string,"postal_address"?: string | null,"require_mfa_for_admins"?: boolean,"retention_days"?: number,"scope_staff_to_lines"?: boolean,"single_active_visit"?: Database["app"]['Enums']["single_active_scope"],"status"?: Database["app"]['Enums']["org_status"],"support_contact"?: string | null,"suspended_at"?: string | null,"suspended_by"?: string | null,"suspended_reason"?: string | null,"updated_at"?: string,"waiver_retention_days"?: number
                   }
                   Relationships: [
                     
@@ -4045,6 +4063,38 @@ isOneToOne: false
       referencedColumns: ["org_id","id"]
     },{
       foreignKeyName: "visit_feedback_org_id_visit_id_fkey"
+      columns: ["org_id","visit_id"]
+isOneToOne: false
+      referencedRelation: "visits"
+      referencedColumns: ["org_id","id"]
+    }
+                  ]
+                },"visit_link_tokens": {
+                  Row: {
+                    "created_at": string,"id": string,"notification_id": string,"org_id": string,"token_hash": string,"visit_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"notification_id": string,"org_id": string,"token_hash": string,"visit_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"notification_id"?: string,"org_id"?: string,"token_hash"?: string,"visit_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "visit_link_tokens_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "visit_link_tokens_org_id_visit_id_fkey"
+      columns: ["org_id","visit_id"]
+isOneToOne: false
+      referencedRelation: "staff_visits"
+      referencedColumns: ["org_id","id"]
+    },{
+      foreignKeyName: "visit_link_tokens_org_id_visit_id_fkey"
       columns: ["org_id","visit_id"]
 isOneToOne: false
       referencedRelation: "visits"
