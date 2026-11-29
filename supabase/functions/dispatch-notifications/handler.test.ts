@@ -15,7 +15,7 @@ import {
 const KEY = 'dispatch-secret-0123456789abcdef0123';
 const ADDRESS = 'guest@example.com';
 // Every email ends with the source offer (4-WL1).
-const SOURCE = '\n\nPowered by QueueThat · Source code: https://github.com/queuethat/queuethat-oss';
+const SOURCE = '';
 const STOP_SECRET = 'unsubscribe-secret-0123456789abcdef';
 
 function job(id: string, overrides: Partial<OutboxJob> = {}): OutboxJob {
@@ -69,6 +69,7 @@ function setup(
     secret: opts.secret ?? KEY,
     log: (line) => logs.push(line),
     appUrl: opts.appUrl,
+    brandAssetsUrl: 'https://files.test/branding/',
     unsubscribe: opts.stop
       ? {
         secret: STOP_SECRET,
@@ -268,18 +269,27 @@ Deno.test('a transactional called email needs no footer and escapes guest text i
   assert.doesNotMatch(sent[0]!.html!, /<b>/);
 });
 
-Deno.test('every email links the source; the product name goes when the org hides branding (4-WL1)', async () => {
+Deno.test('guest email is branded: sender is the business, greeting, logo from our storage, powered-by unless hidden (#174)', async () => {
+  const brand = {
+    ticket: 'A1', brand_name: 'Demo Barber', brand_location: 'Portage Ave', brand_address: '412 Portage Ave',
+    brand_color: '#1f6f5c', brand_logo_path: 'org/o1/branding/logo.png', guest_first_name: 'Sam',
+  };
   const { run, sent } = setup([[
-    job('shown', { vars: { ticket: 'A1', org_hide_product_branding: false } }),
-    job('hidden', { vars: { ticket: 'A2', org_hide_product_branding: true } }),
+    job('shown', { vars: { ...brand, org_hide_product_branding: false } }),
+    job('hidden', { vars: { ...brand, org_hide_product_branding: true } }),
+    job('plain', { vars: { ticket: 'A3' } }),
   ]]);
   await run();
-  const [shown, hidden] = [sent.find((m) => m.outboxId === 'shown')!, sent.find((m) => m.outboxId === 'hidden')!];
-  assert.match(shown.text, /Powered by QueueThat · Source code: https:\/\/github\.com\//);
-  assert.doesNotMatch(hidden.text, /QueueThat/);
-  assert.doesNotMatch(hidden.html!, /QueueThat/);
-  assert.match(hidden.text, /Source code: https:\/\/github\.com\//);
-  assert.match(hidden.html!, /<a href="https:\/\/github\.com\/[^"]+">Source code<\/a>/);
+  const m = (id: string) => sent.find((x) => x.outboxId === id)!;
+  assert.equal(m('shown').fromName, 'Demo Barber');
+  assert.match(m('shown').html!, /Hi Sam,/);
+  assert.match(m('shown').html!, /src="https:\/\/files\.test\/branding\/org\/o1\/branding\/logo\.png"/);
+  assert.match(m('shown').html!, /Powered by <b>QueueThat<\/b>/);
+  assert.doesNotMatch(m('shown').html!, /Source code/);
+  assert.doesNotMatch(m('hidden').html!, /QueueThat/);
+  assert.doesNotMatch(m('hidden').text, /QueueThat/);
+  assert.equal(m('plain').fromName, undefined, 'mail without a business keeps the plain layout');
+  assert.doesNotMatch(m('plain').html!, /Powered by/);
 });
 
 Deno.test('two orgs: the one with settings sends through its provider, the other is suppressed channel_disabled', async () => {
