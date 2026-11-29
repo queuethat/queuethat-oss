@@ -87,30 +87,25 @@ describe('SlidePanel on the board', () => {
   const board = (called: string[]) => (
     <BoardView
       snapshot={snapshot(called)}
-      panel={(calls) => <SlidePanel slides={slides} calls={calls} />}
+      panel={(calling) => <SlidePanel slides={slides} calling={calling} />}
     />
   );
 
-  it('AC1: a call takes over the slide area at once, the now-serving list stays, the slide returns after', () => {
+  it('AC1: a call clears the slide area at once, the board announces it, the slide returns after', () => {
     vi.useFakeTimers();
     const { rerender } = render(board(['A001']));
     expect(screen.getByTestId('slide-panel').textContent).toContain('Free coffee');
-    expect(screen.queryByTestId('call-takeover')).toBeNull();
 
     rerender(board(['A001', 'A002']));
-    const takeover = screen.getByTestId('call-takeover');
-    expect(takeover.textContent).toContain('A002');
-    expect(takeover.textContent).toContain('Chair 2');
-    expect(takeover.textContent).not.toContain('A001'); // only the new call
+    // The board carries the call (#180); the slides step aside rather than repeat it.
     expect(screen.queryByTestId('slide-panel')).toBeNull();
-    // The board itself is still there, with both tickets, and the panel is not inside it.
-    const serving = screen.getByTestId('now-serving');
-    expect(serving.textContent).toContain('A001');
-    expect(serving.textContent).toContain('A002');
-    expect(serving.contains(takeover)).toBe(false);
+    const fresh = screen.getByText('A002').closest('li')!;
+    expect(fresh.dataset.highlight).toBe('true');
+    expect(fresh.textContent).toContain('Chair 2');
+    expect(screen.getByTestId('now-serving').textContent).toContain('A001');
 
     act(() => void vi.advanceTimersByTime(HIGHLIGHT_MS + 1_000));
-    expect(screen.queryByTestId('call-takeover')).toBeNull();
+    expect(fresh.dataset.highlight).toBe('false');
     expect(screen.getByTestId('slide-panel').textContent).toContain('Free coffee');
   });
 
@@ -118,7 +113,7 @@ describe('SlidePanel on the board', () => {
     render(
       <BoardView
         snapshot={snapshot(['A001'])}
-        panel={(c) => <SlidePanel slides={[]} calls={c} />}
+        panel={(c) => <SlidePanel slides={[]} calling={c} />}
       />,
     );
     expect(screen.queryByTestId('slide-panel')).toBeNull();
@@ -131,7 +126,7 @@ describe('SlidePanel on the board', () => {
       body: '<img src=x onerror=alert(1)>',
       durationS: 5,
     };
-    const { container } = render(<SlidePanel slides={[evil]} calls={[]} />);
+    const { container } = render(<SlidePanel slides={[evil]} calling={false} />);
     expect(container.querySelector('img')).toBeNull();
     expect(screen.getByText('<img src=x onerror=alert(1)>')).toBeTruthy();
   });

@@ -6,7 +6,12 @@ import { signIn } from '../support/auth.ts';
 import { bookAsGuest, bookableLocation, firstSlot } from '../support/booking.ts';
 import { guestJoins } from '../support/console.ts';
 import { supabaseEnv } from '../support/env.ts';
-import { newCode, servePairDevice } from '../support/pairing.ts';
+import {
+  newCode,
+  servePairDevice,
+  setDisplaySettings,
+  type DisplaySettings,
+} from '../support/pairing.ts';
 import { testUsers } from '../support/users.ts';
 
 // DS-5 (#1009): one screenshot per theme and viewport for the component catalogue, then the four
@@ -146,20 +151,33 @@ test.describe.serial('screens with a live queue', () => {
     await expect(page).toHaveScreenshot('console-light-tablet.png', { fullPage: true });
   });
 
-  for (const [name, size] of [
-    ['720p', { width: 1280, height: 720 }],
-    ['tv', { width: 1920, height: 1080 }],
-  ] as const) {
+  // #180: each layout in each theme, plus 720p and portrait, against the demo board (two queues,
+  // one call, names on). The clock and "Updated" time are masked.
+  const BOARDS: Array<[string, { width: number; height: number }, DisplaySettings]> = [
+    ['focus-light-720p', { width: 1280, height: 720 }, { layout: 'focus', theme: 'light' }],
+    ['focus-light-tv', { width: 1920, height: 1080 }, { layout: 'focus', theme: 'light' }],
+    ['focus-dark-tv', { width: 1920, height: 1080 }, { layout: 'focus', theme: 'dark' }],
+    ['focus-light-portrait', { width: 1080, height: 1920 }, { layout: 'focus', theme: 'light' }],
+    ['board-light-tv', { width: 1920, height: 1080 }, { layout: 'board', theme: 'light' }],
+    ['board-dark-tv', { width: 1920, height: 1080 }, { layout: 'board', theme: 'dark' }],
+    ['spotlight-dark-tv', { width: 1920, height: 1080 }, { layout: 'spotlight', theme: 'dark' }],
+  ];
+  for (const [name, size, settings] of BOARDS) {
     test(`waiting-room display, ${name}`, async ({ page }) => {
       await page.setViewportSize(size);
       await servePairDevice(page);
       await page.goto('/display');
-      await page.getByLabel('Pairing code').fill(await newCode('display'));
+      const device = `Visual TV ${randomUUID()}`;
+      await page.getByLabel('Pairing code').fill(await newCode('display', device));
       await page.getByRole('button', { name: 'Pair' }).click();
       await expect(page.getByRole('heading', { name: 'Now serving' })).toBeVisible();
-      await settle(page, 'light');
-      await expect(page).toHaveScreenshot(`display-light-${name}.png`, {
-        mask: [page.getByText(/^Updated /)],
+      await setDisplaySettings(device, settings);
+      await expect(page.getByLabel('Pairing code')).toHaveCount(0);
+      await page.reload();
+      await expect(page.getByTestId('board')).toHaveAttribute('data-layout', settings.layout!);
+      await settle(page, settings.theme!);
+      await expect(page).toHaveScreenshot(`display-${name}.png`, {
+        mask: [page.getByText(/^Updated /), page.getByTestId('board-clock')],
       });
     });
   }

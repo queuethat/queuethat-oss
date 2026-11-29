@@ -33,7 +33,8 @@ export function DisplayBoard() {
         snapshot={snapshot.data}
         failed={snapshot.isError}
         timeZone={timeZone.data}
-        panel={(calls) => <SlidePanel slides={signage.data ?? []} calls={calls} />}
+        config={config.data}
+        panel={(calling) => <SlidePanel slides={signage.data ?? []} calling={calling} />}
       />
       {mode !== 'off' && !sound.unlocked ? <SoundGate onUnlock={sound.unlock} /> : null}
       {onsite.data ? <OnsiteCodePanel onsite={onsite.data} /> : null}
