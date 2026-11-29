@@ -128,6 +128,8 @@
     "defaultName": "{{noun}} {{n}}",
     "pool": "Add an “Anyone available” line",
     "poolHint": "For guests with no preference: any {{noun}} serves it once their own line is empty.",
+    "poolLocked_one": "“Anyone available” is not on your plan: it is one more line, and your plan allows {{count}} line at one location.",
+    "poolLocked_other": "“Anyone available” is not on your plan: it is one more line, and your plan allows {{count}} lines at one location. Upgrading adds it.",
     "limitNote_one": "Your plan allows {{count}} line at one location, so this is the most that fits.",
     "limitNote_other": "Your plan allows {{count}} lines at one location, so this is the most that fits.",
     "apply_one": "Set up {{count}} line",

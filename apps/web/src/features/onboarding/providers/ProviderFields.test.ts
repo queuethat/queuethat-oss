@@ -36,13 +36,21 @@ describe('provider setup', () => {
     expect(maxPeople(2, false)).toBe(2);
     expect(maxPeople(1, true)).toBe(1);
     expect(maxPeople(null, true)).toBe(MAX_PROVIDERS);
-    expect(poolFits(2, 1)).toBe(true);
-    expect(poolFits(2, 2)).toBe(false);
+    expect(poolFits(4, 3)).toBe(true);
+    expect(poolFits(4, 4)).toBe(false);
     const three = { names: ['A', 'B', 'C'], pool: true };
     expect(fitToLimit(three, null)).toBe(three);
     // limit 2: the shared line goes first, then the last name, so it is never three lines
     expect(fitToLimit(three, 2)).toEqual({ names: ['A', 'B'], pool: false });
-    expect(fitToLimit({ names: ['A'], pool: true }, 2)).toEqual({ names: ['A'], pool: true });
+    // limit 2 (Free): both lines are people; a shared line over one person is never made
+    expect(fitToLimit({ names: ['A'], pool: true }, 2)).toEqual({ names: ['A'], pool: false });
+    expect(poolFits(2, 1)).toBe(false);
+    expect(maxPeople(2, poolFits(2, 1))).toBe(2);
+    // limit 3: two people share the pool; one person plus the pool also fits
+    expect(fitToLimit({ names: ['A', 'B'], pool: true }, 3)).toEqual({
+      names: ['A', 'B'],
+      pool: true,
+    });
     expect(fitToLimit({ names: ['A', 'B'], pool: true }, 4)).toEqual({
       names: ['A', 'B'],
       pool: true,

@@ -40,9 +40,16 @@ export function maxPeople(limit: number | null | undefined, pool: boolean): numb
   return Math.min(MAX_PROVIDERS, Math.max(1, limit - (pool ? 1 : 0)));
 }
 
-/** True when one more line, the shared one, still fits `limit` beside `people` personal lines. */
+/** Fewest lines a plan needs to offer the shared line: two people to share it, plus itself. */
+export const MIN_LINES_FOR_POOL = 3;
+
+/**
+ * True when the shared "Anyone available" line is offered: one more line still fits `limit` beside
+ * `people` personal lines, and the plan has room for two people to share it. Under a 2-line plan
+ * the two lines go to people, never to a pool over one person.
+ */
 export function poolFits(limit: number | null | undefined, people: number): boolean {
-  return limit == null || people + 1 <= limit;
+  return limit == null || (limit >= MIN_LINES_FOR_POOL && people + 1 <= limit);
 }
 
 /** The setup cut down to fit `limit` lines in all: the shared line goes first, then the last names. */
@@ -123,6 +130,13 @@ export function ProviderFields({
         disabled={!value.pool && !poolFits(limit, value.names.length)}
         onChange={(e) => onChange({ ...value, pool: e.target.checked })}
       />
+      {limit != null && !value.pool && !poolFits(limit, value.names.length) ? (
+        <ExtensionSlot name="feature.gated" props={{ feature: 'queues', limit }}>
+          <p role="status" className="text-sm">
+            {t('providers.poolLocked', { count: limit })}
+          </p>
+        </ExtensionSlot>
+      ) : null}
     </fieldset>
   );
 }
