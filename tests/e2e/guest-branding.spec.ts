@@ -50,10 +50,6 @@ test('AC1, AC2: the join page shows logo, colour, welcome text and legal links, 
   await expect(place.locator('img')).toHaveAttribute('width', '40');
   await expect(place.locator('p').first()).toContainText('E2E Business');
   await expect(place.locator('p').nth(1)).toContainText('Main Street');
-  await guest.goto(`/b/${slug}`);
-  await expect(guest.getByTestId('guest-place').locator('p').first()).toContainText('E2E Business');
-  await expect(guest.getByTestId('guest-place').locator('p').nth(1)).toContainText('Main Street');
-  await guest.goto(`/q/${slug}`);
   expect(
     await guest.evaluate(() => document.documentElement.style.getPropertyValue('--color-primary')),
   ).toBe('#0b3d91');
@@ -66,6 +62,10 @@ test('AC1, AC2: the join page shows logo, colour, welcome text and legal links, 
     'https://example.com/privacy',
   );
   await expectNoSeriousA11yViolations(guest);
+
+  await guest.goto(`/b/${slug}`);
+  await expect(guest.getByTestId('guest-place').locator('p').first()).toContainText('E2E Business');
+  await expect(guest.getByTestId('guest-place').locator('p').nth(1)).toContainText('Main Street');
 });
 
 test('a business without branding keeps the default page', async ({ devices }) => {

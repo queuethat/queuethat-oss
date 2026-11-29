@@ -1,4 +1,5 @@
 import { Card, LinkButton, PageHeader } from '@qm/ui';
+import { SOURCE_CODE_URL } from '@qm/domain';
 import { Link } from '@tanstack/react-router';
 import { useTranslation } from '../../../lib/translation.tsx';
 import { HelpArticles } from './HelpArticles.tsx';
@@ -16,6 +17,16 @@ export function HelpPage() {
         <p className="text-muted">{t('help.welcomeHint')}</p>
       </Card>
       <HelpArticles />
+      <p className="text-sm text-muted">
+        <a
+          href={SOURCE_CODE_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex min-h-target items-center underline"
+        >
+          {t('help.source')}
+        </a>
+      </p>
     </div>
   );
 }

@@ -32,10 +32,11 @@ test('AC1: the join page names the product until the owner hides it, and never l
   expect(patch.ok).toBe(true);
 
   await guest.goto(`/q/${slug}`);
+  // The tab title follows the branding answer, so wait for it before judging the page.
+  await expect.poll(() => guest.title()).not.toContain('QueueThat');
   await expect(guest.getByRole('link', { name: 'Source code' })).toHaveCount(0);
   await expect(guest.getByText('Powered by')).toHaveCount(0);
   expect(await guest.locator('body').innerText()).not.toContain('QueueThat');
-  expect(await guest.title()).not.toContain('QueueThat');
   await expectNoSeriousA11yViolations(guest);
 });
 

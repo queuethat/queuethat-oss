@@ -1,4 +1,6 @@
+import { createClient } from '@supabase/supabase-js';
 import { bookableLocation } from './support/booking.ts';
+import { supabaseEnv } from './support/env.ts';
 import { expect, expectNoSeriousA11yViolations, test } from './fixtures.ts';
 
 // A-13 (#366): after booking a service with a payment policy the guest sees the amount and the
@@ -25,28 +27,55 @@ window.Stripe = function () {
   };
 };`;
 
+const env = supabaseEnv();
+const admin = createClient(env.url, env.serviceRoleKey, {
+  auth: { persistSession: false, autoRefreshToken: false },
+});
+
+/** A real payment policy on the service: a connected processor, then the policy, so the database holds the booking. */
+async function requirePayment(orgId: string, serviceId: string, kind: 'hold' | 'deposit') {
+  const connected = await admin.schema('app').from('provider_settings').insert({
+    org_id: orgId,
+    channel: 'payments',
+    provider: 'stripe',
+    mode: 'own',
+    enabled: true,
+    verified_at: new Date().toISOString(),
+  });
+  if (connected.error) throw new Error(connected.error.message);
+  const policy = await admin
+    .schema('app')
+    .from('payment_policies')
+    .insert({ org_id: orgId, service_id: serviceId, mode: kind, amount_minor: 2500 });
+  if (policy.error) throw new Error(policy.error.message);
+}
+
 async function bookWithPayment(
   guest: import('@playwright/test').Page,
   kind: 'hold' | 'deposit' = 'hold',
+  withPolicy = true,
 ) {
-  const { slug } = await bookableLocation('Europe/Berlin');
-  await guest.route('**/functions/v1/payment-intent', (route) =>
-    route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      headers: { 'access-control-allow-origin': '*' },
-      body: JSON.stringify({
-        payment_id: 'pay-e2e',
-        kind,
-        amount_minor: 2500,
-        currency: 'usd',
-        cancel_cutoff_hours: 24,
-        release_after: 'served',
-        client_secret: 'cs_test',
-        publishable_key: 'pk_test_e2e',
+  const { slug, orgId, serviceId } = await bookableLocation('Europe/Berlin');
+  if (withPolicy) await requirePayment(orgId, serviceId, kind);
+  if (withPolicy) {
+    await guest.route('**/functions/v1/payment-intent', (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        headers: { 'access-control-allow-origin': '*' },
+        body: JSON.stringify({
+          payment_id: 'pay-e2e',
+          kind,
+          amount_minor: 2500,
+          currency: 'usd',
+          cancel_cutoff_hours: 24,
+          release_after: 'served',
+          client_secret: 'cs_test',
+          publishable_key: 'pk_test_e2e',
+        }),
       }),
-    }),
-  );
+    );
+  }
   await guest.route('https://js.stripe.com/v3/', (route) =>
     route.fulfill({ status: 200, contentType: 'text/javascript', body: STRIPE_STUB }),
   );
@@ -92,4 +121,17 @@ test('a declined card shows a message and keeps the guest on the step', async ({
   await expect(guest.getByRole('alert')).toBeFocused();
   await expectNoSeriousA11yViolations(guest);
   await expect(guest).not.toHaveURL(/\/a\//);
+});
+
+// #179 (X-5): a booking nobody has to pay for never calls the payment function.
+test('a free service is booked without calling the payment function', async ({ devices }) => {
+  const { guest } = devices;
+  let calls = 0;
+  await guest.route('**/functions/v1/payment-intent', (route) => {
+    calls += 1;
+    return route.fulfill({ status: 409, body: '{}' });
+  });
+  await bookWithPayment(guest, 'hold', false);
+  await expect(guest.getByRole('heading', { name: 'Your appointment' })).toBeVisible();
+  expect(calls).toBe(0);
 });
