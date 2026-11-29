@@ -5,7 +5,7 @@ import { bookAsGuest, bookableLocation, firstSlot } from './support/booking.ts';
 
 // Audit B-3 (#173): a booked guest checks in from the appointment link, whether they hold the booking
 // link or the one-off link in their email, and lands on the live status.
-test.skip(process.env.E2E_PILOT === '1', 'needs the service role to set up a bookable location');
+test.skip(process.env.E2E_PILOT === '1', 'needs the service role to set up a bookable location'); // #173
 
 const ADMIN_DATABASE_URL =
   process.env.E2E_ADMIN_DATABASE_URL ??

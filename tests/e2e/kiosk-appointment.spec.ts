@@ -7,7 +7,7 @@ import { openKiosk, service, shop } from './support/kiosk.ts';
 // phone they booked with, and gets the ticket; the kiosk never learns the booking or a link. The rules and the
 // rate limit are pgTAP (rpc/kiosk_check_in.test.sql).
 test.use({ staffUser: null });
-test.skip(process.env.E2E_PILOT === '1', 'needs the service role to set up an appointment');
+test.skip(process.env.E2E_PILOT === '1', 'needs the service role to set up an appointment'); // #173
 
 const ADMIN_DATABASE_URL =
   process.env.E2E_ADMIN_DATABASE_URL ??
