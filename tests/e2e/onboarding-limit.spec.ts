@@ -76,6 +76,8 @@ test('a limit of 2: the count is fitted before the owner presses Create, so noth
   // Two barbers plus the shared line would be 3 lines: the shared line is off and cannot be added.
   await expect(staff.getByLabel('Add an “Anyone available” line')).not.toBeChecked();
   await expect(staff.getByLabel('Add an “Anyone available” line')).toBeDisabled();
+  // The locked option says why, instead of just greying out.
+  await expect(staff.getByText(/“Anyone available” is not on your plan/)).toBeVisible();
   await staff.getByRole('button', { name: 'Create my business' }).click();
   await expect(staff.getByText('Your line is live')).toBeVisible();
   expect(applyCalls).toBe(1);
