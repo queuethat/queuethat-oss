@@ -2,7 +2,7 @@ import { createClient } from '@supabase/supabase-js';
 import { DEMO_PASSWORD, demo, demoUsers } from '../fixtures/demo.ts';
 import { supabaseDeps } from '../../supabase/functions/invite-staff/deps.ts';
 import { createInviteStaffHandler } from '../../supabase/functions/invite-staff/handler.ts';
-import { expect, signIn, test } from './fixtures.ts';
+import { expect, expectNoSeriousA11yViolations, signIn, test } from './fixtures.ts';
 import { supabaseEnv } from './support/env.ts';
 import { confirmedAccount } from './support/accounts.ts';
 import { authEmailFor, authLinkFor, uniqueEmail } from './support/mail.ts';
@@ -44,10 +44,12 @@ test('an invitee opens the emailed link and joins the team as staff', async ({ d
   // #178: the invitee is welcomed, not dropped into the console: name, then getting started.
   await expect(staff).toHaveURL(/\/staff\/welcome$/);
   await expect(staff.getByRole('heading', { name: 'Welcome to the team' })).toBeVisible();
+  await expectNoSeriousA11yViolations(staff);
   await staff.getByLabel('Your name').fill('Casey Chosen');
   await staff.getByRole('button', { name: 'Continue' }).click();
   await expect(staff.getByRole('heading', { name: 'Getting started' })).toBeVisible();
   await expect(staff.getByRole('heading', { name: 'The three taps' })).toBeVisible();
+  await expectNoSeriousA11yViolations(staff);
   await expect(staff.getByRole('heading', { name: 'For managers' })).toHaveCount(0);
   await staff.getByRole('button', { name: 'Open the console' }).click();
   await expect(staff).toHaveURL(/\/staff$/);

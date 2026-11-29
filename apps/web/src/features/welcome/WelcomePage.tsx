@@ -184,17 +184,26 @@ function StartStep({ role, onDone }: { role: string; onDone: () => void }) {
           <h2 className="text-lg font-semibold">{t('manager.title')}</h2>
           <ul className="mt-2 flex flex-col gap-1">
             <li>
-              <Link to="/admin/location/hours" className="font-medium underline">
+              <Link
+                to="/admin/location/hours"
+                className="inline-flex min-h-target items-center font-medium underline"
+              >
                 {t('manager.hours')}
               </Link>
             </li>
             <li>
-              <Link to="/admin/team" className="font-medium underline">
+              <Link
+                to="/admin/team"
+                className="inline-flex min-h-target items-center font-medium underline"
+              >
                 {t('manager.team')}
               </Link>
             </li>
             <li>
-              <Link to="/admin/signage" className="font-medium underline">
+              <Link
+                to="/admin/signage"
+                className="inline-flex min-h-target items-center font-medium underline"
+              >
                 {t('manager.screens')}
               </Link>
             </li>
