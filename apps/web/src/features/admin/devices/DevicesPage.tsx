@@ -213,9 +213,6 @@ function DeviceList({ locationId }: { locationId: string }) {
                       ))}
                     </Select>
                   ) : null}
-                  {device.kind === 'display' && !device.counter_id ? (
-                    <BoardSettings locationId={locationId} device={device} />
-                  ) : null}
                 </div>
                 <ConfirmDestructive
                   triggerLabel={t('devices.revoke.trigger')}
@@ -226,6 +223,9 @@ function DeviceList({ locationId }: { locationId: string }) {
                   triggerVariant="secondary"
                   onConfirm={() => revoke.mutateAsync(device.id)}
                 />
+                {device.kind === 'display' && !device.counter_id ? (
+                  <BoardSettings locationId={locationId} device={device} />
+                ) : null}
               </li>
             );
           })}

@@ -45,6 +45,7 @@ export function BoardView({
   timeZone,
   panel,
   config,
+  preview = false,
 }: {
   snapshot?: Snapshot | null;
   failed?: boolean;
@@ -52,12 +53,25 @@ export function BoardView({
   /** Rendered below the queues (the signage panel, 4-SIG2); `calling` while a call is fresh. */
   panel?: (calling: boolean) => ReactNode;
   config?: BoardConfig;
+  /** A sample board in Screens: no connection banner, and the theme stays in its own frame. */
+  preview?: boolean;
 }) {
   const { t, i18n } = useTranslation('display');
   const connection = useConnectionState();
   const highlighted = useHighlights(snapshot);
   const settings = config ?? DEFAULT_CONFIG;
-  useRootTheme(settings.theme);
+  // The screen's theme goes on the root where the theme tokens swap: the root of the board's own
+  // document, so a preview in a frame never restyles the page around it.
+  const board = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const root = (board.current?.ownerDocument ?? document).documentElement;
+    const previous = root.dataset.theme;
+    root.dataset.theme = settings.theme;
+    return () => {
+      if (previous === undefined) delete root.dataset.theme;
+      else root.dataset.theme = previous;
+    };
+  }, [settings.theme]);
   const queues = snapshot?.queues ?? [];
   const names = !!snapshot?.names_enabled;
   const showQueueNames = settings.showQueueNames && queues.length > 1;
@@ -105,7 +119,7 @@ export function BoardView({
   }
 
   return (
-    <section className="qb" data-layout={settings.layout} data-testid="board">
+    <section ref={board} className="qb" data-layout={settings.layout} data-testid="board">
       <h1 className="sr-only">{t('nowServing.title')}</h1>
       <BoardHeader
         business={settings.orgName || snapshot?.location_name || ''}
@@ -113,7 +127,7 @@ export function BoardView({
         logoUrl={settings.logoUrl}
         timeZone={timeZone}
       />
-      {connection !== 'live' ? (
+      {connection !== 'live' && !preview ? (
         <p
           role="status"
           data-testid="reconnecting"
@@ -289,19 +303,6 @@ function freshestCall(queues: readonly Queue[], highlighted: ReadonlySet<string>
     if (!latest || (ticket.called_at ?? '') > (latest.called_at ?? '')) latest = ticket;
   }
   return latest;
-}
-
-/** The screen's light or dark theme, on the root where the theme tokens swap. */
-function useRootTheme(theme: BoardConfig['theme']) {
-  useEffect(() => {
-    const root = document.documentElement;
-    const previous = root.dataset.theme;
-    root.dataset.theme = theme;
-    return () => {
-      if (previous === undefined) delete root.dataset.theme;
-      else root.dataset.theme = previous;
-    };
-  }, [theme]);
 }
 
 /** Calls that arrived since the board first had data, each kept for HIGHLIGHT_MS. */
