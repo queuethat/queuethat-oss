@@ -1,12 +1,14 @@
 import { errorCode } from '@qm/domain';
 import { Button, Card, ConfirmDestructive, EmptyState, LinkButton, Spinner } from '@qm/ui';
-import { Link } from '@tanstack/react-router';
+import { Link, useNavigate } from '@tanstack/react-router';
 import { useQueryClient } from '@tanstack/react-query';
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { useTranslation } from '../../lib/translation.tsx';
 import { useAppointment, useBookingLocation, useCancelAppointment } from '../booking/api.ts';
 import { requestPayment, type PaymentIntentInfo } from '../booking/payment/api.ts';
 import { formatWhen, zoneName } from '../booking/slots.ts';
+import { CheckIn } from '../guest/CheckIn.tsx';
+import { useVisitStatus } from '../guest/api.ts';
 import { BookingStatusPill } from '../guest/BookingStatusPill.tsx';
 import { Reminders } from './Reminders.tsx';
 
@@ -30,6 +32,21 @@ export function AppointmentPage({ token }: { token: string }) {
   const [moving, setMoving] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [paying, setPaying] = useState<PaymentIntentInfo | null>(null);
+  // The appointment's visit exists once the day comes (the same link token opens it): from then on the
+  // database says whether the guest may check in (`check_in` in guest_actions) and where they stand.
+  const near =
+    appointment.data !== undefined &&
+    ['booked', 'checked_in'].includes(appointment.data.status) &&
+    new Date(appointment.data.starts_at).getTime() - new Date(appointment.data.as_of).getTime() <
+      3 * 3_600_000;
+  const visit = useVisitStatus(token, near);
+  const navigate = useNavigate();
+  const inLine =
+    visit.data?.status != null && ['waiting', 'called', 'serving'].includes(visit.data.status);
+  // Checked in (here or at the desk): the live status is the page to be on.
+  useEffect(() => {
+    if (inLine) void navigate({ to: '/v/$token', params: { token }, replace: true });
+  }, [inLine, navigate, token]);
   const queryClient = useQueryClient();
   // The "I didn't book this" link in the confirmation email: same page, the cancel button below is the action.
   const notYou = new URLSearchParams(window.location.search).get('cancel') === '1';
@@ -123,6 +140,8 @@ export function AppointmentPage({ token }: { token: string }) {
 
       {cancelled || a.status !== 'booked' ? null : <Reminders token={token} />}
 
+      {visit.data ? <CheckIn token={token} visit={visit.data} /> : null}
+
       {pending ? (
         <div className="flex flex-col gap-3">
           <p role="status">{t('appointment.pending')}</p>
@@ -188,7 +207,11 @@ export function AppointmentPage({ token }: { token: string }) {
             />
           ) : null}
           {!a.can_reschedule && a.can_cancel ? (
-            <p className="text-sm text-muted">{t('appointment.tooLate')}</p>
+            <p className="text-sm text-muted">
+              {a.contact
+                ? t('appointment.tooLateContact', { contact: a.contact })
+                : t('appointment.tooLate')}
+            </p>
           ) : null}
         </div>
       )}

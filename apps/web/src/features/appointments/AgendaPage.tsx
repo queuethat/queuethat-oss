@@ -20,6 +20,7 @@ import {
   useCancelSeriesFrom,
   useLocationServices,
   useSeriesLinks,
+  useAppointmentCheckIn,
   useStaffCancel,
 } from './api.ts';
 import { AgendaList } from './AgendaList.tsx';
@@ -43,6 +44,7 @@ export function AgendaPage() {
   const services = useLocationServices(location?.id);
   const waitlist = useDayWaitlist(location?.id, day);
   const cancel = useStaffCancel();
+  const checkIn = useAppointmentCheckIn(appointments.data ?? []);
   const cancelSeries = useCancelSeriesFrom();
   const links = useSeriesLinks((appointments.data ?? []).map((r) => r.id));
   if (!location || !services.data) return <Skeleton label={t('agenda.loading')} rows={2} />;
@@ -108,6 +110,7 @@ export function AgendaPage() {
           highlightId={highlightId}
           serviceNames={names}
           tz={tz}
+          checkIn={checkIn}
           seriesOf={links.data}
           onCancelFollowing={(appointment, seriesId) =>
             cancelSeries.mutateAsync({ seriesId, from: localDate(appointment.starts_at, tz) }).then(

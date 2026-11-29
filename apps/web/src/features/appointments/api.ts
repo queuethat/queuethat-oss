@@ -41,6 +41,55 @@ export function useAppointments(locationId: string | undefined, from: string, to
   });
 }
 
+/**
+ * Front-desk check-in for booked guests (audit K-1). Today's appointments have a visit; the database
+ * lists `check_in` in that visit's `allowed_actions` once it is allowed, so the button is offered only then.
+ * `run` applies it with the visit's current version: a stale one fails and the list refetches.
+ */
+export function useAppointmentCheckIn(rows: AppointmentRow[]) {
+  const queryClient = useQueryClient();
+  const ids = rows.filter((r) => r.status === 'booked' && r.visit_id).map((r) => r.visit_id!);
+  const offers = useQuery({
+    enabled: ids.length > 0,
+    queryKey: ['appointments', 'check-in', ...ids],
+    refetchInterval: AGENDA_POLL_MS,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .schema('app')
+        .from('staff_visits')
+        .select('id, version, allowed_actions')
+        .in('id', ids);
+      if (error) throw error;
+      return new Map(
+        data
+          .filter((v) => v.allowed_actions?.includes('check_in'))
+          .map((v) => [v.id!, v.version!] as const),
+      );
+    },
+  });
+  const run = useMutation({
+    mutationFn: async (row: AppointmentRow) => {
+      const version = offers.data?.get(row.visit_id ?? '');
+      if (version === undefined) throw new Error('stale_visit');
+      const { error } = await supabase.rpc('transition_visit', {
+        p_visit_id: row.visit_id!,
+        p_action: 'check_in',
+        p_expected_version: version,
+        p_idempotency_key: uuid(),
+      });
+      if (error) throw error;
+    },
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: ['appointments'] });
+      void queryClient.invalidateQueries({ queryKey: ['console', 'visits'] });
+    },
+  });
+  return {
+    offered: (row: AppointmentRow) => offers.data?.has(row.visit_id ?? '') === true,
+    run: (row: AppointmentRow) => run.mutateAsync(row),
+  };
+}
+
 /** The location's active services, by name, for filters and the booking dialog. */
 export function useLocationServices(locationId: string | undefined) {
   return useQuery({
