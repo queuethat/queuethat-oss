@@ -56,6 +56,8 @@ const ProviderPicker = lazy(() =>
 );
 // The Now / Later picker (J-13) loads only for queues that offer joining later.
 const JoinLater = lazy(() => import('./JoinLater.tsx'));
+// The closed card (#176) replaces the form while the queue is closed: off the route budget.
+const JoinClosed = lazy(() => import('./JoinClosed.tsx'));
 
 // libphonenumber metadata is ~42 KB gzip: it loads after the page renders, off the budget.
 const ConsentOptIn = lazy(() =>
@@ -384,6 +386,9 @@ export function JoinPage({ slug, widget = false }: { slug: string; widget?: bool
     failure === 'onsite_code_required' || failure === 'onsite_code_invalid' || onsiteCode !== '';
   const onsiteWrong = failure === 'onsite_code_invalid';
   const reason = (queue?.not_accepting_reason ?? 'closed') as NotAcceptingReason;
+  // A queue that is closed has nothing to fill in: the card says when it opens (#176).
+  const closedView =
+    !accepting && (reason === 'closed' || reason === 'outside_hours' || reason === 'org_suspended');
   // A refused join says what the notice above says, so once the page has followed the queue the
   // sentence appears once, not twice.
   const refusal = failure ? refusalReason(failure, join.error) : null;
@@ -477,240 +482,266 @@ export function JoinPage({ slug, widget = false }: { slug: string; widget?: bool
           </Select>
         ) : null}
 
-        {routed ? null : (
-          <JoinWait
-            wait={wait.data?.find((w) => w.queue_id === queue?.id)}
-            tz={location.data.tz ?? 'UTC'}
-            updatedAt={wait.dataUpdatedAt}
-          />
-        )}
-
-        {accepting ? null : <JoinStateBanner reason={reason} />}
-
-        {joinLaterHours !== null ? (
-          <QuietBoundary>
-            <Suspense fallback={null}>
-              <JoinLater
-                maxHours={joinLaterHours}
-                nowMs={wait.dataUpdatedAt}
-                timeZone={location.data.tz ?? 'UTC'}
-                onChange={setArriveAfter}
-              />
-            </Suspense>
-          </QuietBoundary>
-        ) : null}
-        <Input
-          label={t('join.name')}
-          autoComplete="given-name"
-          maxLength={50}
-          required
-          value={name}
-          error={nameMissing ? t('join.nameMissing') : undefined}
-          onChange={(e) => {
-            setName(e.target.value);
-            setNameMissing(false);
-          }}
-        />
-        {partyMin !== null && partyMax !== null ? (
+        {closedView ? (
           <Suspense fallback={null}>
-            <PartyStepper min={partyMin} max={partyMax} value={party} onChange={setPartyChoice} />
-          </Suspense>
-        ) : null}
-        <Suspense fallback={<Input label={t('join.phone')} disabled />}>
-          <PhoneInput
-            label={t('join.phone')}
-            countryLabel={t('join.country')}
-            hint={t(texting ? 'join.phoneHint' : 'join.phoneHintNoTexts')}
-            defaultCountry={
-              (location.data.country_code as CountryCode | null) ?? regionOf(i18n.language)
-            }
-            error={
-              phoneInvalid
-                ? t('join.phoneInvalid')
-                : phoneNeeded
-                  ? t('join.phoneForTexts')
-                  : undefined
-            }
-            onChange={setPhone}
-            onStateChange={(state) => {
-              setPhoneState(state);
-              if (state !== 'invalid') setPhoneInvalid(false);
-              if (state === 'valid') setPhoneNeeded(false);
-            }}
-            locale={i18n.language}
-          />
-        </Suspense>
-        {location.data.name && texting ? (
-          <Suspense fallback={null}>
-            <ConsentOptIn
-              business={{ name: location.data.name, contact: location.data.contact ?? null }}
-              locale={i18n.language}
-              checked={textConsent}
-              onChange={setTextConsent}
+            <JoinClosed
+              slug={slug}
+              tz={location.data.tz ?? 'UTC'}
+              reason={reason}
+              opensAt={
+                (routed ? wait.data : wait.data?.filter((w) => w.queue_id === queue?.id))?.find(
+                  (w) => w.opens_next_at,
+                )?.opens_next_at ?? null
+              }
+              serviceIds={[
+                ...new Set(queues.flatMap((q) => (q.services ?? []).map((s) => s.id ?? ''))),
+              ].filter(Boolean)}
+              now={wait.dataUpdatedAt}
             />
           </Suspense>
-        ) : null}
-        <Input
-          label={t('join.email')}
-          hint={t('join.emailHint')}
-          type="email"
-          inputMode="email"
-          autoComplete="email"
-          maxLength={254}
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-        />
-
-        {fields.length > 0 ? (
-          <QuietBoundary>
-            <Suspense fallback={null}>
-              <FormFields
-                fields={fields}
-                draft={draft}
-                errors={refusedField ? { [refusedField]: t('join.intake.invalid') } : {}}
-                onChange={(key, value) => setDraft({ ...draft, [key]: value })}
+        ) : (
+          <>
+            {routed ? null : (
+              <JoinWait
+                wait={wait.data?.find((w) => w.queue_id === queue?.id)}
+                tz={location.data.tz ?? 'UTC'}
+                updatedAt={wait.dataUpdatedAt}
               />
-            </Suspense>
-          </QuietBoundary>
-        ) : null}
+            )}
 
-        {others.map((other, i) => (
-          <div key={i} className="flex items-end gap-2">
-            <div className="min-w-0 flex-1">
-              <Input
-                label={t('join.otherName', { number: i + 2 })}
-                autoComplete="off"
-                maxLength={50}
-                required
-                value={other}
-                error={
-                  othersMissing && other.trim() === ''
-                    ? t('join.otherNameMissing', { number: i + 2 })
-                    : undefined
-                }
-                onChange={(e) => {
-                  setOthers(others.map((n, j) => (j === i ? e.target.value : n)));
-                  setOthersMissing(false);
-                }}
-              />
-            </div>
-            <Button
-              variant="secondary"
-              aria-label={t('join.removePerson', { number: i + 2 })}
-              onClick={() => setOthers(others.filter((_, j) => j !== i))}
-            >
-              ×
-            </Button>
-          </div>
-        ))}
-        <div className="flex flex-col items-start gap-1">
-          <Button variant="secondary" onClick={() => setOthers([...others, ''])}>
-            {t('join.addPerson')}
-          </Button>
-          <p className="text-sm text-muted">{t('join.addPersonHint')}</p>
-        </div>
-        <details className="text-sm text-muted">
-          <summary className="min-h-target cursor-pointer py-3 font-medium text-fg">
-            {t('join.privacy.summary')}
-          </summary>
-          <p>{t('join.privacy.body')}</p>
-          <RetentionNotice
-            business={location.data?.name ?? ''}
-            days={location.data?.retention_days ?? null}
-          />
-          <PrivacyContactNotice contact={parsePrivacyContact(location.data?.privacy_contact)} />
-        </details>
+            {accepting ? null : <JoinStateBanner reason={reason} />}
 
-        {siteKey && accepting ? (
-          <Suspense fallback={null}>
-            <Turnstile
-              siteKey={siteKey}
-              language={i18n.language}
-              round={captchaRound}
-              label={t('join.captcha')}
-              onToken={setCaptchaToken}
-              onProblem={setCaptchaProblem}
-            />
-          </Suspense>
-        ) : null}
-        {siteKey && accepting && captchaProblem && captchaToken == null ? (
-          <CaptchaProblem
-            message={t('join.captchaProblem.body')}
-            reloadLabel={t('join.captchaProblem.reload')}
-          />
-        ) : null}
-
-        {failure === 'onsite_required' || geo ? (
-          <QuietBoundary>
-            <Suspense fallback={null}>
-              <ShareLocation geo={geo} onShared={setGeo} />
-            </Suspense>
-          </QuietBoundary>
-        ) : null}
-
-        {onsiteNeeded ? (
-          <Input
-            label={t('join.onsiteCode')}
-            hint={t('join.onsiteCodeHint')}
-            inputMode="numeric"
-            autoComplete="off"
-            pattern="[0-9]*"
-            maxLength={8}
-            value={onsiteCode}
-            error={onsiteWrong ? t('join.error.onsite_code_invalid') : undefined}
-            onChange={(e) => setOnsiteCode(e.target.value.replace(/\D/g, ''))}
-          />
-        ) : null}
-
-        {provider === 'pow' && accepting ? (
-          pow.failed ? (
-            <CaptchaProblem
-              message={t('join.pow.failed')}
-              reloadLabel={t('join.captchaProblem.reload')}
-            />
-          ) : (
-            <p role="status" aria-live="polite" className="text-sm text-muted">
-              {pow.token
-                ? t('join.pow.ready')
-                : t('join.pow.working', { percent: Math.round(pow.progress * 100) })}
-            </p>
-          )
-        ) : null}
-
-        {retryUntil != null ? <RetryNotice until={retryUntil} onDone={clearRetry} /> : null}
-
-        {failure === 'already_in_queue' ? (
-          <Suspense fallback={null}>
-            <AlreadyInQueue
-              detail={join.error instanceof RpcError ? join.error.details : null}
-              onLeft={() => {
-                submitted.current = false;
-                join.reset();
+            {joinLaterHours !== null ? (
+              <QuietBoundary>
+                <Suspense fallback={null}>
+                  <JoinLater
+                    maxHours={joinLaterHours}
+                    nowMs={wait.dataUpdatedAt}
+                    timeZone={location.data.tz ?? 'UTC'}
+                    onChange={setArriveAfter}
+                  />
+                </Suspense>
+              </QuietBoundary>
+            ) : null}
+            <Input
+              label={t('join.name')}
+              autoComplete="given-name"
+              maxLength={50}
+              required
+              value={name}
+              error={nameMissing ? t('join.nameMissing') : undefined}
+              onChange={(e) => {
+                setName(e.target.value);
+                setNameMissing(false);
               }}
             />
-          </Suspense>
-        ) : null}
-        {showFailure && failure !== 'already_in_queue' ? (
-          <p role="alert" className="font-medium text-danger-strong">
-            {refusal
-              ? t(`join.notAccepting.${refusal}`)
-              : t(`join.error.${joinErrorKey(failure, join.error)}`)}
-          </p>
-        ) : null}
-        {joined ? (
-          <p role="status" className="font-medium">
-            {t('join.alreadyJoined', { ticket: joined })}
-          </p>
-        ) : null}
+            {partyMin !== null && partyMax !== null ? (
+              <Suspense fallback={null}>
+                <PartyStepper
+                  min={partyMin}
+                  max={partyMax}
+                  value={party}
+                  onChange={setPartyChoice}
+                />
+              </Suspense>
+            ) : null}
+            <Suspense fallback={<Input label={t('join.phone')} disabled />}>
+              <PhoneInput
+                label={t('join.phone')}
+                countryLabel={t('join.country')}
+                hint={t(texting ? 'join.phoneHint' : 'join.phoneHintNoTexts')}
+                defaultCountry={
+                  (location.data.country_code as CountryCode | null) ?? regionOf(i18n.language)
+                }
+                error={
+                  phoneInvalid
+                    ? t('join.phoneInvalid')
+                    : phoneNeeded
+                      ? t('join.phoneForTexts')
+                      : undefined
+                }
+                onChange={setPhone}
+                onStateChange={(state) => {
+                  setPhoneState(state);
+                  if (state !== 'invalid') setPhoneInvalid(false);
+                  if (state === 'valid') setPhoneNeeded(false);
+                }}
+                locale={i18n.language}
+              />
+            </Suspense>
+            {location.data.name && texting ? (
+              <Suspense fallback={null}>
+                <ConsentOptIn
+                  business={{ name: location.data.name, contact: location.data.contact ?? null }}
+                  locale={i18n.language}
+                  checked={textConsent}
+                  onChange={setTextConsent}
+                />
+              </Suspense>
+            ) : null}
+            <Input
+              label={t('join.email')}
+              hint={t('join.emailHint')}
+              type="email"
+              inputMode="email"
+              autoComplete="email"
+              maxLength={254}
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
 
-        <BigButton
-          type="submit"
-          disabled={!accepting || !captchaReady || retryUntil != null}
-          loading={join.isPending || run !== null}
-          loadingLabel={t('join.joining')}
-        >
-          {t('join.submit')}
-        </BigButton>
+            {fields.length > 0 ? (
+              <QuietBoundary>
+                <Suspense fallback={null}>
+                  <FormFields
+                    fields={fields}
+                    draft={draft}
+                    errors={refusedField ? { [refusedField]: t('join.intake.invalid') } : {}}
+                    onChange={(key, value) => setDraft({ ...draft, [key]: value })}
+                  />
+                </Suspense>
+              </QuietBoundary>
+            ) : null}
+
+            {others.map((other, i) => (
+              <div key={i} className="flex items-end gap-2">
+                <div className="min-w-0 flex-1">
+                  <Input
+                    label={t('join.otherName', { number: i + 2 })}
+                    autoComplete="off"
+                    maxLength={50}
+                    required
+                    value={other}
+                    error={
+                      othersMissing && other.trim() === ''
+                        ? t('join.otherNameMissing', { number: i + 2 })
+                        : undefined
+                    }
+                    onChange={(e) => {
+                      setOthers(others.map((n, j) => (j === i ? e.target.value : n)));
+                      setOthersMissing(false);
+                    }}
+                  />
+                </div>
+                <Button
+                  variant="secondary"
+                  aria-label={t('join.removePerson', { number: i + 2 })}
+                  onClick={() => setOthers(others.filter((_, j) => j !== i))}
+                >
+                  ×
+                </Button>
+              </div>
+            ))}
+            <div className="flex flex-col items-start gap-1">
+              <Button variant="secondary" onClick={() => setOthers([...others, ''])}>
+                {t('join.addPerson')}
+              </Button>
+              <p className="text-sm text-muted">{t('join.addPersonHint')}</p>
+            </div>
+            <details className="text-sm text-muted">
+              <summary className="min-h-target cursor-pointer py-3 font-medium text-fg">
+                {t('join.privacy.summary')}
+              </summary>
+              <p>{t('join.privacy.body')}</p>
+              <RetentionNotice
+                business={location.data?.name ?? ''}
+                days={location.data?.retention_days ?? null}
+              />
+              <PrivacyContactNotice contact={parsePrivacyContact(location.data?.privacy_contact)} />
+            </details>
+
+            {siteKey && accepting ? (
+              <Suspense fallback={null}>
+                <Turnstile
+                  siteKey={siteKey}
+                  language={i18n.language}
+                  round={captchaRound}
+                  label={t('join.captcha')}
+                  onToken={setCaptchaToken}
+                  onProblem={setCaptchaProblem}
+                />
+              </Suspense>
+            ) : null}
+            {siteKey && accepting && captchaProblem && captchaToken == null ? (
+              <CaptchaProblem
+                message={t('join.captchaProblem.body')}
+                reloadLabel={t('join.captchaProblem.reload')}
+              />
+            ) : null}
+
+            {failure === 'onsite_required' || geo ? (
+              <QuietBoundary>
+                <Suspense fallback={null}>
+                  <ShareLocation geo={geo} onShared={setGeo} />
+                </Suspense>
+              </QuietBoundary>
+            ) : null}
+
+            {onsiteNeeded ? (
+              <Input
+                label={t('join.onsiteCode')}
+                hint={t('join.onsiteCodeHint')}
+                inputMode="numeric"
+                autoComplete="off"
+                pattern="[0-9]*"
+                maxLength={8}
+                value={onsiteCode}
+                error={onsiteWrong ? t('join.error.onsite_code_invalid') : undefined}
+                onChange={(e) => setOnsiteCode(e.target.value.replace(/\D/g, ''))}
+              />
+            ) : null}
+
+            {provider === 'pow' && accepting ? (
+              pow.failed ? (
+                <CaptchaProblem
+                  message={t('join.pow.failed')}
+                  reloadLabel={t('join.captchaProblem.reload')}
+                />
+              ) : (
+                <p role="status" aria-live="polite" className="text-sm text-muted">
+                  {pow.token
+                    ? t('join.pow.ready')
+                    : t('join.pow.working', { percent: Math.round(pow.progress * 100) })}
+                </p>
+              )
+            ) : null}
+
+            {retryUntil != null ? <RetryNotice until={retryUntil} onDone={clearRetry} /> : null}
+
+            {failure === 'already_in_queue' ? (
+              <Suspense fallback={null}>
+                <AlreadyInQueue
+                  detail={join.error instanceof RpcError ? join.error.details : null}
+                  onLeft={() => {
+                    submitted.current = false;
+                    join.reset();
+                  }}
+                />
+              </Suspense>
+            ) : null}
+            {showFailure && failure !== 'already_in_queue' ? (
+              <p role="alert" className="font-medium text-danger-strong">
+                {refusal
+                  ? t(`join.notAccepting.${refusal}`)
+                  : t(`join.error.${joinErrorKey(failure, join.error)}`)}
+              </p>
+            ) : null}
+            {joined ? (
+              <p role="status" className="font-medium">
+                {t('join.alreadyJoined', { ticket: joined })}
+              </p>
+            ) : null}
+
+            <BigButton
+              type="submit"
+              disabled={!accepting || !captchaReady || retryUntil != null}
+              loading={join.isPending || run !== null}
+              loadingLabel={t('join.joining')}
+            >
+              {t('join.submit')}
+            </BigButton>
+          </>
+        )}
       </form>
     </div>
   );

@@ -28,6 +28,7 @@ import {
   useMyPermissions,
   permittedActions,
   useConsoleQueues,
+  useLocationOpenState,
   useAssignVisit,
   useConsoleVisits,
   useDoneVisits,
@@ -47,6 +48,7 @@ import {
 import { chooseCounter, useMyCounter } from './counter.ts';
 import { Broadcast } from './broadcast/BroadcastDialog.tsx';
 import { WaitOverride } from './wait-override/WaitOverride.tsx';
+import { OpenCloseNudge } from './OpenCloseNudge.tsx';
 import { QueueControls } from './QueueControls.tsx';
 import { ScanDialog } from './scan/ScanDialog.tsx';
 import { Timeline } from './timeline/Timeline.tsx';
@@ -110,6 +112,7 @@ export function ConsolePage({
   const { t } = useTranslation('staff');
   const { location } = useCurrentLocation();
   const queues = useConsoleQueues(location?.id);
+  const openState = useLocationOpenState(location?.id);
   const rawVisits = useConsoleVisits(location?.id);
   const offline = useOfflineActions();
   const online = useOnline();
@@ -461,6 +464,12 @@ export function ConsolePage({
   return (
     <div className="flex flex-col gap-3">
       <ExtensionSlot name="console.guestTags" props={{ guestIds, onTags: setGuestTags }} />
+      <OpenCloseNudge
+        tz={location.tz}
+        lines={queues.data}
+        openState={openState.data}
+        disabled={!online}
+      />
       <div
         className="grid grid-cols-2 items-end gap-x-3 gap-y-2 sm:flex sm:flex-wrap sm:gap-x-4"
         data-testid="console-bar"
@@ -730,6 +739,8 @@ export function ConsolePage({
                   queue={queue}
                   locationId={location.id}
                   lines={queues.data}
+                  openState={openState.data}
+                  tz={location.tz}
                   disabled={!online}
                 />
                 <WaitOverride

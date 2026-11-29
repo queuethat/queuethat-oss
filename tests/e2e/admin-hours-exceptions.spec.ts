@@ -42,7 +42,8 @@ test.describe('as an owner', () => {
       body: JSON.stringify({ org_id: location!.org_id, location_id: location!.id, name: 'Q' }),
     });
     await guest.goto(`/q/${slug}`);
-    await expect(guest.getByText('This queue is outside its opening hours.')).toBeVisible();
+    await expect(guest.getByTestId('join-closed-text')).toContainText('Closed now.');
+    await expect(guest.getByLabel('First name')).toHaveCount(0);
   });
 
   test('special hours show the usual hours, and a duplicate date is refused', async ({

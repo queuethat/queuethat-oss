@@ -158,6 +158,12 @@
       "anyone": "N'importe qui de disponible",
       "anyoneHint": "La première personne libre vous prend en charge.",
       "unavailable": "N'accepte pas de clients pour le moment"
+    },
+    "closedNow": {
+      "opensToday": "Fermé pour le moment. Ouvre aujourd'hui à {{time}}.",
+      "opensLater": "Fermé pour le moment. Ouvre {{day}} à {{time}}.",
+      "noTime": "Fermé pour le moment.",
+      "book": "Réserver un créneau"
     }
   }
 }

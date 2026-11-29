@@ -158,6 +158,12 @@
       "anyone": "Anyone available",
       "anyoneHint": "The next free person takes you.",
       "unavailable": "Not taking guests right now"
+    },
+    "closedNow": {
+      "opensToday": "Closed now. Opens today at {{time}}.",
+      "opensLater": "Closed now. Opens {{day}} at {{time}}.",
+      "noTime": "Closed now.",
+      "book": "Book a time"
     }
   }
 }

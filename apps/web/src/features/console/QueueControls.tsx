@@ -1,6 +1,13 @@
 import { Button, Card, ConfirmDestructive } from '@qm/ui';
 import { useTranslation } from '../../lib/translation.tsx';
-import { useSetQueueState, type ConsoleQueue } from './api.ts';
+import { useNow } from '../../lib/now.ts';
+import { localWhen } from '../guest/hours.ts';
+import {
+  useSetManyQueueStates,
+  useSetQueueState,
+  type ConsoleQueue,
+  type LocationOpenState,
+} from './api.ts';
 
 const KNOWN_ERRORS = ['org_suspended'];
 
@@ -10,22 +17,29 @@ const KNOWN_ERRORS = ['org_suspended'];
  * already waiting stay in line; the database decides that, this only says it.
  *
  * #87: when more than one of the location's lines still takes guests, one confirmed step closes
- * them all, through the same per-line RPC (no new entry point).
+ * them all, through the same per-line RPC (no new entry point). #176: the status line shows what the
+ * database reports (closed by hours, by staff, paused, full), and "Open all lines" undoes a close.
  */
 export function QueueControls({
   queue,
   locationId,
   lines = [],
+  openState,
+  tz = 'UTC',
   disabled = false,
 }: {
   queue: ConsoleQueue;
   locationId: string;
   /** Every line at the location, for "Close all lines for today". */
   lines?: readonly ConsoleQueue[];
+  /** The database's answer to "does this line take guests, and why not" (#176); absent while loading. */
+  openState?: LocationOpenState;
+  /** The location's time zone, for "opens Monday at 9:00 AM". */
+  tz?: string;
   /** Offline: the database is not reachable, so state changes wait (S-12). */
   disabled?: boolean;
 }) {
-  const { t } = useTranslation('staff');
+  const { t, i18n } = useTranslation('staff');
   const change = useSetQueueState(locationId);
   const state = queue.manualState;
   const set = (next: ConsoleQueue['manualState']) => {
@@ -34,34 +48,56 @@ export function QueueControls({
     return change.mutateAsync({ queueId: queue.id, state: next }).catch(() => {});
   };
   const stillOpen = lines.filter((line) => line.manualState !== 'closed');
-  const closeAll = async () => {
+  const closedLines = lines.filter((line) => line.manualState === 'closed');
+  const many = useSetManyQueueStates();
+  const now = useNow(30_000);
+  const setAll = (queueIds: string[], next: ConsoleQueue['manualState']) => {
     change.reset();
-    try {
-      // One line at a time: a failure stops the rest and shows below.
-      for (const line of stillOpen) {
-        await change.mutateAsync({ queueId: line.id, state: 'closed' });
-      }
-    } catch {
-      // Shown in the alert below.
-    }
+    many.reset();
+    // A failure stops the rest and shows in the alert below.
+    return many.mutateAsync({ queueIds, state: next }).catch(() => {});
   };
-  const failure = change.error
-    ? `console.controls.error.${KNOWN_ERRORS.includes(change.error.message) ? change.error.message : 'unknown'}`
+  const error = change.error ?? many.error;
+  const failure = error
+    ? `console.controls.error.${KNOWN_ERRORS.includes(error.message) ? error.message : 'unknown'}`
     : null;
+  // What the database says wins over what staff last set: a queue switched on can still be closed
+  // by the opening hours. Until it answers, the staff-set state is all there is.
+  const reason = openState?.lines[queue.id]?.reason ?? null;
+  const look =
+    reason === 'outside_hours' || reason === 'full' || reason === 'org_suspended' ? reason : state;
+  const nextChange = openState && !openState.openNow ? openState.nextChangeAt : null;
+  const when = nextChange
+    ? (() => {
+        const w = localWhen(nextChange, now, tz, i18n.language);
+        return w.day
+          ? t('console.controls.whenLater', w)
+          : t('console.controls.whenToday', { time: w.time });
+      })()
+    : null;
+  const explain =
+    look === 'outside_hours'
+      ? when
+        ? t('console.controls.explain.outside_hours', { when })
+        : t('console.controls.explain.outside_hours_noTime')
+      : t(`console.controls.explain.${look}`);
+  const busy = change.isPending || many.isPending;
 
   return (
     <Card className="mb-4 flex flex-col gap-3" data-testid="queue-controls">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="font-semibold">{t(`console.controls.status.${state}`)}</p>
-          <p className="text-muted">{t(`console.controls.explain.${state}`)}</p>
+          <p className="font-semibold" data-testid="queue-status" data-reason={look}>
+            {t(`console.controls.status.${look}`)}
+          </p>
+          <p className="text-muted">{explain}</p>
         </div>
         <div className="flex flex-wrap gap-2">
           {state === 'open' ? (
             <Button
               variant="secondary"
               disabled={disabled}
-              loading={change.isPending}
+              loading={busy}
               loadingLabel={t('console.controls.saving')}
               onClick={() => void set('paused')}
             >
@@ -70,7 +106,7 @@ export function QueueControls({
           ) : (
             <Button
               disabled={disabled}
-              loading={change.isPending}
+              loading={busy}
               loadingLabel={t('console.controls.saving')}
               onClick={() => void set('open')}
             >
@@ -84,7 +120,7 @@ export function QueueControls({
               description={t('console.controls.closeDescription')}
               confirmLabel={t('console.controls.closeConfirm')}
               cancelLabel={t('console.controls.closeCancel')}
-              disabled={change.isPending || disabled}
+              disabled={busy || disabled}
               onConfirm={() => set('closed')}
             />
           )}
@@ -97,9 +133,31 @@ export function QueueControls({
               })}
               confirmLabel={t('console.controls.closeAllConfirm')}
               cancelLabel={t('console.controls.closeCancel')}
-              disabled={change.isPending || disabled}
-              onConfirm={closeAll}
+              disabled={busy || disabled}
+              onConfirm={() =>
+                setAll(
+                  stillOpen.map((line) => line.id),
+                  'closed',
+                )
+              }
             />
+          ) : null}
+          {closedLines.length > 1 ||
+          (closedLines.length === 1 && closedLines[0]?.id !== queue.id) ? (
+            <Button
+              variant="secondary"
+              disabled={busy || disabled}
+              loading={busy}
+              loadingLabel={t('console.controls.saving')}
+              onClick={() =>
+                void setAll(
+                  closedLines.map((line) => line.id),
+                  'open',
+                )
+              }
+            >
+              {t('console.controls.openAll')}
+            </Button>
           ) : null}
         </div>
       </div>
