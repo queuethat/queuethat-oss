@@ -60,3 +60,24 @@ export async function newCode(
 }
 
 export { pair } from './pair-ui.ts';
+
+/**
+ * Sets the call sound of the display paired under `name`, as the owner would under Screens
+ * (`api.set_device_display`). Waits for pair-device to have registered the screen first.
+ */
+export async function setDisplaySound(name: string, sound: 'off' | 'chime' | 'chime-speech') {
+  const client = createClient(env.url, env.anonKey, noSession);
+  const { error: signInError } = await client.auth.signInWithPassword(testUsers.owner);
+  if (signInError) throw signInError;
+  let id: string | undefined;
+  for (let attempt = 0; attempt < 50 && !id; attempt += 1) {
+    const { data } = await client.schema('app').from('devices').select('id').eq('name', name);
+    id = data?.[0]?.id;
+    if (!id) await new Promise((resolve) => setTimeout(resolve, 200));
+  }
+  if (!id) throw new Error(`no paired display named ${name}`);
+  const { error } = await client
+    .schema('api')
+    .rpc('set_device_display', { p_device_id: id, p_settings: { sound } });
+  if (error) throw error;
+}

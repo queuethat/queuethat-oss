@@ -24,7 +24,7 @@ test.describe('as an owner', () => {
     const name = `E2E admin TV ${crypto.randomUUID()}`;
     await staff.clock.install();
     await staff.goto('/admin/devices');
-    await staff.getByLabel('Name').fill(name);
+    await staff.getByLabel('Name', { exact: true }).fill(name);
     await staff.getByRole('button', { name: 'Create pairing code' }).click();
     const code = staff.getByTestId('pairing-code');
     await expect(code).toContainText('Expires in 10:00');

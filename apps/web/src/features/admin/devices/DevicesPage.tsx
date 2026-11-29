@@ -6,6 +6,7 @@ import { ScreenEmpty } from '../../../components/ScreenEmpty.tsx';
 import { useCurrentLocation, useCurrentOrg } from '../../auth/current.ts';
 import { countersQuery } from '../counters/api.ts';
 import { canEditLocation } from '../location/api.ts';
+import { BoardSettings } from './BoardSettings.tsx';
 import {
   devicesQuery,
   pairingCodeUsedQuery,
@@ -211,6 +212,9 @@ function DeviceList({ locationId }: { locationId: string }) {
                         </option>
                       ))}
                     </Select>
+                  ) : null}
+                  {device.kind === 'display' && !device.counter_id ? (
+                    <BoardSettings locationId={locationId} device={device} />
                   ) : null}
                 </div>
                 <ConfirmDestructive

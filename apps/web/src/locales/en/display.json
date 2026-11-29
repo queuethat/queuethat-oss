@@ -24,14 +24,7 @@
     }
   },
   "announce": {
-    "gate": "Tap to enable sound",
-    "testButton": "Test sound",
-    "mode": {
-      "label": "Sound",
-      "off": "Off",
-      "chime": "Chime",
-      "speech": "Chime and speech"
-    }
+    "gate": "Tap to enable sound"
   },
   "onsite": {
     "label": "Join code",

@@ -38,6 +38,8 @@ api.unsubscribe_outbox
 api.create_pairing_code
 api.revoke_device
 api.set_device_counter
+api.set_device_display
+api.device_display_config
 api.device_heartbeat
 api.kiosk_check_in
 api.redeem_pairing_code
