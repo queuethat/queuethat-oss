@@ -56,7 +56,16 @@ export class SetupError extends Error {
 export function useSetUpBusiness() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async ({ setup, resume }: { setup: BusinessSetup; resume: Created | null }) => {
+    mutationFn: async ({
+      setup,
+      resume,
+      createOnly = false,
+    }: {
+      setup: BusinessSetup;
+      resume: Created | null;
+      /** Stop once the business and location exist (the end of wizard step 2). */
+      createOnly?: boolean;
+    }) => {
       let created = resume;
       try {
         if (!created) {
@@ -95,6 +104,7 @@ export function useSetUpBusiness() {
             if (nameError) throw nameError;
           }
         }
+        if (createOnly) return created;
         if (setup.templateKey) {
           const template =
             created.template ??

@@ -85,12 +85,12 @@ export function ProviderFields({
         type="number"
         inputMode="numeric"
         min={1}
-        max={maxPeople(limit, value.pool)}
+        max={maxPeople(limit, false)}
         value={String(value.names.length)}
         onChange={(e) =>
           onChange(
             fitToLimit(
-              resize(value, Math.min(Number(e.target.value), maxPeople(limit, value.pool))),
+              resize(value, Math.min(Number(e.target.value), maxPeople(limit, false))),
               limit,
             ),
           )

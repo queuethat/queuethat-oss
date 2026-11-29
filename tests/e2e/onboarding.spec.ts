@@ -30,7 +30,7 @@ test('AC1: the wizard creates the org, location, owner membership and a default 
   await staff.getByRole('button', { name: 'Next' }).click();
   // The template is the main path; the hand-made queue sits under "Start blank".
   await expect(staff.getByLabel('Queue name')).toHaveCount(0);
-  await staff.getByRole('button', { name: 'Start blank instead' }).click();
+  await staff.getByRole('button', { name: 'Start blank instead' }).first().click();
   await expect(staff.getByLabel('Queue name')).toHaveValue('Walk-ins');
   await expect(staff.getByLabel('Usual minutes per customer')).toHaveValue('10');
   await staff.getByRole('button', { name: 'Create my business' }).click();
@@ -122,7 +122,7 @@ test('#85: the owner sees the join address before it is printed, and a taken one
   await address.fill(`my shop ${stamp}`);
   await expect(staff.getByText(`/q/my-shop-${stamp}`)).toBeVisible();
   await staff.getByRole('button', { name: 'Next' }).click();
-  await staff.getByRole('button', { name: 'Start blank instead' }).click();
+  await staff.getByRole('button', { name: 'Start blank instead' }).first().click();
   await staff.getByRole('button', { name: 'Create my business' }).click();
   await expect(staff.getByTestId('join-url')).toContainText(`/q/my-shop-${stamp}`);
   const [locations] = await readAs(email, ['locations?select=slug']);

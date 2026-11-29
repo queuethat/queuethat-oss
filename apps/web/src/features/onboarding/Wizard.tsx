@@ -137,6 +137,24 @@ function WizardBody({ resume }: { resume: Created | null }) {
   const submit = (event: FormEvent) => {
     event.preventDefault();
     if (zoneInvalid || (step === 2 && join.taken)) return;
+    if (step === 2 && !created) {
+      // The business exists from here, so step 3 reads its plan's queue limit and the owner is
+      // never refused after pressing the last button. Steps 1 and 2 are final once it exists.
+      return setUp.mutate(
+        { setup: { ...setup, slug: join.address ?? undefined }, resume: null, createOnly: true },
+        {
+          onSuccess: (done) => {
+            setCreated(done);
+            setStep(3);
+          },
+          onError: (error) => {
+            if (error instanceof SetupError) setCreated(error.created);
+            if (error instanceof SetupError && error.code === 'slug_taken')
+              void queryClient.invalidateQueries({ queryKey: ['onboarding', 'suggest-slug'] });
+          },
+        },
+      );
+    }
     if (step < STEPS) return setStep(step + 1);
     const useTemplate = !blank && template !== null;
     const providers = useTemplate ? providerSetup : null;
@@ -208,7 +226,7 @@ function WizardBody({ resume }: { resume: Created | null }) {
               : null}
         </p>
       )}
-      {resume && step === STEPS ? <p>{t('queue.resume')}</p> : null}
+      {created && step === STEPS ? <p>{t('queue.resume')}</p> : null}
       <form className="flex flex-col gap-4" onSubmit={submit}>
         {step === 1 ? (
           <fieldset className="flex flex-col gap-4">
@@ -325,7 +343,7 @@ function WizardBody({ resume }: { resume: Created | null }) {
           </fieldset>
         ) : null}
         <div className="flex justify-between gap-4">
-          {step > 1 && !resume ? (
+          {step > 1 && !created ? (
             <Button
               variant="secondary"
               onClick={() => setStep(step - 1)}
