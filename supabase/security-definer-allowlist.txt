@@ -330,6 +330,7 @@ api.suppress_by_message
 # 3-CG13 (#338) channel gate
 private.channel_missing
 private.channel_enabled
+private.location_capabilities
 api.location_channels
 api.visit_text_states
 

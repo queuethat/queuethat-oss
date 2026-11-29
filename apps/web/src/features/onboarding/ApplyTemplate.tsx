@@ -1,6 +1,8 @@
 import { Button, Dialog } from '@qm/ui';
 import { useState } from 'react';
 import { useTranslation } from '../../lib/translation.tsx';
+import { isLimitReached, limitOf } from '../admin/limits.ts';
+import { PlanGateNotice } from '../admin/PlanGateNotice.tsx';
 import type { CatalogEntry } from './catalog/api.ts';
 import { CatalogPicker } from './catalog/CatalogPicker.tsx';
 import { defaultProviders, ProviderFields } from './providers/ProviderFields.tsx';
@@ -71,9 +73,13 @@ export function ApplyTemplate({ locationId }: { locationId: string }) {
             </div>
           }
         >
-          <p role="alert" className="font-medium text-danger-strong empty:hidden">
-            {failure}
-          </p>
+          {isLimitReached(apply.error) ? (
+            <PlanGateNotice feature="queues" limit={limitOf(apply.error)} />
+          ) : (
+            <p role="alert" className="font-medium text-danger-strong empty:hidden">
+              {failure}
+            </p>
+          )}
           <CatalogPicker
             chosen={chosen}
             busy={apply.isPending}

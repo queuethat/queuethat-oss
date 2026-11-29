@@ -1,6 +1,7 @@
 import { errorCode } from '@qm/domain';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '../../lib/supabase.ts';
+import { asLimitReached } from '../admin/limits.ts';
 
 /** What `apply_industry_template` created. */
 export interface TemplateResult {
@@ -34,7 +35,8 @@ export async function applyTemplate(
       ? { p_providers: providers.names.map((n) => n.trim()), p_pool: providers.pool }
       : {}),
   });
-  if (error) throw new Error(errorCode(error));
+  // A refusal for the plan's queue limit keeps the number allowed, so screens can say it.
+  if (error) throw asLimitReached(error) ?? new Error(errorCode(error));
   return {
     templateKey: data.template_key!,
     queuesCreated: data.queues_created ?? 0,

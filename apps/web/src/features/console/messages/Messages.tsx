@@ -47,14 +47,20 @@ export function useDeliveryReason() {
   };
 }
 
-/** Texts on, no consent or opted out, beside a guest's name. Nothing for a guest with no number. */
+/** Texts on, no texts (with the reason) or opted out, beside a guest's name. Nothing for a guest with no number. */
 export function TextBadge({ state }: { state: TextState | undefined }) {
   const { t } = useTranslation('staff');
   if (!state || state === 'none') return null;
   const tone = state === 'on' ? 'success' : state === 'opted_out' ? 'danger' : 'neutral';
+  // "No texts" says what staff can't do; the reason says why, so it is never an unexplained tag.
+  const reason =
+    state === 'no_consent' || state === 'texting_off'
+      ? t(`console.textsReason.${state}`)
+      : undefined;
   return (
-    <Badge tone={tone} data-testid="text-badge" data-state={state}>
+    <Badge tone={tone} data-testid="text-badge" data-state={state} title={reason}>
       {t(`console.texts.${state}` as never)}
+      {reason ? <span className="sr-only">. {reason}</span> : null}
     </Badge>
   );
 }
@@ -104,7 +110,8 @@ export function MessagesTimeline({
   const retry = useRetryNotification();
   const reason = useDeliveryReason();
   // Staff cannot send a text to a guest who opted out or never agreed (3-CG10).
-  const blocked = textState === 'opted_out' || textState === 'no_consent';
+  const blocked =
+    textState === 'opted_out' || textState === 'no_consent' || textState === 'texting_off';
   if (list.isPending) return <Spinner label={t('console.messages.loading')} />;
   const rows = list.data ?? [];
   const retryError = retry.error ? errorCode(retry.error) : null;

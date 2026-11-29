@@ -24,6 +24,7 @@ export function DetailsForm({
   queueId = null,
   serviceId,
   countryCode,
+  texting = false,
   retentionDays,
   problem,
   pending,
@@ -38,6 +39,8 @@ export function DetailsForm({
   queueId?: string | null;
   serviceId?: string;
   countryCode: string | null;
+  /** Whether the location can text guests (its `texting` capability); worded accordingly. */
+  texting?: boolean;
   /** How long the business keeps contact details; shown in the privacy note. */
   retentionDays: number | null;
   problem: string | null;
@@ -115,7 +118,7 @@ export function DetailsForm({
       <PhoneInput
         label={t(contactRequired ? 'book.phoneEither' : 'book.phone')}
         countryLabel={t('book.country')}
-        hint={t('book.phoneHint')}
+        hint={t(texting ? 'book.phoneHint' : 'book.phoneHintNoTexts')}
         defaultCountry={(countryCode as CountryCode | null) ?? 'US'}
         error={phoneInvalid ? t('book.phoneInvalid') : undefined}
         onChange={setPhone}

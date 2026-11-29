@@ -1,12 +1,16 @@
-import { Button, Card, Disclosure, Input, Stepper } from '@qm/ui';
-import { useQueryClient } from '@tanstack/react-query';
+import { Button, Card, Disclosure, Input, Spinner, Stepper } from '@qm/ui';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { TFunction } from 'i18next';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from '../../lib/translation.tsx';
+import { PlanGateNotice } from '../admin/PlanGateNotice.tsx';
+import { useSession } from '../auth/api.ts';
 import {
   browserTimeZone,
+  queueLimitQuery,
   SetupError,
   timeZones,
+  unfinishedSetupQuery,
   useSetUpBusiness,
   type BusinessSetup,
   type Created,
@@ -16,7 +20,12 @@ import { JoinAddressField, useJoinAddress } from './JoinAddress.tsx';
 import { LineLive } from './LineLive.tsx';
 import { CatalogPicker } from './catalog/CatalogPicker.tsx';
 import type { CatalogEntry } from './catalog/api.ts';
-import { allNamed, defaultProviders, ProviderFields } from './providers/ProviderFields.tsx';
+import {
+  allNamed,
+  defaultProviders,
+  fitToLimit,
+  ProviderFields,
+} from './providers/ProviderFields.tsx';
 import { clearDraft, loadDraft, saveDraft } from './draft.ts';
 
 const STEPS = 3;
@@ -35,14 +44,26 @@ function summarise(t: T, entry: CatalogEntry, providers: ProviderSetup | null): 
     : t('live.summaryQueues', { count: entry.queues.length, services });
 }
 
-/** Three short steps from a new account to a business with a working queue (A3, #43). */
+/**
+ * Three short steps from a new account to a business with a working queue (A3, #43). An owner who
+ * made the business but no queue (a refused template, a closed tab) comes back to the last step
+ * with the business already there, never to an empty console.
+ */
 export function Wizard() {
+  const { t } = useTranslation('onboarding');
+  const userId = useSession().data?.user.id ?? '';
+  const unfinished = useQuery({ ...unfinishedSetupQuery(userId), enabled: !!userId });
+  if (unfinished.isPending) return <Spinner label={t('working')} className="mx-auto my-16" />;
+  return <WizardBody resume={unfinished.data ?? null} />;
+}
+
+function WizardBody({ resume }: { resume: Created | null }) {
   const { t } = useTranslation('onboarding');
   const setUp = useSetUpBusiness();
   const queryClient = useQueryClient();
   // A reload mid-wizard resumes from what was typed (O-5, #65).
   const [draft] = useState(loadDraft);
-  const [step, setStep] = useState(draft?.step ?? 1);
+  const [step, setStep] = useState(resume ? STEPS : (draft?.step ?? 1));
   const [zones] = useState(timeZones);
   const [setup, setSetup] = useState<BusinessSetup>(
     () =>
@@ -61,7 +82,18 @@ export function Wizard() {
   // The queue form under "Start blank" is closed unless the owner opens it; open means no template.
   const [blank, setBlank] = useState(draft?.blank ?? false);
   const [template, setTemplate] = useState<CatalogEntry | null>(null);
-  const [created, setCreated] = useState<Created | null>(null);
+  const [created, setCreated] = useState<Created | null>(resume);
+  // The queues the plan allows at one location: read once the business exists, or taken from the
+  // database's refusal. The shared line and the people count are cut down to fit it.
+  const [refusedLimit, setRefusedLimit] = useState<number | null>(null);
+  const planLimit = useQuery({ ...queueLimitQuery(created?.orgId ?? ''), enabled: !!created });
+  const limit = planLimit.data ?? refusedLimit;
+  const [tooBig, setTooBig] = useState(false);
+  const providerSetup = setup.providers
+    ? limit === null
+      ? setup.providers
+      : fitToLimit(setup.providers, limit)
+    : null;
   const [finished, setFinished] = useState<{ created: Created; summary: string | null } | null>(
     null,
   );
@@ -105,9 +137,31 @@ export function Wizard() {
   const submit = (event: FormEvent) => {
     event.preventDefault();
     if (zoneInvalid || (step === 2 && join.taken)) return;
+    if (step === 2 && !created) {
+      // The business exists from here, so step 3 reads its plan's queue limit and the owner is
+      // never refused after pressing the last button. Steps 1 and 2 are final once it exists.
+      return setUp.mutate(
+        { setup: { ...setup, slug: join.address ?? undefined }, resume: null, createOnly: true },
+        {
+          onSuccess: (done) => {
+            setCreated(done);
+            setStep(3);
+          },
+          onError: (error) => {
+            if (error instanceof SetupError) setCreated(error.created);
+            if (error instanceof SetupError && error.code === 'slug_taken')
+              void queryClient.invalidateQueries({ queryKey: ['onboarding', 'suggest-slug'] });
+          },
+        },
+      );
+    }
     if (step < STEPS) return setStep(step + 1);
     const useTemplate = !blank && template !== null;
-    const providers = useTemplate ? (setup.providers ?? null) : null;
+    const providers = useTemplate ? providerSetup : null;
+    // A template with a fixed set of lines must fit the plan; "Start blank" always does (one line).
+    const fixed = useTemplate && !providers ? template.queues.length : 0;
+    if (limit !== null && fixed > limit) return setTooBig(true);
+    setTooBig(false);
     // Every line shown is named; whitespace does not count as a name.
     if (providers && !allNamed(providers)) return setUnnamed(true);
     setUnnamed(false);
@@ -130,6 +184,8 @@ export function Wizard() {
         },
         onError: (error) => {
           if (error instanceof SetupError) setCreated(error.created);
+          if (error instanceof SetupError && error.code === 'plan_limit_reached')
+            setRefusedLimit(error.limit ?? null);
           // Someone took the address since it was shown: back to the step that chooses it.
           if (error instanceof SetupError && error.code === 'slug_taken') {
             setStep(2);
@@ -150,13 +206,27 @@ export function Wizard() {
         steps={[t('steps.business'), t('steps.location'), t('steps.queue')]}
         current={step - 1}
       />
-      <p role="alert" className="font-medium text-danger-strong empty:hidden">
-        {unnamed
-          ? t('errors.unnamed')
-          : failure
-            ? t(`errors.${known.includes(failure) ? failure : 'unknown'}` as 'errors.unknown')
-            : null}
-      </p>
+      {failure === 'plan_limit_reached' || tooBig ? (
+        <div className="flex flex-col gap-2">
+          {tooBig && template ? (
+            <p role="alert" className="font-medium text-danger-strong">
+              {t('errors.templateTooBig', { count: template.queues.length, limit })}
+            </p>
+          ) : (
+            <PlanGateNotice feature="queues" limit={limit ?? undefined} />
+          )}
+          <p>{t('errors.planLimitHint')}</p>
+        </div>
+      ) : (
+        <p role="alert" className="font-medium text-danger-strong empty:hidden">
+          {unnamed
+            ? t('errors.unnamed')
+            : failure
+              ? t(`errors.${known.includes(failure) ? failure : 'unknown'}` as 'errors.unknown')
+              : null}
+        </p>
+      )}
+      {created && step === STEPS ? <p>{t('queue.resume')}</p> : null}
       <form className="flex flex-col gap-4" onSubmit={submit}>
         {step === 1 ? (
           <fieldset className="flex flex-col gap-4">
@@ -231,6 +301,7 @@ export function Wizard() {
                 initialKey={draft?.setup.templateKey ?? null}
                 hint={setup.businessName}
                 busy={setUp.isPending}
+                onStartBlank={() => setBlank(true)}
                 onUse={(entry) => {
                   setTemplate(entry);
                   // No match leaves the last pick alone; a restored draft keeps its typed names.
@@ -246,10 +317,11 @@ export function Wizard() {
                     );
                 }}
               />
-              {!blank && template?.providers && setup.providers ? (
+              {!blank && template?.providers && providerSetup ? (
                 <ProviderFields
                   noun={template.providers.noun}
-                  value={setup.providers}
+                  value={providerSetup}
+                  limit={limit}
                   onChange={(providers) => setSetup((s) => ({ ...s, providers }))}
                 />
               ) : null}
@@ -271,7 +343,7 @@ export function Wizard() {
           </fieldset>
         ) : null}
         <div className="flex justify-between gap-4">
-          {step > 1 ? (
+          {step > 1 && !created ? (
             <Button
               variant="secondary"
               onClick={() => setStep(step - 1)}
