@@ -45,6 +45,8 @@ export interface OutboundMessage {
   trigger: NotificationTrigger;
   to: Recipient;
   subject?: string;
+  /** Email only: the display name in From, the business a guest message speaks for. */
+  fromName?: string;
   text: string;
   html?: string;
   /** Deep link to the guest's status page. */
