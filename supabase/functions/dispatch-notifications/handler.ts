@@ -23,7 +23,7 @@ import type {
   SendResult,
 } from '@qm/providers';
 import { PRODUCT_NAME } from '../../../packages/domain/src/source.ts';
-import { EMAIL_CHROME, renderEmail } from '../../../packages/providers/src/email/templates/layout.ts';
+import { EMAIL_CHROME, detailRows, renderEmail } from '../../../packages/providers/src/email/templates/layout.ts';
 import { unsubscribeLink } from '../_shared/unsubscribe-token.ts';
 
 export type OutboxJob = Database['api']['CompositeTypes']['outbox_job'];
@@ -227,6 +227,7 @@ async function outcome(
       ...(brandName && {
         heading: job.subject ? render(job.subject, vars) : undefined,
         guestFirstName: pick('guest_first_name'),
+        details: detailRows(vars, chrome, job.location_tz, job.locale ?? 'en'),
         button,
         brand: {
           name: brandName,
