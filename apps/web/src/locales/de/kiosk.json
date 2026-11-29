@@ -27,6 +27,7 @@
     "party": "Wie viele Personen?",
     "phone": "Handynummer (optional)",
     "phoneHint": "Für eine SMS, wenn Sie an der Reihe sind.",
+    "phoneHintNoTexts": "Damit das Team Sie bei Bedarf anrufen kann.",
     "country": "Landesvorwahl",
     "phoneInvalid": "Prüfen Sie die Handynummer oder lassen Sie das Feld leer.",
     "submit": "Ticket abholen",

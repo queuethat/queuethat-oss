@@ -64,7 +64,7 @@ export function useDeliveryWarnings(locationId: string | undefined): Set<string>
   );
 }
 
-export type TextState = 'none' | 'on' | 'no_consent' | 'opted_out';
+export type TextState = 'none' | 'on' | 'texting_off' | 'no_consent' | 'opted_out';
 
 /**
  * Whether each live guest of the location can receive texts (`visit_text_states`, 3-CG10). The

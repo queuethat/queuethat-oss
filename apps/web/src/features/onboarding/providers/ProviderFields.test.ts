@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { allNamed, defaultProviders, MAX_PROVIDERS, resize } from './ProviderFields.tsx';
+import {
+  allNamed,
+  defaultProviders,
+  fitToLimit,
+  MAX_PROVIDERS,
+  maxPeople,
+  poolFits,
+  resize,
+} from './ProviderFields.tsx';
 
 describe('provider setup', () => {
   it('starts with one unnamed line, whatever count the template suggests, and its pool choice', () => {
@@ -21,5 +29,25 @@ describe('provider setup', () => {
     expect(allNamed({ names: ['Sam', 'Alex'], pool: false })).toBe(true);
     expect(allNamed({ names: ['Sam', ''], pool: false })).toBe(false);
     expect(allNamed({ names: ['Sam', '   '], pool: false })).toBe(false);
+  });
+
+  it('fits people plus the shared line into the plan limit; no limit changes nothing', () => {
+    expect(maxPeople(2, true)).toBe(1);
+    expect(maxPeople(2, false)).toBe(2);
+    expect(maxPeople(1, true)).toBe(1);
+    expect(maxPeople(null, true)).toBe(MAX_PROVIDERS);
+    expect(poolFits(2, 1)).toBe(true);
+    expect(poolFits(2, 2)).toBe(false);
+    const three = { names: ['A', 'B', 'C'], pool: true };
+    expect(fitToLimit(three, null)).toBe(three);
+    // limit 2: the shared line goes first, then the last name, so it is never three lines
+    expect(fitToLimit(three, 2)).toEqual({ names: ['A', 'B'], pool: false });
+    expect(fitToLimit({ names: ['A'], pool: true }, 2)).toEqual({ names: ['A'], pool: true });
+    expect(fitToLimit({ names: ['A', 'B'], pool: true }, 4)).toEqual({
+      names: ['A', 'B'],
+      pool: true,
+    });
+    // one line only: a person, no shared line
+    expect(fitToLimit({ names: ['A', 'B'], pool: true }, 1)).toEqual({ names: ['A'], pool: false });
   });
 });

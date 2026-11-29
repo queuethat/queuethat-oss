@@ -27,6 +27,7 @@
     "party": "Combien de personnes ?",
     "phone": "Numéro de mobile (facultatif)",
     "phoneHint": "Pour un SMS lorsque ce sera votre tour.",
+    "phoneHintNoTexts": "Pour que l'équipe puisse vous appeler si besoin.",
     "country": "Indicatif du pays",
     "phoneInvalid": "Vérifiez le numéro de mobile ou laissez le champ vide.",
     "submit": "Obtenir mon ticket",

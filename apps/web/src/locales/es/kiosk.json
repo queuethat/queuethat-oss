@@ -27,6 +27,7 @@
     "party": "¿Cuántas personas?",
     "phone": "Número de móvil (opcional)",
     "phoneHint": "Para un mensaje cuando sea tu turno.",
+    "phoneHintNoTexts": "Para que el personal pueda llamarle si hace falta.",
     "country": "Código del país",
     "phoneInvalid": "Revisa el número de móvil, o déjalo vacío.",
     "submit": "Obtener mi turno",

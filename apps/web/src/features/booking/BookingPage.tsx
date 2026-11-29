@@ -337,6 +337,7 @@ function SlotBooking({ slug, initialService }: { slug: string; initialService?: 
               when: formatWhen(chosen, tz, i18n.language),
             })}
             countryCode={location.data.countryCode}
+            texting={location.data.texting}
             retentionDays={location.data.retentionDays}
             problem={problem}
             pending={book.isPending}

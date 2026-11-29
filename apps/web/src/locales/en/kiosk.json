@@ -27,6 +27,7 @@
     "party": "How many people?",
     "phone": "Mobile number (optional)",
     "phoneHint": "For a text when it is your turn.",
+    "phoneHintNoTexts": "So staff can call you if needed.",
     "country": "Country code",
     "phoneInvalid": "Check the mobile number, or leave it empty.",
     "submit": "Get my ticket",

@@ -25,6 +25,7 @@ import {
   type FormEvent,
 } from 'react';
 import { useTranslation } from '../../lib/translation.tsx';
+import { useCapabilities } from '../../lib/capabilities.tsx';
 import { useConnectionState } from '../../lib/live.ts';
 import { detectLocale, setGuestLocale } from '../../lib/locale.ts';
 import { useSession } from '../auth/api.ts';
@@ -438,6 +439,7 @@ function CheckInForm({
   onCancel: () => void;
 }) {
   const { t, i18n } = useTranslation('kiosk');
+  const texting = useCapabilities(location).texting;
   const [queueId, setQueueId] = useState<string | null>(preferredQueueId);
   const [serviceId, setServiceId] = useState<string | null>(null);
   const [name, setName] = useState('');
@@ -523,7 +525,7 @@ function CheckInForm({
         <PhoneInput
           label={t('form.phone')}
           countryLabel={t('form.country')}
-          hint={t('form.phoneHint')}
+          hint={t(texting ? 'form.phoneHint' : 'form.phoneHintNoTexts')}
           defaultCountry={(location.country_code as CountryCode | null) ?? 'US'}
           error={showMissing && phoneState === 'invalid' ? t('form.phoneInvalid') : undefined}
           onChange={setPhone}
