@@ -28,6 +28,8 @@ import {
   useMyPermissions,
   permittedActions,
   useConsoleQueues,
+  useCallOrder,
+  useDayHours,
   useLocationOpenState,
   useAssignVisit,
   useConsoleVisits,
@@ -82,7 +84,7 @@ import { TodayPanel } from '../appointments/TodayPanel.tsx';
 import { useLiveScreenActivity } from '../auth/SessionLimits.tsx';
 import { useWakeLock } from '../display/useWakeLock.ts';
 import { myLinesQuery } from './lines/api.ts';
-import { callableCount, lineVisits } from './lines/lines.ts';
+import { callableCount, inCallOrder, lineVisits } from './lines/lines.ts';
 import { LinesToggle, useLineView } from './lines/LinesBoard.tsx';
 
 /** Roles that may block a guest (the database enforces the same ladder). */
@@ -113,6 +115,7 @@ export function ConsolePage({
   const { location } = useCurrentLocation();
   const queues = useConsoleQueues(location?.id);
   const openState = useLocationOpenState(location?.id);
+  const dayHours = useDayHours(location?.id);
   const rawVisits = useConsoleVisits(location?.id);
   const offline = useOfflineActions();
   const online = useOnline();
@@ -194,6 +197,8 @@ export function ConsolePage({
     queues.data?.find((q) => q.kind === 'provider' && myLines.data?.queueIds?.includes(q.id)) ??
     queues.data?.[0];
   const lines = useLineView(queues.data ?? [], myLines.data);
+  // Who Call next takes, in order, from the database (S-3): the list and the "Next" mark follow it.
+  const callOrder = useCallOrder(location?.id, currentQueue()?.id, myCounter);
   // A provider line also reaches its pool (M4), so either having someone enables Call next.
   const nobodyToCall = (q: ConsoleQueue) => callableCount(q, visits.data ?? []) === 0;
   const callNextOn = (id: string) =>
@@ -449,7 +454,8 @@ export function ConsolePage({
   // Until a counter is chosen the phone shows the settings, so the first visit can pick one.
   const barShown = barOpen || !myCounter;
   const queue = currentQueue();
-  const inQueue = lineVisits(queue, visits.data ?? []);
+  const inQueue = inCallOrder(lineVisits(queue, visits.data ?? []), callOrder.data);
+  const nextId = [...(callOrder.data ?? [])].find(([, rank]) => rank === 1)?.[0] ?? null;
   const waitingIn = waitingCount;
 
   // Lines are tabs only; the open line stays listed even when the "My lines" view hides it.
@@ -561,6 +567,7 @@ export function ConsolePage({
             visits={visits.data ?? []}
             timeZone={location.tz}
             now={now}
+            day={dayHours.data ?? null}
             busy={visitAction.isPending ? visitAction.variables.visit.id : null}
             onCheckIn={(visit) =>
               void visitAction
@@ -654,6 +661,7 @@ export function ConsolePage({
                   selectedId={selectedId}
                   pendingIds={pendingIds}
                   visits={applyFilters(inQueue, filters, { userId, counterId: myCounter })}
+                  nextId={nextId}
                   timeZone={location.tz}
                   busy={visitAction.isPending ? visitAction.variables.visit.id : null}
                   badges={badges.data}

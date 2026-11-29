@@ -745,7 +745,8 @@
     "textsReason": {
       "no_consent": "No texts: the guest hasn't agreed to texts",
       "texting_off": "No texts: texting is off for this business"
-    }
+    },
+    "nextBadge": "Next"
   },
   "presence": {
     "label": "Your status",

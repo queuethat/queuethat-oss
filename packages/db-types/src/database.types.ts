@@ -425,6 +425,11 @@ export type Database = {
         isOneToOne: false
         isSetofReturn: true
       } },
+"get_call_order":
+{ Args: { "p_counter_id": string,"p_queue_id": string }; Returns: {
+              "rank": number,"visit_id": string
+            }[]
+                           },
 "get_channel_config":
 { Args: { "p_channel": string,"p_org_id": string }; Returns: Database["api"]['CompositeTypes']["channel_config"]
                           SetofOptions: {
@@ -433,6 +438,11 @@ export type Database = {
         isOneToOne: true
         isSetofReturn: false
       } },
+"get_day_hours":
+{ Args: { "p_location_id": string }; Returns: {
+              "closes_minute": number,"opens_minute": number
+            }[]
+                           },
 "get_guest":
 { Args: { "p_guest_id": string }; Returns: Database["api"]['CompositeTypes']["guest_profile"]
                           SetofOptions: {
