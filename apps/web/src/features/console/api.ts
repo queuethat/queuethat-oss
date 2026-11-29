@@ -1061,3 +1061,44 @@ export function useSetManyQueueStates() {
     onSettled: () => queryClient.invalidateQueries({ queryKey: ['console'] }),
   });
 }
+
+/**
+ * The order Call next will use for this queue and counter, from the database (`api.get_call_order`):
+ * visit id to rank, rank 1 first. Guests the caller could not be sent are absent. Live with the
+ * location, so it follows every join, call and reorder.
+ */
+export function useCallOrder(
+  locationId: string | undefined,
+  queueId: string | undefined,
+  counterId: string | null,
+) {
+  return useLiveQuery({
+    topic: locationId ? `loc:${locationId}` : null,
+    queryKey: ['console', 'call-order', locationId, queueId, counterId],
+    queryFn: async (): Promise<Map<string, number>> => {
+      const { data, error } = await supabase.rpc('get_call_order', {
+        p_queue_id: queueId!,
+        p_counter_id: counterId as string,
+      });
+      if (error) throw error;
+      return new Map(data.map((row) => [row.visit_id, row.rank]));
+    },
+    jitterMs: 0,
+    enabled: !!locationId && !!queueId,
+  });
+}
+
+/** Today's opening span in minutes after local midnight, or null when the hours give none (`api.get_day_hours`). */
+export function useDayHours(locationId: string | undefined) {
+  return useLiveQuery({
+    topic: null,
+    queryKey: ['console', 'day-hours', locationId],
+    queryFn: async (): Promise<{ opens: number; closes: number } | null> => {
+      const { data, error } = await supabase.rpc('get_day_hours', { p_location_id: locationId! });
+      if (error) throw error;
+      const row = data[0];
+      return row ? { opens: row.opens_minute, closes: row.closes_minute } : null;
+    },
+    enabled: !!locationId,
+  });
+}
