@@ -17,6 +17,7 @@
     "nameHint": "For example, the street or neighbourhood. It becomes the address of your join page.",
     "slug": "Join page address",
     "slugHint": "Guests open {{url}}. It goes on your posters, so pick it now.",
+    "slugFixed": "Already reserved for your posters, so it can't change.",
     "slugHintEmpty": "Fill in the location name to see your join page address.",
     "slugTaken": "That address is already used. {{suggestion}} is free.",
     "slugUse": "Use {{suggestion}}",

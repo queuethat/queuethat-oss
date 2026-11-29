@@ -143,7 +143,12 @@ export function AgendaPage() {
         <BookDialog
           open
           onClose={() => setBooking(false)}
-          location={{ id: location.id, slug: location.slug, tz }}
+          location={{
+            id: location.id,
+            slug: location.slug,
+            tz,
+            countryCode: location.country_code,
+          }}
           services={services.data}
           canOverride={canManageQueues(org?.role)}
         />

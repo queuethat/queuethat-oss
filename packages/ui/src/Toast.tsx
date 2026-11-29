@@ -22,7 +22,7 @@ export interface ToastOptions {
 
 interface ToastApi {
   show: (toast: ToastOptions) => void;
-  /** Toast whose action undoes what just happened (S-6). `onUndo` runs at most once. */
+  /** Toast whose action undoes what just happened (S-6). `onUndo` runs at most once. Only the latest action toast stays. */
   undo: (message: string, onUndo: () => void) => void;
 }
 
@@ -65,7 +65,12 @@ export function ToastProvider({
   const api = useMemo<ToastApi>(() => {
     const show = (toast: ToastOptions) => {
       const id = nextId.current++;
-      setToasts((current) => [...current, { ...toast, id }]);
+      // One Undo at a time: a newer action replaces an older one, so a phone never fills with a
+      // stack of them (and what the older Undo would undo is no longer the latest thing done).
+      setToasts((current) => [
+        ...current.filter((t) => !(toast.action && t.action)),
+        { ...toast, id },
+      ]);
     };
     return {
       show,

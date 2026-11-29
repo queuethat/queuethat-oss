@@ -64,7 +64,10 @@ for (const [state, label, sentence] of [
     const banner = guest.getByTestId('join-state');
     await expect(banner).toContainText(label);
     await expect(banner).toContainText(sentence);
-    await expect(guest.getByRole('button', { name: 'Join the queue' })).toBeDisabled();
+    // Paused is back soon, so the form stays with Join off; closed has nothing to fill in.
+    const join = guest.getByRole('button', { name: 'Join the queue' });
+    if (state === 'paused') await expect(join).toBeDisabled();
+    else await expect(join).toHaveCount(0);
     await expectNoSeriousA11yViolations(guest);
   });
 }

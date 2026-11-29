@@ -19,7 +19,8 @@ export function Badge({
   return (
     <span
       className={cx(
-        'inline-flex items-center rounded-full px-2.5 py-0.5 text-sm font-semibold',
+        // w-fit: in a column of rows the tag sizes to its text instead of stretching across it.
+        'inline-flex w-fit max-w-full items-center rounded-full px-2.5 py-0.5 text-sm font-semibold',
         tones[tone],
         className,
       )}

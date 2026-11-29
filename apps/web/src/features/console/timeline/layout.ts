@@ -9,9 +9,6 @@ export interface TimelineEntry {
   minute: number;
 }
 
-const FIRST_HOUR = 8;
-const LAST_HOUR = 18;
-
 function parts(iso: string | number, timeZone: string) {
   const p = Object.fromEntries(
     new Intl.DateTimeFormat('en-CA', {
@@ -49,10 +46,19 @@ export function timelineEntries(
     .sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
 }
 
-/** The hours to draw: the working day, widened to hold every entry and the current time. */
-export function hourRange(entries: TimelineEntry[], nowMinute: number): number[] {
+/**
+ * The hours to draw: the location's opening span today (from the database), widened to hold every
+ * entry and the current time. With no opening span (open around the clock, or no hours today) only
+ * the visits and the current hour decide.
+ */
+export function hourRange(
+  entries: TimelineEntry[],
+  nowMinute: number,
+  day: { opens: number; closes: number } | null = null,
+): number[] {
   const hours = [...entries.map((e) => Math.floor(e.minute / 60)), Math.floor(nowMinute / 60)];
-  const first = Math.min(FIRST_HOUR, ...hours);
-  const last = Math.max(LAST_HOUR, ...hours);
+  if (day) hours.push(Math.floor(day.opens / 60), Math.min(23, Math.ceil(day.closes / 60)));
+  const first = Math.min(...hours);
+  const last = Math.max(...hours);
   return Array.from({ length: last - first + 1 }, (_, i) => first + i);
 }

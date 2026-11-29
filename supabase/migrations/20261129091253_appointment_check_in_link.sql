@@ -46,32 +46,40 @@ comment on function api.get_appointment(text) is
   'accounts. Unknown tokens and tokens past their life (12 h after the appointment ended or was cancelled) '
   'raise the same not_found.';
 
--- redefines private.visit_by_token from 20261025001800_guest_rpcs.sql
+-- redefines private.visit_by_token from 20261129081830_visit_email_link.sql
 create or replace function private.visit_by_token(p_token text, p_lock boolean default false)
 returns app.visits
 language plpgsql volatile set search_path = '' as $$
 declare
   v app.visits;
-  v_hash bytea := private.token_hash(coalesce(p_token, ''));
   v_ended timestamptz;
+  v_hash bytea := private.token_hash(coalesce(p_token, ''));
 begin
+  -- Index lookups in turn, not one OR: this runs for anon on every guest request.
   if p_lock then
     select * into v from app.visits where guest_token_hash = v_hash for update;
+    if not found then
+      select b.* into v from app.visit_link_tokens t join app.visits b on b.id = t.visit_id
+      where t.token_hash = v_hash for update of b;
+    end if;
+    if not found then
+      -- An appointment email's manage token: the visit its appointment turned into on the day, if it has.
+      select b.* into v from app.appointment_manage_tokens m
+      join app.appointments a on a.id = m.appointment_id and now() < a.ends_at
+      join app.visits b on b.id = a.visit_id
+      where m.token_hash = v_hash for update of b;
+    end if;
   else
     select * into v from app.visits where guest_token_hash = v_hash;
-  end if;
-  if not found then
-    -- An appointment email's manage token: the visit its appointment turned into on the day, if it has.
-    if p_lock then
-      select x.* into v from app.visits x
-      where x.id = (select a.visit_id from app.appointment_manage_tokens m
-                    join app.appointments a on a.id = m.appointment_id
-                    where m.token_hash = v_hash and now() < a.ends_at) for update;
-    else
-      select x.* into v from app.visits x
-      where x.id = (select a.visit_id from app.appointment_manage_tokens m
-                    join app.appointments a on a.id = m.appointment_id
-                    where m.token_hash = v_hash and now() < a.ends_at);
+    if not found then
+      select b.* into v from app.visit_link_tokens t join app.visits b on b.id = t.visit_id
+      where t.token_hash = v_hash;
+    end if;
+    if not found then
+      select b.* into v from app.appointment_manage_tokens m
+      join app.appointments a on a.id = m.appointment_id and now() < a.ends_at
+      join app.visits b on b.id = a.visit_id
+      where m.token_hash = v_hash;
     end if;
   end if;
   if not found then
@@ -89,9 +97,10 @@ begin
   return v;
 end $$;
 comment on function private.visit_by_token(text, boolean) is
-  'The visit whose guest_token_hash matches p_token, or the visit of the not yet ended appointment whose '
-  'one-off email manage token matches, locked FOR UPDATE when p_lock. Raises not_found for an unknown token '
-  'and, identically, for a visit that ended (served, no_show, cancelled, removed, expired) more than 12 hours ago.';
+  'The visit whose guest_token_hash, or whose mailed one-off link (app.visit_link_tokens), or whose not yet ended '
+  'appointment''s mailed manage token matches p_token, locked FOR UPDATE when p_lock. Raises not_found for an '
+  'unknown token and, identically, for a visit that ended (served, no_show, cancelled, removed, expired) more than '
+  '12 hours ago.';
 
 -- Kiosk check-in for a booked guest (#173, AC3): first name plus the last four digits of the phone they booked with.
 -- Alternatives (rule 7): defaulted parameters on api.join_queue (rejected: it is anon-reachable, already carries 15

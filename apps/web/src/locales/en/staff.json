@@ -78,12 +78,19 @@
       "status": {
         "open": "Open: guests can join",
         "paused": "Paused: no new guests for now",
-        "closed": "Closed: no new guests"
+        "closed": "Closed: no new guests",
+        "outside_hours": "Closed: outside opening hours",
+        "full": "Full: no new guests for now",
+        "org_suspended": "Not taking guests"
       },
       "explain": {
         "open": "Pause for a short break, or close when you are done for the day.",
         "paused": "The join page asks people to check back soon. Everyone already waiting keeps their place.",
-        "closed": "The join page says the queue is closed until you open it again. Everyone already waiting stays in line until you serve or remove them."
+        "closed": "The join page says the queue is closed until you open it again. Everyone already waiting stays in line until you serve or remove them.",
+        "outside_hours": "The join page says you're closed until {{when}}, even though this queue is switched on. Close it for the day, or leave it and it takes guests when you open.",
+        "outside_hours_noTime": "The join page says you're closed right now, even though this queue is switched on.",
+        "full": "This queue is at its capacity. It takes guests again as people are served.",
+        "org_suspended": "This business is suspended, so no one can join."
       },
       "pause": "Pause",
       "resume": "Resume",
@@ -102,7 +109,11 @@
       "error": {
         "org_suspended": "This business is suspended, so the queue can’t change. Contact support.",
         "unknown": "Couldn’t change the queue. Check the connection and try again."
-      }
+      },
+      "openAll": "Open all lines",
+      "whenToday": "today at {{time}}",
+      "whenLater": "{{day}} at {{time}}",
+      "closeAllShort": "Close all lines"
     },
     "callNext": "Call next",
     "toolsTitle": "Queue controls",
@@ -720,10 +731,22 @@
     "status": {
       "called": "Called"
     },
+    "nudge": {
+      "openTitle_one": "Time to open: {{count}} line is closed",
+      "openTitle_other": "Time to open: {{count}} lines are closed",
+      "openBody": "Opening time is here. {{lines}} still says closed on the join page. Open now so guests can join?",
+      "closeTitle_one": "Time to close: {{count}} line is still taking guests",
+      "closeTitle_other": "Time to close: {{count}} lines are still taking guests",
+      "closeBody": "Closing time is {{when}}. Stop taking new guests on {{lines}}? Everyone already waiting stays in line, so you can keep serving them.",
+      "closeBodyPast": "Closing time has passed. Stop taking new guests on {{lines}}? Everyone already waiting stays in line, so you can keep serving them.",
+      "dismiss": "Not now",
+      "working": "Saving…"
+    },
     "textsReason": {
       "no_consent": "No texts: the guest hasn't agreed to texts",
       "texting_off": "No texts: texting is off for this business"
-    }
+    },
+    "nextBadge": "Next"
   },
   "presence": {
     "label": "Your status",

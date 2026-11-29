@@ -1,0 +1,40 @@
+{
+  "loading": "Loading…",
+  "step": "Step {{current}} of {{total}}",
+  "skip": "Skip for now",
+  "you": {
+    "title": "Welcome to the team",
+    "intro": "Tell your team who you are. Your name shows in team lists, on the queue and in reports.",
+    "name": "Your name",
+    "nameInvalid": "Enter a name up to 80 characters.",
+    "password": "Choose a password (optional)",
+    "passwordHint": "Leave it empty to keep signing in with a link we email you.",
+    "next": "Continue",
+    "saving": "Saving…"
+  },
+  "start": {
+    "title": "Getting started",
+    "where": "Where you work",
+    "at": "{{location}}. These lines are open to you:",
+    "counter": "Your counter",
+    "counterHint": "This device remembers it, so called guests are sent to you.",
+    "counterPick": "Pick a counter",
+    "sound": "Hear a chime when someone joins. Your browser needs one tap to allow sound.",
+    "soundTurnOn": "Turn on sound",
+    "soundOn": "Sound is on",
+    "open": "Open the console",
+    "help": "You can reopen this any time from Help."
+  },
+  "tour": {
+    "title": "The three taps",
+    "callNext": "Call next: calls the guest who has waited longest and tells them it is their turn.",
+    "start": "Start: press it when the guest reaches you, so the wait time stays accurate.",
+    "done": "Done: press it when you finish. A wrong tap? Undo is offered right after."
+  },
+  "manager": {
+    "title": "For managers",
+    "hours": "Set your opening hours",
+    "team": "Invite and manage your team",
+    "screens": "Set up the waiting-room screens"
+  }
+}

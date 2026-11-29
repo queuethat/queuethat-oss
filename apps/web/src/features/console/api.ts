@@ -84,6 +84,52 @@ export function useConsoleQueues(locationId: string | undefined) {
   });
 }
 
+/** Why a line takes no guests, as the database reports it (`not_accepting_reason`). */
+export type LineReason = 'org_suspended' | 'closed' | 'paused' | 'outside_hours' | 'full';
+
+/** What the database says about a location's lines right now (`api.get_location_open_state`). */
+export interface LocationOpenState {
+  /** The location is inside its opening hours. */
+  openNow: boolean;
+  /** The next opening or closing instant (ISO); null when the hours never change. */
+  nextChangeAt: string | null;
+  /** The database's prompt: lines staff closed should open, or lines still open should close. */
+  suggestion: 'open_all' | 'close_all' | null;
+  lines: Record<string, { accepting: boolean; reason: LineReason | null }>;
+}
+
+/**
+ * Whether each line takes guests and why not, plus the open/close prompt, read from the database
+ * so the console never re-derives the accepting predicate (I-8). The `loc:` signal covers staff
+ * changes; the 30 s poll covers the clock reaching an opening or closing time.
+ */
+export function useLocationOpenState(locationId: string | undefined) {
+  return useLiveQuery({
+    topic: locationId ? `loc:${locationId}` : null,
+    queryKey: ['console', 'open-state', locationId],
+    queryFn: async (): Promise<LocationOpenState> => {
+      const { data, error } = await supabase.rpc('get_location_open_state', {
+        p_location_id: locationId!,
+      });
+      if (error) throw error;
+      const first = data[0];
+      return {
+        openNow: first?.open_now ?? true,
+        nextChangeAt: first?.next_change_at ?? null,
+        suggestion: (first?.suggestion as LocationOpenState['suggestion']) ?? null,
+        lines: Object.fromEntries(
+          data.map((row) => [
+            row.queue_id,
+            { accepting: row.accepting, reason: row.not_accepting_reason as LineReason | null },
+          ]),
+        ),
+      };
+    },
+    jitterMs: 0,
+    enabled: !!locationId,
+  });
+}
+
 /**
  * Opens, pauses or closes a queue through `api.set_queue_state`, which applies it to every entry
  * point at once and keeps waiting guests either way. Setting the current state again is a no-op.
@@ -987,5 +1033,72 @@ export function useAdvanceJourney() {
       return data;
     },
     onSettled: refresh,
+  });
+}
+
+/**
+ * Opens or closes several lines, one `api.set_queue_state` call each (no new entry point). A
+ * failure stops the rest and surfaces as the mutation's error; lines already changed stay changed.
+ */
+export function useSetManyQueueStates() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      queueIds,
+      state,
+    }: {
+      queueIds: readonly string[];
+      state: ConsoleQueue['manualState'];
+    }) => {
+      for (const queueId of queueIds) {
+        const { error } = await supabase.rpc('set_queue_state', {
+          p_queue_id: queueId,
+          p_state: state,
+        });
+        if (error) throw new Error(errorCode(error));
+      }
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['console'] }),
+  });
+}
+
+/**
+ * The order Call next will use for this queue and counter, from the database (`api.get_call_order`):
+ * visit id to rank, rank 1 first. Guests the caller could not be sent are absent. Live with the
+ * location, so it follows every join, call and reorder.
+ */
+export function useCallOrder(
+  locationId: string | undefined,
+  queueId: string | undefined,
+  counterId: string | null,
+) {
+  return useLiveQuery({
+    topic: locationId ? `loc:${locationId}` : null,
+    queryKey: ['console', 'call-order', locationId, queueId, counterId],
+    queryFn: async (): Promise<Map<string, number>> => {
+      const { data, error } = await supabase.rpc('get_call_order', {
+        p_queue_id: queueId!,
+        p_counter_id: counterId as string,
+      });
+      if (error) throw error;
+      return new Map(data.map((row) => [row.visit_id, row.rank]));
+    },
+    jitterMs: 0,
+    enabled: !!locationId && !!queueId,
+  });
+}
+
+/** Today's opening span in minutes after local midnight, or null when the hours give none (`api.get_day_hours`). */
+export function useDayHours(locationId: string | undefined) {
+  return useLiveQuery({
+    topic: null,
+    queryKey: ['console', 'day-hours', locationId],
+    queryFn: async (): Promise<{ opens: number; closes: number } | null> => {
+      const { data, error } = await supabase.rpc('get_day_hours', { p_location_id: locationId! });
+      if (error) throw error;
+      const row = data[0];
+      return row ? { opens: row.opens_minute, closes: row.closes_minute } : null;
+    },
+    enabled: !!locationId,
   });
 }

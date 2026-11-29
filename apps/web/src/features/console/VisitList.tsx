@@ -158,6 +158,7 @@ export function VisitList({
   guestTags,
   onBlock,
   lineOf,
+  nextId,
   selectedId,
   pendingIds,
   deliveryWarnings,
@@ -204,6 +205,8 @@ export function VisitList({
   onBlock?: (visit: ConsoleVisit, reason: string, days: BlockDuration) => Promise<unknown>;
   /** The line a row waits in when it is not the tab's own (#80), such as the pool; null for own rows. */
   lineOf?: (visit: ConsoleVisit) => string | null;
+  /** The waiting guest Call next takes, as the database ranks it (S-3); marked "Next". */
+  nextId?: string | null;
 }) {
   const { t } = useTranslation('staff');
   const now = useNow(30_000);
@@ -295,6 +298,7 @@ export function VisitList({
                             onBlock={onBlock}
                             groupWith={groupWith(v)}
                             line={lineOf?.(v) ?? null}
+                            nextUp={nextId === v.id}
                             confirmRequest={confirmRequest?.id === v.id ? confirmRequest : null}
                             onConfirmRequest={onConfirmRequest}
                             sort={sort}
@@ -344,6 +348,7 @@ export function VisitList({
                           onBlock={onBlock}
                           groupWith={groupWith(v)}
                           line={lineOf?.(v) ?? null}
+                          nextUp={nextId === v.id}
                           confirmRequest={confirmRequest?.id === v.id ? confirmRequest : null}
                           onConfirmRequest={onConfirmRequest}
                         />
@@ -385,6 +390,7 @@ function Row({
   onBlock,
   groupWith = [],
   line = null,
+  nextUp = false,
   confirmRequest,
   onConfirmRequest,
   sort,
@@ -403,6 +409,8 @@ function Row({
   groupWith?: string[];
   /** Set when the row waits in another line than the tab's, such as the pool (#80). */
   line?: string | null;
+  /** This guest is who Call next takes (S-3). */
+  nextUp?: boolean;
   visit: ConsoleVisit;
   state: ActiveState;
   now: number;
@@ -564,6 +572,11 @@ function Row({
       ) : null}
       <span className="w-20 shrink-0 text-2xl font-bold tabular-nums">{visit.ticket}</span>
       {pending ? <Badge tone="warning">{t('console.offline.pending')}</Badge> : null}
+      {nextUp && state === 'waiting' ? (
+        <Badge tone="success" data-testid="next-badge">
+          {t('console.nextBadge')}
+        </Badge>
+      ) : null}
       {visit.status === 'called' ? (
         <StatusPill status="called">{t('console.status.called')}</StatusPill>
       ) : null}

@@ -13,7 +13,7 @@ import { SignOutButton } from '../../features/auth/SignOutButton.tsx';
 
 // Emailed staff invitations land here (see supabase/functions/invite-staff). The invitee is signed
 // in by the Auth link in the same email, or signs in first and comes back; then the token is
-// redeemed and they go to /staff.
+// redeemed and they go to the welcome screen (name, password, getting started).
 export const Route = createFileRoute('/auth/accept-invite')({
   validateSearch: (search): { token?: string } =>
     typeof search.token === 'string' ? { token: search.token } : {},
@@ -44,7 +44,7 @@ function AcceptInvitePage() {
     started.current = true;
     accept.mutate(token, {
       // The token is single use; don't leave it in history.
-      onSuccess: () => void navigate({ to: '/staff', replace: true }),
+      onSuccess: () => void navigate({ to: '/staff/welcome', replace: true }),
     });
   }, [token, signedIn, accept, navigate]);
 

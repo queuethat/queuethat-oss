@@ -78,6 +78,10 @@ test.describe('as owner', () => {
       .click();
     await staff.getByLabel('Guest name').fill('Phone Caller');
     await expect(staff.getByRole('button', { name: 'Book', exact: true })).toBeDisabled(); // needs a phone or email
+    // #178: a number that isn't one is refused on the phone field itself, not as a generic error.
+    await staff.getByLabel('Phone').fill('123');
+    await staff.getByRole('button', { name: 'Book', exact: true }).click();
+    await expect(staff.getByText("doesn't look right for this country")).toBeVisible();
     await staff.getByLabel('Phone').fill('+49 30 1234567');
     await expect(staff.getByLabel('Allow over capacity')).toBeVisible(); // managers see it
     await staff.getByRole('button', { name: 'Book', exact: true }).click();

@@ -24,20 +24,20 @@ select tests.as_anon();
 select tests.join_as('phone', '+14155550155');
 select tests.as_postgres();
 
-select is((api.get_location_public((select slug from tests.slug))).sms_enabled, false,
-  'no provider settings: sms_enabled is false');
+select is((api.get_location_public((select slug from tests.slug))).capabilities ->> 'texting', 'false',
+  'no provider settings: texting is false');
 select tests.as_anon();
 select is(tests.state('phone'), 'unavailable', 'a number without consent while SMS is off: unavailable');
 
 select tests.as_postgres();
 insert into app.provider_settings (org_id, channel, provider, mode, enabled, verified_at)
 values (tests.id('org_a'), 'sms', 'dev', 'own', false, now());
-select is((api.get_location_public((select slug from tests.slug))).sms_enabled, false,
+select is((api.get_location_public((select slug from tests.slug))).capabilities ->> 'texting', 'false',
   'settings saved but not switched on: still false');
 update app.provider_settings set enabled = true where org_id = tests.id('org_a') and channel = 'sms';
 select tests.as_anon();
-select is((api.get_location_public((select slug from tests.slug))).sms_enabled, true,
-  'switched on: sms_enabled is true for anon');
+select is((api.get_location_public((select slug from tests.slug))).capabilities ->> 'texting', 'true',
+  'switched on: texting is true for anon');
 select is(tests.state('phone'), 'off', 'switched on: the guest can opt in (off)');
 
 select tests.act_as('staff');

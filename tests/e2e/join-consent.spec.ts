@@ -131,7 +131,7 @@ test('texts switched off: a number is taken but no opt-in is offered', async ({ 
     const body = await res.json();
     await route.fulfill({
       response: res,
-      json: { ...body, sms_enabled: false, capabilities: { texting: false } },
+      json: { ...body, capabilities: { texting: false } },
     });
   });
   await fillJoin(guest, 'Quiet Quinn', randomPhone().typed);

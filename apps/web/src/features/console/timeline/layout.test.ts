@@ -34,9 +34,24 @@ describe('timeline layout', () => {
     );
   });
 
-  it('draws the working day, widened for early or late entries and the current time', () => {
-    expect(hourRange([], 14 * 60)).toEqual([8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]);
+  it("draws the location's opening hours today (X-8), not a fixed working day", () => {
+    // 10:00 to 16:00 (closing on the hour) at 11:30: seven rows, none before opening or after closing.
+    expect(hourRange([], 11 * 60 + 30, { opens: 10 * 60, closes: 16 * 60 })).toEqual([
+      10, 11, 12, 13, 14, 15, 16,
+    ]);
+    // A closing past midnight stops at the last hour of the day.
+    expect(hourRange([], 20 * 60, { opens: 18 * 60, closes: 26 * 60 }).at(-1)).toBe(23);
+  });
+
+  it('widens the opening hours for early or late entries and the current time', () => {
     const late = timelineEntries([visit('x', { scheduledAt: '2026-10-30T16:30:00Z' })], tz, now);
-    expect(hourRange(late, 14 * 60).at(-1)).toBe(22);
+    expect(hourRange(late, 14 * 60, { opens: 9 * 60, closes: 17 * 60 }).at(-1)).toBe(22);
+    expect(hourRange([], 7 * 60, { opens: 9 * 60, closes: 17 * 60 })[0]).toBe(7);
+  });
+
+  it('with no opening hours only the visits and the current hour set the range', () => {
+    expect(hourRange([], 14 * 60)).toEqual([14]);
+    const late = timelineEntries([visit('x', { scheduledAt: '2026-10-30T16:30:00Z' })], tz, now);
+    expect(hourRange(late, 14 * 60)).toEqual([14, 15, 16, 17, 18, 19, 20, 21, 22]);
   });
 });

@@ -32,7 +32,7 @@ export function resendEmailChannel({
         new URL('/emails', baseUrl).href,
         { Authorization: `Bearer ${apiKey}`, 'Idempotency-Key': msg.outboxId },
         {
-          from: formatAddress(from),
+          from: formatAddress({ ...from, name: msg.fromName?.trim() || from.name }),
           to: [msg.to.value],
           ...(replyTo ? { reply_to: replyTo } : {}),
           subject: msg.subject ?? '',
