@@ -1138,6 +1138,9 @@ export type Database = {
         isOneToOne: true
         isSetofReturn: false
       } },
+"set_my_name":
+{ Args: { "p_name": string,"p_org_id": string }; Returns: undefined
+                           },
 "set_my_pin":
 { Args: { "p_org_id": string,"p_pin": string }; Returns: undefined
                            },

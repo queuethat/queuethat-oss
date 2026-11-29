@@ -38,6 +38,11 @@ export function AccountMenu() {
       label: t('change.link'),
       onSelect: () => void navigate({ to: '/auth/change-password' }),
     },
+    {
+      id: 'welcome',
+      label: t('welcome.link'),
+      onSelect: () => void navigate({ to: '/staff/welcome' }),
+    },
     ...(supportEmail()
       ? [{ id: 'support', label: tc('contactSupport.button'), onSelect: () => setContacting(true) }]
       : []),

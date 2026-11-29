@@ -76,6 +76,7 @@ import { Route as OnboardingIndexRouteImport } from './routes/onboarding/index'
 import { Route as PayCodeRouteImport } from './routes/pay/$code'
 import { Route as QLocationSlugRouteImport } from './routes/q/$locationSlug'
 import { Route as StaffIndexRouteImport } from './routes/staff/index'
+import { Route as StaffWelcomeRouteImport } from './routes/staff/welcome'
 import { Route as VTokenRouteImport } from './routes/v/$token'
 import { Route as WLocationSlugRouteImport } from './routes/w/$locationSlug'
 import { Route as AdminAccountCalendarRouteImport } from './routes/admin/account/calendar'
@@ -433,6 +434,11 @@ const StaffIndexRoute = StaffIndexRouteImport.update({
   path: '/',
   getParentRoute: () => StaffRouteRoute,
 } as any)
+const StaffWelcomeRoute = StaffWelcomeRouteImport.update({
+  id: '/welcome',
+  path: '/welcome',
+  getParentRoute: () => StaffRouteRoute,
+} as any)
 const VTokenRoute = VTokenRouteImport.update({
   id: '/$token',
   path: '/$token',
@@ -607,6 +613,7 @@ export interface FileRoutesByFullPath {
   '/o/$token': typeof OTokenRoute
   '/pay/$code': typeof PayCodeRoute
   '/q/$locationSlug': typeof QLocationSlugRoute
+  '/staff/welcome': typeof StaffWelcomeRoute
   '/v/$token': typeof VTokenRoute
   '/w/$locationSlug': typeof WLocationSlugRoute
   '/admin/': typeof AdminIndexRoute
@@ -693,6 +700,7 @@ export interface FileRoutesByTo {
   '/o/$token': typeof OTokenRoute
   '/pay/$code': typeof PayCodeRoute
   '/q/$locationSlug': typeof QLocationSlugRoute
+  '/staff/welcome': typeof StaffWelcomeRoute
   '/v/$token': typeof VTokenRoute
   '/w/$locationSlug': typeof WLocationSlugRoute
   '/admin': typeof AdminIndexRoute
@@ -784,6 +792,7 @@ export interface FileRoutesById {
   '/o/$token': typeof OTokenRoute
   '/pay/$code': typeof PayCodeRoute
   '/q/$locationSlug': typeof QLocationSlugRoute
+  '/staff/welcome': typeof StaffWelcomeRoute
   '/v/$token': typeof VTokenRoute
   '/w/$locationSlug': typeof WLocationSlugRoute
   '/admin/': typeof AdminIndexRoute
@@ -876,6 +885,7 @@ export interface FileRouteTypes {
     | '/o/$token'
     | '/pay/$code'
     | '/q/$locationSlug'
+    | '/staff/welcome'
     | '/v/$token'
     | '/w/$locationSlug'
     | '/admin/'
@@ -962,6 +972,7 @@ export interface FileRouteTypes {
     | '/o/$token'
     | '/pay/$code'
     | '/q/$locationSlug'
+    | '/staff/welcome'
     | '/v/$token'
     | '/w/$locationSlug'
     | '/admin'
@@ -1052,6 +1063,7 @@ export interface FileRouteTypes {
     | '/o/$token'
     | '/pay/$code'
     | '/q/$locationSlug'
+    | '/staff/welcome'
     | '/v/$token'
     | '/w/$locationSlug'
     | '/admin/'
@@ -1573,6 +1585,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StaffIndexRouteImport
       parentRoute: typeof StaffRouteRoute
     }
+    '/staff/welcome': {
+      id: '/staff/welcome'
+      path: '/welcome'
+      fullPath: '/staff/welcome'
+      preLoaderRoute: typeof StaffWelcomeRouteImport
+      parentRoute: typeof StaffRouteRoute
+    }
     '/v/$token': {
       id: '/v/$token'
       path: '/$token'
@@ -1930,10 +1949,12 @@ const QRouteRouteWithChildren =
   QRouteRoute._addFileChildren(QRouteRouteChildren)
 
 interface StaffRouteRouteChildren {
+  StaffWelcomeRoute: typeof StaffWelcomeRoute
   StaffIndexRoute: typeof StaffIndexRoute
 }
 
 const StaffRouteRouteChildren: StaffRouteRouteChildren = {
+  StaffWelcomeRoute: StaffWelcomeRoute,
   StaffIndexRoute: StaffIndexRoute,
 }
 

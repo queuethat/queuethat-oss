@@ -15,6 +15,7 @@ export const Route = createFileRoute('/staff')({
         'appointments',
         'account',
         'payments',
+        'welcome',
       ),
     ]);
     await requireMember(args);

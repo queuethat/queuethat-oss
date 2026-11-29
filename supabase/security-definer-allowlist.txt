@@ -473,3 +473,4 @@ api.list_recent_texts
 
 # #85 join address in the wizard
 api.suggest_location_slug
+api.set_my_name
