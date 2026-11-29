@@ -103,6 +103,34 @@ test('closing the tab after step 2 resumes at the last step, not an empty consol
   await expect(staff.getByText('Your line is live')).toBeVisible();
 });
 
+test('Back after step 2 edits the business that exists; the join address stays fixed', async ({
+  devices,
+}) => {
+  const { staff } = devices;
+  const email = await confirmedAccount();
+  await startWizard(staff, email);
+  await staff.getByRole('button', { name: 'Next' }).click();
+  await expect(staff.getByText(/Your business is created/)).toBeVisible();
+  await staff.getByRole('button', { name: 'Back' }).click();
+  const slug = await staff.getByLabel('Join page address').inputValue();
+  await expect(staff.getByLabel('Join page address')).toHaveAttribute('readonly', '');
+  await staff.getByLabel('Location name').fill('Harbour Road');
+  await staff.getByRole('button', { name: 'Back' }).click();
+  await staff.getByLabel('Business name').fill('Renamed Studio');
+  await staff.getByRole('button', { name: 'Next' }).click();
+  await staff.getByRole('button', { name: 'Next' }).click();
+  await staff.getByRole('button', { name: /Can't find your business type/ }).click();
+  await staff.getByLabel('Queue name').fill('Counter');
+  await staff.getByRole('button', { name: 'Create my business' }).click();
+  await expect(staff.getByText('Your line is live')).toBeVisible();
+  const [orgs, locations] = await readAs(email, [
+    'organizations?select=name',
+    'locations?select=name,slug',
+  ]);
+  expect(orgs).toEqual([{ name: 'Renamed Studio' }]);
+  expect(locations).toEqual([{ name: 'Harbour Road', slug }]);
+});
+
 test('no template matches: "Start blank instead" is a button, and a blank start is offered up front', async ({
   devices,
 }) => {

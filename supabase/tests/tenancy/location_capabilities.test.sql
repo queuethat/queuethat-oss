@@ -23,7 +23,7 @@ values (tests.id('org_a'), 'paid_channels', 'false', 'free plan');
 select is(private.location_capabilities(tests.id('loc_a')) ->> 'texting', 'false', 'a plan without paid channels turns texting off');
 select tests.as_anon();
 select is((api.get_location_public((select slug from tests.slug))).capabilities ->> 'texting', 'false', 'guests read the same answer');
-select is((api.get_location_public((select slug from tests.slug))).sms_enabled, false, 'and the text opt-in is not offered');
+select ok(not exists (select 1 from pg_attribute where attrelid = (select typrelid from pg_type where oid = 'api.location_public'::regtype) and attname = 'sms_enabled' and not attisdropped), 'the duplicate sms_enabled field is gone');
 
 -- Staff badge: a guest with a number at a location that cannot text is "texting_off", not "no_consent".
 select tests.as_postgres();
