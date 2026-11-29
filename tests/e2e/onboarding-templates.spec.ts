@@ -168,8 +168,10 @@ test('a reload mid-wizard keeps what was typed', async ({ devices }) => {
   await staff.reload();
   await expect(staff.getByLabel('Name of barber 1')).toHaveValue('Sam');
   await expect(staff.getByRole('radio', { name: 'Barber (recommended)' })).toBeChecked();
-  // The business exists once step 2 is done, so there is no going back to steps 1 and 2.
-  await expect(staff.getByRole('button', { name: 'Back' })).toHaveCount(0);
+  await staff.getByRole('button', { name: 'Back' }).click();
+  await expect(staff.getByLabel('Location name')).toHaveValue('Main Street');
+  await staff.getByRole('button', { name: 'Back' }).click();
+  await expect(staff.getByLabel('Business name')).toHaveValue('Reload Barber Shop');
 });
 
 test('an owner applies a template from the location page while it has no visits', async ({

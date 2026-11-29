@@ -1,6 +1,7 @@
 import { errorCode } from '@qm/domain';
 import { Button, Checkbox, Dialog, Input, Select, Spinner, useToast } from '@qm/ui';
-import { useState } from 'react';
+import type { CountryCode, PhoneState } from '@qm/ui/phone';
+import { lazy, Suspense, useState } from 'react';
 import { useTranslation } from '../../lib/translation.tsx';
 import { ExtensionSlot } from '../../extensions/ExtensionSlot.tsx';
 import { useCurrentOrg } from '../auth/current.ts';
@@ -12,6 +13,8 @@ import { formatWhen, localDate } from '../booking/slots.ts';
 import { useCreateSeries, useStaffBook, type SeriesResult } from './api.ts';
 import { NO_REPEAT, RepeatFields, repeatReady, type RepeatState } from './RepeatFields.tsx';
 import { SeriesPreview } from './SeriesPreview.tsx';
+
+const PhoneInput = lazy(() => import('@qm/ui/phone').then((m) => ({ default: m.PhoneInput })));
 
 /** "10:00" on the wall clock of `tz`: the series is stored as a local time, so it stays put across DST. */
 function localTime(instant: string, tz: string): string {
@@ -37,7 +40,7 @@ export function BookDialog({
 }: {
   open: boolean;
   onClose: () => void;
-  location: { id: string; slug: string; tz: string };
+  location: { id: string; slug: string; tz: string; countryCode?: string | null };
   services: { id: string; name: string }[];
   canOverride: boolean;
 }) {
@@ -48,10 +51,13 @@ export function BookDialog({
   const toast = useToast();
   const [repeat, setRepeat] = useState<RepeatState>(NO_REPEAT);
   const [preview, setPreview] = useState<SeriesResult | null>(null);
-  const [serviceId, setServiceId] = useState(services[0]?.id ?? '');
+  const [serviceId, setServiceId] = useState(services.length === 1 ? (services[0]?.id ?? '') : '');
   const [slot, setSlot] = useState<string | null>(null);
   const [name, setName] = useState('');
-  const [phone, setPhone] = useState('');
+  const [phone, setPhone] = useState<string | null>(null);
+  // Digits that aren't a number would be saved as "no phone"; refuse them and say which field.
+  const [phoneState, setPhoneState] = useState<PhoneState>('empty');
+  const [phoneInvalid, setPhoneInvalid] = useState(false);
   const [email, setEmail] = useState('');
   const [override, setOverride] = useState(false);
   // One key per attempt: a double tap or a retry after a lost answer is the same booking.
@@ -62,12 +68,16 @@ export function BookDialog({
   const repeating = repeat.repeat;
   const pending = book.isPending || series.isPending;
   // The database refuses a booking nobody can be reached about; the button waits for one.
-  const hasContact = phone.trim() !== '' || email.trim() !== '';
+  // Digits that aren't a number yet count: Book then names the phone field instead of staying dead.
+  const hasContact = phone !== null || phoneState === 'invalid' || email.trim() !== '';
 
   function reset() {
     setSlot(null);
     setName('');
-    setPhone('');
+    setPhone(null);
+    setPhoneState('empty');
+    setPhoneInvalid(false);
+    setServiceId('');
     setEmail('');
     setOverride(false);
     setRepeat(NO_REPEAT);
@@ -77,6 +87,7 @@ export function BookDialog({
 
   /** A series is previewed first (nothing is kept), then booked on the second tap with the same key. */
   function submitSeries(dryRun: boolean) {
+    if (phoneState === 'invalid') return setPhoneInvalid(true);
     if (!slot || !name.trim() || !hasContact || pending) return;
     series.mutate(
       {
@@ -85,7 +96,7 @@ export function BookDialog({
         locationId: location.id,
         serviceId,
         name: name.trim(),
-        phoneE164: phone.trim() || null,
+        phoneE164: phone,
         email: email.trim() || null,
         firstDate: localDate(slot, location.tz),
         localTime: localTime(slot, location.tz),
@@ -106,6 +117,7 @@ export function BookDialog({
 
   function submit() {
     if (repeating) return submitSeries(preview === null);
+    if (phoneState === 'invalid') return setPhoneInvalid(true);
     if (!slot || !name.trim() || !hasContact || book.isPending) return;
     book.mutate(
       {
@@ -114,7 +126,7 @@ export function BookDialog({
         serviceId,
         slotStart: slot,
         name: name.trim(),
-        phoneE164: phone.trim() || null,
+        phoneE164: phone,
         email: email.trim() || null,
         overrideCapacity: canOverride && override,
       },
@@ -182,6 +194,7 @@ export function BookDialog({
               setSlot(null);
             }}
           >
+            <option value="">{t('book.chooseService')}</option>
             {services.map((s) => (
               <option key={s.id} value={s.id}>
                 {s.name}
@@ -197,6 +210,8 @@ export function BookDialog({
                 {t('book.change')}
               </Button>
             </div>
+          ) : !serviceId ? (
+            <p className="text-muted">{t('book.pickService')}</p>
           ) : availability.isPending ? (
             <Spinner label={t('agenda.loading')} />
           ) : slots.length === 0 ? (
@@ -210,12 +225,21 @@ export function BookDialog({
             value={name}
             onChange={(e) => setName(e.target.value)}
           />
-          <Input
-            label={t('book.phone')}
-            inputMode="tel"
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-          />
+          <Suspense fallback={<Input label={t('book.phone')} disabled />}>
+            <PhoneInput
+              label={t('book.phone')}
+              countryLabel={t('book.country')}
+              hint={t('book.phoneHint')}
+              defaultCountry={(location.countryCode as CountryCode | null) ?? 'US'}
+              error={phoneInvalid ? t('book.phoneInvalid') : undefined}
+              onChange={setPhone}
+              onStateChange={(state) => {
+                setPhoneState(state);
+                if (state !== 'invalid') setPhoneInvalid(false);
+              }}
+              locale={i18n.language}
+            />
+          </Suspense>
           <Input
             label={t('book.email')}
             type="email"

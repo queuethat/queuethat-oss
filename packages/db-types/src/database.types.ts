@@ -1143,6 +1143,9 @@ export type Database = {
         isOneToOne: true
         isSetofReturn: false
       } },
+"set_my_name":
+{ Args: { "p_name": string,"p_org_id": string }; Returns: undefined
+                           },
 "set_my_pin":
 { Args: { "p_org_id": string,"p_pin": string }; Returns: undefined
                            },
@@ -1507,7 +1510,7 @@ export type Database = {
                       },"location_overview": {
                         "location_id": string | null,"location_name": string | null,"queues_open": number | null,"waiting_count": number | null,"longest_wait_min": number | null,"eta_low": number | null,"eta_high": number | null,"as_of": string | null
                       },"location_public": {
-                        "id": string | null,"name": string | null,"slug": string | null,"tz": string | null,"address": string | null,"contact": string | null,"queues": (Database["api"]['CompositeTypes']["public_queue"])[] | null,"country_code": string | null,"captcha_site_key": string | null,"retention_days": number | null,"routing": boolean | null,"sms_enabled": boolean | null,"privacy_contact": Json | null,"capabilities": Json | null
+                        "id": string | null,"name": string | null,"slug": string | null,"tz": string | null,"address": string | null,"contact": string | null,"queues": (Database["api"]['CompositeTypes']["public_queue"])[] | null,"country_code": string | null,"captcha_site_key": string | null,"retention_days": number | null,"routing": boolean | null,"privacy_contact": Json | null,"capabilities": Json | null
                       },"membership_row": {
                         "id": string | null,"org_id": string | null,"user_id": string | null,"email": string | null,"display_name": string | null,"role": string | null,"location_ids": (string)[] | null,"has_pin": boolean | null,"created_at": string | null,"removed_at": string | null
                       },"notification_status": {
@@ -4044,6 +4047,38 @@ isOneToOne: false
       referencedColumns: ["org_id","id"]
     },{
       foreignKeyName: "visit_feedback_org_id_visit_id_fkey"
+      columns: ["org_id","visit_id"]
+isOneToOne: false
+      referencedRelation: "visits"
+      referencedColumns: ["org_id","id"]
+    }
+                  ]
+                },"visit_link_tokens": {
+                  Row: {
+                    "created_at": string,"id": string,"notification_id": string,"org_id": string,"token_hash": string,"visit_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"notification_id": string,"org_id": string,"token_hash": string,"visit_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"notification_id"?: string,"org_id"?: string,"token_hash"?: string,"visit_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "visit_link_tokens_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "visit_link_tokens_org_id_visit_id_fkey"
+      columns: ["org_id","visit_id"]
+isOneToOne: false
+      referencedRelation: "staff_visits"
+      referencedColumns: ["org_id","id"]
+    },{
+      foreignKeyName: "visit_link_tokens_org_id_visit_id_fkey"
       columns: ["org_id","visit_id"]
 isOneToOne: false
       referencedRelation: "visits"

@@ -15,6 +15,7 @@ export interface BrandingSettings {
   termsUrl: string;
   privacyUrl: string;
   hideProductBranding: boolean;
+  emailFooterNote: string;
 }
 
 /** Public URL of a branding object, for previews. */
@@ -31,7 +32,9 @@ export const brandingQuery = (orgId: string, locationId: string) =>
         supabase
           .schema('app')
           .from('organizations')
-          .select('logo_path, brand_primary, brand_accent, hide_product_branding')
+          .select(
+            'logo_path, brand_primary, brand_accent, hide_product_branding, email_footer_note',
+          )
           .eq('id', orgId)
           .single(),
         supabase
@@ -52,6 +55,7 @@ export const brandingQuery = (orgId: string, locationId: string) =>
         termsUrl: loc.data.terms_url ?? '',
         privacyUrl: loc.data.privacy_url ?? '',
         hideProductBranding: org.data.hide_product_branding,
+        emailFooterNote: org.data.email_footer_note ?? '',
       };
     },
   });
@@ -114,6 +118,7 @@ export function useSaveBranding(orgId: string, locationId: string) {
         .update({
           brand_primary: settings.brandPrimary || null,
           brand_accent: settings.brandAccent || null,
+          email_footer_note: settings.emailFooterNote.trim() || null,
         })
         .eq('id', orgId)
         .select('id');

@@ -12,6 +12,7 @@ import {
   timeZones,
   unfinishedSetupQuery,
   useSetUpBusiness,
+  useUpdateBusiness,
   type BusinessSetup,
   type Created,
 } from './api.ts';
@@ -60,6 +61,7 @@ export function Wizard() {
 function WizardBody({ resume }: { resume: Created | null }) {
   const { t } = useTranslation('onboarding');
   const setUp = useSetUpBusiness();
+  const updateBusiness = useUpdateBusiness();
   const queryClient = useQueryClient();
   // A reload mid-wizard resumes from what was typed (O-5, #65).
   const [draft] = useState(loadDraft);
@@ -89,6 +91,10 @@ function WizardBody({ resume }: { resume: Created | null }) {
   const planLimit = useQuery({ ...queueLimitQuery(created?.orgId ?? ''), enabled: !!created });
   const limit = planLimit.data ?? refusedLimit;
   const [tooBig, setTooBig] = useState(false);
+  // Without a saved draft a reload has nothing to show in steps 1 and 2, so there is no going back.
+  // `resume` changes once this very wizard creates the business, so only the first render counts.
+  const [resumed] = useState(resume !== null);
+  const backable = !resumed || !!draft;
   const providerSetup = setup.providers
     ? limit === null
       ? setup.providers
@@ -129,19 +135,24 @@ function WizardBody({ resume }: { resume: Created | null }) {
     expectedMinutes: field('expectedMinutes'),
   };
 
-  const failure =
-    setUp.error instanceof SetupError ? setUp.error.code : setUp.error ? 'unknown' : null;
+  const stepError = setUp.error ?? updateBusiness.error;
+  const failure = stepError instanceof SetupError ? stepError.code : stepError ? 'unknown' : null;
   const known = ['invalid_timezone', 'invalid_input', 'slug_taken', 'permission_denied'];
   const zoneInvalid = step === 2 && !zones.includes(setup.timeZone);
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    if (zoneInvalid || (step === 2 && join.taken)) return;
-    if (step === 2 && !created) {
+    if (zoneInvalid || (step === 2 && !created && join.taken)) return;
+    if (step === 2 && created) {
+      // Back came here: edit the business that exists rather than make another.
+      return updateBusiness.mutate({ created, setup }, { onSuccess: () => setStep(3) });
+    }
+    if (step === 2) {
       // The business exists from here, so step 3 reads its plan's queue limit and the owner is
-      // never refused after pressing the last button. Steps 1 and 2 are final once it exists.
+      // never refused after pressing the last button.
+      const address = join.address ?? undefined;
       return setUp.mutate(
-        { setup: { ...setup, slug: join.address ?? undefined }, resume: null, createOnly: true },
+        { setup: { ...setup, slug: address }, resume: null, createOnly: true },
         {
           onSuccess: (done) => {
             setCreated(done);
@@ -262,11 +273,20 @@ function WizardBody({ resume }: { resume: Created | null }) {
               maxLength={120}
               {...fields.locationName}
             />
-            <JoinAddressField
-              join={join}
-              wanted={setup.slug}
-              onWanted={(slug) => setSetup((s) => ({ ...s, slug }))}
-            />
+            {created ? (
+              <Input
+                label={t('location.slug')}
+                hint={t('location.slugFixed')}
+                readOnly
+                value={created.slug ?? setup.slug ?? ''}
+              />
+            ) : (
+              <JoinAddressField
+                join={join}
+                wanted={setup.slug}
+                onWanted={(slug) => setSetup((s) => ({ ...s, slug }))}
+              />
+            )}
             <Input
               label={t('location.address')}
               hint={t('location.addressHint')}
@@ -343,18 +363,22 @@ function WizardBody({ resume }: { resume: Created | null }) {
           </fieldset>
         ) : null}
         <div className="flex justify-between gap-4">
-          {step > 1 && !created ? (
+          {step > 1 && backable ? (
             <Button
               variant="secondary"
               onClick={() => setStep(step - 1)}
-              disabled={setUp.isPending}
+              disabled={setUp.isPending || updateBusiness.isPending}
             >
               {t('back')}
             </Button>
           ) : (
             <span />
           )}
-          <Button type="submit" loading={setUp.isPending} loadingLabel={t('working')}>
+          <Button
+            type="submit"
+            loading={setUp.isPending || updateBusiness.isPending}
+            loadingLabel={t('working')}
+          >
             {step < STEPS ? t('next') : t('finish')}
           </Button>
         </div>

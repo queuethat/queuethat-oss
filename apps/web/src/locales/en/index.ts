@@ -15,6 +15,7 @@ import adminHours from './admin-hours.json';
 import adminPrivacy from './admin-privacy.json';
 import adminUsage from './admin-usage.json';
 import appointments from './appointments.json';
+import welcome from './welcome.json';
 import adminSetup from './admin-setup.json';
 import adminTeam from './admin-team.json';
 import adminTemplates from './admin-templates.json';
@@ -77,6 +78,7 @@ export const en = {
   'admin-privacy': adminPrivacy,
   'admin-usage': adminUsage,
   appointments,
+  welcome,
   'admin-setup': adminSetup,
   'admin-team': adminTeam,
   'admin-templates': adminTemplates,
