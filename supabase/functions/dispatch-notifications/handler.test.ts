@@ -430,3 +430,18 @@ Deno.test('a visit email gets the ticket button from its one-off link (#174)', a
   assert.match(sent[0]!.text, /Open my ticket: https:\/\/app\.test\/v\/tok123/);
   assert.equal(sent[0]!.url, undefined, 'the relative path is never sent as a bare url');
 });
+
+Deno.test('a branded email shows the details table from the claim vars (#174)', async () => {
+  const { run, sent } = setup([[
+    job('d', {
+      vars: {
+        brand_name: 'Demo Barber', brand_service: 'Haircut', brand_ahead: 3,
+        brand_eta: { eta_state: 'ok', eta_low: 10, eta_high: 20 },
+      },
+    }),
+  ]]);
+  await run();
+  assert.match(sent[0]!.html!, /Haircut/);
+  assert.match(sent[0]!.html!, /About 10–20 min/);
+  assert.match(sent[0]!.text, /People ahead: 3/);
+});
