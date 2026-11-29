@@ -157,6 +157,12 @@
       "anyone": "Jeder Verfügbare",
       "anyoneHint": "Die nächste freie Person übernimmt Sie.",
       "unavailable": "Nimmt derzeit keine Gäste an"
+    },
+    "closedNow": {
+      "opensToday": "Jetzt geschlossen. Öffnet heute um {{time}}.",
+      "opensLater": "Jetzt geschlossen. Öffnet {{day}} um {{time}}.",
+      "noTime": "Jetzt geschlossen.",
+      "book": "Termin buchen"
     }
   }
 }

@@ -468,6 +468,11 @@ export type Database = {
         isOneToOne: false
         isSetofReturn: true
       } },
+"get_location_open_state":
+{ Args: { "p_location_id": string }; Returns: {
+              "accepting": boolean,"manual_state": string,"next_change_at": string,"not_accepting_reason": string,"open_now": boolean,"queue_id": string,"suggestion": string
+            }[]
+                           },
 "get_location_public":
 { Args: { "p_location_slug": string }; Returns: Database["api"]['CompositeTypes']["location_public"]
                           SetofOptions: {
