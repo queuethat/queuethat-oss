@@ -30,7 +30,13 @@ import { useConnectionState } from '../../lib/live.ts';
 import { detectLocale, setGuestLocale } from '../../lib/locale.ts';
 import { useSession } from '../auth/api.ts';
 import { useWakeLock } from '../display/useWakeLock.ts';
-import { useKioskJoin, useKioskLocation, useLocationSlug } from './api.ts';
+import {
+  useKioskAppointmentCheckIn,
+  useKioskJoin,
+  useKioskLocation,
+  useLocationSlug,
+} from './api.ts';
+import { useLocationLines } from '../guest/api.ts';
 import { PRINT_MODES, usePrintMode, type PrintMode } from './print/printMode.ts';
 import { TicketSlip, type Slip } from './print/TicketSlip.tsx';
 import { usePrinter, type Printer } from './printer/usePrinter.ts';
@@ -231,9 +237,13 @@ function Guest({
   onDone: () => void;
 }) {
   const { t, i18n } = useTranslation('kiosk');
-  const [screen, setScreen] = useState<'welcome' | 'form' | 'done'>('welcome');
+  const [screen, setScreen] = useState<'welcome' | 'form' | 'appointment' | 'done'>('welcome');
   const [queueName, setQueueName] = useState('');
   const join = useKioskJoin();
+  const booked = useKioskAppointmentCheckIn();
+  // A shared "Anyone available" line, when the location has one, is where a walk-in goes unless they pick a person.
+  const lines = useLocationLines(location.slug ?? '', null, false);
+  const poolQueueId = lines.data?.find((l) => l.kind === 'pool')?.queue_id ?? null;
   const { data: session } = useSession();
   const printSettings = usePrintSettings(
     session?.user.app_metadata?.location_id as string | undefined,
@@ -242,10 +252,14 @@ function Guest({
   const open = (location.queues ?? []).filter(
     (q) => q.accepting || q.not_accepting_reason === 'online_full',
   );
-  const idle = useIdleReset({ enabled: screen === 'form', onReset: onDone });
+  const idle = useIdleReset({
+    enabled: screen === 'form' || screen === 'appointment',
+    onReset: onDone,
+  });
 
   // Audio guidance: say what the screen is, and the ticket on the confirmation (D-9).
-  const ticket = join.data?.display_ticket ?? '';
+  const arrived = booked.data ?? join.data;
+  const ticket = arrived?.display_ticket ?? '';
   useEffect(() => {
     speech?.say(t(`a11y.screen.${screen}`, { ticket }), i18n.language);
   }, [speech, screen, ticket, t, i18n.language]);
@@ -256,10 +270,10 @@ function Guest({
   }, [warned, speech, t, i18n.language]);
 
   // A ticket already issued stays on screen even if the queue closes meanwhile.
-  if (screen === 'done' && join.data) {
+  if (screen === 'done' && arrived) {
     return (
       <Done
-        visit={join.data}
+        visit={arrived}
         slip={{
           location: location.name ?? '',
           queue: queueName,
@@ -287,7 +301,35 @@ function Guest({
         <BigButton className="text-2xl" onClick={() => setScreen('form')}>
           {t('welcome.start')}
         </BigButton>
+        <BigButton
+          variant="secondary"
+          className="text-2xl"
+          onClick={() => setScreen('appointment')}
+        >
+          {t('welcome.appointment')}
+        </BigButton>
       </Card>
+    );
+  }
+  if (screen === 'appointment') {
+    return (
+      <>
+        <AppointmentLookup
+          check={booked}
+          onFound={() => {
+            setQueueName('');
+            setScreen('done');
+          }}
+          onBack={() => setScreen('welcome')}
+        />
+        <Dialog
+          open={idle.secondsLeft !== null}
+          onClose={idle.extend}
+          title={t('idle.title')}
+          description={t('idle.body', { count: idle.secondsLeft ?? 0 })}
+          footer={<BigButton onClick={idle.extend}>{t('idle.more')}</BigButton>}
+        />
+      </>
     );
   }
   return (
@@ -295,6 +337,7 @@ function Guest({
       <CheckInForm
         location={location}
         queues={open}
+        preferredQueueId={open.some((q) => q.id === poolQueueId) ? poolQueueId : null}
         join={join}
         onJoined={(name) => {
           setQueueName(name);
@@ -313,22 +356,91 @@ function Guest({
   );
 }
 
+/** Today's booked guest finds their appointment by first name and the last four digits of their phone. */
+function AppointmentLookup({
+  check,
+  onFound,
+  onBack,
+}: {
+  check: ReturnType<typeof useKioskAppointmentCheckIn>;
+  onFound: () => void;
+  onBack: () => void;
+}) {
+  const { t } = useTranslation('kiosk');
+  const [name, setName] = useState('');
+  const [last4, setLast4] = useState('');
+  const key = useRef(crypto.randomUUID());
+  const failure = check.isError ? errorCode(check.error) : null;
+  const errorKey = ['not_found', 'check_in_not_allowed', 'rate_limited', 'invalid_input'].includes(
+    failure ?? '',
+  )
+    ? failure
+    : 'unknown';
+
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    if (check.isPending || check.isSuccess) return;
+    check.mutate({ firstName: name.trim(), last4, key: key.current }, { onSuccess: onFound });
+  }
+
+  return (
+    <form onSubmit={submit} className="flex flex-col gap-5" noValidate>
+      <KioskSteps current={1} />
+      <h2 className="text-3xl font-semibold">{t('appointment.title')}</h2>
+      <Input
+        label={t('appointment.name')}
+        autoComplete="off"
+        maxLength={50}
+        required
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+      />
+      <Input
+        label={t('appointment.last4')}
+        autoComplete="off"
+        inputMode="numeric"
+        maxLength={4}
+        required
+        value={last4}
+        onChange={(e) => setLast4(e.target.value.replace(/\D/g, ''))}
+      />
+      {check.isError ? (
+        <p role="alert" className="text-xl font-medium text-danger-strong">
+          {t(`appointment.error.${errorKey}` as 'appointment.error.unknown')}
+        </p>
+      ) : null}
+      <BigButton
+        type="submit"
+        disabled={check.isPending || name.trim() === '' || last4.length !== 4}
+      >
+        {t('appointment.submit')}
+      </BigButton>
+      <BigButton variant="secondary" onClick={onBack}>
+        {t('appointment.back')}
+      </BigButton>
+    </form>
+  );
+}
+
 function CheckInForm({
   location,
   queues,
+  preferredQueueId,
   join,
   onJoined,
   onCancel,
 }: {
   location: Location;
   queues: NonNullable<Location['queues']>;
+  /** The shared "Anyone available" line when the location has one: where a walk-in starts. */
+  preferredQueueId: string | null;
   join: ReturnType<typeof useKioskJoin>;
   onJoined: (queueName: string) => void;
   onCancel: () => void;
 }) {
   const { t, i18n } = useTranslation('kiosk');
   const texting = useCapabilities(location).texting;
-  const [queueId, setQueueId] = useState<string | null>(null);
+  const [queueId, setQueueId] = useState<string | null>(preferredQueueId);
   const [serviceId, setServiceId] = useState<string | null>(null);
   const [name, setName] = useState('');
   const [party, setParty] = useState('1');
@@ -443,7 +555,8 @@ function Done({
   printer,
   onDone,
 }: {
-  visit: NonNullable<ReturnType<typeof useKioskJoin>['data']>;
+  /** `token` is null for a booked guest: the kiosk never holds their link. */
+  visit: { token: string | null; display_ticket: string | null };
   slip: Pick<Slip, 'location' | 'queue' | 'tz' | 'paper' | 'footer'>;
   printMode: PrintMode;
   printer: Printer;

@@ -1,4 +1,4 @@
-import { Badge, Card, ConfirmDestructive, Input } from '@qm/ui';
+import { Badge, Button, Card, ConfirmDestructive, Input } from '@qm/ui';
 import { useState } from 'react';
 import { useTranslation } from '../../lib/translation.tsx';
 import { formatTime } from '../booking/slots.ts';
@@ -16,6 +16,7 @@ export function AgendaList({
   onCancel,
   seriesOf,
   onCancelFollowing,
+  checkIn,
 }: {
   rows: AppointmentRow[];
   serviceNames: Map<string, string>;
@@ -27,9 +28,15 @@ export function AgendaList({
   seriesOf?: Map<string, string>;
   /** Cancels this appointment and every later one of its series. */
   onCancelFollowing?: (row: AppointmentRow, seriesId: string) => Promise<unknown>;
+  /** Front-desk check-in: `offered` is the database's answer (check_in is in the visit's allowed actions). */
+  checkIn?: {
+    offered: (row: AppointmentRow) => boolean;
+    run: (row: AppointmentRow) => Promise<unknown>;
+  };
 }) {
   const { t, i18n } = useTranslation('appointments');
   const [reason, setReason] = useState('');
+  const [failed, setFailed] = useState<string | null>(null);
   const hours = new Map<string, AppointmentRow[]>();
   for (const row of rows) {
     const hour = new Intl.DateTimeFormat('en-GB', {
@@ -75,6 +82,22 @@ export function AgendaList({
                     ) : null}
                   </div>
                   <div className="flex flex-wrap gap-2">
+                    {checkIn?.offered(row) ? (
+                      <Button
+                        aria-label={t('agenda.checkInFor', { guest: row.guest_name ?? '' })}
+                        onClick={() => {
+                          setFailed(null);
+                          checkIn.run(row).catch(() => setFailed(row.id));
+                        }}
+                      >
+                        {t('agenda.checkIn')}
+                      </Button>
+                    ) : null}
+                    {failed === row.id ? (
+                      <p role="alert" className="font-medium text-danger-strong">
+                        {t('agenda.checkInFailed')}
+                      </p>
+                    ) : null}
                     {onCancel && row.status === 'booked' ? (
                       <ConfirmDestructive
                         triggerLabel={t('agenda.cancel')}

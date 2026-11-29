@@ -729,6 +729,14 @@ export type Database = {
         isOneToOne: true
         isSetofReturn: false
       } },
+"kiosk_check_in":
+{ Args: { "p_first_name": string,"p_idempotency_key": string,"p_phone_last4": string }; Returns: Database["api"]['CompositeTypes']["join_result"]
+                          SetofOptions: {
+        from: "*"
+        to: "join_result"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "list_appointments":
 { Args: { "p_from": string,"p_location_id": string,"p_to": string }; Returns: Database["api"]['CompositeTypes']["appointment_row"][]
                           SetofOptions: {
@@ -1432,7 +1440,7 @@ export type Database = {
                       },"appointment_series_result": {
                         "series_id": string | null,"booked": (string)[] | null,"conflicts": Json | null
                       },"appointment_status": {
-                        "starts_at": string | null,"ends_at": string | null,"status": string | null,"service_name": string | null,"location_name": string | null,"location_slug": string | null,"can_reschedule": boolean | null,"can_cancel": boolean | null,"as_of": string | null,"provider_name": string | null
+                        "starts_at": string | null,"ends_at": string | null,"status": string | null,"service_name": string | null,"location_name": string | null,"location_slug": string | null,"can_reschedule": boolean | null,"can_cancel": boolean | null,"as_of": string | null,"provider_name": string | null,"contact": string | null
                       },"available_slot": {
                         "slot_start": string | null,"slot_end": string | null,"remaining": number | null
                       },"booking_result": {

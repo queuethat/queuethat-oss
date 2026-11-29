@@ -186,7 +186,7 @@ async function outcome(
   }
 
   // A stop link comes only from the signed link below, never from stored vars.
-  const { unsubscribe_url: _stored, app_url: _app, manage_url: _m, cancel_url: _c, ...stored } = (job.vars ?? {}) as Record<string, unknown>;
+  const { unsubscribe_url: _stored, app_url: _app, manage_url: _m, cancel_url: _c, calendar_url: _cal, ...stored } = (job.vars ?? {}) as Record<string, unknown>;
   let vars: Record<string, unknown> = stored;
   let unsubscribeUrl: string | undefined;
   const stop = deps.unsubscribe;
@@ -198,10 +198,16 @@ async function outcome(
     if (stop.endpoint) unsubscribeUrl = await unsubscribeLink(stop.endpoint, stop.secret, id);
   }
   // An appointment email's one-off manage path (claim_outbox mints it) becomes the change and cancel
-  // links; unset, their optional sentences drop out. It is never taken from stored vars.
+  // links and the add-to-calendar link; unset, their optional sentences drop out. It is never taken from stored vars.
   const managePath = job.status_url?.startsWith('/a/') ? job.status_url : undefined;
   if (job.channel === 'email' && managePath && deps.appUrl) {
-    vars = { ...vars, manage_url: deps.appUrl + managePath, cancel_url: `${deps.appUrl}${managePath}?cancel=1` };
+    vars = {
+      ...vars,
+      manage_url: deps.appUrl + managePath,
+      cancel_url: `${deps.appUrl}${managePath}?cancel=1`,
+      // The same page, opened at its add-to-calendar choices (a calendar file, Google, Outlook).
+      calendar_url: `${deps.appUrl}${managePath}?calendar=1`,
+    };
   }
   if (!job.visit_id && !job.template_key?.startsWith('appointment_') && deps.appUrl) {
     vars = { ...vars, app_url: deps.appUrl };

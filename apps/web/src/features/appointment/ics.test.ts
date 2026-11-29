@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { appointmentIcs, appointmentUid } from './ics.ts';
+import { appointmentIcs, appointmentUid, googleCalendarUrl, outlookCalendarUrl } from './ics.ts';
 
 describe('appointmentIcs', () => {
   const ics = appointmentIcs({
@@ -42,5 +42,35 @@ describe('appointmentIcs', () => {
     const uid = await appointmentUid('secret-token-value');
     expect(uid).toMatch(/^[0-9a-f]{32}$/);
     expect(uid).not.toContain('secret');
+  });
+});
+
+describe('calendar links', () => {
+  const a = {
+    service: 'Cut & wash',
+    place: 'Main St',
+    startsAt: '2026-10-31T13:00:00.000Z',
+    endsAt: '2026-10-31T13:30:00Z',
+  };
+
+  it('fills in Google Calendar with the UTC times', () => {
+    const url = new URL(googleCalendarUrl(a));
+    expect(url.origin + url.pathname).toBe('https://calendar.google.com/calendar/render');
+    expect(url.searchParams.get('dates')).toBe('20261031T130000Z/20261031T133000Z');
+    expect(url.searchParams.get('text')).toBe('Cut & wash');
+    expect(url.searchParams.get('location')).toBe('Main St');
+  });
+
+  it('fills in Outlook with ISO times', () => {
+    const url = new URL(outlookCalendarUrl(a));
+    expect(url.hostname).toBe('outlook.live.com');
+    expect(url.searchParams.get('startdt')).toBe('2026-10-31T13:00:00.000Z');
+    expect(url.searchParams.get('enddt')).toBe('2026-10-31T13:30:00.000Z');
+    expect(url.searchParams.get('subject')).toBe('Cut & wash');
+  });
+
+  it('carries no link token', () => {
+    expect(googleCalendarUrl(a)).not.toMatch(/\/a\//);
+    expect(outlookCalendarUrl(a)).not.toMatch(/\/a\//);
   });
 });
