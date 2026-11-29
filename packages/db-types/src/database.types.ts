@@ -711,6 +711,14 @@ export type Database = {
         isOneToOne: true
         isSetofReturn: false
       } },
+"kiosk_check_in":
+{ Args: { "p_first_name": string,"p_idempotency_key": string,"p_phone_last4": string }; Returns: Database["api"]['CompositeTypes']["join_result"]
+                          SetofOptions: {
+        from: "*"
+        to: "join_result"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "list_appointments":
 { Args: { "p_from": string,"p_location_id": string,"p_to": string }; Returns: Database["api"]['CompositeTypes']["appointment_row"][]
                           SetofOptions: {

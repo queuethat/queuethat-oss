@@ -10,6 +10,7 @@ import { formatWhen, zoneName } from '../booking/slots.ts';
 import { CheckIn } from '../guest/CheckIn.tsx';
 import { useVisitStatus } from '../guest/api.ts';
 import { BookingStatusPill } from '../guest/BookingStatusPill.tsx';
+import { googleCalendarUrl, outlookCalendarUrl } from './ics.ts';
 import { Reminders } from './Reminders.tsx';
 
 // The slot picker and the move flow load only when a guest asks to change the time.
@@ -50,6 +51,8 @@ export function AppointmentPage({ token }: { token: string }) {
   const queryClient = useQueryClient();
   // The "I didn't book this" link in the confirmation email: same page, the cancel button below is the action.
   const notYou = new URLSearchParams(window.location.search).get('cancel') === '1';
+  // The email's "add it to your calendar" link: the same page, scrolled to the calendar choices.
+  const calendarLink = new URLSearchParams(window.location.search).get('calendar') === '1';
   // get_appointment names the service but gives no id; names are unique enough within one location.
   const serviceId = location.data?.services.find(
     (s) => s.name === appointment.data?.service_name,
@@ -69,6 +72,12 @@ export function AppointmentPage({ token }: { token: string }) {
   const a = appointment.data;
   const tz = location.data?.tz ?? 'UTC';
   const cancelled = a.status === 'cancelled';
+  const calendarEvent = {
+    service: a.service_name,
+    place: a.location_name,
+    startsAt: a.starts_at,
+    endsAt: a.ends_at,
+  };
   const pending = a.status === 'pending_payment';
 
   async function addCard() {
@@ -180,9 +189,37 @@ export function AppointmentPage({ token }: { token: string }) {
         </Suspense>
       ) : (
         <div className="flex flex-col gap-3">
-          <Button variant="secondary" onClick={() => void downloadIcs()}>
-            {t('appointment.addToCalendar')}
-          </Button>
+          <section
+            id="calendar"
+            aria-label={t('appointment.calendar.title')}
+            className="flex flex-col gap-2"
+            ref={(el) => {
+              // The email's "add it to your calendar" link opens the page at these choices.
+              if (calendarLink && el) el.scrollIntoView?.({ block: 'center' });
+            }}
+          >
+            <Button variant="secondary" onClick={() => void downloadIcs()}>
+              {t('appointment.addToCalendar')}
+            </Button>
+            <div className="flex flex-wrap gap-2">
+              <LinkButton
+                variant="secondary"
+                href={googleCalendarUrl(calendarEvent)}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {t('appointment.calendar.google')}
+              </LinkButton>
+              <LinkButton
+                variant="secondary"
+                href={outlookCalendarUrl(calendarEvent)}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {t('appointment.calendar.outlook')}
+              </LinkButton>
+            </div>
+          </section>
           {a.can_reschedule && serviceId ? (
             <Button
               variant="secondary"

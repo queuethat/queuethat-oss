@@ -156,3 +156,17 @@ describe('AppointmentPage on the day (audit B-3)', () => {
     expect(screen.getByText(/Please contact the business\./)).toBeTruthy();
   });
 });
+
+describe('AppointmentPage add to calendar', () => {
+  it('offers the file, Google and Outlook, filled in from the booking', () => {
+    m.status = 'booked';
+    show();
+    expect(screen.getByRole('button', { name: 'Add to calendar (file)' })).toBeTruthy();
+    const google = screen.getByRole('link', { name: 'Google Calendar' }) as HTMLAnchorElement;
+    expect(google.href).toContain('https://calendar.google.com/calendar/render');
+    expect(google.href).toContain('dates=20300107T150000Z%2F20300107T152000Z');
+    const outlook = screen.getByRole('link', { name: 'Outlook.com' }) as HTMLAnchorElement;
+    expect(outlook.href).toContain('https://outlook.live.com/calendar/0/deeplink/compose');
+    expect(outlook.rel).toContain('noopener');
+  });
+});

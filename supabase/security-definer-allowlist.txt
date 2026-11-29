@@ -39,6 +39,7 @@ api.create_pairing_code
 api.revoke_device
 api.set_device_counter
 api.device_heartbeat
+api.kiosk_check_in
 api.redeem_pairing_code
 api.register_device
 

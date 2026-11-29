@@ -7,7 +7,8 @@
   },
   "welcome": {
     "title": "Bienvenido",
-    "start": "Registrarme"
+    "start": "Registrarme",
+    "appointment": "Tengo una cita"
   },
   "closed": {
     "title": "Ahora no admitimos registros",
@@ -77,7 +78,8 @@
     "screen": {
       "welcome": "Bienvenido. Pulse Registrarse para empezar.",
       "form": "Registro. Escriba su nombre y pulse Obtener mi turno.",
-      "done": "Su turno es {{ticket}}. Por favor, tome asiento."
+      "done": "Su turno es {{ticket}}. Por favor, tome asiento.",
+      "appointment": "Registro de cita. Escriba su nombre y los últimos cuatro dígitos de su teléfono, y pulse Registrarme."
     }
   },
   "printer": {
@@ -92,5 +94,19 @@
     "start": "Inicio",
     "details": "Tus datos",
     "ticket": "Tu turno"
+  },
+  "appointment": {
+    "title": "Busque su cita",
+    "name": "Nombre",
+    "last4": "Últimos 4 dígitos del teléfono con el que reservó",
+    "submit": "Registrarme",
+    "back": "Atrás",
+    "error": {
+      "not_found": "No encontramos una cita hoy con ese nombre y número. Revíselos e inténtelo de nuevo, o pregunte al personal.",
+      "check_in_not_allowed": "El registro abre 30 minutos antes de su cita. Vuelva entonces.",
+      "rate_limited": "Demasiados intentos. Pregunte al personal.",
+      "invalid_input": "Escriba su nombre y exactamente cuatro dígitos.",
+      "unknown": "No se pudo registrarle. Inténtelo de nuevo o pregunte al personal."
+    }
   }
 }

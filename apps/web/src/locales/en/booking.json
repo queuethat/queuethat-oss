@@ -87,7 +87,12 @@
     "addCard": "Add card to confirm",
     "payUnavailable": "We could not reach the payment service. Try again.",
     "at": "{{location}}",
-    "addToCalendar": "Add to calendar",
+    "addToCalendar": "Add to calendar (file)",
+    "calendar": {
+      "title": "Add to your calendar",
+      "google": "Google Calendar",
+      "outlook": "Outlook.com"
+    },
     "reschedule": "Change time",
     "rescheduleTitle": "Pick a new time",
     "keepTime": "Keep this time",

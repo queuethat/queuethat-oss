@@ -7,7 +7,8 @@
   },
   "welcome": {
     "title": "Welcome",
-    "start": "Check in"
+    "start": "Check in",
+    "appointment": "I have an appointment"
   },
   "closed": {
     "title": "We are not taking check-ins right now",
@@ -77,7 +78,8 @@
     "screen": {
       "welcome": "Welcome. Press Check in to start.",
       "form": "Check-in. Enter your first name, then press Get my ticket.",
-      "done": "Your ticket is {{ticket}}. Please take a seat."
+      "done": "Your ticket is {{ticket}}. Please take a seat.",
+      "appointment": "Appointment check-in. Enter your first name and the last four digits of your phone number, then press Check me in."
     }
   },
   "printer": {
@@ -92,5 +94,19 @@
     "start": "Start",
     "details": "Your details",
     "ticket": "Your ticket"
+  },
+  "appointment": {
+    "title": "Find your appointment",
+    "name": "First name",
+    "last4": "Last 4 digits of the phone number you booked with",
+    "submit": "Check me in",
+    "back": "Back",
+    "error": {
+      "not_found": "We couldn't find an appointment today for that name and number. Check them and try again, or ask a member of staff.",
+      "check_in_not_allowed": "Check-in opens 30 minutes before your appointment. Please come back then.",
+      "rate_limited": "Too many tries. Please ask a member of staff.",
+      "invalid_input": "Enter your first name and exactly four digits.",
+      "unknown": "Could not check you in. Try again, or ask a member of staff."
+    }
   }
 }

@@ -7,7 +7,8 @@
   },
   "welcome": {
     "title": "Bienvenue",
-    "start": "S'enregistrer"
+    "start": "S'enregistrer",
+    "appointment": "J'ai un rendez-vous"
   },
   "closed": {
     "title": "Nous n'acceptons pas d'enregistrements pour le moment",
@@ -77,7 +78,8 @@
     "screen": {
       "welcome": "Bienvenue. Appuyez sur S'enregistrer pour commencer.",
       "form": "Enregistrement. Saisissez votre prénom, puis appuyez sur Obtenir mon ticket.",
-      "done": "Votre ticket est le {{ticket}}. Veuillez vous asseoir."
+      "done": "Votre ticket est le {{ticket}}. Veuillez vous asseoir.",
+      "appointment": "Enregistrement de rendez-vous. Saisissez votre prénom et les quatre derniers chiffres de votre téléphone, puis appuyez sur M'enregistrer."
     }
   },
   "printer": {
@@ -92,5 +94,19 @@
     "start": "Début",
     "details": "Vos informations",
     "ticket": "Votre ticket"
+  },
+  "appointment": {
+    "title": "Trouvez votre rendez-vous",
+    "name": "Prénom",
+    "last4": "Les 4 derniers chiffres du téléphone utilisé pour réserver",
+    "submit": "M'enregistrer",
+    "back": "Retour",
+    "error": {
+      "not_found": "Nous n'avons pas trouvé de rendez-vous aujourd'hui avec ce prénom et ce numéro. Vérifiez-les ou demandez au personnel.",
+      "check_in_not_allowed": "L'enregistrement ouvre 30 minutes avant votre rendez-vous. Revenez à ce moment-là.",
+      "rate_limited": "Trop de tentatives. Demandez au personnel.",
+      "invalid_input": "Saisissez votre prénom et exactement quatre chiffres.",
+      "unknown": "Enregistrement impossible. Réessayez ou demandez au personnel."
+    }
   }
 }
