@@ -186,7 +186,7 @@ test('a day in the shop on two tablets, the TV and the guests’ phones @core', 
     await expect(guest.getByText('This queue is closed right now.')).toBeVisible({
       timeout: LIVE_MS,
     });
-    await expect(guest.getByRole('button', { name: 'Join the queue' })).toBeDisabled();
+    await expect(guest.getByRole('button', { name: 'Join the queue' })).toHaveCount(0);
     // Guests already in line keep their place.
     await expect(section(chair2, 'waiting')).toContainText('Walk-in Wes');
   });

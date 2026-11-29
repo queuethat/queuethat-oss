@@ -23,33 +23,82 @@ export interface EmailBrand {
 }
 
 /** The fixed words around a branded email, per language. */
-export const EMAIL_CHROME: Record<
-  string,
-  { powered: string; hi: (n: string) => string; ticket: string; appointment: string }
-> = {
+export interface EmailChrome {
+  powered: string;
+  hi: (n: string) => string;
+  ticket: string;
+  appointment: string;
+  service: string;
+  ahead: string;
+  wait: string;
+  when: string;
+  length: string;
+  next: string;
+  overHour: string;
+  range: (low: number, high: number) => string;
+  minutes: (n: number) => string;
+}
+
+export const EMAIL_CHROME: Record<string, EmailChrome> = {
   en: {
     powered: 'Powered by',
     hi: (n) => `Hi ${n},`,
     ticket: 'Open my ticket',
     appointment: 'View or change my appointment',
+    service: 'Service',
+    ahead: 'People ahead',
+    wait: 'Estimated wait',
+    when: 'When',
+    length: 'Length',
+    next: "You're next",
+    overHour: 'Over an hour',
+    range: (l, h) => `About ${l}–${h} min`,
+    minutes: (n) => `${n} min`,
   },
   es: {
     powered: 'Con tecnología de',
     hi: (n) => `Hola ${n},`,
     ticket: 'Abrir mi turno',
     appointment: 'Ver o cambiar mi cita',
+    service: 'Servicio',
+    ahead: 'Personas antes',
+    wait: 'Espera estimada',
+    when: 'Cuándo',
+    length: 'Duración',
+    next: 'Eres el siguiente',
+    overHour: 'Más de una hora',
+    range: (l, h) => `Unos ${l}–${h} min`,
+    minutes: (n) => `${n} min`,
   },
   de: {
     powered: 'Bereitgestellt von',
     hi: (n) => `Hallo ${n},`,
     ticket: 'Mein Ticket öffnen',
     appointment: 'Termin ansehen oder ändern',
+    service: 'Leistung',
+    ahead: 'Personen vor Ihnen',
+    wait: 'Geschätzte Wartezeit',
+    when: 'Wann',
+    length: 'Dauer',
+    next: 'Sie sind als Nächstes dran',
+    overHour: 'Über eine Stunde',
+    range: (l, h) => `Etwa ${l}–${h} Min.`,
+    minutes: (n) => `${n} Min.`,
   },
   fr: {
     powered: 'Propulsé par',
     hi: (n) => `Bonjour ${n},`,
     ticket: 'Ouvrir mon ticket',
     appointment: 'Voir ou modifier mon rendez-vous',
+    service: 'Service',
+    ahead: 'Personnes avant vous',
+    wait: 'Attente estimée',
+    when: 'Quand',
+    length: 'Durée',
+    next: "C'est bientôt à vous",
+    overHour: "Plus d'une heure",
+    range: (l, h) => `Environ ${l}–${h} min`,
+    minutes: (n) => `${n} min`,
   },
 };
 
@@ -103,6 +152,8 @@ export function renderEmail(input: {
   /** The guest's first name; the greeting is left out without one. */
   guestFirstName?: string | null;
   button?: { label: string; url: string };
+  /** Label and value rows under the message, already worded; empty values are left out. */
+  details?: [string, string][];
   locale?: string;
 }): EmailParts {
   const { footer, brand } = input;
@@ -163,12 +214,16 @@ function renderBranded(
   const note = clean(brand.footerNote, 300);
   const logo = httpsOnly(brand.logoUrl);
   const mark = httpsOnly(brand.poweredBy?.logoUrl);
+  const details = (input.details ?? [])
+    .map(([k, v]): [string, string] => [clean(k, 40), clean(v, 120)])
+    .filter(([k, v]) => k && v);
   const button = input.button && httpsOnly(input.button.url) ? input.button : null;
 
   const plain = [
     input.heading ? clean(input.heading, 120) : '',
     greeting,
     text,
+    details.map(([k, v]) => `${k}: ${v}`).join('\n'),
     button ? `${clean(button.label, 60)}: ${button.url}` : '',
     [name, ...where].join('\n'),
     note,
@@ -193,6 +248,14 @@ function renderBranded(
       : '') +
     (greeting ? `<p style="margin:0 0 12px">${e(greeting)}</p>` : '') +
     htmlBody(input.text) +
+    (details.length
+      ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-size:14px;margin:0 0 4px">${details
+          .map(
+            ([k, v]) =>
+              `<tr><td style="padding:8px 0;border-top:1px solid #e3e8e5;color:#5b6761">${e(k)}</td><td style="padding:8px 0;border-top:1px solid #e3e8e5;text-align:right;font-weight:700">${e(v)}</td></tr>`,
+          )
+          .join('')}</table>`
+      : '') +
     (button
       ? `<p style="margin:20px 0"><a href="${e(button.url)}" style="display:block;text-align:center;background:${color};color:${ink};text-decoration:none;font-weight:700;padding:14px 18px;border-radius:6px">${e(clean(button.label, 60))}</a></p>`
       : '') +
@@ -216,4 +279,52 @@ function renderBranded(
       `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#fff;border-radius:8px;overflow:hidden">` +
       `${band}${body}${poweredHtml}</table></td></tr></table></body></html>`,
   };
+}
+
+/**
+ * The details table of a guest email from `api.claim_outbox`'s brand vars: the service, then for a
+ * waiting visit the people ahead and the wait, for an appointment the time and the length. The wait
+ * renders the database's estimate and shows nothing for states that say nothing useful in a mail.
+ */
+export function detailRows(
+  vars: Record<string, unknown>,
+  chrome: EmailChrome,
+  timeZone: string | null | undefined,
+  locale: string,
+): [string, string][] {
+  const rows: [string, string][] = [];
+  const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+  if (typeof vars.brand_service === 'string') rows.push([chrome.service, vars.brand_service]);
+  const ahead = num(vars.brand_ahead);
+  if (ahead !== null) rows.push([chrome.ahead, String(ahead)]);
+  const eta = vars.brand_eta as
+    { eta_state?: string; eta_low?: unknown; eta_high?: unknown } | undefined;
+  const low = num(eta?.eta_low);
+  const high = num(eta?.eta_high);
+  if ((eta?.eta_state === 'ok' || eta?.eta_state === 'override') && low !== null && high !== null) {
+    rows.push([chrome.wait, chrome.range(low, high)]);
+  } else if (eta?.eta_state === 'next') rows.push([chrome.wait, chrome.next]);
+  else if (eta?.eta_state === 'over_hour') rows.push([chrome.wait, chrome.overHour]);
+  if (typeof vars.brand_when === 'string') {
+    const at = new Date(vars.brand_when);
+    if (!Number.isNaN(at.getTime())) {
+      let label: string;
+      try {
+        label = new Intl.DateTimeFormat(locale, {
+          weekday: 'short',
+          month: 'short',
+          day: 'numeric',
+          hour: 'numeric',
+          minute: '2-digit',
+          ...(timeZone ? { timeZone } : {}),
+        }).format(at);
+      } catch {
+        label = at.toISOString();
+      }
+      rows.push([chrome.when, label]);
+    }
+  }
+  const minutes = num(vars.brand_minutes);
+  if (minutes !== null && minutes > 0) rows.push([chrome.length, chrome.minutes(minutes)]);
+  return rows;
 }

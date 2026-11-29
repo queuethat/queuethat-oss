@@ -11,6 +11,7 @@ import {
   test,
 } from './fixtures.ts';
 
+// clock-ok: the hours specs build a window around now that wraps midnight (closes < opens), so any hour works.
 // M6 (#1293): a provider opens on their own line plus "Anyone available"; the front desk sees every
 // line on one screen; Call next on a provider line falls back to the pool (M4, in the database).
 test.skip(process.env.E2E_PILOT === '1', 'needs the service role to set up lines'); // #32
@@ -198,4 +199,148 @@ test('Close all lines for today closes every line here and no other business’s
   const status = await service.schema('api').rpc('get_visit_status', { p_token: bo.token });
   if (status.error) throw status.error;
   expect((status.data as { status: string }).status).toBe('waiting');
+});
+
+/**
+ * Opening hours for a shop's location (Europe/Berlin, every weekday) that put "now" `opensIn` minutes
+ * after opening and `closesIn` minutes before closing, so a spec can stand at either end of the day.
+ */
+async function hoursAround(
+  shop: { orgId: string; locationId: string; owner: { email: string } },
+  minutes: [number, number],
+) {
+  const base = { org_id: shop.orgId, location_id: shop.locationId };
+  const gone = await service.from('business_hours').delete().match(base);
+  if (gone.error) throw gone.error;
+  const clock = (offset: number) => {
+    const t = new Date(Date.now() + offset * 60_000);
+    return new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Europe/Berlin',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    }).format(t);
+  };
+  const rows = Array.from({ length: 7 }, (_, weekday) => ({
+    ...base,
+    weekday,
+    opens: clock(minutes[0]),
+    closes: clock(minutes[1]),
+  }));
+  // The hours trigger is not the service role's to run, so the owner writes them, as the admin page does.
+  const added = await restAs(shop.owner.email, 'business_hours', {
+    method: 'POST',
+    body: JSON.stringify(rows),
+  });
+  if (!added.ok) throw new Error(await added.text());
+}
+
+// #176: "Open all lines" undoes "Close all lines", and the status line says what the database says.
+test('Open all lines opens every line staff closed', async ({ devices }) => {
+  const { staff } = devices;
+  const shop = await linedShop({ scoped: false });
+  await signInAs(staff, shop.staff);
+  await staff.goto('/staff');
+  await expect(staff.locator('[data-state="live"]')).toBeVisible({ timeout: LIVE_TIMEOUT_MS });
+  const controls = staff.getByTestId('queue-controls');
+  await controls.getByRole('button', { name: 'Close all lines for today' }).click();
+  await staff
+    .getByRole('dialog', { name: /^Close all \d+ lines\?$/ })
+    .getByRole('button', { name: 'Yes, close them all' })
+    .click();
+  await expect(controls).toContainText('Closed: no new guests');
+  await controls.getByRole('button', { name: 'Open all lines' }).click();
+  await expect(controls).toContainText('Open: guests can join');
+  await expect(controls.getByRole('button', { name: 'Open all lines' })).toHaveCount(0);
+  const { data, error } = await service
+    .from('queues')
+    .select('manual_state')
+    .eq('location_id', shop.locationId)
+    .is('archived_at', null);
+  if (error) throw error;
+  expect(data.map((q) => q.manual_state)).not.toContain('closed');
+});
+
+test('outside opening hours the console says closed by hours, not open', async ({ devices }) => {
+  const { staff } = devices;
+  const shop = await linedShop({ scoped: false });
+  await hoursAround(shop, [-300, -120]);
+  await signInAs(staff, shop.staff);
+  await staff.goto('/staff');
+  const status = staff.getByTestId('queue-status');
+  await expect(status).toHaveText('Closed: outside opening hours', { timeout: LIVE_TIMEOUT_MS });
+  await expect(status).toHaveAttribute('data-reason', 'outside_hours');
+});
+
+test('near closing time a popup offers to close every line; Not now keeps them open', async ({
+  devices,
+}) => {
+  const { staff } = devices;
+  const shop = await linedShop({ scoped: false });
+  await hoursAround(shop, [-300, 10]);
+  await signInAs(staff, shop.staff);
+  await staff.goto('/staff');
+  const popup = staff.getByRole('dialog', { name: /Time to close/ });
+  await expect(popup).toBeVisible({ timeout: LIVE_TIMEOUT_MS });
+  await expect(popup).toContainText('Everyone already waiting stays in line');
+  await popup.getByRole('button', { name: 'Not now' }).click();
+  await expect(popup).toBeHidden();
+  const { data, error } = await service
+    .from('queues')
+    .select('manual_state')
+    .eq('location_id', shop.locationId)
+    .is('archived_at', null);
+  if (error) throw error;
+  expect(data.map((q) => q.manual_state)).not.toContain('closed');
+});
+
+test('near closing time one tap on the popup closes every line', async ({ devices }) => {
+  const { staff } = devices;
+  const shop = await linedShop({ scoped: false });
+  await hoursAround(shop, [-300, 10]);
+  await signInAs(staff, shop.staff);
+  await staff.goto('/staff');
+  const popup = staff.getByRole('dialog', { name: /Time to close/ });
+  await popup.getByRole('button', { name: 'Close all lines' }).click();
+  await expect(popup).toBeHidden();
+  await expect
+    .poll(async () => {
+      const { data } = await service
+        .from('queues')
+        .select('manual_state')
+        .eq('location_id', shop.locationId)
+        .is('archived_at', null);
+      return data?.every((q) => q.manual_state === 'closed');
+    })
+    .toBe(true);
+});
+
+test('near opening time, with lines staff closed, a popup offers to open them', async ({
+  devices,
+}) => {
+  const { staff } = devices;
+  const shop = await linedShop({ scoped: false });
+  await hoursAround(shop, [10, 600]);
+  const closed = await service
+    .from('queues')
+    .update({ manual_state: 'closed' })
+    .eq('location_id', shop.locationId);
+  if (closed.error) throw closed.error;
+  await signInAs(staff, shop.staff);
+  await staff.goto('/staff');
+  const popup = staff.getByRole('dialog', { name: /Time to open/ });
+  await expect(popup).toBeVisible({ timeout: LIVE_TIMEOUT_MS });
+  await expectNoSeriousA11yViolations(staff);
+  await popup.getByRole('button', { name: 'Open all lines' }).click();
+  await expect(popup).toBeHidden();
+  await expect
+    .poll(async () => {
+      const { data } = await service
+        .from('queues')
+        .select('manual_state')
+        .eq('location_id', shop.locationId)
+        .is('archived_at', null);
+      return data?.every((q) => q.manual_state === 'open');
+    })
+    .toBe(true);
 });
