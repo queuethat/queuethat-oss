@@ -137,6 +137,31 @@ export function useSetDeviceDisplay(locationId: string) {
       });
       if (error) throw new Error(errorCode(error));
     },
+    // The row, and the board preview beside it, change at once; a failed save puts them back.
+    onMutate: async ({ deviceId, ...settings }) => {
+      const key = devicesQuery(locationId).queryKey;
+      await queryClient.cancelQueries({ queryKey: key });
+      const previous = queryClient.getQueryData(key);
+      queryClient.setQueryData(key, (rows) =>
+        rows?.map((row) =>
+          row.id !== deviceId
+            ? row
+            : {
+                ...row,
+                board_layout: settings.layout ?? row.board_layout,
+                board_theme: settings.theme ?? row.board_theme,
+                show_queue_names: settings.show_queue_names ?? row.show_queue_names,
+                sound_mode: settings.sound ?? row.sound_mode,
+              },
+        ),
+      );
+      return { previous };
+    },
+    onError: (_error, _vars, context) => {
+      if (context?.previous) {
+        queryClient.setQueryData(devicesQuery(locationId).queryKey, context.previous);
+      }
+    },
     onSettled: () => queryClient.invalidateQueries({ queryKey: ['admin', 'devices', locationId] }),
   });
 }

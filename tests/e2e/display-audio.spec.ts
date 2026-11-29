@@ -24,6 +24,7 @@ test('sound is off by default, set per screen under Screens, and gated behind a 
 
   await staff.goto('/admin/devices');
   const row = staff.getByTestId('device').filter({ hasText: name });
+  await row.getByRole('button', { name: 'Board settings and preview' }).click();
   await expect(row.getByLabel('Call sound')).toHaveValue('off');
   await row.getByLabel('Call sound').selectOption('chime-speech');
   await expect(row.getByLabel('Call sound')).toHaveValue('chime-speech');

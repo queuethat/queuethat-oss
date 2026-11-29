@@ -364,7 +364,36 @@
         "chime": "Chime",
         "speech": "Chime and speech"
       },
-      "queueNames": "Show queue names"
+      "queueNames": "Show queue names",
+      "open": "Board settings and preview",
+      "preview": {
+        "title": "Preview",
+        "hint": "Sample guests, shown with this screen's settings. Changes save and show here at once.",
+        "frame": "Preview of this screen's board",
+        "queues": {
+          "label": "Queues",
+          "one": "One",
+          "three": "Three"
+        },
+        "state": {
+          "label": "Sample",
+          "empty": "Empty",
+          "busy": "Busy",
+          "calling": "Calling"
+        },
+        "orientation": {
+          "label": "Screen",
+          "landscape": "Landscape",
+          "portrait": "Portrait"
+        },
+        "sample": {
+          "queue1": "Walk-ins",
+          "queue2": "Kids",
+          "queue3": "Colour",
+          "counter": "Chair {{n}}",
+          "people": "Amara O.|Sam R.|Priya N.|James W.|Lena F.|Omar H.|Mei L.|Diego S.|Ruth K."
+        }
+      }
     }
   },
   "services": {
