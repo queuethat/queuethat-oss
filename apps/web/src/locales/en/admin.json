@@ -541,13 +541,24 @@
     },
     "hideProduct": {
       "label": "Hide the product name",
-      "hint": "Removes “Powered by” from guest pages, displays and emails. A small “Source code” link always stays, as the open-source licence requires.",
-      "ownerOnly": "Only the owner can change this. A “Source code” link always stays.",
+      "hint": "Removes “Powered by” from guest pages, displays and emails. A small “Source code” link always stays on guest pages, as the open-source licence requires.",
+      "ownerOnly": "Only the owner can change this. A “Source code” link always stays on guest pages.",
       "failed": "Couldn't change this setting. Try again."
     },
     "welcome": {
       "label": "Welcome text (plain text)",
       "count": "{{count}} of {{max}} characters"
+    },
+    "email": {
+      "note": "Note at the bottom of guest emails",
+      "noteHint": "Optional, plain text. For example parking or a phone number. {{count}} of {{max}} characters.",
+      "previewTitle": "How your emails look",
+      "previewHint": "Uses your logo, brand colour and the note above. Wording changes under Messages.",
+      "sampleTitle": "It's your turn",
+      "sampleGreeting": "Hi Sam,",
+      "sampleBody": "Please come to the front desk. Your ticket is A002.",
+      "sampleButton": "Open my ticket",
+      "powered": "Powered by {{name}}"
     }
   },
   "analytics": {
