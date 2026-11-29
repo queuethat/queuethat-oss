@@ -3,27 +3,6 @@
 
 export type AnnounceMode = 'off' | 'chime' | 'chime-speech';
 
-const MODE_KEY = 'qm:display:sound';
-const MODES: readonly AnnounceMode[] = ['off', 'chime', 'chime-speech'];
-
-/** The sound mode saved on this device. Off until someone turns it on at the TV. */
-export function readMode(): AnnounceMode {
-  try {
-    const saved = localStorage.getItem(MODE_KEY);
-    return MODES.includes(saved as AnnounceMode) ? (saved as AnnounceMode) : 'off';
-  } catch {
-    return 'off';
-  }
-}
-
-export function storeMode(mode: AnnounceMode) {
-  try {
-    localStorage.setItem(MODE_KEY, mode);
-  } catch {
-    // storage unavailable: the choice lasts until the page reloads
-  }
-}
-
 /** The voice an admin picked for a language: a device voice name and a speaking rate. */
 export interface VoicePref {
   voice?: string;

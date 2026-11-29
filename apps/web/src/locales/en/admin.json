@@ -344,6 +344,27 @@
     "counter": {
       "label": "Shows",
       "none": "Waiting-room board (/display)"
+    },
+    "board": {
+      "legend": "Board settings",
+      "layout": {
+        "label": "Layout",
+        "focus": "Focus",
+        "board": "Board",
+        "spotlight": "Spotlight"
+      },
+      "theme": {
+        "label": "Theme",
+        "light": "Light",
+        "dark": "Dark"
+      },
+      "sound": {
+        "label": "Call sound",
+        "off": "Off",
+        "chime": "Chime",
+        "speech": "Chime and speech"
+      },
+      "queueNames": "Show queue names"
     }
   },
   "services": {

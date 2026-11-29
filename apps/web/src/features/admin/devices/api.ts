@@ -20,7 +20,7 @@ export const devicesQuery = (locationId: string) =>
         .schema('app')
         .from('devices')
         .select(
-          'id, kind, name, counter_id, last_seen_at, app_version, realtime_drops, last_drop_at, created_at',
+          'id, kind, name, counter_id, board_layout, board_theme, show_queue_names, sound_mode, last_seen_at, app_version, realtime_drops, last_drop_at, created_at',
         )
         .eq('location_id', locationId)
         .is('revoked_at', null)
@@ -108,6 +108,32 @@ export function useSetDeviceCounter(locationId: string) {
       const { error } = await supabase.rpc('set_device_counter', {
         p_device_id: deviceId,
         p_counter_id: counterId as string,
+      });
+      if (error) throw new Error(errorCode(error));
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['admin', 'devices', locationId] }),
+  });
+}
+
+/** A display's board settings; any key left out keeps its value. */
+export interface DeviceDisplaySettings {
+  layout?: 'focus' | 'board' | 'spotlight';
+  theme?: 'light' | 'dark';
+  show_queue_names?: boolean;
+  sound?: 'off' | 'chime' | 'chime-speech';
+}
+
+/**
+ * Changes a display's board layout, theme, queue names or call sound (`api.set_device_display`).
+ * The screen picks the change up within about 30 seconds. Errors: `not_found`, `invalid_input`.
+ */
+export function useSetDeviceDisplay(locationId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ deviceId, ...settings }: DeviceDisplaySettings & { deviceId: string }) => {
+      const { error } = await supabase.rpc('set_device_display', {
+        p_device_id: deviceId,
+        p_settings: settings,
       });
       if (error) throw new Error(errorCode(error));
     },
