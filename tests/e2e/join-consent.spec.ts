@@ -129,7 +129,10 @@ test('texts switched off: a number is taken but no opt-in is offered', async ({ 
   await guest.route('**/rpc/get_location_public', async (route) => {
     const res = await route.fetch();
     const body = await res.json();
-    await route.fulfill({ response: res, json: { ...body, sms_enabled: false } });
+    await route.fulfill({
+      response: res,
+      json: { ...body, sms_enabled: false, capabilities: { texting: false } },
+    });
   });
   await fillJoin(guest, 'Quiet Quinn', randomPhone().typed);
   await expect(guest.getByLabel('Mobile number (optional)')).toHaveValue(/415/);

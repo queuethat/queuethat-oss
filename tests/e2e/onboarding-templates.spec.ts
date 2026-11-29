@@ -154,7 +154,7 @@ test('AC2: Start blank behaves like the original wizard', async ({ devices }) =>
   await staff.getByLabel('Search templates').fill('nothing like this');
   await staff.getByLabel('Search templates').press('Enter');
   await expect(staff.getByText('No template matches. Try another word.')).toBeVisible();
-  await staff.getByRole('button', { name: 'Start blank instead' }).click();
+  await staff.getByRole('button', { name: 'Start blank instead' }).first().click();
   await expect(staff.getByLabel('Queue name')).toHaveValue('Walk-ins');
   await staff.getByRole('button', { name: 'Create my business' }).click();
   await expect(staff.getByText('Your line is live')).toBeVisible();
@@ -168,10 +168,8 @@ test('a reload mid-wizard keeps what was typed', async ({ devices }) => {
   await staff.reload();
   await expect(staff.getByLabel('Name of barber 1')).toHaveValue('Sam');
   await expect(staff.getByRole('radio', { name: 'Barber (recommended)' })).toBeChecked();
-  await staff.getByRole('button', { name: 'Back' }).click();
-  await expect(staff.getByLabel('Location name')).toHaveValue('Main Street');
-  await staff.getByRole('button', { name: 'Back' }).click();
-  await expect(staff.getByLabel('Business name')).toHaveValue('Reload Barber Shop');
+  // The business exists once step 2 is done, so there is no going back to steps 1 and 2.
+  await expect(staff.getByRole('button', { name: 'Back' })).toHaveCount(0);
 });
 
 test('an owner applies a template from the location page while it has no visits', async ({
