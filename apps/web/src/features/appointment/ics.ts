@@ -59,3 +59,37 @@ export async function appointmentUid(token: string): Promise<string> {
     b.toString(16).padStart(2, '0'),
   ).join('');
 }
+
+/** Google Calendar's "add event" page, filled in: opens in the guest's own Google account, nothing is stored here. */
+export function googleCalendarUrl(a: {
+  service: string;
+  place: string;
+  startsAt: string;
+  endsAt: string;
+}): string {
+  const params = new URLSearchParams({
+    action: 'TEMPLATE',
+    text: a.service,
+    dates: `${stamp(a.startsAt)}/${stamp(a.endsAt)}`,
+    location: a.place,
+  });
+  return `https://calendar.google.com/calendar/render?${params.toString()}`;
+}
+
+/** Outlook.com's "new event" page, filled in. */
+export function outlookCalendarUrl(a: {
+  service: string;
+  place: string;
+  startsAt: string;
+  endsAt: string;
+}): string {
+  const params = new URLSearchParams({
+    path: '/calendar/action/compose',
+    rru: 'addevent',
+    subject: a.service,
+    startdt: new Date(a.startsAt).toISOString(),
+    enddt: new Date(a.endsAt).toISOString(),
+    location: a.place,
+  });
+  return `https://outlook.live.com/calendar/0/deeplink/compose?${params.toString()}`;
+}

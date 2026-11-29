@@ -7,7 +7,8 @@
   },
   "welcome": {
     "title": "Willkommen",
-    "start": "Einchecken"
+    "start": "Einchecken",
+    "appointment": "Ich habe einen Termin"
   },
   "closed": {
     "title": "Wir nehmen derzeit keine Check-ins an",
@@ -78,7 +79,8 @@
     "screen": {
       "welcome": "Willkommen. Drücken Sie Einchecken, um zu beginnen.",
       "form": "Check-in. Geben Sie Ihren Vornamen ein und drücken Sie dann Ticket abholen.",
-      "done": "Ihr Ticket ist {{ticket}}. Bitte nehmen Sie Platz."
+      "done": "Ihr Ticket ist {{ticket}}. Bitte nehmen Sie Platz.",
+      "appointment": "Terminanmeldung. Geben Sie Ihren Vornamen und die letzten vier Ziffern Ihrer Telefonnummer ein und drücken Sie Jetzt anmelden."
     }
   },
   "printer": {
@@ -93,5 +95,19 @@
     "start": "Start",
     "details": "Ihre Angaben",
     "ticket": "Ihr Ticket"
+  },
+  "appointment": {
+    "title": "Ihren Termin finden",
+    "name": "Vorname",
+    "last4": "Letzte 4 Ziffern der Telefonnummer, mit der Sie gebucht haben",
+    "submit": "Jetzt anmelden",
+    "back": "Zurück",
+    "error": {
+      "not_found": "Wir haben heute keinen Termin mit diesem Namen und dieser Nummer gefunden. Prüfen Sie die Angaben oder fragen Sie das Personal.",
+      "check_in_not_allowed": "Die Anmeldung öffnet 30 Minuten vor Ihrem Termin. Bitte kommen Sie dann wieder.",
+      "rate_limited": "Zu viele Versuche. Bitte fragen Sie das Personal.",
+      "invalid_input": "Geben Sie Ihren Vornamen und genau vier Ziffern ein.",
+      "unknown": "Anmeldung nicht möglich. Versuchen Sie es erneut oder fragen Sie das Personal."
+    }
   }
 }
