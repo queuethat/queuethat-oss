@@ -8,13 +8,12 @@ import { newCode, pair, servePairDevice } from './support/pairing.ts';
 // 4-WL1 (#376): an org can hide the product name; the AGPL source link always stays.
 test.use({ staffUser: null });
 
-const SOURCE = 'https://github.com/queuethat/queuethat-oss';
 const env = supabaseEnv();
 const service = createClient(env.url, env.serviceRoleKey, {
   auth: { persistSession: false, autoRefreshToken: false },
 });
 
-test('AC1: the join page names the product until the owner hides it, and keeps the source link', async ({
+test('AC1: the join page names the product until the owner hides it, and never links the source', async ({
   devices,
 }) => {
   const { guest } = devices;
@@ -22,7 +21,8 @@ test('AC1: the join page names the product until the owner hides it, and keeps t
 
   await guest.goto(`/q/${slug}`);
   await expect(guest.getByText('Powered by QueueThat')).toBeVisible();
-  await expect(guest.getByRole('link', { name: 'Source code' })).toHaveAttribute('href', SOURCE);
+  // Riz 2026-11-29: no source-code link on guest pages.
+  await expect(guest.getByRole('link', { name: 'Source code' })).toHaveCount(0);
 
   const [org] = (await (await restAs(email, `organizations?select=id`)).json()) as { id: string }[];
   const patch = await restAs(email, `organizations?id=eq.${org!.id}`, {
@@ -32,7 +32,7 @@ test('AC1: the join page names the product until the owner hides it, and keeps t
   expect(patch.ok).toBe(true);
 
   await guest.goto(`/q/${slug}`);
-  await expect(guest.getByRole('link', { name: 'Source code' })).toHaveAttribute('href', SOURCE);
+  await expect(guest.getByRole('link', { name: 'Source code' })).toHaveCount(0);
   await expect(guest.getByText('Powered by')).toHaveCount(0);
   expect(await guest.locator('body').innerText()).not.toContain('QueueThat');
   expect(await guest.title()).not.toContain('QueueThat');
@@ -54,8 +54,8 @@ test('AC1: the paired TV drops the product name when the org hides it', async ({
     await pair(display, await newCode('display'));
     await expect(display.getByRole('heading', { name: 'Now serving' })).toBeVisible();
     const line = display.getByTestId('product-line');
-    await expect(line.getByRole('link', { name: 'Source code' })).toHaveAttribute('href', SOURCE);
-    await expect(line).not.toContainText('QueueThat');
+    await expect(display.getByRole('link', { name: 'Source code' })).toHaveCount(0);
+    await expect(line).toHaveCount(0);
   } finally {
     await set(false);
   }

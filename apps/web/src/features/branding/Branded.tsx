@@ -11,9 +11,9 @@ const BrandFooter = lazy(() =>
 );
 
 /**
- * The business's look around a guest page: its colours, a header with logo, name and welcome text,
+ * The business's look around a guest page: its colours, a welcome text,
  * and legal links below. With no slug, no branding or a failed fetch the page stays in the default
- * theme. The footer's source link (AGPL-3.0 s13) is there in every case.
+ * theme. A business that hides the product name gets no product line.
  */
 export function Branded({ slug, children }: { slug: string | null; children: ReactNode }) {
   return (

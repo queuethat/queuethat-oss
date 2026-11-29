@@ -5,6 +5,7 @@
     "next": "Vous êtes le suivant",
     "over_hour": "Plus d'une heure",
     "uncertain": "Temps d'attente incertain",
-    "ok": "Environ {{low}}–{{high}} min"
+    "ok": "Environ {{low}}–{{high}} min",
+    "under": "Moins de {{high}} min"
   }
 }

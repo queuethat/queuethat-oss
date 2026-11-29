@@ -1,6 +1,6 @@
 import type { Database } from '@qm/db-types';
 import { buildIcs } from '@qm/domain';
-import { Button, Card } from '@qm/ui';
+import { Button, Card, Icon, iconChevronDown } from '@qm/ui';
 import { lazy, Suspense } from 'react';
 import { useTranslation } from '../../lib/translation.tsx';
 import { QuietBoundary } from '../../components/QuietBoundary.tsx';
@@ -77,9 +77,10 @@ export function VisitInfo({ info, ticket }: { info: VisitInfoData; ticket: strin
     <>
       {hasAbout ? (
         <Card>
-          <details>
-            <summary className="flex min-h-12 cursor-pointer items-center font-semibold">
+          <details className="group">
+            <summary className="flex min-h-12 cursor-pointer items-center justify-between gap-3 font-semibold">
               {t('info.title')}
+              <Icon icon={iconChevronDown} className="transition-transform group-open:rotate-180" />
             </summary>
             <div className="flex flex-col gap-1 pb-2">
               {info.address ? (
@@ -123,9 +124,10 @@ export function VisitInfo({ info, ticket }: { info: VisitInfoData; ticket: strin
       ) : null}
       {info.scan_code ? (
         <Card>
-          <details>
-            <summary className="flex min-h-12 cursor-pointer items-center font-semibold">
+          <details className="group">
+            <summary className="flex min-h-12 cursor-pointer items-center justify-between gap-3 font-semibold">
               {t('qr.title')}
+              <Icon icon={iconChevronDown} className="transition-transform group-open:rotate-180" />
             </summary>
             <div className="flex flex-col items-center gap-2 pb-2">
               <p className="text-center text-muted">{t('qr.hint')}</p>

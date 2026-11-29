@@ -1,3 +1,4 @@
+import { GuestPlace } from '../../branding/GuestPlace.tsx';
 import { errorCode } from '@qm/domain';
 import {
   BigButton,
@@ -68,13 +69,13 @@ export function OfferPage({ token }: { token: string }) {
 
   return (
     <div className="flex flex-col gap-4 py-4">
+      <GuestPlace slug={w.location_slug} location={w.location_name} />
       <h1 className="text-3xl font-bold">{t('offer.title')}</h1>
       <Card role="status" className="flex flex-col gap-1">
         <BookingStatusPill status={w.status}>
           {t(`offer.status.${w.status}` as 'offer.status.waiting')}
         </BookingStatusPill>
         <p className="text-xl font-semibold">{w.service_name}</p>
-        <p>{w.location_name}</p>
         {w.status === 'waiting' ? (
           <p>{t('offer.waitingFor', { day: formatDay(w.wanted_day, lang) })}</p>
         ) : null}

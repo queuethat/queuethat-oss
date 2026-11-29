@@ -16,8 +16,11 @@
   "branding": {
     "terms": "Términos",
     "privacy": "Política de privacidad",
-    "poweredBy": "Con tecnología de {{name}}",
-    "source": "Código fuente"
+    "poweredBy": "Con tecnología de {{name}}"
+  },
+  "guestNotFound": {
+    "title": "Este enlace no funciona",
+    "body": "Escanea el código de nuevo o pide un enlace nuevo al personal."
   },
   "language": {
     "label": "Idioma"

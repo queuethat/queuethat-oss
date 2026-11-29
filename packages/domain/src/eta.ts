@@ -16,6 +16,8 @@ export const ETA_MESSAGES_EN = {
   'eta.over_hour': 'Over an hour',
   'eta.uncertain': 'Wait time uncertain',
   'eta.ok': 'About {{low}}–{{high}} min',
+  /** An estimate whose low end is 0: "About 0–20 min" reads oddly, "Under 20 min" does not. */
+  'eta.under': 'Under {{high}} min',
 } as const;
 
 /**
@@ -31,5 +33,10 @@ export function formatEta(
 ): string | null {
   if (state === null || state === 'hidden') return null;
   // A staff override is shown like any estimate: the range is the database's, only the cause differs.
-  return state === 'ok' || state === 'override' ? t('eta.ok', { low, high }) : t(`eta.${state}`);
+  if (state === 'ok' || state === 'override') {
+    return low !== null && low <= 0 && high !== null && high > 0
+      ? t('eta.under', { high })
+      : t('eta.ok', { low, high });
+  }
+  return t(`eta.${state}`);
 }

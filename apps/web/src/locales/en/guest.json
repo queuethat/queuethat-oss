@@ -16,8 +16,11 @@
   "branding": {
     "terms": "Terms",
     "privacy": "Privacy policy",
-    "poweredBy": "Powered by {{name}}",
-    "source": "Source code"
+    "poweredBy": "Powered by {{name}}"
+  },
+  "guestNotFound": {
+    "title": "This link doesn't work",
+    "body": "Scan the code again, or ask staff for a new link."
   },
   "language": {
     "label": "Language"

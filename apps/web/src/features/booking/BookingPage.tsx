@@ -1,3 +1,4 @@
+import { GuestPlace } from '../branding/GuestPlace.tsx';
 import { errorCode } from '@qm/domain';
 import { Button, EmptyState, Select, Spinner, Tabs } from '@qm/ui';
 import { useNavigate } from '@tanstack/react-router';
@@ -10,7 +11,6 @@ import { useLocationEvents } from './events/api.ts';
 import type { Details } from './DetailsForm.tsx';
 import type { Answers } from '../guest/api.ts';
 import { requestPayment, type PaymentIntentInfo } from './payment/api.ts';
-import { useBranding } from '../branding/api.ts';
 import { SlotPicker } from './SlotPicker.tsx';
 import { formatWhen } from './slots.ts';
 
@@ -94,7 +94,6 @@ function SlotBooking({ slug, initialService }: { slug: string; initialService?: 
   const navigate = useNavigate();
   const location = useBookingLocation(slug);
   // The business's name; the page shell already loads it, so this is a cache hit.
-  const branding = useBranding(slug);
   // Provider and "Anyone available" lines (M5): rows only when the location has them.
   const lines = useLocationLines(slug, null, false);
   const serviceIds = location.data?.services.map((s) => s.id) ?? [];
@@ -102,6 +101,7 @@ function SlotBooking({ slug, initialService }: { slug: string; initialService?: 
   const book = useBook();
   const setAnswers = useSetBookingAnswers();
   const [answering, setAnswering] = useState<{
+    status: string;
     token: string;
     queueId: string | null;
     serviceId: string;
@@ -136,10 +136,14 @@ function SlotBooking({ slug, initialService }: { slug: string; initialService?: 
     );
 
   const toAppointment = (token: string) => void navigate({ to: '/a/$token', params: { token } });
-  const afterBooking = (token: string) =>
-    void requestPayment(token, crypto.randomUUID())
-      .then((info) => (info ? setPaying({ token, info }) : toAppointment(token)))
-      .catch(() => toAppointment(token));
+  // Only a booking the database holds for payment (a payment rule on the service) asks for a card;
+  // every other booking goes straight to its page without calling the payment function (X-5).
+  const afterBooking = (token: string, status: string) =>
+    status !== 'pending_payment'
+      ? toAppointment(token)
+      : void requestPayment(token, crypto.randomUUID())
+          .then((info) => (info ? setPaying({ token, info }) : toAppointment(token)))
+          .catch(() => toAppointment(token));
   if (answering)
     return (
       <Suspense fallback={<Spinner label={t('book.loading')} className="mx-auto my-16" />}>
@@ -149,7 +153,7 @@ function SlotBooking({ slug, initialService }: { slug: string; initialService?: 
           serviceId={answering.serviceId}
           initial={answering.answers}
           initialError={answering.error}
-          onDone={() => afterBooking(answering.token)}
+          onDone={() => afterBooking(answering.token, answering.status)}
         />
       </Suspense>
     );
@@ -180,12 +184,8 @@ function SlotBooking({ slug, initialService }: { slug: string; initialService?: 
   };
   const header = (
     <header>
-      <h1 className="text-3xl font-bold">{t('book.title')}</h1>
-      <p className="text-lg text-muted" data-testid="booking-place">
-        {[branding.data?.orgName, location.data.name]
-          .filter((part, i, all) => part && all.indexOf(part) === i)
-          .join(' · ')}
-      </p>
+      <GuestPlace slug={slug} location={location.data.name} />
+      <h1 className="mt-3 text-3xl font-bold">{t('book.title')}</h1>
     </header>
   );
   const service =
@@ -240,17 +240,18 @@ function SlotBooking({ slug, initialService }: { slug: string; initialService?: 
       {
         // The booking exists either way: if the payment service can't be reached the guest still
         // lands on their appointment rather than a dead end.
-        onSuccess: ({ token }) => {
+        onSuccess: ({ token, status }) => {
           // Required answers are enforced here, not by book_appointment (F3): if the database
           // refuses them the guest fixes them on the next screen; the booking stands either way.
-          if (details.answers === null) return afterBooking(token);
+          if (details.answers === null) return afterBooking(token, status);
           setAnswers.mutate(
             { token, answers: details.answers },
             {
-              onSuccess: () => afterBooking(token),
+              onSuccess: () => afterBooking(token, status),
               onError: (error) =>
                 setAnswering({
                   token,
+                  status,
                   queueId: service.queueId,
                   serviceId: service.id,
                   answers: details.answers ?? {},
