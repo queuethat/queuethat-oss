@@ -3,8 +3,7 @@
     "title": "Now serving"
   },
   "signage": {
-    "label": "Announcements",
-    "calling": "Now calling"
+    "label": "Announcements"
   },
   "kiosk": {
     "title": "Kiosk"
@@ -33,6 +32,7 @@
   },
   "board": {
     "called": "Called",
+    "nowCalling": "Now calling",
     "reconnecting": "Reconnecting. The board may be a little behind.",
     "error": "Can't load the board right now. Retrying.",
     "asOf": "Updated {{time}}",

@@ -8,7 +8,7 @@ import { useTranslation } from '../../../lib/translation.tsx';
 export function SoundGate({ onUnlock }: { onUnlock: () => void }) {
   const { t } = useTranslation('display');
   return (
-    <div className="mt-8" data-testid="sound-gate">
+    <div className="fixed bottom-6 left-6 z-10" data-testid="sound-gate">
       <Button onClick={onUnlock} className="text-2xl">
         {t('announce.gate')}
       </Button>

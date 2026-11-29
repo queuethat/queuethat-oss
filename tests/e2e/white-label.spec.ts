@@ -53,9 +53,11 @@ test('AC1: the paired TV drops the product name when the org hides it', async ({
     await display.goto('/display');
     await pair(display, await newCode('display'));
     await expect(display.getByRole('heading', { name: 'Now serving' })).toBeVisible();
-    const line = display.getByTestId('product-line');
+    // The board draws its own footer (#180); the layout's line is hidden under it.
+    const line = display.getByTestId('board').getByTestId('product-line');
     await expect(line.getByRole('link', { name: 'Source code' })).toHaveAttribute('href', SOURCE);
     await expect(line).not.toContainText('QueueThat');
+    await expect(display.getByTestId('product-line').filter({ visible: true })).toHaveCount(1);
   } finally {
     await set(false);
   }

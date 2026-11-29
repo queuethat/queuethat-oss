@@ -1,0 +1,437 @@
+/*
+ * The waiting-room TV board (#180). Calm by design: light weights, hierarchy by size and colour
+ * rather than bold, hairlines instead of boxed cards, amber only as a small cue on a fresh call.
+ * Every size scales with the screen: --px is one pixel of a 1920-wide design, so the board fills
+ * 720p, 1080p and 4K alike, landscape or portrait. Colours are the theme tokens, so the screen's
+ * light or dark setting is the usual data-theme swap on the root.
+ */
+.qb {
+  --u: min(1vw, 1.7778vh);
+  --px: calc(var(--u) / 19.2);
+  --pad: calc(96 * var(--px));
+  position: relative;
+  box-sizing: border-box;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: 0 var(--pad);
+  background: var(--color-bg);
+  color: var(--color-fg);
+  font-weight: 400;
+  line-height: 1.15;
+}
+
+.qb-head {
+  display: flex;
+  align-items: center;
+  gap: calc(24 * var(--px));
+  min-height: calc(120 * var(--px));
+}
+.qb-logo {
+  width: calc(56 * var(--px));
+  height: calc(56 * var(--px));
+  border-radius: calc(14 * var(--px));
+  object-fit: contain;
+}
+.qb-biz {
+  font-size: calc(34 * var(--px));
+  font-weight: 500;
+}
+.qb-loc,
+.qb-label,
+.qb-foot {
+  color: var(--color-muted);
+}
+.qb-loc {
+  font-size: calc(24 * var(--px));
+}
+.qb-clock {
+  margin-left: auto;
+  font-size: calc(44 * var(--px));
+  font-weight: 300;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-muted);
+}
+
+.qb-body {
+  flex: 1;
+  display: grid;
+  gap: calc(56 * var(--px));
+  padding-block: calc(24 * var(--px));
+}
+.qb-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(24 * var(--px));
+  min-height: calc(64 * var(--px));
+  font-size: max(14px, calc(20 * var(--px)));
+}
+
+/* Text roles */
+.qb-label {
+  font-size: calc(24 * var(--px));
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.qb-primary {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 300;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.qb-tk {
+  color: var(--color-muted);
+  font-weight: 300;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.qb-where {
+  color: var(--color-accent);
+  font-weight: 300;
+  white-space: nowrap;
+}
+.qb-fresh-tag {
+  color: var(--color-state-called-edge);
+  font-size: calc(22 * var(--px));
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.qb-empty {
+  color: var(--color-muted);
+  font-weight: 300;
+}
+.qb-empty-call {
+  font-size: calc(44 * var(--px));
+}
+.qb-empty-next {
+  font-size: calc(34 * var(--px));
+  padding-block: calc(10 * var(--px));
+}
+.qb-dot {
+  display: inline-block;
+  width: calc(18 * var(--px));
+  height: calc(18 * var(--px));
+  border-radius: 50%;
+  background: var(--color-state-called-edge);
+  box-shadow: 0 0 0 calc(8 * var(--px))
+    color-mix(in srgb, var(--color-state-called-edge) 22%, transparent);
+}
+
+/* One queue: what is being served, then who is next. */
+.qb-q {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.qb-q + .qb-q {
+  border-left: 1px solid var(--color-border);
+  padding-left: calc(56 * var(--px));
+}
+.qb-qname {
+  margin-bottom: calc(28 * var(--px));
+}
+.qb-serving {
+  display: flex;
+  flex-direction: column;
+  gap: calc(32 * var(--px));
+}
+.qb-call {
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: start;
+  align-items: baseline;
+  column-gap: calc(24 * var(--px));
+}
+.qb-call > .qb-primary {
+  grid-column: 1 / -1;
+  font-size: calc(88 * var(--px));
+}
+.qb-call > .qb-tk,
+.qb-call > .qb-where {
+  font-size: calc(38 * var(--px));
+}
+.qb-call > .qb-fresh-tag {
+  grid-column: 1 / -1;
+  order: -1;
+}
+.qb-call[data-highlight='true'] > .qb-primary {
+  font-weight: 400;
+}
+.qb-next {
+  margin-top: auto;
+  padding-top: calc(40 * var(--px));
+}
+.qb-next ol > li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: calc(24 * var(--px));
+  padding-block: calc(10 * var(--px));
+  border-top: 1px solid var(--color-border);
+}
+.qb-next .qb-primary {
+  font-size: calc(40 * var(--px));
+}
+.qb-next .qb-tk {
+  font-size: calc(28 * var(--px));
+}
+
+/* The big call: the freshest call for a few seconds (Focus and Spotlight). */
+.qb-hero {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: calc(36 * var(--px));
+}
+.qb-hero .qb-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: calc(16 * var(--px));
+  color: var(--color-state-called-strong);
+}
+.qb-hero .qb-primary {
+  font-size: calc(236 * var(--px));
+  line-height: 1;
+  /* A long first name wraps rather than running off the screen. */
+  white-space: normal;
+  overflow: visible;
+  overflow-wrap: anywhere;
+}
+.qb-hero .qb-sub {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(36 * var(--px));
+  font-size: calc(68 * var(--px));
+}
+
+/* Columns at rest: one per queue, equal weight. */
+.qb-body[data-arrange='columns'] {
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  grid-template-rows: auto auto 1fr;
+  gap: 0;
+}
+/* Name, serving and next up line up across the columns, however many people each one has. */
+.qb-body[data-arrange='columns'] > .qb-q {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  align-content: start;
+}
+.qb-body[data-arrange='columns'] > .qb-q:not(:last-child) {
+  padding-right: calc(56 * var(--px));
+}
+.qb-body[data-arrange='columns'] .qb-qname {
+  grid-row: 1;
+}
+.qb-body[data-arrange='columns'] .qb-serving {
+  grid-row: 2;
+}
+.qb-body[data-arrange='columns'] .qb-next {
+  grid-row: 3;
+  align-self: start;
+  margin-top: 0;
+  padding-top: calc(72 * var(--px));
+}
+
+/* One queue on its own: serving large on the left, the queue on the right. */
+.qb-body[data-arrange='solo'] .qb-q {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  column-gap: calc(96 * var(--px));
+}
+.qb-body[data-arrange='solo'] .qb-serving {
+  align-self: center;
+}
+.qb-body[data-arrange='solo'] .qb-call > .qb-primary {
+  font-size: calc(200 * var(--px));
+}
+.qb-body[data-arrange='solo'] .qb-call > .qb-tk,
+.qb-body[data-arrange='solo'] .qb-call > .qb-where {
+  font-size: calc(64 * var(--px));
+}
+.qb-body[data-arrange='solo'] .qb-next {
+  align-self: center;
+  margin: 0;
+  padding: 0 0 0 calc(56 * var(--px));
+  border-left: 1px solid var(--color-border);
+}
+.qb-body[data-arrange='solo'] .qb-next .qb-primary {
+  font-size: calc(50 * var(--px));
+}
+
+/* Focus during a call: the call on the left, every queue listed on the right. */
+.qb-body[data-arrange='focus-call'] {
+  grid-template-columns: 3fr 2fr;
+}
+.qb-body[data-arrange='focus-call'] .qb-rail {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: calc(30 * var(--px));
+  padding-left: calc(56 * var(--px));
+  border-left: 1px solid var(--color-border);
+}
+
+/* Spotlight during a call: the call centred, a strip per queue along the bottom. */
+.qb-body[data-arrange='spotlight-call'] {
+  grid-template-rows: 1fr auto;
+}
+.qb-body[data-arrange='spotlight-call'] .qb-hero {
+  align-items: center;
+  text-align: center;
+}
+.qb-body[data-arrange='spotlight-call'] .qb-rail {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: calc(56 * var(--px));
+  padding-top: calc(30 * var(--px));
+  border-top: 1px solid var(--color-border);
+}
+
+/* In a rail or strip each queue is compact: one line per person. */
+.qb-rail .qb-q {
+  border: 0;
+  padding: 0;
+}
+.qb-rail .qb-qname {
+  margin-bottom: calc(6 * var(--px));
+}
+.qb-rail .qb-serving {
+  gap: 0;
+}
+.qb-rail .qb-call {
+  grid-template-columns: 1fr auto auto;
+  padding-block: calc(10 * var(--px));
+}
+.qb-rail .qb-call > .qb-primary {
+  grid-column: auto;
+  font-size: calc(40 * var(--px));
+}
+.qb-rail .qb-call > .qb-tk,
+.qb-rail .qb-call > .qb-where {
+  font-size: calc(28 * var(--px));
+}
+.qb-rail .qb-call > .qb-fresh-tag {
+  display: none;
+}
+.qb-rail .qb-next {
+  margin: 0;
+  padding: 0;
+}
+.qb-rail .qb-next > .qb-label {
+  display: none;
+}
+
+/* Board: departures-style rows, every queue stacked. */
+.qb-body[data-arrange='rows'] {
+  align-content: start;
+  gap: calc(40 * var(--px));
+}
+.qb-body[data-arrange='rows'] .qb-q {
+  border: 0;
+  padding: 0;
+}
+.qb-body[data-arrange='rows'] .qb-qname {
+  margin-bottom: calc(6 * var(--px));
+}
+.qb-body[data-arrange='rows'] .qb-serving {
+  gap: 0;
+}
+.qb-body[data-arrange='rows'] .qb-call,
+.qb-body[data-arrange='rows'] .qb-next ol > li {
+  display: grid;
+  grid-template-columns: 1fr calc(220 * var(--px)) calc(380 * var(--px));
+  align-items: baseline;
+  padding-block: calc(14 * var(--px));
+  border-top: 1px solid var(--color-border);
+}
+.qb-body[data-arrange='rows'] .qb-call > .qb-primary {
+  grid-column: 1;
+  font-size: calc(64 * var(--px));
+}
+.qb-body[data-arrange='rows'] .qb-call > .qb-tk,
+.qb-body[data-arrange='rows'] .qb-call > .qb-where {
+  font-size: calc(46 * var(--px));
+}
+.qb-body[data-arrange='rows'] .qb-call[data-highlight='true'] {
+  background: var(--color-state-called-soft);
+  box-shadow: inset calc(8 * var(--px)) 0 0 var(--color-state-called-edge);
+  padding-left: calc(24 * var(--px));
+}
+.qb-body[data-arrange='rows'] .qb-call > .qb-fresh-tag {
+  display: none;
+}
+.qb-body[data-arrange='rows'] .qb-next {
+  margin: 0;
+  padding-top: calc(12 * var(--px));
+}
+
+/* Portrait: everything that sat side by side stacks. */
+@media (orientation: portrait) {
+  /* Sized against a 1080-wide portrait design, so text stays as large as on a landscape TV. */
+  .qb {
+    --u: min(1vw, 0.5625vh);
+    --px: calc(var(--u) / 10.8);
+    --pad: calc(64 * var(--px));
+  }
+  .qb-body[data-arrange='columns'] {
+    grid-auto-flow: row;
+    grid-template-rows: none;
+    grid-auto-rows: auto;
+    align-content: start;
+  }
+  .qb-body[data-arrange='columns'] > .qb-q {
+    grid-row: auto;
+    grid-template-rows: auto;
+  }
+  .qb-body[data-arrange='columns'] > .qb-q:not(:last-child) {
+    padding-right: 0;
+    padding-bottom: calc(56 * var(--px));
+  }
+  .qb-body[data-arrange='columns'] .qb-qname,
+  .qb-body[data-arrange='columns'] .qb-serving,
+  .qb-body[data-arrange='columns'] .qb-next {
+    grid-row: auto;
+  }
+  .qb-body[data-arrange='columns'] .qb-q + .qb-q {
+    border-left: 0;
+    padding-left: 0;
+    border-top: 1px solid var(--color-border);
+    padding-top: calc(40 * var(--px));
+  }
+  .qb-body[data-arrange='solo'] .qb-q,
+  .qb-body[data-arrange='focus-call'] {
+    grid-template-columns: 1fr;
+  }
+  .qb-body[data-arrange='solo'] .qb-next,
+  .qb-body[data-arrange='focus-call'] .qb-rail {
+    border-left: 0;
+    padding-left: 0;
+  }
+  .qb-body[data-arrange='spotlight-call'] .qb-rail {
+    grid-auto-flow: row;
+  }
+  .qb-hero .qb-primary {
+    font-size: calc(180 * var(--px));
+  }
+  .qb-body[data-arrange='rows'] .qb-call,
+  .qb-body[data-arrange='rows'] .qb-next ol > li {
+    grid-template-columns: 1fr calc(260 * var(--px)) calc(420 * var(--px));
+  }
+}
+
+/* The board is the whole page: no layout padding, and it draws its own footer. */
+.layout-display:has(.qb) > main {
+  padding: 0;
+}
+.layout-display:has(.qb) > footer {
+  display: none;
+}
