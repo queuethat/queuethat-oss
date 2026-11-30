@@ -118,6 +118,8 @@ test('G-4: "I need more time" is hidden while waiting far back and shown once ne
   await join(queue.id, 'Second');
   await join(queue.id, 'Third');
   const token = await join(queue.id, 'Fourth');
+  // Someone waits behind the guest: with nobody behind, the database offers no extension at all.
+  await join(queue.id, 'Fifth');
 
   await guest.goto(`/v/${token}`);
   await expect(guest.getByTestId('position')).toContainText('4');
