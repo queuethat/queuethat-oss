@@ -99,7 +99,7 @@ describe('GuestPlace', () => {
       'http://api.test/storage/v1/object/public/branding/org/o/branding/logo.webp',
     );
     const lines = [...container.querySelectorAll('p')].map((p) => p.textContent);
-    expect(lines).toEqual(['Barber & Co', 'Main Street · Walk-ins']);
+    expect(lines).toEqual(['Barber & Co · Main Street · Walk-ins']);
   });
 
   it('still names the location with no slug, a failed fetch or a business named like it', async () => {

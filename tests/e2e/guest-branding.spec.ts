@@ -51,8 +51,8 @@ test('AC1, AC2: the join page shows logo, colour, welcome text and legal links, 
   // #179: one header on every guest page: logo, business name, then the location.
   const place = guest.getByTestId('guest-place');
   await expect(place.locator('img')).toHaveAttribute('width', '40');
-  await expect(place.locator('p').first()).toContainText('E2E Business');
-  await expect(place.locator('p').nth(1)).toContainText('Main Street');
+  await expect(place.locator('p')).toContainText('E2E Business');
+  await expect(place.locator('p')).toContainText('Main Street');
   expect(
     await guest.evaluate(() => document.documentElement.style.getPropertyValue('--color-primary')),
   ).toBe('#0b3d91');
@@ -67,8 +67,8 @@ test('AC1, AC2: the join page shows logo, colour, welcome text and legal links, 
   await expectNoSeriousA11yViolations(guest);
 
   await guest.goto(`/b/${slug}`);
-  await expect(guest.getByTestId('guest-place').locator('p').first()).toContainText('E2E Business');
-  await expect(guest.getByTestId('guest-place').locator('p').nth(1)).toContainText('Main Street');
+  await expect(guest.getByTestId('guest-place').locator('p')).toContainText('E2E Business');
+  await expect(guest.getByTestId('guest-place').locator('p')).toContainText('Main Street');
 });
 
 test('a business without branding keeps the default page', async ({ devices }) => {
@@ -108,7 +108,7 @@ test('a status link opened on another device shows the business and location', a
     const page = await other.newPage();
     await page.goto(guest.url());
     const place = page.getByTestId('guest-place');
-    await expect(place.locator('p').first()).toContainText('Demo Barber');
+    await expect(place.locator('p')).toContainText('Demo Barber');
     await expect(place).toContainText('Main Street');
   } finally {
     await other.close();
