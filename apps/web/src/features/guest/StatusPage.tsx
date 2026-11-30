@@ -104,7 +104,7 @@ export function StatusPage({ token }: { token: string }) {
       <header className="flex items-start justify-between gap-3">
         <div>
           <GuestPlace
-            slug={lastJoinPage()}
+            slug={v.location_slug ?? lastJoinPage()}
             location={v.location_name ?? ''}
             detail={v.queue_name}
           />
