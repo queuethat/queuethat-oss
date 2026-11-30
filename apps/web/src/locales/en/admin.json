@@ -591,8 +591,8 @@
     },
     "hideProduct": {
       "label": "Hide the product name",
-      "hint": "Removes “Powered by” from guest pages, displays and emails. A small “Source code” link always stays on guest pages, as the open-source licence requires.",
-      "ownerOnly": "Only the owner can change this. A “Source code” link always stays on guest pages.",
+      "hint": "Removes “Powered by” from guest pages, displays and emails.",
+      "ownerOnly": "Only the owner can change this.",
       "failed": "Couldn't change this setting. Try again."
     },
     "welcome": {

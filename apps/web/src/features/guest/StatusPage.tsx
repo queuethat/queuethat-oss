@@ -1,3 +1,4 @@
+import { GuestPlace } from '../branding/GuestPlace.tsx';
 import { CheckIn } from './CheckIn.tsx';
 import { appConfig } from '../../lib/config.ts';
 import { errorCode, formatEta, type Translate } from '@qm/domain';
@@ -102,10 +103,12 @@ export function StatusPage({ token }: { token: string }) {
     <div className="flex flex-col gap-5 py-4">
       <header className="flex items-start justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold">{t('status.title')}</h1>
-          <p className="text-muted">
-            {[v.location_name, v.queue_name].filter(Boolean).join(' · ')}
-          </p>
+          <GuestPlace
+            slug={lastJoinPage()}
+            location={v.location_name ?? ''}
+            detail={v.queue_name}
+          />
+          <h1 className="mt-3 text-xl font-semibold">{t('status.title')}</h1>
           <QueueChangeAnnouncer queueName={v.queue_name} />
         </div>
         {ended ? null : (

@@ -1,3 +1,4 @@
+import { GuestPlace } from '../branding/GuestPlace.tsx';
 import { errorCode } from '@qm/domain';
 import { Button, Card, ConfirmDestructive, EmptyState, LinkButton, Spinner } from '@qm/ui';
 import { Link, useNavigate } from '@tanstack/react-router';
@@ -129,6 +130,7 @@ export function AppointmentPage({ token }: { token: string }) {
 
   return (
     <div className="flex flex-col gap-6 py-4">
+      <GuestPlace slug={a.location_slug} location={a.location_name} />
       <h1 className="text-3xl font-bold">{t('appointment.title')}</h1>
       <Card className="flex flex-col gap-1" data-testid="appointment">
         <BookingStatusPill status={a.status}>
@@ -136,7 +138,6 @@ export function AppointmentPage({ token }: { token: string }) {
         </BookingStatusPill>
         <p className="text-xl font-semibold">{a.service_name}</p>
         {a.provider_name ? <p>{t('appointment.with', { name: a.provider_name })}</p> : null}
-        <p>{a.location_name}</p>
         <p data-testid="appointment-when">{formatWhen(a.starts_at, tz, i18n.language)}</p>
         <p className="text-sm text-muted">{zoneName(a.starts_at, tz, i18n.language)}</p>
       </Card>

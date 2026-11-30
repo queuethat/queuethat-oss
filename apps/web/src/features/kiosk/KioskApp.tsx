@@ -1,3 +1,4 @@
+import { GuestPlace } from '../branding/GuestPlace.tsx';
 import { errorCode } from '@qm/domain';
 import {
   BigButton,
@@ -109,7 +110,7 @@ export function KioskApp() {
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6">
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-4xl font-bold">{location.data.name}</h1>
+        <GuestPlace slug={slug.data ?? null} location={location.data.name ?? ''} heading />
         <div className="flex flex-wrap items-center gap-3">
           <ConnectionIndicator state={connection} label={t(`connection.${connection}`)} />
           <AccessibilityButton on={accessible} onToggle={setAccessible} />

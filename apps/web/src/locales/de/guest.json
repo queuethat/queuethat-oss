@@ -16,8 +16,11 @@
   "branding": {
     "terms": "AGB",
     "privacy": "Datenschutzerklärung",
-    "poweredBy": "Bereitgestellt von {{name}}",
-    "source": "Quellcode"
+    "poweredBy": "Bereitgestellt von {{name}}"
+  },
+  "guestNotFound": {
+    "title": "Dieser Link funktioniert nicht",
+    "body": "Scannen Sie den Code erneut oder fragen Sie das Personal nach einem neuen Link."
   },
   "language": {
     "label": "Sprache"

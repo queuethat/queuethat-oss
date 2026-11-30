@@ -1,3 +1,4 @@
+import { GuestPlace } from '../branding/GuestPlace.tsx';
 import { errorCode, type ConsentBusiness, type ErrorCode } from '@qm/domain';
 import { BigButton, Button, Card, EmptyState, Input, Select, Spinner } from '@qm/ui';
 import type { CountryCode, PhoneState } from '@qm/ui/phone';
@@ -401,8 +402,8 @@ export function JoinPage({ slug, widget = false }: { slug: string; widget?: bool
   return (
     <div className="flex flex-col gap-6 py-4">
       <header>
-        <h1 className="text-3xl font-bold">{t('join.title')}</h1>
-        <p className="text-lg text-muted">{location.data.name}</p>
+        <GuestPlace slug={slug} location={location.data.name ?? ''} />
+        <h1 className="mt-3 text-3xl font-bold">{t('join.title')}</h1>
         <QuietBoundary>
           <Suspense fallback={null}>
             <LanguagePicker />

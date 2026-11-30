@@ -2,6 +2,7 @@ import type { QueryClient } from '@tanstack/react-query';
 import {
   createRootRouteWithContext,
   Link,
+  useLocation,
   Outlet,
   redirect,
   type ErrorComponentProps,
@@ -51,14 +52,28 @@ function RootLayout() {
   );
 }
 
+// Posters and links under these paths are scanned by guests, who have no start page to go to.
+const GUEST_PATHS = /^\/(q|v|b|a|o|w|u)(\/|$)/;
+
 function NotFound() {
   const { t } = useTranslation();
+  if (GUEST_PATHS.test(useLocation().pathname)) return <GuestNotFound />;
   return (
     <main className="page-message" data-testid="not-found">
       <h1>{t('notFound.title')}</h1>
       <Link to="/" className="inline-flex min-h-target items-center underline">
         {t('notFound.home')}
       </Link>
+    </main>
+  );
+}
+
+function GuestNotFound() {
+  const { t } = useTranslation('guest');
+  return (
+    <main className="page-message" data-testid="not-found">
+      <h1>{t('guestNotFound.title')}</h1>
+      <p>{t('guestNotFound.body')}</p>
     </main>
   );
 }

@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { PRODUCT_NAME, SOURCE_CODE_URL, accessibleTextColor } from '@qm/domain';
+import { PRODUCT_NAME, accessibleTextColor } from '@qm/domain';
 import { useTranslation } from '../../lib/translation.tsx';
 import { useBranding, type Branding } from './api.ts';
 
@@ -43,61 +43,42 @@ function useHiddenProductTitle(branding: Branding | undefined) {
   }, [title]);
 }
 
-/** The business's logo, name and welcome text, and its theme. Plain text only. */
+/**
+ * The business's theme and welcome text. Plain text only. The logo and names are `GuestPlace`,
+ * which every guest page renders in its own header.
+ */
 export function BrandHeader({ slug }: { slug: string | null }) {
   const branding = useBranding(slug).data;
   useBrandTheme(branding);
   useHiddenProductTitle(branding);
-  if (!branding) return null;
+  if (!branding?.welcomeText) return null;
   const { primary } = branding;
-  if (!branding.logoUrl && !branding.welcomeText) return null;
   return (
     <header
       data-testid="branded"
-      className="mb-4 flex flex-col gap-2 rounded-control p-4"
+      className="mb-4 rounded-control p-4"
       style={
         primary
           ? { backgroundColor: primary, color: accessibleTextColor(primary) }
           : { border: '1px solid currentColor' }
       }
     >
-      <div className="flex items-center gap-3">
-        {branding.logoUrl ? (
-          <img
-            src={branding.logoUrl}
-            alt=""
-            width={40}
-            height={40}
-            loading="lazy"
-            decoding="async"
-            className="size-10 shrink-0 rounded object-contain"
-          />
-        ) : null}
-        <strong className="text-lg">{branding.orgName}</strong>
-      </div>
-      {branding.welcomeText ? <p className="whitespace-pre-line">{branding.welcomeText}</p> : null}
+      <p className="whitespace-pre-line">{branding.welcomeText}</p>
     </header>
   );
 }
 
 /**
- * "Powered by" and the source offer (AGPL-3.0 s13). `showName` false hides the product name; the
- * source link is always there. A guest page waits for the branding answer before naming the
- * product, so a hidden name never flashes.
+ * "Powered by QueueThat" under a guest page, display or kiosk. Nothing at all when the business
+ * hides the product name. A guest page waits for the branding answer before naming the product,
+ * so a hidden name never flashes.
  */
 export function ProductLine({ showName }: { showName: boolean }) {
   const { t } = useTranslation('guest');
+  if (!showName) return null;
   return (
-    <p className="flex flex-wrap items-center gap-x-2 text-sm" data-testid="product-line">
-      {showName ? <span>{t('branding.poweredBy', { name: PRODUCT_NAME })}</span> : null}
-      <a
-        href={SOURCE_CODE_URL}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="inline-flex min-h-12 items-center underline"
-      >
-        {t('branding.source')}
-      </a>
+    <p className="text-sm" data-testid="product-line">
+      {t('branding.poweredBy', { name: PRODUCT_NAME })}
     </p>
   );
 }

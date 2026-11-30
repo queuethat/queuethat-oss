@@ -1,6 +1,7 @@
 {
   "help": {
     "welcome": "Getting started guide",
+    "source": "Source code",
     "welcomeHint": "A two-minute walkthrough of the console.",
     "title": "Help articles",
     "intro": "Quick answers to the most common questions. Still stuck? Use Contact support at the top of the page.",
