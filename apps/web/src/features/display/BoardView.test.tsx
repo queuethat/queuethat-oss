@@ -163,12 +163,12 @@ describe('BoardView', () => {
     expect(screen.getByTestId('product-line').textContent).toContain('QueueThat');
     rerender(<BoardView snapshot={snapshot()} config={config({ hideProductBranding: true })} />);
     expect(document.documentElement.dataset.theme).toBe('light');
-    expect(screen.getByTestId('product-line').textContent).not.toContain('QueueThat');
+    expect(screen.queryByTestId('product-line')).toBeNull();
   });
 
   it('keeps the product name hidden until the screen settings load', () => {
     render(<BoardView snapshot={snapshot()} />);
-    expect(screen.getByTestId('product-line').textContent).not.toContain('QueueThat');
+    expect(screen.queryByTestId('product-line')).toBeNull();
     // Without the business name yet, the location names the board.
     expect(screen.getByText('Main Street')).toBeTruthy();
   });
