@@ -1,5 +1,7 @@
 import { useBranding } from './api.ts';
 
+const SEPARATOR = ' · ';
+
 /**
  * Who a guest page is for: the business's logo when it has one, its name, then the location, so a
  * guest sees "Barber & Co / Main Street" on join, status, appointment, booking, kiosk and offer
@@ -34,11 +36,23 @@ export function GuestPlace({
         />
       ) : null}
       <div className="min-w-0">
-        {business ? <p className="text-lg font-semibold">{business}</p> : null}
         {heading ? (
-          <h1 className="text-4xl font-bold">{place}</h1>
+          <>
+            {business ? <p className="text-lg font-semibold">{business}</p> : null}
+            <h1 className="text-4xl font-bold">{place}</h1>
+          </>
         ) : (
-          <p className={business ? 'text-muted' : 'text-lg font-semibold'}>{place}</p>
+          // One line on a phone: the business leads, the location follows, so the form below
+          // stays within the first screen.
+          <p className="text-lg">
+            {business ? (
+              <>
+                <span className="font-semibold">{business}</span>
+                <span className="text-muted">{SEPARATOR}</span>
+              </>
+            ) : null}
+            <span className={business ? 'text-muted' : 'font-semibold'}>{place}</span>
+          </p>
         )}
       </div>
     </div>
