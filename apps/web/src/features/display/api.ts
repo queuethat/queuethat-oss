@@ -1,4 +1,5 @@
 import { queryOptions, useQuery } from '@tanstack/react-query';
+import { appConfig } from '../../lib/config.ts';
 import { supabase } from '../../lib/supabase.ts';
 import { useLiveQuery } from '../../lib/live.ts';
 
@@ -30,6 +31,47 @@ export function useDisplaySnapshot(locationId: string | undefined) {
     topic: locationId ? `loc:${locationId}` : null,
     enabled: !!locationId,
     jitterMs: 0,
+  });
+}
+
+export interface DisplayConfig {
+  layout: 'focus' | 'board' | 'spotlight';
+  theme: 'light' | 'dark';
+  showQueueNames: boolean;
+  sound: 'off' | 'chime' | 'chime-speech';
+  orgName: string;
+  /** Absolute logo URL, or null. */
+  logoUrl: string | null;
+  hideProductBranding: boolean;
+}
+
+async function fetchDisplayConfig(): Promise<DisplayConfig> {
+  const { data, error } = await supabase.rpc('device_display_config');
+  if (error) throw error;
+  const row = data as Record<string, unknown>;
+  const logo = typeof row.logo_url === 'string' && row.logo_url.startsWith('/storage/');
+  return {
+    layout: row.layout as DisplayConfig['layout'],
+    theme: row.theme as DisplayConfig['theme'],
+    showQueueNames: row.show_queue_names !== false,
+    sound: row.sound as DisplayConfig['sound'],
+    orgName: typeof row.org_name === 'string' ? row.org_name : '',
+    logoUrl: logo ? appConfig().supabaseUrl + (row.logo_url as string) : null,
+    hideProductBranding: row.hide_product_branding === true,
+  };
+}
+
+/**
+ * This screen's own settings from Screens (layout, theme, queue names, call sound) and its
+ * business's name and logo: `api.device_display_config`. Read again every 30 s, so a change an
+ * admin makes shows up without touching the TV.
+ */
+export function useDisplayConfig(enabled: boolean) {
+  return useQuery({
+    queryKey: ['display', 'config'],
+    queryFn: fetchDisplayConfig,
+    enabled,
+    refetchInterval: 30_000,
   });
 }
 

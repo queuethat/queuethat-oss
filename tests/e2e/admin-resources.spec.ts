@@ -36,6 +36,13 @@ test('AC1: a room appears in the console picker, and /admin/counters still works
   await staff.goto('/admin/counters');
   await expect(staff.getByRole('heading', { name: 'Resources' })).toBeVisible();
 
+  // A business with no line is sent to the setup wizard first; finish it with a blank queue.
+  await staff.goto('/staff');
+  await expect(staff).toHaveURL(/\/onboarding/);
+  await staff.getByRole('button', { name: /Can't find your business type/ }).click();
+  await staff.getByLabel('Queue name').fill('Counter');
+  await staff.getByRole('button', { name: 'Create my business' }).click();
+  await expect(staff.getByText('Your line is live')).toBeVisible();
   await staff.goto('/staff');
   await staff.getByLabel('My counter').selectOption({ label: 'Room 4' });
   await expect(staff.getByLabel('My counter')).toHaveValue(/.+/);

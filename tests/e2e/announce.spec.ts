@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { demo } from '../fixtures/demo.ts';
 import { expect, test } from './fixtures.ts';
 import { supabaseEnv } from './support/env.ts';
-import { newCode, pair, servePairDevice } from './support/pairing.ts';
+import { newCode, pair, servePairDevice, setDisplaySound } from './support/pairing.ts';
 import { freshQueue } from './support/queues.ts';
 import { testUsers } from './support/users.ts';
 
@@ -55,12 +55,15 @@ test('AC1: with English and French configured, a call is spoken in English then 
         cancel: () => {},
       },
     });
-    localStorage.setItem('qm:display:sound', 'chime-speech');
   });
   await servePairDevice(display);
   await display.goto('/display');
-  await pair(display, await newCode('display'));
+  const name = `E2E announce TV ${randomUUID()}`;
+  await pair(display, await newCode('display', name));
   await expect(display.getByRole('heading', { name: 'Now serving' })).toBeVisible();
+  // The call sound is the screen's setting under Screens (#180); a reload reads it at once.
+  await setDisplaySound(name, 'chime-speech');
+  await display.reload();
   await display.getByRole('button', { name: 'Tap to enable sound' }).click();
   await expect(display.getByTestId('reconnecting')).toHaveCount(0);
 
@@ -86,10 +89,21 @@ test('AC1: with English and French configured, a call is spoken in English then 
   });
   expect(called.error).toBeNull();
 
+  // The demo location is shared with the other browser project's run of this spec, so only this
+  // call's announcements count: the ticket is spoken letter by letter.
+  const ticket = [...((joined.data as { display_ticket: string }).display_ticket ?? '')].join(' ');
   await expect
-    .poll(() => display.evaluate(() => (window as unknown as { spoken: unknown[] }).spoken), {
-      timeout: 8_000,
-    })
+    .poll(
+      () =>
+        display.evaluate(
+          (mine) =>
+            (window as unknown as { spoken: Array<{ text: string }> }).spoken.filter((u) =>
+              u.text.includes(mine),
+            ),
+          ticket,
+        ),
+      { timeout: 8_000 },
+    )
     .toEqual([
       expect.objectContaining({ lang: 'en', text: expect.stringMatching(/^Ticket .* Chair 1$/) }),
       expect.objectContaining({

@@ -1,7 +1,7 @@
 -- 2P-APT4 (#160): guest view, reschedule and cancel by link token.
 begin;
 \ir ../helpers/_setup.psql
-select plan(16);
+select plan(18);
 select tests.create_world();
 -- Payment policies are covered by payments/require_card.test.sql; this suite books without a card step.
 update app.payment_policies set mode = 'none';
@@ -27,9 +27,16 @@ select (select token from api.book_appointment((select slug from ctx), tests.id(
 grant select on tok to public;
 
 -- AC1
-select is((select (to_jsonb(api.get_appointment((select ann from tok))) - 'starts_at' - 'ends_at' - 'as_of') - 'status' - 'service_name' - 'location_name' - 'location_slug' - 'can_reschedule' - 'can_cancel' - 'provider_name'),
+select is((select (to_jsonb(api.get_appointment((select ann from tok))) - 'starts_at' - 'ends_at' - 'as_of') - 'status' - 'service_name' - 'location_name' - 'location_slug' - 'can_reschedule' - 'can_cancel' - 'provider_name' - 'contact'),
   '{}'::jsonb, 'AC1: the response holds no field beyond times, status, names (service, location, provider line) and flags');
 select is((select (api.get_appointment((select ann from tok))).can_reschedule), true, 'a booking a week out can be moved');
+
+-- B-3 (#173): the business's own support contact rides along, so "contact the business" has a way to
+select is((select (api.get_appointment((select ann from tok))).contact), null, 'no support contact set: contact is null');
+reset role;
+update app.organizations set support_contact = ' +1 204 555 0100 ' where id = tests.id('org_a');
+select tests.as_anon();
+select is((select (api.get_appointment((select ann from tok))).contact), '+1 204 555 0100', 'a set support contact is returned, trimmed');
 
 -- AC3: a full target changes nothing
 select throws_ok(format($$ select api.guest_reschedule_appointment(%L, %L, gen_random_uuid()) $$, (select ann from tok), (select slot from ctx) + interval '1 hour'),

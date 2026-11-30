@@ -9,8 +9,6 @@ import {
   createAnnouncer,
   type AnnounceSettings,
   type Announcer,
-  readMode,
-  storeMode,
   type AnnounceMode,
   type Speaker,
 } from './announce.ts';
@@ -22,14 +20,14 @@ type Snapshot = Database['api']['CompositeTypes']['display_snapshot'];
 /**
  * Chimes and speaks each new call on the TV. Calls already on screen when the board first has
  * data are not announced, so a TV that reloads doesn't read the whole room out again. Audio
- * stays locked until `unlock` runs from a tap.
+ * stays locked until `unlock` runs from a tap. `mode` is the screen's setting from Screens.
  */
 export function useAnnouncements(
   snapshot: Snapshot | null | undefined,
   speaker?: Speaker,
   settings: AnnounceSettings = DEFAULT_SETTINGS,
+  mode: AnnounceMode = 'off',
 ) {
-  const [mode, setModeState] = useState<AnnounceMode>(readMode);
   const [unlocked, setUnlocked] = useState(false);
   const sound = useMemo(() => speaker ?? browserSpeaker(), [speaker]);
   const latest = useRef({ mode, unlocked, settings });
@@ -94,26 +92,10 @@ export function useAnnouncements(
   }, [isReady, announcer, play]);
 
   return {
-    mode,
     unlocked,
-    setMode(next: AnnounceMode) {
-      storeMode(next);
-      setModeState(next);
-    },
     unlock() {
       sound.unlock();
       setUnlocked(true);
-    },
-    /** Plays a sample call so staff can set the volume. */
-    test() {
-      sound.unlock();
-      announcer?.enqueue(
-        settings.locales.map((lang) => ({
-          text: i18next.getFixedT(lang, 'announce')('test'),
-          lang,
-          ...settings.voicePrefs[lang],
-        })),
-      );
     },
   };
 }

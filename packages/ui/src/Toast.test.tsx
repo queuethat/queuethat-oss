@@ -33,6 +33,15 @@ function setup() {
 }
 
 describe('UndoToast', () => {
+  it('keeps only the latest Undo toast, but leaves other toasts alone', async () => {
+    const { user } = setup();
+    await user.click(screen.getByRole('button', { name: 'Fail' }));
+    await user.click(screen.getByRole('button', { name: 'Remove' }));
+    await user.click(screen.getByRole('button', { name: 'Remove' }));
+    expect(screen.getAllByRole('button', { name: 'Undo' })).toHaveLength(1);
+    expect(screen.getByText('Server unreachable')).toBeTruthy();
+  });
+
   it('announces the message in a live region with an Undo action', async () => {
     const { user } = setup();
     await user.click(screen.getByRole('button', { name: 'Remove' }));

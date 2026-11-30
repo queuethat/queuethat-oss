@@ -128,6 +128,8 @@
     "defaultName": "{{noun}} {{n}}",
     "pool": "Linie „Wer zuerst frei ist“ hinzufügen",
     "poolHint": "Für Gäste ohne Wunsch: jede Person ({{noun}}) bedient sie, sobald die eigene Linie leer ist.",
+    "poolLocked_one": "„Wer zuerst frei ist“ ist in Ihrem Tarif nicht enthalten: Das wäre eine weitere Schlange, und Ihr Tarif erlaubt {{count}} Schlange pro Standort.",
+    "poolLocked_other": "„Wer zuerst frei ist“ ist in Ihrem Tarif nicht enthalten: Das wäre eine weitere Schlange, und Ihr Tarif erlaubt {{count}} Schlangen pro Standort. Ein Upgrade ergänzt sie.",
     "limitNote_one": "Ihr Tarif erlaubt {{count}} Schlange pro Standort, mehr passt nicht.",
     "limitNote_other": "Ihr Tarif erlaubt {{count}} Schlangen pro Standort, mehr passt nicht.",
     "apply_one": "{{count}} Linie einrichten",

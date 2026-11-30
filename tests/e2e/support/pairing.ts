@@ -60,3 +60,37 @@ export async function newCode(
 }
 
 export { pair } from './pair-ui.ts';
+
+/** A display's board settings, as an admin sets them under Screens (`api.set_device_display`). */
+export interface DisplaySettings {
+  layout?: 'focus' | 'board' | 'spotlight';
+  theme?: 'light' | 'dark';
+  show_queue_names?: boolean;
+  sound?: 'off' | 'chime' | 'chime-speech';
+}
+
+/**
+ * Changes the settings of the display paired under `name`, as the owner would under Screens.
+ * Waits for pair-device to have registered the screen first. The screen reads them on a reload.
+ */
+export async function setDisplaySettings(name: string, settings: DisplaySettings) {
+  const client = createClient(env.url, env.anonKey, noSession);
+  const { error: signInError } = await client.auth.signInWithPassword(testUsers.owner);
+  if (signInError) throw signInError;
+  let id: string | undefined;
+  for (let attempt = 0; attempt < 50 && !id; attempt += 1) {
+    const { data } = await client.schema('app').from('devices').select('id').eq('name', name);
+    id = data?.[0]?.id;
+    if (!id) await new Promise((resolve) => setTimeout(resolve, 200));
+  }
+  if (!id) throw new Error(`no paired display named ${name}`);
+  const { error } = await client
+    .schema('api')
+    .rpc('set_device_display', { p_device_id: id, p_settings: settings });
+  if (error) throw error;
+}
+
+/** Sets the call sound of the display paired under `name` (see `setDisplaySettings`). */
+export function setDisplaySound(name: string, sound: NonNullable<DisplaySettings['sound']>) {
+  return setDisplaySettings(name, { sound });
+}

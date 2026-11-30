@@ -344,6 +344,56 @@
     "counter": {
       "label": "Shows",
       "none": "Waiting-room board (/display)"
+    },
+    "board": {
+      "legend": "Board settings",
+      "layout": {
+        "label": "Layout",
+        "focus": "Focus",
+        "board": "Board",
+        "spotlight": "Spotlight"
+      },
+      "theme": {
+        "label": "Theme",
+        "light": "Light",
+        "dark": "Dark"
+      },
+      "sound": {
+        "label": "Call sound",
+        "off": "Off",
+        "chime": "Chime",
+        "speech": "Chime and speech"
+      },
+      "queueNames": "Show queue names",
+      "open": "Board settings and preview",
+      "preview": {
+        "title": "Preview",
+        "hint": "Sample guests, shown with this screen's settings. Changes save and show here at once.",
+        "frame": "Preview of this screen's board",
+        "queues": {
+          "label": "Queues",
+          "one": "One",
+          "three": "Three"
+        },
+        "state": {
+          "label": "Sample",
+          "empty": "Empty",
+          "busy": "Busy",
+          "calling": "Calling"
+        },
+        "orientation": {
+          "label": "Screen",
+          "landscape": "Landscape",
+          "portrait": "Portrait"
+        },
+        "sample": {
+          "queue1": "Walk-ins",
+          "queue2": "Kids",
+          "queue3": "Colour",
+          "counter": "Chair {{n}}",
+          "people": "Amara O.|Sam R.|Priya N.|James W.|Lena F.|Omar H.|Mei L.|Diego S.|Ruth K."
+        }
+      }
     }
   },
   "services": {
@@ -541,8 +591,8 @@
     },
     "hideProduct": {
       "label": "Hide the product name",
-      "hint": "Removes “Powered by” from guest pages, displays and emails. A small “Source code” link always stays on guest pages, as the open-source licence requires.",
-      "ownerOnly": "Only the owner can change this. A “Source code” link always stays on guest pages.",
+      "hint": "Removes “Powered by” from guest pages, displays and emails.",
+      "ownerOnly": "Only the owner can change this.",
       "failed": "Couldn't change this setting. Try again."
     },
     "welcome": {

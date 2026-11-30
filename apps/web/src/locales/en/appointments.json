@@ -22,6 +22,9 @@
       "checked_in": "Checked in",
       "offered": "Held for the waitlist"
     },
+    "checkIn": "Check in",
+    "checkInFor": "Check in {{guest}}",
+    "checkInFailed": "Couldn't check them in. The list has refreshed; try again.",
     "cancel": "Cancel",
     "cancelTitle": "Cancel this appointment?",
     "cancelBody": "The guest's time is released.",

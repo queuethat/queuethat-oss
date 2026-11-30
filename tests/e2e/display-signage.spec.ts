@@ -7,7 +7,8 @@ import { newCode, pair, servePairDevice } from './support/pairing.ts';
 import { freshQueue } from './support/queues.ts';
 import { testUsers } from './support/users.ts';
 
-// 4-SIG2 (#390): the TV rotates slides under the board, and a call always takes the panel over.
+// 4-SIG2 (#390): the TV rotates slides under the board, and a call always clears the panel; since
+// #180 the board itself announces the call.
 const env = supabaseEnv();
 const noSession = { auth: { persistSession: false, autoRefreshToken: false } };
 const service = createClient(env.url, env.serviceRoleKey, noSession);
@@ -64,12 +65,13 @@ test('AC1: a call interrupts the slide within 3 s and the now-serving area stays
     });
     expect(called.error).toBeNull();
 
-    const takeover = display.getByTestId('call-takeover');
-    await expect(takeover).toContainText(ticket, { timeout: 3_000 });
-    await expect(display.getByTestId('slide-panel')).toHaveCount(0);
+    // The board announces the call itself (#180); the slides step aside rather than repeat it.
     const board = display.getByRole('region', { name: queue.name });
-    await expect(board.getByTestId('now-serving')).toContainText(ticket);
-    await expect(board.getByTestId('now-serving')).toBeInViewport();
+    const call = board.getByTestId('now-serving').locator('li', { hasText: ticket });
+    await expect(call).toHaveAttribute('data-highlight', 'true', { timeout: 3_000 });
+    await expect(display.getByTestId('slide-panel')).toHaveCount(0);
+    await expect(display.getByTestId('call-hero')).toContainText(ticket);
+    await expect(display.getByTestId('call-hero')).toBeInViewport();
   } finally {
     await service.schema('app').from('signage_slides').delete().eq('id', inserted.data!.id);
   }

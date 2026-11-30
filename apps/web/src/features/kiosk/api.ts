@@ -84,3 +84,25 @@ export function useKioskJoin() {
     },
   });
 }
+
+/**
+ * "I have an appointment": the paired kiosk checks in today's booked guest by first name and the last four
+ * digits of the phone they booked with (`api.kiosk_check_in`). The answer is the ticket and nothing else, and
+ * is dropped with the screen (`gcTime: 0`). Nobody matching is `not_found`; the window, the rate limit and bad
+ * input come back as the database's own codes.
+ */
+export function useKioskAppointmentCheckIn() {
+  return useMutation({
+    gcTime: 0,
+    mutationFn: async (input: { firstName: string; last4: string; key: string }) => {
+      const { data, error } = await supabase.rpc('kiosk_check_in', {
+        p_first_name: input.firstName,
+        p_phone_last4: input.last4,
+        p_idempotency_key: input.key,
+      });
+      if (error) throw error;
+      if (!data?.display_ticket) throw new Error('not_found');
+      return data;
+    },
+  });
+}

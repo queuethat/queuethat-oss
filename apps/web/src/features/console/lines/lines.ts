@@ -48,3 +48,23 @@ export function lineVisits<V extends Pick<ConsoleVisit, 'queueId'>>(
     (v) => v.queueId === queue.id || (!!queue.pullsFrom && v.queueId === queue.pullsFrom),
   );
 }
+
+/**
+ * Puts the waiting guests the database ranked first, in Call next's order, and leaves everyone else
+ * where they were (called, serving and guests Call next would skip keep the database's order). The
+ * ranks come from `api.get_call_order`; this never decides who is next.
+ */
+export function inCallOrder<V extends { id: string; status: string }>(
+  visits: readonly V[],
+  ranks: ReadonlyMap<string, number> | undefined,
+): V[] {
+  if (!ranks || ranks.size === 0) return [...visits];
+  const ranked = visits
+    .filter((v) => v.status === 'waiting' && ranks.has(v.id))
+    .sort((a, b) => ranks.get(a.id)! - ranks.get(b.id)!);
+  const rest = visits.filter((v) => !(v.status === 'waiting' && ranks.has(v.id)));
+  // Waiting guests lead their section, so ranked ones go first among the waiting.
+  const firstWaiting = rest.findIndex((v) => v.status === 'waiting');
+  if (firstWaiting === -1) return [...rest, ...ranked];
+  return [...rest.slice(0, firstWaiting), ...ranked, ...rest.slice(firstWaiting)];
+}

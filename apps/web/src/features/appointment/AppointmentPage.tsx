@@ -1,14 +1,17 @@
 import { GuestPlace } from '../branding/GuestPlace.tsx';
 import { errorCode } from '@qm/domain';
 import { Button, Card, ConfirmDestructive, EmptyState, LinkButton, Spinner } from '@qm/ui';
-import { Link } from '@tanstack/react-router';
+import { Link, useNavigate } from '@tanstack/react-router';
 import { useQueryClient } from '@tanstack/react-query';
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { useTranslation } from '../../lib/translation.tsx';
 import { useAppointment, useBookingLocation, useCancelAppointment } from '../booking/api.ts';
 import { requestPayment, type PaymentIntentInfo } from '../booking/payment/api.ts';
 import { formatWhen, zoneName } from '../booking/slots.ts';
+import { CheckIn } from '../guest/CheckIn.tsx';
+import { useVisitStatus } from '../guest/api.ts';
 import { BookingStatusPill } from '../guest/BookingStatusPill.tsx';
+import { googleCalendarUrl, outlookCalendarUrl } from './ics.ts';
 import { Reminders } from './Reminders.tsx';
 
 // The slot picker and the move flow load only when a guest asks to change the time.
@@ -31,9 +34,26 @@ export function AppointmentPage({ token }: { token: string }) {
   const [moving, setMoving] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [paying, setPaying] = useState<PaymentIntentInfo | null>(null);
+  // The appointment's visit exists once the day comes (the same link token opens it): from then on the
+  // database says whether the guest may check in (`check_in` in guest_actions) and where they stand.
+  const near =
+    appointment.data !== undefined &&
+    ['booked', 'checked_in'].includes(appointment.data.status) &&
+    new Date(appointment.data.starts_at).getTime() - new Date(appointment.data.as_of).getTime() <
+      3 * 3_600_000;
+  const visit = useVisitStatus(token, near);
+  const navigate = useNavigate();
+  const inLine =
+    visit.data?.status != null && ['waiting', 'called', 'serving'].includes(visit.data.status);
+  // Checked in (here or at the desk): the live status is the page to be on.
+  useEffect(() => {
+    if (inLine) void navigate({ to: '/v/$token', params: { token }, replace: true });
+  }, [inLine, navigate, token]);
   const queryClient = useQueryClient();
   // The "I didn't book this" link in the confirmation email: same page, the cancel button below is the action.
   const notYou = new URLSearchParams(window.location.search).get('cancel') === '1';
+  // The email's "add it to your calendar" link: the same page, scrolled to the calendar choices.
+  const calendarLink = new URLSearchParams(window.location.search).get('calendar') === '1';
   // get_appointment names the service but gives no id; names are unique enough within one location.
   const serviceId = location.data?.services.find(
     (s) => s.name === appointment.data?.service_name,
@@ -53,6 +73,12 @@ export function AppointmentPage({ token }: { token: string }) {
   const a = appointment.data;
   const tz = location.data?.tz ?? 'UTC';
   const cancelled = a.status === 'cancelled';
+  const calendarEvent = {
+    service: a.service_name,
+    place: a.location_name,
+    startsAt: a.starts_at,
+    endsAt: a.ends_at,
+  };
   const pending = a.status === 'pending_payment';
 
   async function addCard() {
@@ -124,6 +150,8 @@ export function AppointmentPage({ token }: { token: string }) {
 
       {cancelled || a.status !== 'booked' ? null : <Reminders token={token} />}
 
+      {visit.data ? <CheckIn token={token} visit={visit.data} /> : null}
+
       {pending ? (
         <div className="flex flex-col gap-3">
           <p role="status">{t('appointment.pending')}</p>
@@ -162,9 +190,37 @@ export function AppointmentPage({ token }: { token: string }) {
         </Suspense>
       ) : (
         <div className="flex flex-col gap-3">
-          <Button variant="secondary" onClick={() => void downloadIcs()}>
-            {t('appointment.addToCalendar')}
-          </Button>
+          <section
+            id="calendar"
+            aria-label={t('appointment.calendar.title')}
+            className="flex flex-col gap-2"
+            ref={(el) => {
+              // The email's "add it to your calendar" link opens the page at these choices.
+              if (calendarLink && el) el.scrollIntoView?.({ block: 'center' });
+            }}
+          >
+            <Button variant="secondary" onClick={() => void downloadIcs()}>
+              {t('appointment.addToCalendar')}
+            </Button>
+            <div className="flex flex-wrap gap-2">
+              <LinkButton
+                variant="secondary"
+                href={googleCalendarUrl(calendarEvent)}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {t('appointment.calendar.google')}
+              </LinkButton>
+              <LinkButton
+                variant="secondary"
+                href={outlookCalendarUrl(calendarEvent)}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {t('appointment.calendar.outlook')}
+              </LinkButton>
+            </div>
+          </section>
           {a.can_reschedule && serviceId ? (
             <Button
               variant="secondary"
@@ -189,7 +245,11 @@ export function AppointmentPage({ token }: { token: string }) {
             />
           ) : null}
           {!a.can_reschedule && a.can_cancel ? (
-            <p className="text-sm text-muted">{t('appointment.tooLate')}</p>
+            <p className="text-sm text-muted">
+              {a.contact
+                ? t('appointment.tooLateContact', { contact: a.contact })
+                : t('appointment.tooLate')}
+            </p>
           ) : null}
         </div>
       )}

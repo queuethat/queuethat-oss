@@ -38,7 +38,10 @@ api.unsubscribe_outbox
 api.create_pairing_code
 api.revoke_device
 api.set_device_counter
+api.set_device_display
+api.device_display_config
 api.device_heartbeat
+api.kiosk_check_in
 api.redeem_pairing_code
 api.register_device
 
@@ -476,3 +479,7 @@ api.suggest_location_slug
 # #176 open state for the console
 api.get_location_open_state
 api.set_my_name
+
+# #177 console order and timeline hours
+api.get_call_order
+api.get_day_hours

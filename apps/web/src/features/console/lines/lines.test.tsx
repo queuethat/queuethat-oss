@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { loadNamespaces } from '../../../lib/i18n.ts';
 import type { ConsoleQueue, ConsoleVisit } from '../api.ts';
-import { callableCount, hasLines, lineVisits, myLineIds } from './lines.ts';
+import { callableCount, hasLines, inCallOrder, lineVisits, myLineIds } from './lines.ts';
 import { LinesToggle, useLineView } from './LinesBoard.tsx';
 import type { MyLines } from './api.ts';
 
@@ -97,5 +97,31 @@ describe('line tabs', () => {
     render(<Harness qs={[desk]} mine={undefined} />);
     expect(names()).toEqual(['Desk']);
     expect(screen.queryByRole('group')).toBeNull();
+  });
+});
+
+describe('inCallOrder (S-3)', () => {
+  const list = [
+    visit('Anyone', 'P1'),
+    visit('Ana', 'A1'),
+    visit('Ana', 'A2'),
+    visit('Ana', 'C1', 'called'),
+  ];
+  it('puts waiting guests in the database rank, ahead of the other waiting guests', () => {
+    const ranks = new Map([
+      ['A1', 1],
+      ['A2', 2],
+      ['P1', 3],
+    ]);
+    expect(inCallOrder(list, ranks).map((v) => v.id)).toEqual(['C1', 'A1', 'A2', 'P1']);
+  });
+  it('keeps guests the database left out where they were, and does nothing without ranks', () => {
+    expect(inCallOrder(list, new Map([['A2', 1]])).map((v) => v.id)).toEqual([
+      'A2',
+      'P1',
+      'A1',
+      'C1',
+    ]);
+    expect(inCallOrder(list, undefined).map((v) => v.id)).toEqual(['P1', 'A1', 'A2', 'C1']);
   });
 });

@@ -9,6 +9,19 @@ const m = vi.hoisted(() => ({
   status: 'pending_payment',
   provider: null as string | null,
   requestPayment: vi.fn(),
+  contact: null as string | null,
+  canReschedule: false,
+  visit: undefined as { status: string; guest_actions: string[] } | undefined,
+  navigate: vi.fn(),
+}));
+
+vi.mock('@tanstack/react-router', async (original) => ({
+  ...(await original<typeof import('@tanstack/react-router')>()),
+  useNavigate: () => m.navigate,
+}));
+vi.mock('../guest/api.ts', async (original) => ({
+  ...(await original<typeof import('../guest/api.ts')>()),
+  useVisitStatus: () => ({ data: m.visit }),
 }));
 
 vi.mock('../booking/api.ts', () => ({
@@ -18,13 +31,15 @@ vi.mock('../booking/api.ts', () => ({
     data: {
       status: m.status,
       starts_at: '2030-01-07T15:00:00Z',
+      as_of: '2030-01-07T14:00:00Z',
       ends_at: '2030-01-07T15:20:00Z',
       service_name: 'Haircut',
       location_name: 'Main St',
       location_slug: 'main-st',
-      can_reschedule: false,
+      can_reschedule: m.canReschedule,
       can_cancel: true,
       provider_name: m.provider,
+      contact: m.contact,
     },
   }),
   useBookingLocation: () => ({ isPending: false, data: { tz: 'UTC', services: [] } }),
@@ -48,6 +63,10 @@ beforeAll(() => loadNamespaces('booking'));
 beforeEach(() => {
   m.status = 'pending_payment';
   m.provider = null;
+  m.contact = null;
+  m.canReschedule = false;
+  m.visit = undefined;
+  m.navigate.mockReset();
   m.requestPayment.mockReset();
 });
 afterEach(cleanup);
@@ -96,5 +115,58 @@ describe('AppointmentPage on a provider line (M7)', () => {
     m.status = 'booked';
     show();
     expect(screen.queryByText(/^With /)).toBeNull();
+  });
+});
+
+describe('AppointmentPage on the day (audit B-3)', () => {
+  beforeEach(() => {
+    m.status = 'booked';
+  });
+
+  it('offers check-in when the database lists it', () => {
+    m.visit = { status: 'expected', guest_actions: ['check_in', 'leave'] };
+    show();
+    expect(screen.getByRole('button', { name: "I'm here, check me in" })).toBeTruthy();
+  });
+
+  it('offers no check-in before the window opens', () => {
+    m.visit = { status: 'expected', guest_actions: [] };
+    show();
+    expect(screen.queryByRole('button', { name: "I'm here, check me in" })).toBeNull();
+  });
+
+  it('moves a guest already in the line to the live status', () => {
+    m.visit = { status: 'waiting', guest_actions: ['leave'] };
+    show();
+    expect(m.navigate).toHaveBeenCalledWith({
+      to: '/v/$token',
+      params: { token: 'apt-12345678' },
+      replace: true,
+    });
+  });
+
+  it('gives the business contact when it is too close to change', () => {
+    m.contact = '+1 204 555 0100';
+    show();
+    expect(screen.getByText(/Please contact the business: \+1 204 555 0100/)).toBeTruthy();
+  });
+
+  it('asks the guest to contact the business when none is set', () => {
+    show();
+    expect(screen.getByText(/Please contact the business\./)).toBeTruthy();
+  });
+});
+
+describe('AppointmentPage add to calendar', () => {
+  it('offers the file, Google and Outlook, filled in from the booking', () => {
+    m.status = 'booked';
+    show();
+    expect(screen.getByRole('button', { name: 'Add to calendar (file)' })).toBeTruthy();
+    const google = screen.getByRole('link', { name: 'Google Calendar' }) as HTMLAnchorElement;
+    expect(google.href).toContain('https://calendar.google.com/calendar/render');
+    expect(google.href).toContain('dates=20300107T150000Z%2F20300107T152000Z');
+    const outlook = screen.getByRole('link', { name: 'Outlook.com' }) as HTMLAnchorElement;
+    expect(outlook.href).toContain('https://outlook.live.com/calendar/0/deeplink/compose');
+    expect(outlook.rel).toContain('noopener');
   });
 });

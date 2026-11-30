@@ -127,8 +127,9 @@ export function visitPollMs(
  * small call per guest per queue change. A waiting guest with nobody ahead (as the database
  * reports it) also polls every 5 s, so missing the call's pulse costs seconds, not a turn.
  */
-export function useVisitStatus(token: string) {
+export function useVisitStatus(token: string, enabled = true) {
   return useLiveQuery({
+    enabled,
     pollMs: visitPollMs,
     // The pulse topic comes with the first answer.
     topic: (visit) => visit?.queue_pulse_id && `qpulse:${visit.queue_pulse_id}`,

@@ -390,16 +390,19 @@ Deno.test('account mail can link into the app; guest mail and stored vars cannot
 });
 
 Deno.test('an appointment email links to its one-off manage path; stored vars cannot', async () => {
-  const body = 'Booked.[ Change: {manage_url}][ Not you? {cancel_url}]';
+  const body = 'Booked.[ Change: {manage_url}][ Not you? {cancel_url}][ Calendar: {calendar_url}]';
   const mk = (id: string, extra: Partial<OutboxJob> = {}) =>
     job(id, { visit_id: null, location_tz: null, template_key: 'appointment_confirmed', body, status_url: '/a/tok-1', ...extra });
   const { run, sent } = setup(
-    [[mk('a'), mk('b', { vars: { manage_url: 'https://evil.test' } }), mk('c', { status_url: null }), mk('d', { status_url: 'https://evil.test/a/x' })]],
+    [[mk('a'), mk('b', { vars: { manage_url: 'https://evil.test', calendar_url: 'https://evil.test/c' } }), mk('c', { status_url: null }), mk('d', { status_url: 'https://evil.test/a/x' })]],
     { appUrl: 'https://app.test' },
   );
   await run();
   const text = (id: string) => sent.find((m) => m.outboxId === id)!.text;
-  assert.equal(text('a'), 'Booked. Change: https://app.test/a/tok-1 Not you? https://app.test/a/tok-1?cancel=1' + SOURCE);
+  assert.equal(
+    text('a'),
+    'Booked. Change: https://app.test/a/tok-1 Not you? https://app.test/a/tok-1?cancel=1 Calendar: https://app.test/a/tok-1?calendar=1' + SOURCE,
+  );
   assert.equal(text('b'), text('a'), 'a stored manage_url is ignored');
   assert.equal(text('c'), 'Booked.' + SOURCE, 'no minted path, no links');
   assert.equal(text('d'), 'Booked.' + SOURCE, 'only a /a/ path on our own origin is linked');

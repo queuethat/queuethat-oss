@@ -35,7 +35,8 @@ function fakeSpeaker() {
 // Languages load through a dynamic import, which is slow on a cold Vite cache: give them a moment.
 const flush = () => act(() => new Promise((r) => setTimeout(r, 150)));
 
-const snapshot = (calls: Array<[string, string | null, string | null, string]>) => ({
+type Call = [string, string | null, string | null, string];
+const snapshot = (calls: Call[]) => ({
   location_id: 'l',
   location_name: 'Main',
   names_enabled: calls.some((c) => c[2]),
@@ -57,8 +58,7 @@ const snapshot = (calls: Array<[string, string | null, string | null, string]>) 
 });
 
 function board(speaker: Speaker, mode: AnnounceMode = 'chime-speech') {
-  localStorage.setItem('qm:display:sound', mode);
-  const hook = renderHook(({ snap }) => useAnnouncements(snap, speaker), {
+  const hook = renderHook(({ snap }) => useAnnouncements(snap, speaker, undefined, mode), {
     initialProps: { snap: snapshot([]) },
   });
   act(() => hook.result.current.unlock());
@@ -130,10 +130,12 @@ describe('useAnnouncements', () => {
 
   it('does not announce what was on screen at load, and chime mode does not speak', async () => {
     const first = fakeSpeaker();
-    localStorage.setItem('qm:display:sound', 'chime');
-    const hook = renderHook(({ snap }) => useAnnouncements(snap, first.speaker), {
-      initialProps: { snap: snapshot([['A40', 'Chair 1', null, '2026-10-30T10:07:00Z']]) },
-    });
+    const hook = renderHook(
+      ({ snap }) => useAnnouncements(snap, first.speaker, undefined, 'chime'),
+      {
+        initialProps: { snap: snapshot([['A40', 'Chair 1', null, '2026-10-30T10:07:00Z']]) },
+      },
+    );
     act(() => hook.result.current.unlock());
     await flush();
     expect(first.chimes).toHaveLength(0);
@@ -148,18 +150,29 @@ describe('useAnnouncements', () => {
     expect(first.spoken).toEqual([]);
   });
 
-  it('stays silent while audio is locked or the mode is off, and keeps the mode on the device', async () => {
+  it('stays silent while the mode is off or audio is locked, and follows the mode from Screens', async () => {
     const { speaker, spoken, chimes } = fakeSpeaker();
-    const hook = renderHook(({ snap }) => useAnnouncements(snap, speaker), {
-      initialProps: { snap: snapshot([]) },
+    const hook = renderHook(({ snap, mode }) => useAnnouncements(snap, speaker, undefined, mode), {
+      initialProps: { snap: snapshot([]), mode: 'off' as AnnounceMode },
     });
-    expect(hook.result.current.mode).toBe('off');
-    act(() => hook.result.current.unlock());
-    hook.rerender({ snap: snapshot([['A50', 'Chair 1', null, '2026-10-30T10:09:00Z']]) });
+    hook.rerender({
+      snap: snapshot([['A50', 'Chair 1', null, '2026-10-30T10:09:00Z']]),
+      mode: 'off',
+    });
+    await flush();
+    // An admin turns sound on under Screens: still silent until someone taps the screen.
+    const a50: Call = ['A50', 'Chair 1', null, '2026-10-30T10:09:00Z'];
+    const a51: Call = ['A51', 'Chair 1', null, '2026-10-30T10:10:00Z'];
+    hook.rerender({ snap: snapshot([a50, a51]), mode: 'chime' });
     await flush();
     expect(chimes).toHaveLength(0);
-    act(() => hook.result.current.setMode('chime-speech'));
-    expect(localStorage.getItem('qm:display:sound')).toBe('chime-speech');
+    act(() => hook.result.current.unlock());
+    hook.rerender({
+      snap: snapshot([a50, a51, ['A52', 'Chair 1', null, '2026-10-30T10:11:00Z']]),
+      mode: 'chime',
+    });
+    await flush();
+    expect(chimes).toHaveLength(1);
     expect(spoken).toEqual([]);
   });
 });
@@ -187,10 +200,12 @@ describe('multilingual calls', () => {
   };
 
   function boardWith(speaker: Speaker, withSettings = settings) {
-    localStorage.setItem('qm:display:sound', 'chime-speech');
-    const hook = renderHook(({ snap }) => useAnnouncements(snap, speaker, withSettings), {
-      initialProps: { snap: snapshot([]) },
-    });
+    const hook = renderHook(
+      ({ snap }) => useAnnouncements(snap, speaker, withSettings, 'chime-speech'),
+      {
+        initialProps: { snap: snapshot([]) },
+      },
+    );
     act(() => hook.result.current.unlock());
     return hook;
   }

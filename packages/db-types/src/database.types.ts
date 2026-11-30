@@ -304,6 +304,9 @@ export type Database = {
 "dev_record_inbound":
 { Args: { "p_actor": string,"p_body": string,"p_from_e164": string,"p_org_id": string }; Returns: string
                            },
+"device_display_config":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "device_heartbeat":
 { Args: { "p_app_version": string,"p_disconnects"?: number }; Returns: undefined
                            },
@@ -425,6 +428,11 @@ export type Database = {
         isOneToOne: false
         isSetofReturn: true
       } },
+"get_call_order":
+{ Args: { "p_counter_id": string,"p_queue_id": string }; Returns: {
+              "rank": number,"visit_id": string
+            }[]
+                           },
 "get_channel_config":
 { Args: { "p_channel": string,"p_org_id": string }; Returns: Database["api"]['CompositeTypes']["channel_config"]
                           SetofOptions: {
@@ -433,6 +441,11 @@ export type Database = {
         isOneToOne: true
         isSetofReturn: false
       } },
+"get_day_hours":
+{ Args: { "p_location_id": string }; Returns: {
+              "closes_minute": number,"opens_minute": number
+            }[]
+                           },
 "get_guest":
 { Args: { "p_guest_id": string }; Returns: Database["api"]['CompositeTypes']["guest_profile"]
                           SetofOptions: {
@@ -710,6 +723,14 @@ export type Database = {
                            },
 "join_queue":
 { Args: { "p_answers"?: Json,"p_arrive_after"?: string,"p_device_key"?: string,"p_email": string,"p_group_key"?: string,"p_idempotency_key": string,"p_join_pass"?: string,"p_locale": string,"p_location_id"?: string,"p_name": string,"p_onsite_code"?: string,"p_party_size": number,"p_phone_e164": string,"p_queue_id": string,"p_service_id": string }; Returns: Database["api"]['CompositeTypes']["join_result"]
+                          SetofOptions: {
+        from: "*"
+        to: "join_result"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"kiosk_check_in":
+{ Args: { "p_first_name": string,"p_idempotency_key": string,"p_phone_last4": string }; Returns: Database["api"]['CompositeTypes']["join_result"]
                           SetofOptions: {
         from: "*"
         to: "join_result"
@@ -1111,6 +1132,9 @@ export type Database = {
 "set_device_counter":
 { Args: { "p_counter_id": string,"p_device_id": string }; Returns: undefined
                            },
+"set_device_display":
+{ Args: { "p_device_id": string,"p_settings": Json }; Returns: undefined
+                           },
 "set_member_custom_role":
 { Args: { "p_custom_role_id": string,"p_idempotency_key": string,"p_membership_id": string }; Returns: Database["api"]['CompositeTypes']["membership_row"]
                           SetofOptions: {
@@ -1416,7 +1440,7 @@ export type Database = {
                       },"appointment_series_result": {
                         "series_id": string | null,"booked": (string)[] | null,"conflicts": Json | null
                       },"appointment_status": {
-                        "starts_at": string | null,"ends_at": string | null,"status": string | null,"service_name": string | null,"location_name": string | null,"location_slug": string | null,"can_reschedule": boolean | null,"can_cancel": boolean | null,"as_of": string | null,"provider_name": string | null
+                        "starts_at": string | null,"ends_at": string | null,"status": string | null,"service_name": string | null,"location_name": string | null,"location_slug": string | null,"can_reschedule": boolean | null,"can_cancel": boolean | null,"as_of": string | null,"provider_name": string | null,"contact": string | null
                       },"available_slot": {
                         "slot_start": string | null,"slot_end": string | null,"remaining": number | null
                       },"booking_result": {
@@ -2263,14 +2287,14 @@ isOneToOne: false
                   ]
                 },"devices": {
                   Row: {
-                    "app_version": string | null,"auth_user_id": string | null,"counter_id": string | null,"created_at": string,"id": string,"kind": Database["app"]['Enums']["device_kind"],"last_drop_at": string | null,"last_seen_at": string | null,"location_id": string,"name": string,"org_id": string,"realtime_drops": number,"revoked_at": string | null,"scopes": (string)[]
+                    "app_version": string | null,"auth_user_id": string | null,"board_layout": string,"board_theme": string,"counter_id": string | null,"created_at": string,"id": string,"kind": Database["app"]['Enums']["device_kind"],"last_drop_at": string | null,"last_seen_at": string | null,"location_id": string,"name": string,"org_id": string,"realtime_drops": number,"revoked_at": string | null,"scopes": (string)[],"show_queue_names": boolean,"sound_mode": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "app_version"?: string | null,"auth_user_id"?: string | null,"counter_id"?: string | null,"created_at"?: string,"id"?: string,"kind": Database["app"]['Enums']["device_kind"],"last_drop_at"?: string | null,"last_seen_at"?: string | null,"location_id": string,"name"?: string,"org_id": string,"realtime_drops"?: number,"revoked_at"?: string | null,"scopes"?: (string)[]
+                    "app_version"?: string | null,"auth_user_id"?: string | null,"board_layout"?: string,"board_theme"?: string,"counter_id"?: string | null,"created_at"?: string,"id"?: string,"kind": Database["app"]['Enums']["device_kind"],"last_drop_at"?: string | null,"last_seen_at"?: string | null,"location_id": string,"name"?: string,"org_id": string,"realtime_drops"?: number,"revoked_at"?: string | null,"scopes"?: (string)[],"show_queue_names"?: boolean,"sound_mode"?: string
                   }
                   Update: {
-                    "app_version"?: string | null,"auth_user_id"?: string | null,"counter_id"?: string | null,"created_at"?: string,"id"?: string,"kind"?: Database["app"]['Enums']["device_kind"],"last_drop_at"?: string | null,"last_seen_at"?: string | null,"location_id"?: string,"name"?: string,"org_id"?: string,"realtime_drops"?: number,"revoked_at"?: string | null,"scopes"?: (string)[]
+                    "app_version"?: string | null,"auth_user_id"?: string | null,"board_layout"?: string,"board_theme"?: string,"counter_id"?: string | null,"created_at"?: string,"id"?: string,"kind"?: Database["app"]['Enums']["device_kind"],"last_drop_at"?: string | null,"last_seen_at"?: string | null,"location_id"?: string,"name"?: string,"org_id"?: string,"realtime_drops"?: number,"revoked_at"?: string | null,"scopes"?: (string)[],"show_queue_names"?: boolean,"sound_mode"?: string
                   }
                   Relationships: [
                     {

@@ -344,3 +344,26 @@ test('near opening time, with lines staff closed, a popup offers to open them', 
     })
     .toBe(true);
 });
+
+// #177 (S-3): the list on a personal line's tab is in the order Call next uses, and marks who is next.
+test('Ana’s list puts her own guest before the pool guest who arrived first, and Call next agrees', async ({
+  devices,
+}) => {
+  const { staff } = devices;
+  const shop = await linedShop({ scoped: false });
+  await guestJoins('Pat', shop.pool);
+  await guestJoins('Ana Guest', shop.ana);
+  await signInAs(staff, shop.staff);
+  await staff.goto('/staff');
+  await expect(staff.locator('[data-state="live"]')).toBeVisible({ timeout: LIVE_TIMEOUT_MS });
+  const rows = staff.getByTestId('section-waiting').getByTestId('visit');
+  await expect(rows.first()).toContainText('Ana Guest');
+  await expect(rows.first().getByTestId('next-badge')).toHaveText('Next');
+  await expect(rows.nth(1)).toContainText('Pat');
+  await expect(staff.getByTestId('next-badge')).toHaveCount(1);
+  await staff.getByRole('button', { name: 'Call next' }).click();
+  await expect(staff.getByTestId('section-called')).toContainText('Ana Guest');
+  await expect(
+    staff.getByTestId('section-waiting').getByTestId('visit').first().getByTestId('next-badge'),
+  ).toBeVisible();
+});
