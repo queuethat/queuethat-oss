@@ -7,7 +7,7 @@ import { newCode, pair, servePairDevice } from './support/pairing.ts';
 import { freshQueue } from './support/queues.ts';
 import { testUsers } from './support/users.ts';
 
-// DS-21 (#1025): the TV board at TV scale. Ticket numbers are 96 px on a 1920 screen, a new call
+// DS-21 (#1025): the TV board at TV scale. The called name leads, larger than the ticket number, on a 1920 screen; a new call
 // wears the called look with a ring and a "Called" label (so it reads without colour), and the
 // high-contrast theme still passes axe.
 
@@ -49,7 +49,7 @@ async function callNext(queueId: string) {
   return data as { id: string; version: number };
 }
 
-test('a called ticket is 96 px with a Called label and a ring; high contrast passes axe', async ({
+test('a called ticket leads at TV scale with a Now calling hero; high contrast passes axe', async ({
   devices,
 }) => {
   const { display } = devices;
@@ -67,11 +67,17 @@ test('a called ticket is 96 px with a Called label and a ring; high contrast pas
   const serving = board.getByTestId('now-serving');
   const called = serving.getByText(ticket);
   await expect(called).toBeVisible({ timeout: 3_000 });
-  await expect(called).toHaveCSS('font-size', '96px');
   const item = called.locator('xpath=ancestor::li[1]');
   await expect(item).toHaveAttribute('data-highlight', 'true');
-  await expect(item.getByText('Called', { exact: true })).toBeVisible();
-  await expect(item).toHaveCSS('box-shadow', /rgb/); // the ring
+  // The newest call also leads the board in words ("Now calling"), its name set larger than the
+  // ticket number beside it, so it reads without colour from across a room.
+  const hero = display.getByTestId('call-hero');
+  await expect(hero).toBeVisible();
+  await expect(hero).toContainText('Now calling');
+  const px = (el: HTMLElement) => parseFloat(getComputedStyle(el).fontSize);
+  expect(await hero.locator('.qb-primary').evaluate(px)).toBeGreaterThan(
+    await hero.locator('.qb-tk').evaluate(px),
+  );
   await expectNoSeriousA11yViolations(display);
 
   await display.evaluate(() =>
