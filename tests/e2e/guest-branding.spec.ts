@@ -1,5 +1,8 @@
 import { expect, expectNoSeriousA11yViolations, test } from './fixtures.ts';
+import { demo } from '../fixtures/demo.ts';
 import { ownerOfNewBusiness, restAs } from './support/accounts.ts';
+import { withPublicJoin } from './support/public-join.ts';
+import { freshQueue } from './support/queues.ts';
 
 // 2P-BRD3 (#204): guest pages wear the business's branding.
 test.use({ staffUser: null });
@@ -84,4 +87,30 @@ test('an unknown address under a guest path says to scan the code again', async 
   await expect(guest.getByRole('link', { name: 'Go to the start page' })).toHaveCount(0);
   await guest.goto('/no-such-page');
   await expect(guest.getByRole('link', { name: 'Go to the start page' })).toBeVisible();
+});
+
+// #179 follow-up: a status link opened on a device that never joined still names the business.
+test('a status link opened on another device shows the business and location', async ({
+  devices,
+  browser,
+}) => {
+  const { guest } = devices;
+  await withPublicJoin(guest, 'dev');
+  const queue = await freshQueue();
+  await guest.goto(`/q/${demo.locationSlug}`);
+  await guest.getByLabel('Queue').selectOption(queue.id);
+  await guest.getByLabel('First name').fill('Dana');
+  await guest.getByRole('button', { name: 'Join the queue' }).click();
+  await expect(guest).toHaveURL(/\/v\/[\w-]+$/);
+
+  const other = await browser.newContext(); // no storage: it never saw the join page
+  try {
+    const page = await other.newPage();
+    await page.goto(guest.url());
+    const place = page.getByTestId('guest-place');
+    await expect(place.locator('p').first()).toContainText('Demo Barber');
+    await expect(place).toContainText('Main Street');
+  } finally {
+    await other.close();
+  }
 });

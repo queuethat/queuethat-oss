@@ -1,15 +1,17 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { Branded } from '../../features/branding/Branded.tsx';
-import { lastJoinPage } from '../../features/guest/api.ts';
+import { lastJoinPage, useVisitStatus } from '../../features/guest/api.ts';
 import { StatusPage } from '../../features/guest/StatusPage.tsx';
 
 export const Route = createFileRoute('/v/$token')({
   component: function Status() {
     const { token } = Route.useParams();
-    // The status has no slug of its own: this browser's last join page brands it. A link opened
-    // on another device keeps the default theme.
+    // The same query StatusPage runs, so this adds no request: the status carries its location's
+    // slug, so a link opened on another device is branded too. This browser's join page covers
+    // the moment before the first answer.
+    const slug = useVisitStatus(token).data?.location_slug ?? lastJoinPage();
     return (
-      <Branded slug={lastJoinPage()}>
+      <Branded slug={slug}>
         <StatusPage token={token} />
       </Branded>
     );
