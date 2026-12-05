@@ -1,6 +1,8 @@
 import { Badge, Button, EmptyState, Select } from '@qm/ui';
 import { Link } from '@tanstack/react-router';
 import { useContext, useState } from 'react';
+import { appConfig } from '../../../lib/config.ts';
+import { isNative } from '../../../lib/platform.ts';
 import { useTranslation } from '../../../lib/translation.tsx';
 import { TodayPanel } from '../../appointments/TodayPanel.tsx';
 import { AccountMenu } from '../../auth/AccountMenu.tsx';
@@ -145,9 +147,23 @@ export function PhoneScreen({
           </Button>
           <AccountMenu />
           {/* Setup and billing stay on the web (no prices in the app). */}
-          <Link to="/admin" className="inline-flex min-h-target items-center underline">
-            {t('console.phone.admin')}
-          </Link>
+          {isNative() ? (
+            // Opens in the system browser; the app itself never shows setup or billing.
+            appConfig().publicUrl ? (
+              <a
+                href={`${appConfig().publicUrl.replace(/\/$/, '')}/admin`}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex min-h-target items-center underline"
+              >
+                {t('console.phone.admin')}
+              </a>
+            ) : null
+          ) : (
+            <Link to="/admin" className="inline-flex min-h-target items-center underline">
+              {t('console.phone.admin')}
+            </Link>
+          )}
         </div>
       ) : null}
     </section>
