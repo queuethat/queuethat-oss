@@ -20,6 +20,7 @@ export type NotificationTrigger =
 /** Same shape as `api.outbox_job.recipient`. */
 export type Recipient =
   | { kind: 'push'; endpoint: string; p256dh: string; auth: string }
+  | { kind: 'wallet'; push_token: string } // APNs token Wallet registered for a pass
   | { kind: 'address'; value: string }; // E.164 phone or lower-case email
 
 /** Decided by the database (`api.claim_outbox`); channels never look these up themselves. */
