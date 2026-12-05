@@ -34,7 +34,7 @@ values (tests.id('org_a'), 'almost_up', 'push', 'Org A: {ticket}', 7);
 
 create view tests.outbox as
   select n.*, (select t.name from tests.ids t where t.id = n.visit_id) as visit
-  from app.notifications n where n.dedupe_key <> 'fixture-a';
+  from app.notifications n where n.dedupe_key <> 'fixture-a' and n.template_key not like 'staff\_%';
 grant select on all tables in schema tests to authenticated;
 
 select is(column_default, '2', 'queues.almost_up_threshold defaults to 2')
