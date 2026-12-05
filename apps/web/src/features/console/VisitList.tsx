@@ -15,7 +15,7 @@ import {
   type MenuItem,
 } from '@qm/ui';
 import { Link } from '@tanstack/react-router';
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from '../../lib/translation.tsx';
 import { useNow } from '../../lib/now.ts';
 import { ScreenEmpty } from '../../components/ScreenEmpty.tsx';
@@ -37,6 +37,7 @@ import { ChatBadge } from './chat/Unread.tsx';
 import { RowTags, VisitDetail, type OnSaveNotes } from './detail/VisitDetail.tsx';
 import { GuestLine, RemoveAndBlock } from './RemoveAndBlock.tsx';
 import { afterIdForMove } from './reorder/position.ts';
+import { swipeOf, useSwipeEnabled } from './swipe/swipe.ts';
 import { SortableRow, SortableWaiting } from './reorder/SortableWaiting.tsx';
 import {
   type ActiveState,
@@ -532,11 +533,35 @@ function Row({
       ? [{ id: 'block', label: t('console.block.trigger'), onSelect: () => setDialog('block') }]
       : []),
   ];
+  // Swipe right = Call, left = No-show: the same actions, offered only when the row allows them,
+  // and undoable from the toast (I-9). Touch only, so a mouse drag never acts.
+  const [swipeOn] = useSwipeEnabled();
+  const touch = useRef<{ x: number; y: number } | null>(null);
+  const swipe = swipeOn && onAction && !sort && !pending;
+  const swipeHandlers = swipe
+    ? {
+        onPointerDown: (e: React.PointerEvent) => {
+          touch.current = e.pointerType === 'touch' ? { x: e.clientX, y: e.clientY } : null;
+        },
+        onPointerUp: (e: React.PointerEvent) => {
+          const start = touch.current;
+          touch.current = null;
+          if (!start) return;
+          const dir = swipeOf(e.clientX - start.x, e.clientY - start.y);
+          const action = dir === 'right' ? 'call' : dir === 'left' ? 'no_show' : null;
+          if (action && visit.actions.includes(action)) void onAction(visit, action);
+        },
+        onPointerCancel: () => {
+          touch.current = null;
+        },
+      }
+    : {};
   return (
     <Card
+      {...swipeHandlers}
       aria-current={selected ? 'true' : undefined}
       data-selected={selected ? 'true' : undefined}
-      className={`flex flex-wrap items-center gap-4${visit.status === 'called' ? ' border-l-8 border-l-state-called-edge' : ''}${sort?.dragging ? ' opacity-70 shadow-lg' : ''}${selected ? ' ring-4 ring-primary' : ''}`}
+      className={`flex touch-pan-y flex-wrap items-center gap-4${visit.status === 'called' ? ' border-l-8 border-l-state-called-edge' : ''}${visit.status === 'serving' ? ' border-l-8 border-l-state-serving-edge' : ''}${sort?.dragging ? ' opacity-70 shadow-lg' : ''}${selected ? ' ring-4 ring-primary' : ''}`}
     >
       {sort && move ? (
         <div className="flex shrink-0 gap-1">
@@ -570,7 +595,9 @@ function Row({
           </Button>
         </div>
       ) : null}
-      <span className="w-20 shrink-0 text-2xl font-bold tabular-nums">{visit.ticket}</span>
+      <span className="shrink-0 text-2xl font-bold tabular-nums max-sm:font-mono max-sm:text-sm max-sm:font-medium max-sm:text-muted sm:w-20">
+        {visit.ticket}
+      </span>
       {pending ? <Badge tone="warning">{t('console.offline.pending')}</Badge> : null}
       {nextUp && state === 'waiting' ? (
         <Badge tone="success" data-testid="next-badge">
@@ -580,11 +607,23 @@ function Row({
       {visit.status === 'called' ? (
         <StatusPill status="called">{t('console.status.called')}</StatusPill>
       ) : null}
-      <div className="flex min-w-32 flex-1 flex-col">
-        <span className="truncate text-lg font-medium">
-          {visit.name ?? t('console.noName')}
-          {visit.partySize > 1 ? ` · ${t('console.party', { count: visit.partySize })}` : ''}
-        </span>
+      <div className="flex min-w-32 flex-1 flex-col max-sm:-order-1 max-sm:basis-full">
+        {/* Tapping the name opens the guest sheet: every other action is one tap away there. */}
+        {onSaveNotes ? (
+          <Button
+            variant="quiet"
+            className="-ml-4 justify-start self-start truncate text-lg font-medium"
+            onClick={() => setDialog('detail')}
+          >
+            {visit.name ?? t('console.noName')}
+            {visit.partySize > 1 ? ` · ${t('console.party', { count: visit.partySize })}` : ''}
+          </Button>
+        ) : (
+          <span className="truncate text-lg font-medium">
+            {visit.name ?? t('console.noName')}
+            {visit.partySize > 1 ? ` · ${t('console.party', { count: visit.partySize })}` : ''}
+          </span>
+        )}
         {line ? (
           <span className="text-sm text-muted" data-testid="line-badge">
             {t('console.lines.inLine', { line })}
