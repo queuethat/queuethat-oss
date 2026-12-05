@@ -10,7 +10,7 @@ import { freshQueue } from './support/queues.ts';
 // Staff redesign slice 5a: the shell's brand, location and account rows are hidden on a phone once
 // the tab bar is on screen. Sign out must stay reachable in every state, with or without the bar.
 
-test.beforeEach(({}, testInfo) => {
+test.beforeEach((_fixtures, testInfo) => {
   test.skip(testInfo.project.name !== 'iphone', 'phone layout');
 });
 
