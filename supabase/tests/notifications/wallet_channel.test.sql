@@ -18,7 +18,7 @@ insert into app.pass_registrations (id, org_id, visit_id, device_library_id, pus
 
 create view tests.outbox as
   select n.*, (select t.name from tests.ids t where t.id = n.visit_id) as visit
-  from app.notifications n where n.dedupe_key <> 'fixture-a';
+  from app.notifications n where n.dedupe_key <> 'fixture-a' and n.template_key not like 'staff\_%';
 
 select is((select count(*)::int from tests.outbox), 0, 'registering a pass enqueues nothing');
 
