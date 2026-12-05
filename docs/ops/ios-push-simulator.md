@@ -1,9 +1,9 @@
 # iOS staff app: push in the simulator
 
-Proves an alert reaches QueueThat Staff (`com.queuethat.staff`) and that tapping it hands the
-`target` and `visit_id` to the web layer, where `onNotificationTap` in `@qm/native` turns them into
-a tab. No Apple account, certificate or APNs key is involved: `simctl push` delivers to the
-simulator directly.
+Proves a staff alert reaches QueueThat Staff (`com.queuethat.staff`) and that tapping it opens the
+screen the payload names. `simctl push` delivers to the simulator directly, so no APNs key is
+involved. The simulator still issues a device token, so registering for alerts works end to end
+against a local stack.
 
 ## Run it
 
@@ -11,36 +11,39 @@ simulator directly.
    `xcodebuild -project apps/ios/ios/App/App.xcodeproj -scheme App -sdk iphonesimulator
    -destination 'id=<device>' -derivedDataPath apps/ios/ios/DerivedData build` and
    `xcrun simctl install <device> apps/ios/ios/DerivedData/Build/Products/Debug-iphonesimulator/App.app`.
-2. Open the app and allow notifications. Until the web app calls `registerPush` after sign-in,
-   ask from Safari's Web Inspector console: `Capacitor.Plugins.PushNotifications.requestPermissions()`.
+2. Sign in as staff, open **More**, turn on **Alerts on this device** and allow notifications. A row
+   appears in `app.staff_push_devices` with `platform = 'ios'`.
 3. Send the app to the background (Home), then:
    ```bash
    xcrun simctl push <device> com.queuethat.staff docs/ops/ios/staff-push.apns
    ```
-4. The banner shows, the icon badge reads 3, and tapping the banner opens the app.
+4. The banner shows and the icon badge reads 2. Tapping it opens the app on the Inbox tab.
 
-![Banner on the home screen](../assets/ios-push-banner.png)
+![Banner over another app](../assets/ios-push-banner.png)
 
-Tapping it delivered `pushNotificationActionPerformed` with the payload's custom keys at the top
-of `notification.data`, which is the shape `tapTarget` reads:
-
-![Tap data received in the web view](../assets/ios-push-tap.png)
+![The tap lands on /staff?tab=inbox](../assets/ios-push-tap.png)
 
 ## Findings (iPhone 17 simulator, iOS 26.5, Xcode 27.2, Capacitor 9.1)
 
 | Check | Result |
 | --- | --- |
+| Alerts on this device | Registers a token through `api.register_staff_device` |
 | Alert while the app is in the background | Shown, with the app icon and title |
 | Badge from `aps.badge` | Set on the icon with no app code |
-| Tap opens the app and reaches JS | Yes; `target` and `visit_id` arrive in `notification.data` |
+| Tap opens the app on the payload's `url` | Yes: `/staff?tab=inbox` opens Inbox |
 | Alert while the app is open | Not shown: Capacitor's default. The live queue already updates |
-| Permission prompt | iOS shows it once. After "Don't Allow", `registerPush` returns `denied` without asking again (unit test) |
+| Permission prompt | iOS asks once. After "Don't Allow", `registerPush` returns `denied` without asking again (unit test) |
 
-- **Payload contract.** Put `target` (`queue`, `today` or `inbox`) and `visit_id` beside `aps`, not
-  inside it. Keep `aps.alert` generic: no guest names or contact details on a lock screen.
-- **Not covered here.** `simctl push` skips APNs, so the device token, the `aps-environment`
-  entitlement and a server sending through APNs need a real device and an APNs key. That is the
-  next step once signing is set up.
+- **Payload contract.** The server sends `url` beside `aps`, as
+  `packages/providers/src/apns/channel.ts` builds it. `tapTarget` opens it only when it is a
+  `/staff` path; anything else opens `/staff`. Keep `aps.alert` generic: no guest names or contact
+  details on a lock screen.
+- **Entitlement.** APNs issues no token without `aps-environment`, in the simulator too, so the app
+  ships `App.entitlements` with `development`. A release build needs `production` and a paid team.
+- **Token case.** Capacitor reports the token in uppercase hex and the server accepts lowercase, so
+  the bridge lowercases it.
+- **Not covered here.** `simctl push` skips APNs, so a server sending through APNs needs a real
+  device, a paid team and an APNs key. See [ios-app-release-checklist.md](ios-app-release-checklist.md).
 - **Edge Function CORS.** The app's origin is `capacitor://localhost`. The functions staff use
   (`invite-staff`, `export-data`, `pair-device`, `whatsapp-templates-sync`, `domain-check`) answer
   `Access-Control-Allow-Origin: *`, so they accept it. `public-join` and `payment-intent` reflect
