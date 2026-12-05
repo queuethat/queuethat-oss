@@ -1,0 +1,11 @@
+{
+  "Simulator Target Bundle": "com.queuethat.staff",
+  "aps": {
+    "alert": { "title": "QueueThat", "body": "A guest joined the line" },
+    "badge": 3,
+    "sound": "default",
+    "thread-id": "queue"
+  },
+  "target": "queue",
+  "visit_id": "00000000-0000-4000-8000-0000000000e1"
+}
