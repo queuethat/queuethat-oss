@@ -31,3 +31,14 @@ test('native: no service worker is registered', async ({ devices }) => {
   );
   expect(registrations).toBe(0);
 });
+
+test('native: sign-in offers an emailed code, not a link that opens a browser', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    (globalThis as { Capacitor?: unknown }).Capacitor = { isNativePlatform: () => true };
+  });
+  await page.goto('/auth/sign-in');
+  await expect(page.getByRole('button', { name: 'Email me a sign-in code' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Email me a sign-in link' })).toHaveCount(0);
+});
