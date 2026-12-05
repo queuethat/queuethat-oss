@@ -177,7 +177,7 @@ test('phone: account menu instead of tablet buttons, and the Undo toast clears C
 test('phone: the Call next dock names the next guest and stays on screen', async ({
   devices,
 }, testInfo) => {
-  test.skip(testInfo.project.name !== 'iphone', 'phone layout');
+  test.skip(testInfo.project.name !== 'iphone', 'phone layout'); // #207
   const { staff } = devices;
   const queue = await freshQueue();
   await staff.setViewportSize({ width: 390, height: 664 });
@@ -206,7 +206,7 @@ test('phone: the Call next dock names the next guest and stays on screen', async
 });
 
 test('phone: swiping a row right calls the guest, with Undo', async ({ devices }, testInfo) => {
-  test.skip(testInfo.project.name !== 'iphone', 'touch layout');
+  test.skip(testInfo.project.name !== 'iphone', 'touch layout'); // #207
   const { staff } = devices;
   await staff.addInitScript(() =>
     localStorage.setItem('qm.console.hints', JSON.stringify(['callNext', 'undo', 'shortcuts'])),
