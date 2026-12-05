@@ -1,4 +1,5 @@
 import {
+  Fragment,
   useCallback,
   useEffect,
   useId,
@@ -7,12 +8,12 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from 'react';
-import { Button } from './Button.tsx';
+import { Button, type ButtonVariant } from './Button.tsx';
 import { ConfirmDialog } from './ConfirmDialog.tsx';
 import { cx } from './cx.ts';
 import { useDismiss } from './dismiss.ts';
 import { Icon } from './Icon.tsx';
-import { iconEllipsis, type IconDef } from './icons.ts';
+import { iconCheck, iconEllipsis, type IconDef } from './icons.ts';
 
 /** Confirmation copy for a destructive item (I-9). Strings already through t(). */
 export interface MenuConfirm {
@@ -29,6 +30,13 @@ interface MenuItemBase {
   label: string;
   icon?: IconDef;
   disabled?: boolean;
+  /**
+   * Makes the entry one of a set of choices (`menuitemradio`): true marks the current one with a
+   * tick. Leave it out for an action.
+   */
+  checked?: boolean;
+  /** Draws a rule above the entry, to set a group of actions apart from the choices before it. */
+  divider?: boolean;
 }
 
 /**
@@ -48,6 +56,8 @@ export interface MenuProps {
   align?: 'start' | 'end';
   /** Extra classes for the trigger button, e.g. a taller target on tablets. */
   triggerClassName?: string;
+  /** Look of the trigger button; a quiet trigger suits a title that opens a menu. */
+  triggerVariant?: ButtonVariant;
 }
 
 /**
@@ -56,7 +66,14 @@ export interface MenuProps {
  * Items are 48px tall (56px from the tablet breakpoint). Row-overflow pattern: keep the one common action as a visible button and
  * put the rest here; destructive items carry `confirm`, which opens `ConfirmDialog`.
  */
-export function Menu({ label, items, trigger, align = 'end', triggerClassName }: MenuProps) {
+export function Menu({
+  label,
+  items,
+  trigger,
+  align = 'end',
+  triggerClassName,
+  triggerVariant = 'secondary',
+}: MenuProps) {
   const [open, setOpen] = useState(false);
   const [confirming, setConfirming] = useState<MenuConfirm | null>(null);
   const root = useRef<HTMLDivElement>(null);
@@ -148,7 +165,7 @@ export function Menu({ label, items, trigger, align = 'end', triggerClassName }:
     <div ref={root} className="relative inline-block">
       <Button
         ref={button}
-        variant="secondary"
+        variant={triggerVariant}
         className={triggerClassName}
         aria-label={label}
         aria-haspopup="menu"
@@ -172,24 +189,32 @@ export function Menu({ label, items, trigger, align = 'end', triggerClassName }:
           )}
         >
           {items.map((item, i) => (
-            <button
-              key={item.id}
-              ref={(el) => {
-                refs.current[i] = el;
-              }}
-              type="button"
-              role="menuitem"
-              tabIndex={-1}
-              disabled={item.disabled}
-              onClick={() => pick(item)}
-              className={cx(
-                'flex min-h-target w-full items-center md:min-h-target-big gap-3 rounded-control px-3 text-left hover:bg-secondary-hover focus-visible:bg-secondary-hover disabled:opacity-60',
-                item.confirm && 'text-danger',
-              )}
-            >
-              {item.icon ? <Icon icon={item.icon} /> : null}
-              {item.label}
-            </button>
+            <Fragment key={item.id}>
+              {item.divider ? (
+                <div role="separator" className="my-1 border-t border-border" />
+              ) : null}
+              <button
+                ref={(el) => {
+                  refs.current[i] = el;
+                }}
+                type="button"
+                role={item.checked === undefined ? 'menuitem' : 'menuitemradio'}
+                aria-checked={item.checked}
+                tabIndex={-1}
+                disabled={item.disabled}
+                onClick={() => pick(item)}
+                className={cx(
+                  'flex min-h-target w-full items-center md:min-h-target-big gap-3 rounded-control px-3 text-left hover:bg-secondary-hover focus-visible:bg-secondary-hover disabled:opacity-60',
+                  item.confirm && 'text-danger',
+                )}
+              >
+                {item.checked === undefined ? null : (
+                  <Icon icon={iconCheck} className={item.checked ? undefined : 'invisible'} />
+                )}
+                {item.icon ? <Icon icon={item.icon} /> : null}
+                {item.label}
+              </button>
+            </Fragment>
           ))}
         </div>
       ) : null}

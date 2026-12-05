@@ -101,4 +101,27 @@ describe('Popover', () => {
     expect(screen.queryByText('Panel')).toBeNull();
     expect(document.activeElement).toBe(trigger);
   });
+
+  it('renders choice items as radios and marks the current one', async () => {
+    const onPick = vi.fn();
+    render(
+      <Menu
+        label="Line"
+        triggerVariant="quiet"
+        items={[
+          { id: 'a', label: 'Ana', checked: true, onSelect: vi.fn() },
+          { id: 'b', label: 'Ben', checked: false, onSelect: onPick },
+          { id: 'c', label: 'Timeline', divider: true, onSelect: vi.fn() },
+        ]}
+      />,
+    );
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: 'Line' }));
+    const radios = screen.getAllByRole('menuitemradio');
+    expect(radios.map((r) => r.getAttribute('aria-checked'))).toEqual(['true', 'false']);
+    expect(screen.getByRole('menuitem', { name: 'Timeline' })).toBeTruthy();
+    expect(screen.getAllByRole('separator')).toHaveLength(1);
+    await user.click(radios[1]!);
+    expect(onPick).toHaveBeenCalled();
+  });
 });

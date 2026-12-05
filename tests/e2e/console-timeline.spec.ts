@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { expect, expectNoSeriousA11yViolations, test } from './fixtures.ts';
-import { expectedVisit, guestJoins, openQueue } from './support/console.ts';
+import { expectedVisit, guestJoins, openQueue, openTimeline } from './support/console.ts';
 import { freshQueue } from './support/queues.ts';
 
 // 2A-ST10 (#143): today's appointments and walk-ins on one timeline, with check-in.
@@ -19,7 +19,7 @@ test('AC1: an appointment and two walk-ins render at their times, in order, with
   await expectedVisit(queue.id, lou, 60);
   await openQueue(staff, queue.id);
 
-  await staff.getByRole('button', { name: 'Timeline' }).click();
+  await openTimeline(staff);
   const timeline = staff.getByTestId('timeline');
   await expect(timeline).toBeVisible();
   await expect(timeline).toContainText(wes);
@@ -48,7 +48,7 @@ test('AC2: checking in an overdue arrival moves them to waiting within 3 s', asy
   const ada = uniq('Arrival Ada');
   await expectedVisit(queue.id, ada, -5);
   await openQueue(staff, queue.id);
-  await staff.getByRole('button', { name: 'Timeline' }).click();
+  await openTimeline(staff);
 
   const entry = staff.getByTestId('timeline-entry').filter({ hasText: ada });
   await expect(entry).toHaveAttribute('data-status', 'expected');
@@ -65,7 +65,7 @@ test('the timeline fits a phone-width screen', async ({ devices }) => {
   const nia = uniq('Narrow Nia');
   await expectedVisit(queue.id, nia, 30);
   await openQueue(staff, queue.id);
-  await staff.getByRole('button', { name: 'Timeline' }).click();
+  await openTimeline(staff);
   await staff.setViewportSize({ width: 375, height: 800 });
   await expect(staff.getByTestId('timeline')).toContainText(nia);
   const overflow = await staff.evaluate(
