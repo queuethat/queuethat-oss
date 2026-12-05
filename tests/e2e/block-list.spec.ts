@@ -1,5 +1,5 @@
 import { expect, expectNoSeriousA11yViolations, test } from './fixtures.ts';
-import { pickRowAction } from './support/console.ts';
+import { pickRowAction, selectLine } from './support/console.ts';
 import { seedGuest, tryStaffAdd, uniquePhone } from './support/guests.ts';
 import { freshQueue } from './support/queues.ts';
 
@@ -16,7 +16,7 @@ test('AC1+AC2: a blocked phone cannot rejoin until the block is lifted', async (
   await seedGuest(queue.id, name, phone, 1);
 
   await staff.goto('/staff');
-  await staff.getByRole('tab', { name: queue.name }).click();
+  await selectLine(staff, queue.name);
   const row = staff.getByTestId('visit').filter({ hasText: name });
   await pickRowAction(row, 'Remove and block');
   const dialog = staff.getByRole('dialog', { name: /^Remove and block/ });

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-QueueThat-EE
 import { expect, expectNoSeriousA11yViolations, test } from '../../../tests/e2e/fixtures.ts';
+import { selectLine } from '../../../tests/e2e/support/console.ts';
 import { seedGuest, uniquePhone } from '../../../tests/e2e/support/guests.ts';
 import { freshQueue } from '../../../tests/e2e/support/queues.ts';
 
@@ -36,7 +37,7 @@ test('AC1: a guest tagged VIP shows the chip on the console row when they join a
   // The guest joins again: the new visit's row carries the chip, as text.
   await seedGuest(queue.id, name, phone, 1);
   await staff.goto('/staff');
-  await staff.getByRole('tab', { name: queue.name }).click();
+  await selectLine(staff, queue.name);
   const rows = staff.getByTestId('visit').filter({ hasText: name });
   await expect(rows).toHaveCount(2);
   await expect(rows.first().getByTestId('guest-tag-chip')).toHaveText(tag);
