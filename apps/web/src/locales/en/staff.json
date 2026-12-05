@@ -470,6 +470,7 @@
       "label": "Search guests",
       "hint": "Name, ticket or the last digits of a phone number.",
       "filters": "Filters",
+      "on": "On",
       "clear": "Clear filters",
       "results": "Search results",
       "none": "No one matches that.",
@@ -764,6 +765,13 @@
       "swipeOn": "Swipe to call or no-show: on",
       "swipeOff": "Swipe to call or no-show: off",
       "admin": "Open Admin on the web"
+    },
+    "pull": {
+      "search": "Pull for search",
+      "refresh": "Pull further to refresh",
+      "release": "Release to refresh",
+      "updating": "Updating",
+      "refreshItem": "Refresh"
     },
     "pane": {
       "label": "Selected guest",

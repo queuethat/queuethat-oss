@@ -24,6 +24,8 @@ function setup(props: Partial<Parameters<typeof PhoneHeader>[0]> = {}) {
       onView={onView}
       connection="live"
       onScan={vi.fn()}
+      onSearch={vi.fn()}
+      onRefresh={vi.fn()}
       {...props}
     />,
   );
@@ -68,5 +70,16 @@ describe('PhoneHeader', () => {
     await user.click(screen.getByRole('button', { name: /switch line or view/ }));
     await user.click(screen.getByRole('menuitem', { name: 'Timeline' }));
     expect(onView).toHaveBeenCalledWith('timeline');
+  });
+
+  it('offers Refresh in the menu and Search as an icon, without the gesture', async () => {
+    const onRefresh = vi.fn();
+    const onSearch = vi.fn();
+    const { user } = setup({ onRefresh, onSearch });
+    await user.click(screen.getByRole('button', { name: 'Find a guest' }));
+    expect(onSearch).toHaveBeenCalledOnce();
+    await user.click(screen.getByRole('button', { name: /switch line or view/ }));
+    await user.click(screen.getByRole('menuitem', { name: 'Refresh' }));
+    expect(onRefresh).toHaveBeenCalledOnce();
   });
 });

@@ -1,4 +1,4 @@
-import { Button, Card, Input, TicketNumber } from '@qm/ui';
+import { Badge, Button, Card, Dialog, Input, TicketNumber } from '@qm/ui';
 import { useEffect, useState } from 'react';
 import { useTranslation } from '../../../lib/translation.tsx';
 import { ACTIVE_STATES, useSearchVisits, useVisitForDetail, type SearchHit } from '../api.ts';
@@ -21,6 +21,7 @@ export function ConsoleSearch({
   filters,
   onFilters,
   onSaveNotes,
+  compact = false,
 }: {
   locationId: string;
   timeZone: string;
@@ -30,6 +31,8 @@ export function ConsoleSearch({
   filters: Filters;
   onFilters: (next: Filters) => void;
   onSaveNotes: OnSaveNotes;
+  /** Phone: the chips move behind a Filters button so the field takes one row under the title. */
+  compact?: boolean;
 }) {
   const { t } = useTranslation('staff');
   const [text, setText] = useState('');
@@ -48,47 +51,73 @@ export function ConsoleSearch({
       {label}
     </Button>
   );
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const hits = query.length >= 2 ? (search.data ?? []) : [];
+  const chipRow = (
+    <div
+      className="flex items-center gap-2 overflow-x-auto pb-1 [&>*]:shrink-0"
+      role="group"
+      aria-label={t('console.search.filters')}
+    >
+      {chip(t('console.search.mine'), filters.mine, () =>
+        onFilters({ ...filters, mine: !filters.mine }),
+      )}
+      {ACTIVE_STATES.map((s) =>
+        chip(t(`console.search.status.${s}`), filters.statuses.includes(s), () =>
+          onFilters({ ...filters, statuses: toggle(filters.statuses, s) }),
+        ),
+      )}
+      {services.map((s) =>
+        chip(s, filters.services.includes(s), () =>
+          onFilters({ ...filters, services: toggle(filters.services, s) }),
+        ),
+      )}
+      {tags.map((tag) =>
+        chip(`#${tag}`, filters.tags.includes(tag), () =>
+          onFilters({ ...filters, tags: toggle(filters.tags, tag) }),
+        ),
+      )}
+      {isFiltering(filters) ? (
+        <Button variant="secondary" onClick={() => onFilters(NO_FILTERS)}>
+          {t('console.search.clear')}
+        </Button>
+      ) : null}
+    </div>
+  );
+  const field = (
+    <Input
+      type="search"
+      data-shortcut="search"
+      label={t('console.search.label')}
+      placeholder={t('console.search.hint')}
+      value={text}
+      maxLength={80}
+      onChange={(event) => setText(event.target.value)}
+    />
+  );
   return (
     <section aria-label={t('console.search.section')} className="mb-3 flex flex-col gap-2">
-      <Input
-        type="search"
-        data-shortcut="search"
-        label={t('console.search.label')}
-        placeholder={t('console.search.hint')}
-        value={text}
-        maxLength={80}
-        onChange={(event) => setText(event.target.value)}
-      />
-      <div
-        className="flex items-center gap-2 overflow-x-auto pb-1 [&>*]:shrink-0"
-        role="group"
-        aria-label={t('console.search.filters')}
-      >
-        {chip(t('console.search.mine'), filters.mine, () =>
-          onFilters({ ...filters, mine: !filters.mine }),
-        )}
-        {ACTIVE_STATES.map((s) =>
-          chip(t(`console.search.status.${s}`), filters.statuses.includes(s), () =>
-            onFilters({ ...filters, statuses: toggle(filters.statuses, s) }),
-          ),
-        )}
-        {services.map((s) =>
-          chip(s, filters.services.includes(s), () =>
-            onFilters({ ...filters, services: toggle(filters.services, s) }),
-          ),
-        )}
-        {tags.map((tag) =>
-          chip(`#${tag}`, filters.tags.includes(tag), () =>
-            onFilters({ ...filters, tags: toggle(filters.tags, tag) }),
-          ),
-        )}
-        {isFiltering(filters) ? (
-          <Button variant="secondary" onClick={() => onFilters(NO_FILTERS)}>
-            {t('console.search.clear')}
+      {compact ? (
+        <div className="flex items-end gap-2">
+          <div className="min-w-0 flex-1">{field}</div>
+          <Button variant="secondary" aria-haspopup="dialog" onClick={() => setFiltersOpen(true)}>
+            {t('console.search.filters')}
+            {isFiltering(filters) ? <Badge tone="info">{t('console.search.on')}</Badge> : null}
           </Button>
-        ) : null}
-      </div>
+          <Dialog
+            open={filtersOpen}
+            onClose={() => setFiltersOpen(false)}
+            title={t('console.search.filters')}
+          >
+            <div className="[&>[role=group]]:flex-wrap">{chipRow}</div>
+          </Dialog>
+        </div>
+      ) : (
+        <>
+          {field}
+          {chipRow}
+        </>
+      )}
       {query.length >= 2 ? (
         <div role="region" aria-label={t('console.search.results')} className="flex flex-col gap-2">
           {search.isError ? (
