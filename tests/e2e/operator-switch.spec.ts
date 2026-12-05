@@ -1,4 +1,7 @@
+import { createClient } from '@supabase/supabase-js';
+import { demo, demoUsers } from '../fixtures/demo.ts';
 import { expect, test } from './fixtures.ts';
+import { supabaseEnv } from './support/env.ts';
 import { createMember } from './support/members.ts';
 
 // 2A-TM5 (#99): a shared tablet signed in as the shop's account switches to a colleague with a PIN.
@@ -107,4 +110,51 @@ test('AC4: Set my PIN rejects a weak PIN and saves a good one', async ({ devices
   await enterPin(staff, '7391');
   await dialog.getByRole('button', { name: 'Save PIN' }).click();
   await expect(staff.getByText('PIN saved.')).toBeVisible();
+});
+
+test("P5: switching operator unregisters the tablet account's alert device", async ({
+  devices,
+}) => {
+  const { staff } = devices;
+  const name = `Alerts ${crypto.randomUUID().slice(0, 8)}`;
+  await createMember(name, { pin: '2468' });
+  // A phone registered for the tablet account; a real push subscription can't be made in e2e.
+  const token = Array.from({ length: 64 }, () => Math.floor(Math.random() * 16).toString(16)).join(
+    '',
+  );
+  const { serviceRoleKey, url } = supabaseEnv();
+  const admin = createClient(url, serviceRoleKey, { auth: { persistSession: false } });
+  const { error } = await admin.schema('app').from('staff_push_devices').insert({
+    org_id: demo.orgId,
+    user_id: demoUsers.e2eStaff.id,
+    platform: 'ios',
+    token,
+  });
+  if (error) throw error;
+  const count = async () =>
+    (
+      await admin
+        .schema('app')
+        .from('staff_push_devices')
+        .select('id', { count: 'exact', head: true })
+        .eq('token', token)
+    ).count;
+  expect(await count()).toBe(1);
+
+  await staff.addInitScript(
+    ([k, v]) => window.localStorage.setItem(k as string, v as string),
+    ['qm.staff.alerts.device', JSON.stringify({ platform: 'ios', key: token })],
+  );
+  await staff.goto('/staff');
+  await openFromAccountMenu(staff, 'Switch operator');
+  const dialog = staff.getByRole('dialog', { name: 'Who is working?' });
+  await dialog.getByLabel('Name').selectOption({ label: name });
+  await enterPin(staff, '2468');
+  await dialog.getByRole('button', { name: 'Switch', exact: true }).click();
+  await expect(staff.getByTestId('operator-chip')).toContainText(`Working as ${name}`);
+
+  await expect.poll(count).toBe(0);
+  expect(
+    await staff.evaluate(() => window.localStorage.getItem('qm.staff.alerts.device')),
+  ).toBeNull();
 });

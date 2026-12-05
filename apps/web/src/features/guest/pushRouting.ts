@@ -45,7 +45,7 @@ export type ClickAction = { focus: number } | { open: string };
  * Where tapping a notification goes: the status page the push names, else the one this browser
  * turned alerts on for, else any open status page, else the home page. An open window already
  * showing the target is focused instead of opening a second one. Paths from the push are used
- * only when same-origin and under /v/ or /a/ (a reminder opens the appointment page), so a payload can't send the guest elsewhere.
+ * only when same-origin and under /v/ or /a/ (a reminder opens the appointment page), or exactly /staff (an alert for staff), so a payload can't send the guest elsewhere.
  */
 export function clickAction(
   pushUrl: string | null,
@@ -56,7 +56,9 @@ export function clickAction(
   const paths = windowUrls.map((u) => pathOf(u, origin));
   let target: string | null = null;
   const fromPush = pushUrl ? pathOf(pushUrl, origin) : null;
-  if (fromPush?.startsWith('/v/') || fromPush?.startsWith('/a/')) target = fromPush;
+  // /staff is a staff alert (P3): staff and guests never share a browser profile's push.
+  if (fromPush?.startsWith('/v/') || fromPush?.startsWith('/a/') || fromPush === '/staff')
+    target = fromPush;
   else if (storedToken) target = `/v/${encodeURIComponent(storedToken)}`;
 
   if (target) {

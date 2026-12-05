@@ -3,6 +3,7 @@ export interface NativeEnv {
   VITE_SUPABASE_ANON_KEY?: string | undefined;
   VITE_SENTRY_DSN?: string | undefined;
   VITE_AUTH_TURNSTILE_SITE_KEY?: string | undefined;
+  VITE_PUBLIC_URL?: string | undefined;
 }
 
 const LOOPBACK = ['127.0.0.1', 'localhost', '[::1]'];
@@ -21,12 +22,14 @@ export function apiOrigin(env: NativeEnv): URL {
   return url;
 }
 
-/** The bundled page's CSP: the API over https and wss, Sentry, and Turnstile only when sign-in uses it. */
+/** The bundled page's CSP: the API over https and wss, Sentry, the public site, and Turnstile when sign-in uses it. */
 export function nativeCsp(env: NativeEnv): string {
   const api = apiOrigin(env);
   const ws = api.origin.replace(/^http/, 'ws');
   const sentry = env.VITE_SENTRY_DSN ? [new URL(env.VITE_SENTRY_DSN).origin] : [];
   const captcha = env.VITE_AUTH_TURNSTILE_SITE_KEY ? [TURNSTILE] : [];
+  // The update-required check reads the public site's /version.json.
+  const site = env.VITE_PUBLIC_URL ? [new URL(env.VITE_PUBLIC_URL).origin] : [];
   const list = (...sources: string[]) => sources.join(' ');
   return [
     "default-src 'self'",
@@ -35,7 +38,7 @@ export function nativeCsp(env: NativeEnv): string {
     "style-src 'self'",
     `img-src ${list("'self'", 'data:', 'blob:', api.origin)}`,
     "font-src 'self'",
-    `connect-src ${list("'self'", api.origin, ws, ...sentry)}`,
+    `connect-src ${list("'self'", api.origin, ws, ...sentry, ...site)}`,
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

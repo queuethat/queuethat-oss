@@ -960,6 +960,9 @@ export type Database = {
 "register_device":
 { Args: { "p_auth_user_id": string,"p_device_id": string }; Returns: undefined
                            },
+"register_staff_device":
+{ Args: { "p_app_version"?: string,"p_auth"?: string,"p_endpoint"?: string,"p_location_id"?: string,"p_org_id": string,"p_p256dh"?: string,"p_platform": string,"p_token"?: string }; Returns: undefined
+                           },
 "remove_custom_domain":
 { Args: { "p_domain_id": string,"p_idempotency_key": string }; Returns: undefined
                            },
@@ -1200,6 +1203,9 @@ export type Database = {
 "set_require_mfa":
 { Args: { "p_org_id": string,"p_required": boolean }; Returns: undefined
                            },
+"set_staff_alert_prefs":
+{ Args: { "p_org_id": string,"p_scope": string,"p_types": (string)[] }; Returns: undefined
+                           },
 "set_visit_answers":
 { Args: { "p_answers": Json,"p_expected_version": number,"p_idempotency_key": string,"p_visit_id": string }; Returns: Database["api"]['CompositeTypes']["visit_row"]
                           SetofOptions: {
@@ -1383,6 +1389,9 @@ export type Database = {
       } },
 "unlink_telegram_chat":
 { Args: { "p_chat_id": string }; Returns: number
+                           },
+"unregister_staff_device":
+{ Args: { "p_key": string,"p_platform": string }; Returns: undefined
                            },
 "unsubscribe_outbox":
 { Args: { "p_outbox_id": string }; Returns: undefined
@@ -3783,6 +3792,26 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"staff_alert_prefs": {
+                  Row: {
+                    "org_id": string,"scope": string,"types": (string)[],"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "org_id": string,"scope"?: string,"types"?: (string)[],"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "org_id"?: string,"scope"?: string,"types"?: (string)[],"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "staff_alert_prefs_org_id_user_id_fkey"
+      columns: ["org_id","user_id"]
+isOneToOne: true
+      referencedRelation: "memberships"
+      referencedColumns: ["org_id","user_id"]
+    }
+                  ]
                 },"staff_presence": {
                   Row: {
                     "counter_id": string | null,"location_id": string,"org_id": string,"since": string,"status": string,"updated_at": string,"user_id": string
@@ -3809,6 +3838,32 @@ isOneToOne: false
       referencedColumns: ["org_id","id"]
     },{
       foreignKeyName: "staff_presence_org_id_user_id_fkey"
+      columns: ["org_id","user_id"]
+isOneToOne: false
+      referencedRelation: "memberships"
+      referencedColumns: ["org_id","user_id"]
+    }
+                  ]
+                },"staff_push_devices": {
+                  Row: {
+                    "app_version": string | null,"auth": string | null,"created_at": string,"device_key": string | null,"disabled_at": string | null,"endpoint": string | null,"id": string,"last_seen": string,"location_id": string | null,"org_id": string,"p256dh": string | null,"platform": string,"token": string | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "app_version"?: string | null,"auth"?: string | null,"created_at"?: string,"device_key"?: never,"disabled_at"?: string | null,"endpoint"?: string | null,"id"?: string,"last_seen"?: string,"location_id"?: string | null,"org_id": string,"p256dh"?: string | null,"platform": string,"token"?: string | null,"user_id": string
+                  }
+                  Update: {
+                    "app_version"?: string | null,"auth"?: string | null,"created_at"?: string,"device_key"?: never,"disabled_at"?: string | null,"endpoint"?: string | null,"id"?: string,"last_seen"?: string,"location_id"?: string | null,"org_id"?: string,"p256dh"?: string | null,"platform"?: string,"token"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "staff_push_devices_org_id_location_id_fkey"
+      columns: ["org_id","location_id"]
+isOneToOne: false
+      referencedRelation: "locations"
+      referencedColumns: ["org_id","id"]
+    },{
+      foreignKeyName: "staff_push_devices_org_id_user_id_fkey"
       columns: ["org_id","user_id"]
 isOneToOne: false
       referencedRelation: "memberships"
@@ -4457,7 +4512,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "actor_kind": "staff"|"guest"|"device"|"system"|"platform"|"api_key","appointment_status": "booked"|"cancelled"|"checked_in"|"no_show"|"completed"|"offered"|"pending_payment","assignment_strategy": "none"|"round_robin"|"least_busy","availability_kind": "unavailable"|"extra","capacity_scope": "slot"|"day","contact_channel": "phone"|"email"|"telegram","device_kind": "display"|"kiosk","event_status": "scheduled"|"cancelled","intake_field_type": "text"|"select"|"checkbox"|"phone"|"number"|"date","intake_sensitivity": "normal"|"personal"|"sensitive","intake_visibility": "guest"|"staff_only","join_restriction": "none"|"onsite_code"|"geofence","member_role": "staff"|"manager"|"admin"|"owner","message_category": "transactional"|"marketing","notification_channel": "push"|"email"|"sms"|"whatsapp"|"console"|"telegram"|"wallet","notification_status": "queued"|"claimed"|"sent"|"failed"|"dead"|"suppressed","org_status": "active"|"suspended"|"pending_deletion","payment_status": "created"|"held"|"captured"|"released"|"failed","priority_condition": "source"|"intake_answer","resource_kind": "counter"|"desk"|"room"|"table"|"chair"|"staff","signage_kind": "image"|"text","single_active_scope": "off"|"location"|"org","support_scope": "read"|"act","waitlist_status": "waiting"|"offered"|"claimed"|"expired"|"cancelled"
+            "actor_kind": "staff"|"guest"|"device"|"system"|"platform"|"api_key","appointment_status": "booked"|"cancelled"|"checked_in"|"no_show"|"completed"|"offered"|"pending_payment","assignment_strategy": "none"|"round_robin"|"least_busy","availability_kind": "unavailable"|"extra","capacity_scope": "slot"|"day","contact_channel": "phone"|"email"|"telegram","device_kind": "display"|"kiosk","event_status": "scheduled"|"cancelled","intake_field_type": "text"|"select"|"checkbox"|"phone"|"number"|"date","intake_sensitivity": "normal"|"personal"|"sensitive","intake_visibility": "guest"|"staff_only","join_restriction": "none"|"onsite_code"|"geofence","member_role": "staff"|"manager"|"admin"|"owner","message_category": "transactional"|"marketing","notification_channel": "push"|"email"|"sms"|"whatsapp"|"console"|"telegram"|"wallet"|"apns","notification_status": "queued"|"claimed"|"sent"|"failed"|"dead"|"suppressed","org_status": "active"|"suspended"|"pending_deletion","payment_status": "created"|"held"|"captured"|"released"|"failed","priority_condition": "source"|"intake_answer","resource_kind": "counter"|"desk"|"room"|"table"|"chair"|"staff","signage_kind": "image"|"text","single_active_scope": "off"|"location"|"org","support_scope": "read"|"act","waitlist_status": "waiting"|"offered"|"claimed"|"expired"|"cancelled"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -4577,7 +4632,7 @@ export const Constants = {
           }
         },"app": {
           Enums: {
-            "actor_kind": ["staff", "guest", "device", "system", "platform", "api_key"],"appointment_status": ["booked", "cancelled", "checked_in", "no_show", "completed", "offered", "pending_payment"],"assignment_strategy": ["none", "round_robin", "least_busy"],"availability_kind": ["unavailable", "extra"],"capacity_scope": ["slot", "day"],"contact_channel": ["phone", "email", "telegram"],"device_kind": ["display", "kiosk"],"event_status": ["scheduled", "cancelled"],"intake_field_type": ["text", "select", "checkbox", "phone", "number", "date"],"intake_sensitivity": ["normal", "personal", "sensitive"],"intake_visibility": ["guest", "staff_only"],"join_restriction": ["none", "onsite_code", "geofence"],"member_role": ["staff", "manager", "admin", "owner"],"message_category": ["transactional", "marketing"],"notification_channel": ["push", "email", "sms", "whatsapp", "console", "telegram", "wallet"],"notification_status": ["queued", "claimed", "sent", "failed", "dead", "suppressed"],"org_status": ["active", "suspended", "pending_deletion"],"payment_status": ["created", "held", "captured", "released", "failed"],"priority_condition": ["source", "intake_answer"],"resource_kind": ["counter", "desk", "room", "table", "chair", "staff"],"signage_kind": ["image", "text"],"single_active_scope": ["off", "location", "org"],"support_scope": ["read", "act"],"waitlist_status": ["waiting", "offered", "claimed", "expired", "cancelled"]
+            "actor_kind": ["staff", "guest", "device", "system", "platform", "api_key"],"appointment_status": ["booked", "cancelled", "checked_in", "no_show", "completed", "offered", "pending_payment"],"assignment_strategy": ["none", "round_robin", "least_busy"],"availability_kind": ["unavailable", "extra"],"capacity_scope": ["slot", "day"],"contact_channel": ["phone", "email", "telegram"],"device_kind": ["display", "kiosk"],"event_status": ["scheduled", "cancelled"],"intake_field_type": ["text", "select", "checkbox", "phone", "number", "date"],"intake_sensitivity": ["normal", "personal", "sensitive"],"intake_visibility": ["guest", "staff_only"],"join_restriction": ["none", "onsite_code", "geofence"],"member_role": ["staff", "manager", "admin", "owner"],"message_category": ["transactional", "marketing"],"notification_channel": ["push", "email", "sms", "whatsapp", "console", "telegram", "wallet", "apns"],"notification_status": ["queued", "claimed", "sent", "failed", "dead", "suppressed"],"org_status": ["active", "suspended", "pending_deletion"],"payment_status": ["created", "held", "captured", "released", "failed"],"priority_condition": ["source", "intake_answer"],"resource_kind": ["counter", "desk", "room", "table", "chair", "staff"],"signage_kind": ["image", "text"],"single_active_scope": ["off", "location", "org"],"support_scope": ["read", "act"],"waitlist_status": ["waiting", "offered", "claimed", "expired", "cancelled"]
           }
         }
 } as const

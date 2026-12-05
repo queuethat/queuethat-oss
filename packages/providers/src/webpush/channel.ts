@@ -32,7 +32,8 @@ export interface PushPayload {
   title: string;
   body: string;
   url?: string;
-  tag: 'visit';
+  /** `visit` for a guest's alert, `staff` for a staff member's (the service worker routes by it). */
+  tag: 'visit' | 'staff';
 }
 
 /** Largest plaintext that fits one aes128gcm record in the 4096-byte push message limit. */
@@ -77,11 +78,13 @@ export function vapidWebPushChannel({ transport }: VapidWebPushOptions): Notific
       if (msg.to.kind !== 'push') {
         return failed(false, 'unsupported_recipient', 'push needs a push subscription recipient');
       }
+      // A staff alert (lane P) opens the console, never a visit; it is told apart by its trigger.
+      const staff = msg.trigger.startsWith('staff_');
       const payload: PushPayload = {
         title: msg.subject ?? '',
         body: msg.text,
-        ...(msg.url ? { url: msg.url } : {}),
-        tag: 'visit',
+        ...(staff ? { url: '/staff' } : msg.url ? { url: msg.url } : {}),
+        tag: staff ? 'staff' : 'visit',
       };
       const json = JSON.stringify(payload);
       if (new TextEncoder().encode(json).byteLength > MAX_PUSH_PAYLOAD_BYTES) {
@@ -100,7 +103,8 @@ export function vapidWebPushChannel({ transport }: VapidWebPushOptions): Notific
         res = await transport({ endpoint, p256dh, auth }, json, {
           ttlSeconds: PUSH_TTL_SECONDS,
           urgency: msg.trigger === 'called' ? 'high' : 'normal',
-          topic: 'visit',
+          // The topic replaces an alert the service still holds: a newer "new guest" supersedes an older one.
+          topic: staff ? msg.trigger.replace('_', '-') : 'visit',
         });
       } catch {
         // The error text can carry the endpoint URL, which identifies the guest's browser.
