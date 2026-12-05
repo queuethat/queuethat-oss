@@ -382,7 +382,7 @@ export function useCallNext() {
       return data?.id ? data : null;
     },
     onSuccess: (called) => {
-      if (called) void haptic('light');
+      if (called) haptic('light').catch(() => {});
     },
     onSettled: refresh,
   });
