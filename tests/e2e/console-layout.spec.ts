@@ -163,13 +163,15 @@ test('phone: account menu instead of tablet buttons, and the Undo toast clears C
   await expect(staff.getByRole('button', { name: 'Set my PIN' })).toHaveCount(0);
   // The shell's brand, location and account rows are gone on a phone: the line starts at the top
   // and the account menu lives in More.
-  await expect(staff.getByTestId('account-menu')).toHaveCount(0);
-  await expect(staff.locator('[data-layout="staff"] > .print\\:hidden > header')).toHaveCount(0);
+  await expect(staff.getByTestId('account-menu')).toBeHidden();
+  await expect(staff.locator('[data-shell-header]')).toBeHidden();
   await staff
     .getByRole('navigation', { name: 'Sections' })
     .getByRole('button', { name: 'More' })
     .click();
-  await expect(staff.getByTestId('account-menu')).toBeVisible();
+  await expect(
+    staff.locator('section[data-phone-screen]').getByTestId('account-menu'),
+  ).toBeVisible();
   await staff
     .getByRole('navigation', { name: 'Sections' })
     .getByRole('button', { name: 'Queue' })

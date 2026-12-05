@@ -30,6 +30,7 @@ export function PhoneTabs({ tab, onTab }: { tab: PhoneTab; onTab: (tab: PhoneTab
   return (
     <nav
       data-phone-screen
+      data-phone-tabbar
       aria-label={t('console.phone.tabs')}
       className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-4 border-t border-border bg-surface pb-[env(safe-area-inset-bottom)]"
       style={{ height: `calc(${TABBAR_HEIGHT} + env(safe-area-inset-bottom))` }}
