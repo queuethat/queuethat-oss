@@ -2,7 +2,7 @@
 -- Source: supabase/tests/rls/matrix.yaml
 begin;
 \ir ../helpers/_setup.psql
-select plan(3617);
+select plan(3649);
 
 select tests.create_world();
 
@@ -1835,6 +1835,38 @@ select is(tests.probe('staff', 'with x as (delete from app.push_subscriptions wh
 select is(tests.probe('display', 'with x as (delete from app.push_subscriptions where id = tests.id(''push_a'') returning 1) select count(*) from x'), 'deny', 'app.push_subscriptions delete as display: deny');
 select is(tests.probe('kiosk', 'with x as (delete from app.push_subscriptions where id = tests.id(''push_a'') returning 1) select count(*) from x'), 'deny', 'app.push_subscriptions delete as kiosk: deny');
 select is(tests.probe('other_owner', 'with x as (delete from app.push_subscriptions where id = tests.id(''push_a'') returning 1) select count(*) from x'), 'deny', 'app.push_subscriptions delete as other_owner: deny');
+select is(tests.probe('anon', 'select count(*) from app.pass_registrations where id = tests.id(''pass_a'')'), 'deny', 'app.pass_registrations select as anon: deny');
+select is(tests.probe('owner', 'select count(*) from app.pass_registrations where id = tests.id(''pass_a'')'), 'deny', 'app.pass_registrations select as owner: deny');
+select is(tests.probe('admin', 'select count(*) from app.pass_registrations where id = tests.id(''pass_a'')'), 'deny', 'app.pass_registrations select as admin: deny');
+select is(tests.probe('manager', 'select count(*) from app.pass_registrations where id = tests.id(''pass_a'')'), 'deny', 'app.pass_registrations select as manager: deny');
+select is(tests.probe('staff', 'select count(*) from app.pass_registrations where id = tests.id(''pass_a'')'), 'deny', 'app.pass_registrations select as staff: deny');
+select is(tests.probe('display', 'select count(*) from app.pass_registrations where id = tests.id(''pass_a'')'), 'deny', 'app.pass_registrations select as display: deny');
+select is(tests.probe('kiosk', 'select count(*) from app.pass_registrations where id = tests.id(''pass_a'')'), 'deny', 'app.pass_registrations select as kiosk: deny');
+select is(tests.probe('other_owner', 'select count(*) from app.pass_registrations where id = tests.id(''pass_a'')'), 'deny', 'app.pass_registrations select as other_owner: deny');
+select is(tests.probe('anon', 'with x as (insert into app.pass_registrations (org_id, visit_id, device_library_id, push_token) values (tests.id(''org_a''), tests.id(''visit_a''), ''device-library-2'', repeat(''ab'', 16)) returning 1) select count(*) from x'), 'deny', 'app.pass_registrations insert as anon: deny');
+select is(tests.probe('owner', 'with x as (insert into app.pass_registrations (org_id, visit_id, device_library_id, push_token) values (tests.id(''org_a''), tests.id(''visit_a''), ''device-library-2'', repeat(''ab'', 16)) returning 1) select count(*) from x'), 'deny', 'app.pass_registrations insert as owner: deny');
+select is(tests.probe('admin', 'with x as (insert into app.pass_registrations (org_id, visit_id, device_library_id, push_token) values (tests.id(''org_a''), tests.id(''visit_a''), ''device-library-2'', repeat(''ab'', 16)) returning 1) select count(*) from x'), 'deny', 'app.pass_registrations insert as admin: deny');
+select is(tests.probe('manager', 'with x as (insert into app.pass_registrations (org_id, visit_id, device_library_id, push_token) values (tests.id(''org_a''), tests.id(''visit_a''), ''device-library-2'', repeat(''ab'', 16)) returning 1) select count(*) from x'), 'deny', 'app.pass_registrations insert as manager: deny');
+select is(tests.probe('staff', 'with x as (insert into app.pass_registrations (org_id, visit_id, device_library_id, push_token) values (tests.id(''org_a''), tests.id(''visit_a''), ''device-library-2'', repeat(''ab'', 16)) returning 1) select count(*) from x'), 'deny', 'app.pass_registrations insert as staff: deny');
+select is(tests.probe('display', 'with x as (insert into app.pass_registrations (org_id, visit_id, device_library_id, push_token) values (tests.id(''org_a''), tests.id(''visit_a''), ''device-library-2'', repeat(''ab'', 16)) returning 1) select count(*) from x'), 'deny', 'app.pass_registrations insert as display: deny');
+select is(tests.probe('kiosk', 'with x as (insert into app.pass_registrations (org_id, visit_id, device_library_id, push_token) values (tests.id(''org_a''), tests.id(''visit_a''), ''device-library-2'', repeat(''ab'', 16)) returning 1) select count(*) from x'), 'deny', 'app.pass_registrations insert as kiosk: deny');
+select is(tests.probe('other_owner', 'with x as (insert into app.pass_registrations (org_id, visit_id, device_library_id, push_token) values (tests.id(''org_a''), tests.id(''visit_a''), ''device-library-2'', repeat(''ab'', 16)) returning 1) select count(*) from x'), 'deny', 'app.pass_registrations insert as other_owner: deny');
+select is(tests.probe('anon', 'with x as (update app.pass_registrations set push_token = push_token where id = tests.id(''pass_a'') returning 1) select count(*) from x'), 'deny', 'app.pass_registrations update as anon: deny');
+select is(tests.probe('owner', 'with x as (update app.pass_registrations set push_token = push_token where id = tests.id(''pass_a'') returning 1) select count(*) from x'), 'deny', 'app.pass_registrations update as owner: deny');
+select is(tests.probe('admin', 'with x as (update app.pass_registrations set push_token = push_token where id = tests.id(''pass_a'') returning 1) select count(*) from x'), 'deny', 'app.pass_registrations update as admin: deny');
+select is(tests.probe('manager', 'with x as (update app.pass_registrations set push_token = push_token where id = tests.id(''pass_a'') returning 1) select count(*) from x'), 'deny', 'app.pass_registrations update as manager: deny');
+select is(tests.probe('staff', 'with x as (update app.pass_registrations set push_token = push_token where id = tests.id(''pass_a'') returning 1) select count(*) from x'), 'deny', 'app.pass_registrations update as staff: deny');
+select is(tests.probe('display', 'with x as (update app.pass_registrations set push_token = push_token where id = tests.id(''pass_a'') returning 1) select count(*) from x'), 'deny', 'app.pass_registrations update as display: deny');
+select is(tests.probe('kiosk', 'with x as (update app.pass_registrations set push_token = push_token where id = tests.id(''pass_a'') returning 1) select count(*) from x'), 'deny', 'app.pass_registrations update as kiosk: deny');
+select is(tests.probe('other_owner', 'with x as (update app.pass_registrations set push_token = push_token where id = tests.id(''pass_a'') returning 1) select count(*) from x'), 'deny', 'app.pass_registrations update as other_owner: deny');
+select is(tests.probe('anon', 'with x as (delete from app.pass_registrations where id = tests.id(''pass_a'') returning 1) select count(*) from x'), 'deny', 'app.pass_registrations delete as anon: deny');
+select is(tests.probe('owner', 'with x as (delete from app.pass_registrations where id = tests.id(''pass_a'') returning 1) select count(*) from x'), 'deny', 'app.pass_registrations delete as owner: deny');
+select is(tests.probe('admin', 'with x as (delete from app.pass_registrations where id = tests.id(''pass_a'') returning 1) select count(*) from x'), 'deny', 'app.pass_registrations delete as admin: deny');
+select is(tests.probe('manager', 'with x as (delete from app.pass_registrations where id = tests.id(''pass_a'') returning 1) select count(*) from x'), 'deny', 'app.pass_registrations delete as manager: deny');
+select is(tests.probe('staff', 'with x as (delete from app.pass_registrations where id = tests.id(''pass_a'') returning 1) select count(*) from x'), 'deny', 'app.pass_registrations delete as staff: deny');
+select is(tests.probe('display', 'with x as (delete from app.pass_registrations where id = tests.id(''pass_a'') returning 1) select count(*) from x'), 'deny', 'app.pass_registrations delete as display: deny');
+select is(tests.probe('kiosk', 'with x as (delete from app.pass_registrations where id = tests.id(''pass_a'') returning 1) select count(*) from x'), 'deny', 'app.pass_registrations delete as kiosk: deny');
+select is(tests.probe('other_owner', 'with x as (delete from app.pass_registrations where id = tests.id(''pass_a'') returning 1) select count(*) from x'), 'deny', 'app.pass_registrations delete as other_owner: deny');
 select is(tests.probe('anon', 'select count(*) from app.channel_link_codes where org_id = tests.id(''org_a'')'), 'deny', 'app.channel_link_codes select as anon: deny');
 select is(tests.probe('owner', 'select count(*) from app.channel_link_codes where org_id = tests.id(''org_a'')'), 'deny', 'app.channel_link_codes select as owner: deny');
 select is(tests.probe('admin', 'select count(*) from app.channel_link_codes where org_id = tests.id(''org_a'')'), 'deny', 'app.channel_link_codes select as admin: deny');

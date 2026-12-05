@@ -11,9 +11,11 @@ import {
   type ChannelConfig,
   type NotificationChannel,
   vapidWebPushChannel,
+  walletChannel,
 } from '@qm/providers';
 import { smsSegments } from '@qm/domain';
 import { vapidFromEnv, webPushTransport } from '../_shared/web-push.ts';
+import { walletApnsTransport } from '../_shared/wallet-apns.ts';
 import { createObserver } from '../_shared/observe.ts';
 import { providerFactories } from './factories.ts';
 import { sharedSender } from './extensions.ts';
@@ -45,6 +47,15 @@ if (mailpit) {
 
 if (Deno.env.get('VAPID_PRIVATE_KEY')) {
   channels.push(vapidWebPushChannel({ transport: webPushTransport(vapidFromEnv()) }));
+}
+
+// Wallet pass updates: an empty APNs push with the Pass Type ID certificate as client certificate.
+// Without the three variables the channel is unavailable (rows dead-letter as no_channel).
+if (Deno.env.get('WALLET_PASS_TYPE_ID') && Deno.env.get('WALLET_PASS_CERT') && Deno.env.get('WALLET_PASS_KEY')) {
+  channels.push(walletChannel({
+    passTypeId: env('WALLET_PASS_TYPE_ID'),
+    transport: walletApnsTransport(env('WALLET_PASS_CERT'), env('WALLET_PASS_KEY')),
+  }));
 }
 
 // Telegram is free: one bot per deployment. Without the token the channel is simply unavailable

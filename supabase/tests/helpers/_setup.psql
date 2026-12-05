@@ -436,6 +436,8 @@ begin
   values (tests.new_id('template_a'), tests.id('org_a'), 'called', 'push', 'Your turn {ticket}');
   insert into app.push_subscriptions (id, org_id, visit_id, endpoint, p256dh, auth)
   values (tests.new_id('push_a'), tests.id('org_a'), tests.id('visit_a'), 'https://push.example/1', 'k', 'a');
+  insert into app.pass_registrations (id, org_id, visit_id, device_library_id, push_token)
+  values (tests.new_id('pass_a'), tests.id('org_a'), tests.id('visit_a'), 'device-library-1', repeat('ab', 16));
   insert into app.notifications (id, org_id, visit_id, channel, recipient_ref, template_key,
                                  template_version, dedupe_key)
   values (tests.new_id('notification_a'), tests.id('org_a'), tests.id('visit_a'), 'push',
