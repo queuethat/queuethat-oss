@@ -29,7 +29,8 @@
       "serving": "Serving ({{count}})",
       "no_show": "No-shows ({{count}})",
       "expected": "Expected ({{count}})",
-      "later": "Later today ({{count}})"
+      "later": "Later today ({{count}})",
+      "now": "Now"
     },
     "empty": {
       "waiting": "No one is waiting.",
@@ -124,6 +125,9 @@
     "nobodyWaiting": "No one is waiting.",
     "stale": "Someone else just changed this guest. The list is up to date now.",
     "actionFailed": "That didn't go through. Try again.",
+    "swipe": {
+      "more": "More"
+    },
     "action": {
       "call": "Call",
       "start": "Start",

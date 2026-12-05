@@ -1,9 +1,9 @@
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { loadNamespaces } from '../../lib/i18n.ts';
 import type { ConsoleQueue, ConsoleVisit } from './api.ts';
-import { arrivalState, mainAction, minutesSince, VisitList } from './VisitList.tsx';
+import { arrivalState, mainAction, minutesSince, phoneFlag, VisitList } from './VisitList.tsx';
 
 beforeAll(() => loadNamespaces('staff'));
 afterEach(() => {
@@ -320,6 +320,114 @@ describe('VisitList', () => {
     expect(screen.getByRole('dialog', { name: 'Mark A027 as a no-show?' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Keep' }));
     expect(cleared).toHaveBeenCalled();
+  });
+});
+
+/** Renders at phone width: `useIsPhone` reads matchMedia. */
+function asPhone() {
+  vi.stubGlobal('matchMedia', (query: string) => ({
+    matches: query.includes('max-width'),
+    addEventListener: () => {},
+    removeEventListener: () => {},
+  }));
+}
+
+describe('VisitList gestures and the phone layout (iPhone redesign slice 2)', () => {
+  afterEach(() => vi.unstubAllGlobals());
+  const touch = (type: string, el: Element, x: number, y = 100) =>
+    fireEvent[type as 'pointerDown'](el, {
+      pointerType: 'touch',
+      pointerId: 1,
+      clientX: x,
+      clientY: y,
+    });
+
+  it('swiping right takes the first forward step the row allows', () => {
+    const onAction = vi.fn();
+    const row = visit({ ticket: 'A030', actions: ['call', 'no_show'] });
+    render(<VisitList visits={[row]} onAction={onAction} />);
+    const el = screen.getByTestId('visit').firstElementChild!;
+    touch('pointerDown', el, 10);
+    touch('pointerMove', el, 40);
+    touch('pointerMove', el, 200);
+    touch('pointerUp', el, 200);
+    expect(onAction).toHaveBeenCalledWith(row, 'call');
+  });
+
+  it('a vertical drag scrolls and never acts', () => {
+    const onAction = vi.fn();
+    render(<VisitList visits={[visit({ actions: ['call'] })]} onAction={onAction} />);
+    const el = screen.getByTestId('visit').firstElementChild!;
+    touch('pointerDown', el, 10, 100);
+    touch('pointerMove', el, 14, 160);
+    touch('pointerUp', el, 200, 400);
+    expect(onAction).not.toHaveBeenCalled();
+  });
+
+  it('does not move when the swipe setting is off', () => {
+    localStorage.setItem('qm.console.swipe', 'off');
+    const onAction = vi.fn();
+    render(<VisitList visits={[visit({ actions: ['call'] })]} onAction={onAction} />);
+    const el = screen.getByTestId('visit').firstElementChild!;
+    touch('pointerDown', el, 10);
+    touch('pointerMove', el, 200);
+    touch('pointerUp', el, 200);
+    expect(onAction).not.toHaveBeenCalled();
+    localStorage.removeItem('qm.console.swipe');
+  });
+
+  it('a press and hold opens the row menu, and so does a right click', () => {
+    vi.useFakeTimers();
+    render(
+      <VisitList
+        visits={[visit({ ticket: 'A031', actions: ['call', 'no_show'] })]}
+        onAction={vi.fn()}
+      />,
+    );
+    const el = screen.getByTestId('visit').firstElementChild!;
+    touch('pointerDown', el, 10);
+    act(() => vi.advanceTimersByTime(499));
+    expect(screen.queryByRole('menu')).toBeNull();
+    act(() => vi.advanceTimersByTime(1));
+    expect(screen.getByRole('menu')).toBeTruthy();
+    touch('pointerUp', el, 10);
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.queryByRole('menu')).toBeNull();
+    fireEvent.contextMenu(el);
+    expect(screen.getByRole('menu')).toBeTruthy();
+  });
+
+  it('on a phone, puts called and serving guests under one Now heading with Call again', () => {
+    asPhone();
+    const onAction = vi.fn();
+    const called = visit({ ticket: 'A032', status: 'called', actions: ['start', 'recall'] });
+    render(
+      <VisitList
+        visits={[called, visit({ ticket: 'A033', status: 'serving', actions: ['complete'] })]}
+        onAction={onAction}
+      />,
+    );
+    expect(screen.getByRole('heading', { name: 'Now' })).toBeTruthy();
+    expect(screen.getByTestId('section-called')).toBeTruthy();
+    expect(screen.getByTestId('section-serving')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Call again A032' }));
+    expect(onAction).toHaveBeenCalledWith(called, 'recall');
+  });
+});
+
+describe('phoneFlag', () => {
+  const none = {
+    deliveryWarning: false,
+    late: false,
+    booked: false,
+    priority: false,
+    tagged: false,
+  };
+  it('picks the most urgent flag: text failed, late, booked, priority, tags', () => {
+    expect(phoneFlag({ ...none, tagged: true, booked: true })).toBe('booked');
+    expect(phoneFlag({ ...none, deliveryWarning: true, late: true })).toBe('deliveryWarning');
+    expect(phoneFlag({ ...none, priority: true, tagged: true })).toBe('priority');
+    expect(phoneFlag(none)).toBeNull();
   });
 });
 
