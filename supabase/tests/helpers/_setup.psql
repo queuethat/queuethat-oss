@@ -501,6 +501,11 @@ begin
   values (tests.new_id('operator_session_a'), tests.id('org_a'), tests.id('loc_a'), tests.id('admin'),
           tests.id('staff'), extensions.digest('fixture-operator-token', 'sha256'));
 
+  -- Lane P (P1): the staff member's phone and alert choices
+  insert into app.staff_push_devices (id, org_id, user_id, platform, token)
+  values (tests.new_id('staff_device_a'), tests.id('org_a'), tests.id('staff'), 'ios', repeat('ab', 32));
+  insert into app.staff_alert_prefs (org_id, user_id) values (tests.id('org_a'), tests.id('staff'));
+
   -- PLT6 (#412) entitlements
   insert into app.entitlement_defaults (key, value, description)
   values ('fixture.flag', 'false', 'Test-only flag');
