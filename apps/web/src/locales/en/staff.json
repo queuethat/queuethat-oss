@@ -116,6 +116,7 @@
       "closeAllShort": "Close all lines"
     },
     "callNext": "Call next",
+    "callNextNamed": "Call next · {{name}}",
     "toolsTitle": "Queue controls",
     "calling": "Calling…",
     "called": "Called {{ticket}}.",
@@ -746,7 +747,26 @@
       "no_consent": "No texts: the guest hasn't agreed to texts",
       "texting_off": "No texts: texting is off for this business"
     },
-    "nextBadge": "Next"
+    "nextBadge": "Next",
+    "phone": {
+      "tabs": "Sections",
+      "tab": {
+        "queue": "Queue",
+        "today": "Today",
+        "inbox": "Inbox",
+        "more": "More"
+      },
+      "unread": "{{count}} unread messages",
+      "todayEmpty": "No appointments today.",
+      "inboxEmpty": "No unread messages.",
+      "swipeOn": "Swipe to call or no-show: on",
+      "swipeOff": "Swipe to call or no-show: off",
+      "admin": "Open Admin on the web"
+    },
+    "pane": {
+      "label": "Selected guest",
+      "empty": "Tap a guest's name to see their details here."
+    }
   },
   "presence": {
     "label": "Your status",
@@ -801,5 +821,26 @@
       "no_show_warning": "Missed turn warning",
       "other": "Other message"
     }
+  },
+  "alerts": {
+    "title": "Alerts",
+    "intro": "Get an alert on this device when a guest joins, arrives for a booking or writes to you. It shows how many are waiting, never a name.",
+    "device": "Alerts on this device",
+    "kind": {
+      "joined": "A guest joins the line",
+      "arrived": "A guest arrives for a booking",
+      "replied": "A guest writes to us"
+    },
+    "scope": "Alert me for",
+    "scopeMine": "Guests nobody is assigned to, and mine",
+    "scopeAll": "Every guest",
+    "blockedLabel": "Blocked",
+    "blocked": "Notifications are blocked for this site. Allow them in your browser settings, then turn alerts on here.",
+    "blockedNative": "Notifications are off for QueueThat Staff. Allow them in Settings, then turn alerts on here.",
+    "dismiss": "Dismiss",
+    "homeScreen": "On iPhone and iPad, add this page to the Home Screen first, then open it from there to turn alerts on.",
+    "unavailable": "This browser cannot receive alerts. Use the installed app or another browser.",
+    "failed": "Could not change alerts. Try again.",
+    "operator": "Alerts go to your own phone. Sign in on it with your own account to turn them on."
   }
 }

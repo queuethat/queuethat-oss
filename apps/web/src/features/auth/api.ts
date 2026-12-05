@@ -1,3 +1,4 @@
+import { unregisterBeforeLeaving } from '../console/alerts/registration.ts';
 import { errorCode } from '@qm/domain';
 import { queryOptions, useMutation, useQuery } from '@tanstack/react-query';
 import { setLiveAuth } from '../../lib/live.ts';
@@ -327,6 +328,8 @@ export function useVerifyCode() {
 export function useSignOut() {
   return useMutation({
     mutationFn: async () => {
+      // While still signed in, so the next person on this phone does not get this person's alerts.
+      await unregisterBeforeLeaving();
       const { error } = await supabase.auth.signOut({ scope: 'local' });
       if (error) throw error;
     },

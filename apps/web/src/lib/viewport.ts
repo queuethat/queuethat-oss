@@ -17,3 +17,21 @@ export function useIsPhone(): boolean {
     () => false,
   );
 }
+
+/** Tailwind's `lg` breakpoint: a landscape tablet or wider, where the console keeps a guest pane open. */
+const WIDE = '(min-width: 1024px)';
+
+const subscribeWide = (notify: () => void) => {
+  const mq = window.matchMedia?.(WIDE);
+  mq?.addEventListener('change', notify);
+  return () => mq?.removeEventListener('change', notify);
+};
+
+/** True at landscape-tablet width or wider; follows rotation and resize. */
+export function useIsWide(): boolean {
+  return useSyncExternalStore(
+    subscribeWide,
+    () => window.matchMedia?.(WIDE).matches ?? false,
+    () => false,
+  );
+}

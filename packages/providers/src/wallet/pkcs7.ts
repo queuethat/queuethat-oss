@@ -39,7 +39,19 @@ function toPkcs8(pem: string): Uint8Array {
   return seq(integer(0), seq(oid(OID.rsaEncryption), nul()), octets(pkcs1));
 }
 
-async function signingKey(pem: string): Promise<CryptoKey> {
+const keyCache = new Map<string, Promise<CryptoKey>>();
+
+/** The imported key, cached per PEM: importing on every pass would cost more than the signature. */
+function signingKey(pem: string): Promise<CryptoKey> {
+  let key = keyCache.get(pem);
+  if (!key) {
+    key = importKey(pem);
+    keyCache.set(pem, key);
+  }
+  return key;
+}
+
+async function importKey(pem: string): Promise<CryptoKey> {
   const der = toPkcs8(pem);
   return await crypto.subtle.importKey(
     'pkcs8',

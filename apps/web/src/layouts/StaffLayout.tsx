@@ -13,11 +13,14 @@ import { DeletionBanner } from '../features/admin/settings/danger/DeletionBanner
 import { SuspendedBanner } from '../features/admin/support/SuspendedBanner.tsx';
 import { HelpLink } from '../features/admin/support/HelpLink.tsx';
 import { ContactSupportButton } from '../features/admin/support/ContactSupport.tsx';
+import { isNative } from '../lib/platform.ts';
 import { ExtensionBanners } from '../extensions/ExtensionBanners.tsx';
+import { useAlertTaps } from '../features/native/useAlertTaps.ts';
 
 /** Staff console and admin: tablet-first (768-1280px), large targets. */
 export function StaffLayout({ area }: { area: 'staff' | 'admin' | 'onboarding' | 'auth' }) {
   const { t } = useTranslation('common');
+  useAlertTaps();
   return (
     <ToastProvider
       regionLabel={t('toast.region')}
@@ -36,7 +39,8 @@ export function StaffLayout({ area }: { area: 'staff' | 'admin' | 'onboarding' |
                 {area === 'admin' ? <DeletionBanner /> : null}
                 <SuspendedBanner />
                 <MfaRequiredBanner />
-                <ExtensionBanners area={area} />
+                {/* Hosted banners can carry plans and prices; the native app shows none (U5). */}
+                {isNative() ? null : <ExtensionBanners area={area} />}
               </>
             ) : (
               <ExtensionBanners area="onboarding" />

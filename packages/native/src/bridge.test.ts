@@ -1,14 +1,14 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { haptic, keepAwake, setBadge } from './device.ts';
 import { usePluginsForTest, type Plugins } from './plugins.ts';
-import { onNotificationTap, registerPush, tapTarget } from './push.ts';
+import { onNotificationTap, pushPermission, pushToken, registerPush, tapTarget } from './push.ts';
 
 function fakes(permission: string) {
   const listeners = new Map<string, (event: unknown) => void>();
   const push = {
     checkPermissions: vi.fn(async () => ({ receive: permission })),
     requestPermissions: vi.fn(async () => ({ receive: 'granted' })),
-    register: vi.fn(async () => listeners.get('registration')?.({ value: 'apns-token' })),
+    register: vi.fn(async () => listeners.get('registration')?.({ value: 'AB12CD34' })),
     addListener: vi.fn(async (name: string, fn: (event: unknown) => void) => {
       listeners.set(name, fn);
       return { remove: async () => void listeners.delete(name) };
@@ -42,6 +42,8 @@ describe('in a browser', () => {
       await onNotificationTap(vi.fn())
     )();
     expect(onToken).not.toHaveBeenCalled();
+    expect(await pushPermission()).toBe('denied');
+    expect(await pushToken()).toBeNull();
   });
 });
 
@@ -52,7 +54,7 @@ describe('registerPush', () => {
     const onToken = vi.fn();
     expect(await registerPush(onToken)).toBe('granted');
     expect(f.push.requestPermissions).toHaveBeenCalledOnce();
-    expect(onToken).toHaveBeenCalledWith('apns-token');
+    expect(onToken).toHaveBeenCalledWith('ab12cd34');
   });
 
   it('does not register or ask again after staff said no', async () => {
@@ -64,24 +66,46 @@ describe('registerPush', () => {
   });
 });
 
+describe('pushToken', () => {
+  it('resolves with the APNs token in the lowercase hex the server stores', async () => {
+    usePluginsForTest(fakes('granted').plugins);
+    expect(await pushToken()).toBe('ab12cd34');
+  });
+
+  it('resolves null when staff refuse', async () => {
+    usePluginsForTest(fakes('denied').plugins);
+    expect(await pushToken()).toBeNull();
+  });
+
+  it('reports the permission without asking', async () => {
+    const f = fakes('prompt-with-rationale');
+    usePluginsForTest(f.plugins);
+    expect(await pushPermission()).toBe('prompt');
+    expect(f.push.requestPermissions).not.toHaveBeenCalled();
+  });
+});
+
 describe('tapping an alert', () => {
-  it('opens the tab the alert names, with the guest', async () => {
+  it('opens the staff path the server sent', async () => {
     const f = fakes('granted');
     usePluginsForTest(f.plugins);
     const onTap = vi.fn();
     const stop = await onNotificationTap(onTap);
+    await registerPush(vi.fn());
     f.listeners.get('pushNotificationActionPerformed')?.({
-      notification: { data: { target: 'inbox', visit_id: 'v1' } },
+      notification: { data: { url: '/staff?tab=inbox' } },
     });
-    expect(onTap).toHaveBeenCalledWith({ target: 'inbox', visitId: 'v1' });
+    expect(onTap).toHaveBeenCalledWith({ path: '/staff?tab=inbox' });
     await stop();
     expect(f.listeners.has('pushNotificationActionPerformed')).toBe(false);
   });
 
-  it('falls back to the queue for anything it does not know', () => {
-    expect(tapTarget({ target: 'billing' })).toEqual({ target: 'queue' });
-    expect(tapTarget(undefined)).toEqual({ target: 'queue' });
-    expect(tapTarget({ target: 'today', visit_id: 7 })).toEqual({ target: 'today' });
+  it('opens a named tab, and the queue for anything else', () => {
+    expect(tapTarget({ target: 'today' })).toEqual({ path: '/staff?tab=today' });
+    expect(tapTarget({ url: '/admin/billing' })).toEqual({ path: '/staff' });
+    expect(tapTarget({ url: '//evil.example/staff' })).toEqual({ path: '/staff' });
+    expect(tapTarget({ url: '/staffing' })).toEqual({ path: '/staff' });
+    expect(tapTarget(undefined)).toEqual({ path: '/staff' });
   });
 });
 
