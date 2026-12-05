@@ -1,6 +1,7 @@
 import { ToastProvider } from '@qm/ui';
 import { Outlet } from '@tanstack/react-router';
 import { useTranslation } from '../lib/translation.tsx';
+import { useIsPhone } from '../lib/viewport.ts';
 import { BrandLink } from './BrandLink.tsx';
 import { LocationSwitcher } from '../features/auth/LocationSwitcher.tsx';
 import { AccountMenu } from '../features/auth/AccountMenu.tsx';
@@ -19,6 +20,9 @@ import { ExtensionBanners } from '../extensions/ExtensionBanners.tsx';
 /** Staff console and admin: tablet-first (768-1280px), large targets. */
 export function StaffLayout({ area }: { area: 'staff' | 'admin' | 'onboarding' | 'auth' }) {
   const { t } = useTranslation('common');
+  // The phone console has its own header (line name) and keeps account and location in More, so the
+  // brand, location and account rows would cost ~150 px of a 844 px screen for nothing.
+  const phoneConsole = useIsPhone() && area === 'staff';
   return (
     <ToastProvider
       regionLabel={t('toast.region')}
@@ -43,32 +47,34 @@ export function StaffLayout({ area }: { area: 'staff' | 'admin' | 'onboarding' |
             ) : (
               <ExtensionBanners area="onboarding" />
             )}
-            <header className="flex flex-col gap-3 px-6 pt-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-              {/* Brand over the location, not beside it: side by side it pushed the one-row header past its
+            {phoneConsole ? null : (
+              <header className="flex flex-col gap-3 px-6 pt-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+                {/* Brand over the location, not beside it: side by side it pushed the one-row header past its
                   width at 1280 px and dropped Sign out to a second row. */}
-              <div className="flex flex-col items-start gap-1">
-                <BrandLink linked={area !== 'onboarding'} />
-                {area === 'onboarding' ? null : <LocationSwitcher />}
-              </div>
-              <div className="flex flex-wrap items-center justify-end gap-2 sm:gap-3">
-                {area === 'admin' ? (
-                  <>
-                    <HelpLink />
+                <div className="flex flex-col items-start gap-1">
+                  <BrandLink linked={area !== 'onboarding'} />
+                  {area === 'onboarding' ? null : <LocationSwitcher />}
+                </div>
+                <div className="flex flex-wrap items-center justify-end gap-2 sm:gap-3">
+                  {area === 'admin' ? (
+                    <>
+                      <HelpLink />
+                      <AccountMenu />
+                    </>
+                  ) : area === 'staff' ? (
+                    // #81: the console shares the admin's one account menu (switch operator, PIN,
+                    // password, support), so a phone opens on the line, not on tablet buttons.
                     <AccountMenu />
-                  </>
-                ) : area === 'staff' ? (
-                  // #81: the console shares the admin's one account menu (switch operator, PIN,
-                  // password, support), so a phone opens on the line, not on tablet buttons.
-                  <AccountMenu />
-                ) : (
-                  <>
-                    <ContactSupportButton />
-                    <ChangePasswordLink />
-                    <SignOutButton />
-                  </>
-                )}
-              </div>
-            </header>
+                  ) : (
+                    <>
+                      <ContactSupportButton />
+                      <ChangePasswordLink />
+                      <SignOutButton />
+                    </>
+                  )}
+                </div>
+              </header>
+            )}
           </div>
         )}
         {area === 'admin' ? (

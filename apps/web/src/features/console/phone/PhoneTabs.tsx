@@ -6,6 +6,7 @@ import { isNative } from '../../../lib/platform.ts';
 import { useTranslation } from '../../../lib/translation.tsx';
 import { TodayPanel } from '../../appointments/TodayPanel.tsx';
 import { AccountMenu } from '../../auth/AccountMenu.tsx';
+import { LocationSwitcher } from '../../auth/LocationSwitcher.tsx';
 import type { useCurrentLocation } from '../../auth/current.ts';
 import type { ConsoleVisit } from '../api.ts';
 import { UnreadChatContext } from '../chat/Unread.tsx';
@@ -121,6 +122,7 @@ export function PhoneScreen({
       ) : null}
       {tab === 'more' ? (
         <div className="flex flex-col gap-4">
+          <LocationSwitcher />
           <Select
             label={t('console.counter.label')}
             value={myCounter ?? ''}
