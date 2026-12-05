@@ -193,8 +193,10 @@ test('phone: the Call next dock names the next guest and stays on screen', async
   await expect(dock.getByRole('button', { name: 'Call next · Dock Dana' })).toBeVisible();
   const viewport = staff.viewportSize()!;
   const box = (await dock.boundingBox())!;
-  expect(box.y + box.height).toBeGreaterThan(viewport.height - 4);
-  expect(box.y + box.height).toBeLessThanOrEqual(viewport.height);
+  // Pinned to the bottom, just above the tab bar.
+  const bar = (await staff.getByRole('navigation', { name: 'Sections' }).boundingBox())!;
+  expect(Math.abs(box.y + box.height - bar.y)).toBeLessThanOrEqual(1);
+  expect(bar.y + bar.height).toBeGreaterThan(viewport.height - 4);
 
   // The guest sheet rises from the bottom edge, with the name as its way in.
   await staff.getByRole('button', { name: 'Dock Dana', exact: true }).click();
@@ -230,4 +232,93 @@ test('phone: swiping a row right calls the guest, with Undo', async ({ devices }
     'Swipe Sam',
   );
   await expect(staff.getByRole('button', { name: 'Undo' })).toBeVisible();
+});
+
+// U2 (#212): bottom tabs on a phone; Inbox lists guests who wrote; More holds the settings.
+test('phone: tabs switch between Queue, Today, Inbox and More', async ({ devices }, testInfo) => {
+  test.skip(testInfo.project.name !== 'iphone', 'phone layout'); // #212
+  const { staff } = devices;
+  await staff.setViewportSize({ width: 390, height: 844 });
+  await staff.addInitScript(() =>
+    localStorage.setItem('qm.console.hints', JSON.stringify(['callNext', 'undo', 'shortcuts'])),
+  );
+  const queue = await freshQueue();
+  await guestJoins('Tabs Tess', queue.id);
+  await openQueue(staff, queue.id);
+
+  const tabs = staff.getByRole('navigation', { name: 'Sections' });
+  await expect(tabs).toBeVisible();
+  await tabs.getByRole('button', { name: 'Inbox' }).click();
+  await expect(staff.getByText('No unread messages.')).toBeVisible();
+  await expect(staff.getByTestId('call-dock')).toBeHidden();
+
+  await tabs.getByRole('button', { name: 'More' }).click();
+  await expect(staff.locator('section[data-phone-screen]').getByLabel('My counter')).toBeVisible();
+  await expect(staff.getByRole('link', { name: 'Open Admin on the web' })).toBeVisible();
+
+  await tabs.getByRole('button', { name: 'Queue' }).click();
+  await expect(staff.getByTestId('call-dock')).toBeVisible();
+  // The dock rides above the tab bar, not under it.
+  const dock = (await staff.getByTestId('call-dock').boundingBox())!;
+  const bar = (await tabs.boundingBox())!;
+  expect(dock.y + dock.height).toBeLessThanOrEqual(bar.y + 1);
+});
+
+// U3 (#214): landscape keeps the selected guest open beside the line; portrait slides it over.
+for (const mode of [
+  { name: 'landscape', width: 1194, height: 834 },
+  { name: 'portrait', width: 834, height: 1194 },
+]) {
+  test(`ipad ${mode.name}: a guest's name opens the details ${mode.name === 'landscape' ? 'in the pane' : 'as a slide-over'}`, async ({
+    devices,
+  }, testInfo) => {
+    test.skip(testInfo.project.name !== 'ipad', 'tablet layout'); // #214
+    const { staff } = devices;
+    await staff.setViewportSize({ width: mode.width, height: mode.height });
+    await staff.addInitScript(() =>
+      localStorage.setItem('qm.console.hints', JSON.stringify(['callNext', 'undo', 'shortcuts'])),
+    );
+    const queue = await freshQueue();
+    await guestJoins('Pane Pia', queue.id);
+    await openQueue(staff, queue.id);
+
+    await staff.getByRole('button', { name: 'Pane Pia', exact: true }).click();
+    if (mode.name === 'landscape') {
+      const pane = staff.getByTestId('guest-pane');
+      await expect(pane.getByRole('heading', { name: /Details for/ })).toBeVisible();
+      await expect(staff.getByRole('dialog')).toHaveCount(0);
+      // The line stays usable beside the pane.
+      const row = (await staff.getByTestId('visit').first().boundingBox())!;
+      const box = (await pane.boundingBox())!;
+      expect(row.x + row.width).toBeLessThanOrEqual(box.x);
+    } else {
+      const sheet = staff.getByRole('dialog');
+      await expect(sheet).toBeVisible();
+      const box = (await sheet.boundingBox())!;
+      expect(box.x + box.width).toBeGreaterThan(mode.width - 4);
+      expect(box.width).toBeLessThan(mode.width * 0.6);
+    }
+  });
+}
+
+// U4 (#216): a failed refresh hides the list while online instead of leaving stale guests to act on.
+test('a failed refresh hides the line and offers Retry, which brings it back', async ({
+  devices,
+}) => {
+  test.setTimeout(60_000);
+  const { staff } = devices;
+  const queue = await freshQueue();
+  await guestJoins('Stale Stu', queue.id);
+  await openQueue(staff, queue.id);
+  await expect(staff.getByRole('button', { name: 'Stale Stu', exact: true })).toBeVisible();
+
+  await staff.route('**/rest/v1/staff_visits*', (route) => route.abort());
+  // A new guest pulses the location, so the console refetches and the refetch fails.
+  await guestJoins('Pulse Pat', queue.id);
+  await expect(staff.getByText("Couldn't load the list")).toBeVisible({ timeout: 30_000 });
+  await expect(staff.getByRole('button', { name: 'Stale Stu', exact: true })).toHaveCount(0);
+
+  await staff.unroute('**/rest/v1/staff_visits*');
+  await staff.getByRole('button', { name: 'Try again' }).click();
+  await expect(staff.getByRole('button', { name: 'Stale Stu', exact: true })).toBeVisible();
 });

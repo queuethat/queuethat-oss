@@ -1,6 +1,6 @@
 import { useDeliveryWarnings, useTextStates } from './messages/api.ts';
 import { errorCode, formatLocalTime } from '@qm/domain';
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { CountryCode } from '@qm/ui/phone';
 import {
   Badge,
@@ -10,7 +10,7 @@ import {
   ConnectionIndicator,
   EmptyState,
   Select,
-  Spinner,
+  Skeleton,
   Tabs,
   useToast,
 } from '@qm/ui';
@@ -86,6 +86,10 @@ import { useWakeLock } from '../display/useWakeLock.ts';
 import { myLinesQuery } from './lines/api.ts';
 import { callableCount, inCallOrder, lineVisits } from './lines/lines.ts';
 import { LinesToggle, useLineView } from './lines/LinesBoard.tsx';
+import { useIsPhone, useIsWide } from '../../lib/viewport.ts';
+import { VisitDetail } from './detail/VisitDetail.tsx';
+import { PhoneScreen, PhoneTabs } from './phone/PhoneTabs.tsx';
+import { TABBAR_HEIGHT, type PhoneTab } from './phone/tabs.ts';
 
 /** Roles that may block a guest (the database enforces the same ladder). */
 const MANAGER_ROLES: string[] = ['manager', 'admin', 'owner'];
@@ -103,15 +107,23 @@ type DoneAction = Exclude<VisitAction, 'call' | 'cancel' | 'expire'>;
 export function ConsolePage({
   queueId,
   onQueueChange,
+  tab = 'queue',
+  onTab,
 }: {
   queueId: string | undefined;
   onQueueChange: (queueId: string) => void;
+  /** Phone tab (U2, #212); wider screens show everything on one page and ignore it. */
+  tab?: PhoneTab;
+  onTab?: (tab: PhoneTab) => void;
 }) {
   // A counter tablet watching the line isn't idle (see useLiveScreenActivity).
   useLiveScreenActivity();
   // ...and a sleeping counter tablet would miss new joiners, so keep the screen on.
   useWakeLock();
   const { t } = useTranslation('staff');
+  const phone = useIsPhone();
+  // Landscape tablets and wider keep the selected guest open beside the line.
+  const wide = useIsWide();
   const { location } = useCurrentLocation();
   const queues = useConsoleQueues(location?.id);
   const openState = useLocationOpenState(location?.id);
@@ -449,7 +461,9 @@ export function ConsolePage({
   });
 
   if (!location || !queues.data || !counters.data) {
-    return <Spinner label={t('console.loading')} className="mx-auto my-16" />;
+    return (
+      <Skeleton label={t('console.loading')} rows={5} className="mx-auto my-6 max-w-3xl px-4" />
+    );
   }
   // Until a counter is chosen the phone shows the settings, so the first visit can pick one.
   const barShown = barOpen || !myCounter;
@@ -468,8 +482,21 @@ export function ConsolePage({
   const lineOf = pool ? (v: ConsoleVisit) => (v.queueId === pool.id ? pool.name : null) : undefined;
   const mixed = !!pool && inQueue.some((v) => v.queueId === pool.id && v.status === 'waiting');
 
+  // Phones show one tab at a time: the queue's own parts hide (they stay mounted, so live data and
+  // the chime keep running) and the phone screens, marked data-phone-screen, show instead.
+  const selectedVisit = (visits.data ?? []).find((v) => v.id === selectedId);
+  const onOtherTab = phone && !!onTab && tab !== 'queue';
   return (
-    <div className="flex flex-col gap-3">
+    <div
+      className={`flex flex-col gap-3${wide ? ' pr-[25rem]' : ''}${onOtherTab ? ' [&>:not([data-phone-screen])]:hidden' : ''}`}
+      style={
+        phone && onTab
+          ? ({
+              '--tabbar-h': `calc(${TABBAR_HEIGHT} + env(safe-area-inset-bottom))`,
+            } as CSSProperties)
+          : undefined
+      }
+    >
       <ExtensionSlot name="console.guestTags" props={{ guestIds, onTags: setGuestTags }} />
       <OpenCloseNudge
         tz={location.tz}
@@ -667,11 +694,15 @@ export function ConsolePage({
                     .then((row) => announce('complete', row), failed)
                 }
               />
-              {visits.data ? (
+              {/* A failed refresh hides the list while online, so nobody acts on stale guests; offline
+                  the last list stays, because actions queue on the device (U4, #216). */}
+              {visits.data && !(visits.isError && online) ? (
                 <VisitList
                   confirmRequest={confirmRequest}
                   onConfirmRequest={clearConfirmRequest}
                   selectedId={selectedId}
+                  onSelect={setSelectedId}
+                  paneOpen={wide}
                   pendingIds={pendingIds}
                   visits={applyFilters(inQueue, filters, { userId, counterId: myCounter })}
                   nextId={nextId}
@@ -737,7 +768,7 @@ export function ConsolePage({
               ) : visits.isError ? (
                 <VisitListError onRetry={() => void visits.refetch()} />
               ) : (
-                <Spinner label={t('console.loadingList')} className="mx-auto my-8" />
+                <Skeleton label={t('console.loadingList')} rows={4} />
               )}
               <ConsoleSearch
                 locationId={location.id}
@@ -787,7 +818,42 @@ export function ConsolePage({
           <EmptyState title={t('console.noQueues')} />
         )}
       </div>
-      <TodayPanel locationId={location.id} tz={location.tz} />
+      {phone ? null : <TodayPanel locationId={location.id} tz={location.tz} />}
+      {wide ? (
+        <aside
+          aria-label={t('console.pane.label')}
+          data-testid="guest-pane"
+          className="fixed bottom-4 right-4 top-24 z-10 w-96 overflow-y-auto rounded-card border border-border bg-surface p-5 shadow-lg"
+        >
+          {selectedVisit ? (
+            <VisitDetail
+              key={selectedVisit.id}
+              inline
+              open
+              visit={selectedVisit}
+              suggestions={[]}
+              onClose={() => setSelectedId(null)}
+              onSave={saveNotes}
+            />
+          ) : (
+            <p className="text-muted">{t('console.pane.empty')}</p>
+          )}
+        </aside>
+      ) : null}
+      {phone && onTab ? (
+        <>
+          <PhoneScreen
+            tab={tab}
+            location={location}
+            visits={visits.data ?? []}
+            counters={counters.data ?? []}
+            myCounter={myCounter ?? null}
+            onSaveNotes={saveNotes}
+            reminderIds={reminders.overdue.map((o) => o.id)}
+          />
+          <PhoneTabs tab={tab} onTab={onTab} />
+        </>
+      ) : null}
     </div>
   );
 }
