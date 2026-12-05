@@ -8,7 +8,7 @@ function fakes(permission: string) {
   const push = {
     checkPermissions: vi.fn(async () => ({ receive: permission })),
     requestPermissions: vi.fn(async () => ({ receive: 'granted' })),
-    register: vi.fn(async () => listeners.get('registration')?.({ value: 'apns-token' })),
+    register: vi.fn(async () => listeners.get('registration')?.({ value: 'AB12CD34' })),
     addListener: vi.fn(async (name: string, fn: (event: unknown) => void) => {
       listeners.set(name, fn);
       return { remove: async () => void listeners.delete(name) };
@@ -54,7 +54,7 @@ describe('registerPush', () => {
     const onToken = vi.fn();
     expect(await registerPush(onToken)).toBe('granted');
     expect(f.push.requestPermissions).toHaveBeenCalledOnce();
-    expect(onToken).toHaveBeenCalledWith('apns-token');
+    expect(onToken).toHaveBeenCalledWith('ab12cd34');
   });
 
   it('does not register or ask again after staff said no', async () => {
@@ -67,9 +67,9 @@ describe('registerPush', () => {
 });
 
 describe('pushToken', () => {
-  it('resolves with the APNs token once registered', async () => {
+  it('resolves with the APNs token in the lowercase hex the server stores', async () => {
     usePluginsForTest(fakes('granted').plugins);
-    expect(await pushToken()).toBe('apns-token');
+    expect(await pushToken()).toBe('ab12cd34');
   });
 
   it('resolves null when staff refuse', async () => {

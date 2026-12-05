@@ -46,7 +46,7 @@ export async function registerPush(
   if (receive !== 'granted') return 'denied';
   await Promise.all(registration.map((handle) => handle.remove()));
   registration = [
-    await plugin.addListener('registration', ({ value }) => onToken(value)),
+    await plugin.addListener('registration', ({ value }) => onToken(value.toLowerCase())),
     await plugin.addListener('registrationError', ({ error }) => onError(error)),
   ];
   await plugin.register();
