@@ -20,7 +20,8 @@ test('Call next comes before the line, and the queue controls come after it', as
   const line = await top(staff.getByTestId('section-waiting'));
   const controls = await top(staff.getByTestId('queue-controls'));
 
-  expect(next).toBeLessThan(line);
+  // On a phone the dock is pinned to the bottom edge instead (U1), so only the line precedes the controls.
+  if (staff.viewportSize()!.width >= 640) expect(next).toBeLessThan(line);
   expect(line).toBeLessThan(controls);
   await expect(staff.getByRole('heading', { name: 'Queue controls' })).toBeVisible();
 });
@@ -127,7 +128,7 @@ for (const size of [
       expect(box.y + box.height).toBeLessThanOrEqual(size.height);
     };
     // One Call next for the page, not one per line.
-    const callNext = staff.getByRole('button', { name: 'Call next', exact: true });
+    const callNext = staff.getByRole('button', { name: /^Call next/ });
     await expect(callNext).toHaveCount(1);
     await onScreen(callNext);
     await onScreen(staff.getByTestId('section-waiting').getByTestId('visit').first());
@@ -159,7 +160,7 @@ test('phone: account menu instead of tablet buttons, and the Undo toast clears C
   await expect(staff.getByRole('button', { name: 'Set my PIN' })).toHaveCount(0);
   await expect(staff.getByTestId('account-menu')).toBeVisible();
 
-  const callNext = staff.getByRole('button', { name: 'Call next', exact: true });
+  const callNext = staff.getByRole('button', { name: /^Call next/ });
   await callNext.click();
   const toast = staff.locator('[data-placement]').getByText(/^Called /);
   await expect(toast).toBeVisible();
@@ -169,4 +170,64 @@ test('phone: account menu instead of tablet buttons, and the Undo toast clears C
   expect(overlaps).toBe(false);
   await expect(callNext).toBeEnabled();
   await expectNoSeriousA11yViolations(staff);
+});
+
+// U1 (#207): on a phone the dock stays pinned and names who Call next takes; a guest opens as a sheet.
+
+test('phone: the Call next dock names the next guest and stays on screen', async ({
+  devices,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'iphone', 'phone layout'); // #207
+  const { staff } = devices;
+  const queue = await freshQueue();
+  await staff.setViewportSize({ width: 390, height: 664 });
+  await staff.addInitScript(() =>
+    localStorage.setItem('qm.console.hints', JSON.stringify(['callNext', 'undo', 'shortcuts'])),
+  );
+  // Enough guests that the line scrolls: the dock then pins to the bottom edge.
+  for (const name of ['Dock Dana', 'Dock Dev', 'Dock Dee', 'Dock Dot', 'Dock Dax', 'Dock Dil'])
+    await guestJoins(name, queue.id);
+  await openQueue(staff, queue.id);
+
+  const dock = staff.getByTestId('call-dock');
+  await expect(dock.getByRole('button', { name: 'Call next · Dock Dana' })).toBeVisible();
+  const viewport = staff.viewportSize()!;
+  const box = (await dock.boundingBox())!;
+  expect(box.y + box.height).toBeGreaterThan(viewport.height - 4);
+  expect(box.y + box.height).toBeLessThanOrEqual(viewport.height);
+
+  // The guest sheet rises from the bottom edge, with the name as its way in.
+  await staff.getByRole('button', { name: 'Dock Dana', exact: true }).click();
+  const sheet = staff.getByRole('dialog');
+  await expect(sheet).toBeVisible();
+  const sheetBox = (await sheet.boundingBox())!;
+  expect(sheetBox.width).toBeGreaterThan(viewport.width - 4);
+  expect(sheetBox.y + sheetBox.height).toBeGreaterThan(viewport.height - 4);
+});
+
+test('phone: swiping a row right calls the guest, with Undo', async ({ devices }, testInfo) => {
+  test.skip(testInfo.project.name !== 'iphone', 'touch layout'); // #207
+  const { staff } = devices;
+  await staff.addInitScript(() =>
+    localStorage.setItem('qm.console.hints', JSON.stringify(['callNext', 'undo', 'shortcuts'])),
+  );
+  const queue = await freshQueue();
+  await guestJoins('Swipe Sam', queue.id);
+  await openQueue(staff, queue.id);
+  await staff.getByLabel('My counter').selectOption({ index: 1 });
+
+  const row = staff.getByTestId('section-waiting').getByTestId('visit').first();
+  await row.evaluate((li) => {
+    const el = li.firstElementChild!;
+    const fire = (type: string, x: number) =>
+      el.dispatchEvent(
+        new PointerEvent(type, { pointerType: 'touch', clientX: x, clientY: 300, bubbles: true }),
+      );
+    fire('pointerdown', 20);
+    fire('pointerup', 160);
+  });
+  await expect(staff.getByTestId('section-called').getByTestId('visit').first()).toContainText(
+    'Swipe Sam',
+  );
+  await expect(staff.getByRole('button', { name: 'Undo' })).toBeVisible();
 });

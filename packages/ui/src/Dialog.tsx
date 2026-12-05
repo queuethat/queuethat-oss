@@ -13,6 +13,8 @@ export interface DialogProps {
   /** Element focused on open; defaults to the first focusable one. */
   initialFocusRef?: RefObject<HTMLElement | null>;
   className?: string;
+  /** On a phone the dialog rises from the bottom edge as a sheet; from `sm` up it is centred. */
+  sheet?: boolean;
 }
 
 /**
@@ -28,6 +30,7 @@ export function Dialog({
   footer,
   initialFocusRef,
   className,
+  sheet = false,
 }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -55,6 +58,8 @@ export function Dialog({
       className={cx(
         'm-auto w-[min(32rem,calc(100%-2rem))] rounded-card border border-border bg-surface p-6',
         'text-fg shadow-xl backdrop:bg-black/50',
+        sheet &&
+          'max-sm:mb-0 max-sm:max-h-[85dvh] max-sm:w-full max-sm:max-w-none max-sm:rounded-b-none',
         className,
       )}
     >

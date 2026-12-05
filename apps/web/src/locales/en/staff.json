@@ -116,6 +116,7 @@
       "closeAllShort": "Close all lines"
     },
     "callNext": "Call next",
+    "callNextNamed": "Call next · {{name}}",
     "toolsTitle": "Queue controls",
     "calling": "Calling…",
     "called": "Called {{ticket}}.",
