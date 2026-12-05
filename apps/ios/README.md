@@ -15,4 +15,6 @@ pnpm --filter @qm/ios open   # opens Xcode; or build with xcodebuild -scheme App
   `VITE_AUTH_TURNSTILE_SITE_KEY` is set.
 - The session lives in UserDefaults (`@qm/native`), not localStorage, which iOS may clear.
 - The web view is inset to the safe area; light and dark follow the system.
+- Bump `version` in `package.json` and `MARKETING_VERSION` in Xcode together; the bundle sends it as
+  `VITE_NATIVE_VERSION` for the update-required check.
 - `ios/App/CapApp-SPM/Package.swift` is rewritten by `cap sync`; commit what it writes.

@@ -34,6 +34,11 @@ describe('nativeCsp', () => {
     expect(csp).not.toContain('stripe');
   });
 
+  it('lets the update check read the public site', () => {
+    const csp = nativeCsp({ ...cloud, VITE_PUBLIC_URL: 'https://queue.example.com/' });
+    expect(csp).toMatch(/connect-src [^;]* https:\/\/queue\.example\.com;/);
+  });
+
   it('allows Turnstile when sign-in needs a CAPTCHA', () => {
     const csp = nativeCsp({ ...cloud, VITE_AUTH_TURNSTILE_SITE_KEY: 'site' });
     expect(csp).toContain("script-src 'self' https://challenges.cloudflare.com");
