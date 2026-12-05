@@ -16,3 +16,20 @@ comment on function api.wallet_updated_serials(text, timestamptz) is
   'with when, in whole milliseconds (the precision of Wallet''s update tag). Empty for an unknown '
   'device. Carries no token: the PassKit list call has none, and a serial alone opens nothing. '
   'service_role only.';
+
+-- Twelve hours after a visit ends its token stops working, so Wallet can no longer unregister the
+-- device (the DELETE gets 401). Forget those devices instead of keeping their push tokens forever.
+create function ops.purge_pass_registrations() returns int
+language plpgsql volatile set search_path = '' as $$
+declare
+  n int;
+begin
+  delete from app.pass_registrations r using app.visits v
+  where v.org_id = r.org_id and v.id = r.visit_id
+    and v.finished_at is not null and v.finished_at < now() - interval '13 hours';
+  get diagnostics n = row_count;
+  return n;
+end $$;
+comment on function ops.purge_pass_registrations() is
+  'Hourly: deletes Wallet registrations of visits that ended over 13 hours ago. Returns rows deleted.';
+select cron.schedule('purge-pass-registrations', '23 * * * *', 'select ops.purge_pass_registrations()');

@@ -186,8 +186,32 @@ Deno.test('device logs are truncated and capped', async () => {
   const { handle, logs } = make();
   const res = await handle(new Request(url('/v1/log'), { method: 'POST', body: JSON.stringify({ logs: ['x'.repeat(1000), ...Array(30).fill('y')] }) }));
   assert.equal(res.status, 200);
-  assert.equal(logs.length, 20);
+  assert.equal(logs.length, 5);
   assert.ok(logs[0]!.length < 400);
+});
+
+Deno.test('one client address is limited across routes, even with fresh tokens', async () => {
+  const { handle } = make({ now: () => 2_000_000 });
+  const from = (token: string) => {
+    const r = issue(token);
+    r.headers.set('x-forwarded-for', '203.0.113.9, 10.0.0.1');
+    return r;
+  };
+  for (let i = 0; i < 120; i++) assert.equal((await handle(from(String(i).padStart(43, 'C')))).status, 404);
+  assert.equal((await handle(from(TOKEN))).status, 429);
+  assert.equal((await handle(issue())).status, 200, 'another address is unaffected');
+});
+
+Deno.test('a busy token is not the first evicted by a flood of other keys', async () => {
+  const { handle } = make({ now: () => 3_000_000 });
+  for (let i = 0; i < 20; i++) await handle(issue());
+  for (let i = 0; i < 5100; i++) {
+    const r = new Request(url(`/v1/devices/dev-${i}-xxxxxx/registrations/${PASS_TYPE}`));
+    r.headers.set('x-forwarded-for', `10.0.${i % 250}.${(i / 250) | 0}`);
+    await handle(r);
+    if (i % 500 === 0) await handle(issue()); // still in use: must stay recent
+  }
+  assert.equal((await handle(issue())).status, 429, 'its budget survived the flood');
 });
 
 Deno.test('a database failure answers 404 and never logs the token', async () => {

@@ -40,6 +40,8 @@ const DEVICE = /^[A-Za-z0-9._-]{8,128}$/;
 const SERIAL = /^[0-9a-f-]{36}$/;
 const PUSH_TOKEN = /^[0-9a-f]{32,200}$/;
 const LIMIT_PER_MINUTE = 30;
+// Per client address, all routes: a device refreshing a few passes stays far below it.
+const IP_LIMIT_PER_MINUTE = 120;
 const PKPASS = 'application/vnd.apple.pkpass';
 
 const HEADERS = { 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' };
@@ -71,20 +73,27 @@ export function createWalletHandler(deps: WalletDeps): (req: Request) => Promise
   const error = deps.error ?? (() => {});
   const hits = new Map<string, number[]>();
 
-  /** True when `key` has used up its requests this minute. */
-  function limited(key: string): boolean {
+  /** True when `key` has used up its requests this minute (`max` per minute). Least recently used keys go first. */
+  function limited(key: string, max = LIMIT_PER_MINUTE): boolean {
     const recent = (hits.get(key) ?? []).filter((t) => t > now() - 60_000);
-    if (recent.length >= LIMIT_PER_MINUTE) return true;
+    if (recent.length >= max) return true;
     recent.push(now());
+    hits.delete(key); // re-insert so Map order is recency: a busy key is never the first evicted
     hits.set(key, recent);
     if (hits.size > 5000) {
-      // a flood of random keys must not grow memory; evict the oldest, never reset every budget
+      // a flood of random keys must not grow memory; evict the least recently used, never reset every budget
       for (const k of hits.keys()) {
         hits.delete(k);
         if (hits.size <= 4000) break;
       }
     }
     return false;
+  }
+
+  /** One budget per client address across every route, so fresh random tokens or device ids buy nothing. */
+  function ipLimited(req: Request): boolean {
+    const ip = (req.headers.get('x-forwarded-for') ?? req.headers.get('cf-connecting-ip') ?? '').split(',')[0]!.trim();
+    return limited(`ip:${ip || 'unknown'}`, IP_LIMIT_PER_MINUTE);
   }
 
   async function fresh(token: string, serial: string | null): Promise<Response> {
@@ -95,6 +104,7 @@ export function createWalletHandler(deps: WalletDeps): (req: Request) => Promise
 
   return async (req) => {
     try {
+      if (ipLimited(req)) return plain(429);
       const segments = new URL(req.url).pathname.split('/').filter(Boolean);
       const at = segments.indexOf('wallet-pass');
       const path = at >= 0 ? segments.slice(at + 1) : segments;
@@ -117,7 +127,7 @@ export function createWalletHandler(deps: WalletDeps): (req: Request) => Promise
       if (path[1] === 'log' && path.length === 2) {
         if (req.method !== 'POST') return plain(405);
         const body = await req.json().catch(() => null);
-        const lines = Array.isArray(body?.logs) ? body.logs.slice(0, 20) : [];
+        const lines = Array.isArray(body?.logs) ? body.logs.slice(0, 5) : [];
         // Device logs are free text from the guest's phone: truncated, one line each, no token.
         for (const line of lines) deps.log?.(`wallet device log: ${String(line).slice(0, 300).replace(/\s+/g, ' ')}`);
         return new Response(null, { status: 200, headers: HEADERS });

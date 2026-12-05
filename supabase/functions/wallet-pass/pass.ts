@@ -59,6 +59,8 @@ export function passJson(status: PassStatus, serial: string, token: string, cfg:
     organizationName: status.location_name,
     description: status.queue_name,
     logoText: status.location_name,
+    // The pass holds the visit's link token: sharing it would hand over control of the visit.
+    sharingProhibited: true,
     backgroundColor: 'rgb(15, 23, 42)',
     foregroundColor: 'rgb(255, 255, 255)',
     labelColor: 'rgb(148, 163, 184)',
