@@ -63,6 +63,7 @@ describe('public/_headers', () => {
     const normalize = (value: string) =>
       value
         .replace(/connect-src [^;]*/, 'connect-src <api origin>')
+        .replace(/form-action [^;]*/, 'form-action <form targets>')
         .replace(/img-src [^;]*/, 'img-src <images>');
     const pages = headersForPath(rules, '/');
     expect(Object.keys(caddyHeaders).sort()).toEqual(Object.keys(pages).sort());
