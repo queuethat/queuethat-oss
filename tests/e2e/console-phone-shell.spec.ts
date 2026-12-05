@@ -1,6 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 import postgres from 'postgres';
-import type { Page } from '@playwright/test';
+import type { Page, TestInfo } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
 import { ownerOfNewBusiness, readAs, signInTo } from './support/accounts.ts';
 import { supabaseEnv } from './support/env.ts';
@@ -10,9 +10,8 @@ import { freshQueue } from './support/queues.ts';
 // Staff redesign slice 5a: the shell's brand, location and account rows are hidden on a phone once
 // the tab bar is on screen. Sign out must stay reachable in every state, with or without the bar.
 
-test.beforeEach((_fixtures, testInfo) => {
+const phoneOnly = (testInfo: TestInfo) =>
   test.skip(testInfo.project.name !== 'iphone', 'phone layout');
-});
 
 const ADMIN_DATABASE_URL =
   process.env.E2E_ADMIN_DATABASE_URL ??
@@ -34,7 +33,8 @@ async function expectSignOutReachable(page: Page) {
 
 test('phone: with the tab bar up the shell header is gone and Sign out lives in More', async ({
   devices,
-}) => {
+}, testInfo) => {
+  phoneOnly(testInfo);
   const { staff } = devices;
   await staff.setViewportSize({ width: 390, height: 844 });
   const queue = await freshQueue();
@@ -45,7 +45,10 @@ test('phone: with the tab bar up the shell header is gone and Sign out lives in 
   await expectSignOutReachable(staff);
 });
 
-test('phone: when the list fails to load, Sign out is still reachable', async ({ devices }) => {
+test('phone: when the list fails to load, Sign out is still reachable', async ({
+  devices,
+}, testInfo) => {
+  phoneOnly(testInfo);
   const { staff } = devices;
   await staff.setViewportSize({ width: 390, height: 844 });
   const queue = await freshQueue();
@@ -62,7 +65,8 @@ test('phone: when the list fails to load, Sign out is still reachable', async ({
 
 test.describe('suspended business', () => {
   test.use({ staffUser: null });
-  test('phone: a suspended business can still sign out', async ({ devices }) => {
+  test('phone: a suspended business can still sign out', async ({ devices }, testInfo) => {
+    phoneOnly(testInfo);
     const { staff } = devices;
     await staff.setViewportSize({ width: 390, height: 844 });
     const { email } = await ownerOfNewBusiness();
