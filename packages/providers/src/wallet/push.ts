@@ -26,7 +26,12 @@ export async function sendWalletPush(
   const { status, reason } = await transport(pushToken, passTypeId);
   if (status === 200) return { ok: true };
   const code = reason ?? `http_${status}`;
-  if (status === 410 || reason === 'BadDeviceToken' || reason === 'Unregistered') {
+  if (
+    status === 410 ||
+    reason === 'BadDeviceToken' ||
+    reason === 'Unregistered' ||
+    reason === 'DeviceTokenNotForTopic'
+  ) {
     return { ok: false, gone: true, retryable: false, code };
   }
   return { ok: false, gone: false, retryable: status === 429 || status >= 500, code };

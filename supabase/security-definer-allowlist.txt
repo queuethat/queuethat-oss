@@ -193,6 +193,9 @@ api.set_member_locations
 api.org_overview
 api.list_shifts
 api.set_my_presence
+api.register_staff_device
+api.unregister_staff_device
+api.set_staff_alert_prefs
 api.guest_claim_offer  anon
 api.guest_leave_waitlist  anon
 api.get_location_events  anon

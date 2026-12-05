@@ -49,7 +49,15 @@ describe('clickAction', () => {
     expect(clickAction('https://evil.example/v/x', 'tok-1', [], ORIGIN)).toEqual({
       open: '/v/tok-1',
     });
-    expect(clickAction('/staff', null, [], ORIGIN)).toEqual({ open: '/' });
+    expect(clickAction('/admin', null, [], ORIGIN)).toEqual({ open: '/' });
+    expect(clickAction('/staff/../admin', null, [], ORIGIN)).toEqual({ open: '/' });
+  });
+
+  it('opens the console for a staff alert, and focuses it when already open', () => {
+    expect(clickAction('/staff', 'tok-1', [], ORIGIN)).toEqual({ open: '/staff' });
+    expect(clickAction('/staff', null, [`${ORIGIN}/q/x`, `${ORIGIN}/staff`], ORIGIN)).toEqual({
+      focus: 1,
+    });
   });
 
   it('without a known visit, focuses any open status page, else opens the home page', () => {

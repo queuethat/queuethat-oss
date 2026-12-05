@@ -574,3 +574,8 @@ entrypoint = "../ee/supabase/functions/hubspot-oauth/index.ts"
 # Signed-in owners and admins call it with their own JWT; api.begin_integration_connect decides who may connect, and the
 # one-time state is bound to that user.
 verify_jwt = true
+
+[functions.wallet-pass]
+# Wallet and the guest's iPhone call it with no Supabase key; the guest's visit token (sent as the pass's
+# authenticationToken) is the gate. Answers 404 to everything until the Pass Type ID is configured.
+verify_jwt = false

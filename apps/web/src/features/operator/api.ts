@@ -1,3 +1,4 @@
+import { unregisterBeforeLeaving } from '../console/alerts/registration.ts';
 import { errorCode } from '@qm/domain';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { supabase } from '../../lib/supabase.ts';
@@ -30,6 +31,8 @@ export function useSwitchOperator(locationId: string) {
       });
       if (error) throw new Error(errorCode(error));
       if (!data.operator_token) return false;
+      // The tablet's own alert registration ends: alerts follow people, not the shared account.
+      await unregisterBeforeLeaving();
       setOperator({
         token: data.operator_token,
         userId: data.user_id!,
@@ -45,6 +48,7 @@ export function useSwitchOperator(locationId: string) {
 /** Ends the operator session on the server, then forgets the token. Locking never fails visibly. */
 export async function lockOperator() {
   const token = getOperatorToken();
+  await unregisterBeforeLeaving();
   clearOperator();
   if (token) await supabase.rpc('end_operator_session', { p_operator_token: token });
 }

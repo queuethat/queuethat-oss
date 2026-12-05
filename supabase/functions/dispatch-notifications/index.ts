@@ -11,9 +11,13 @@ import {
   type ChannelConfig,
   type NotificationChannel,
   vapidWebPushChannel,
+  apnsChannel,
+  walletChannel,
 } from '@qm/providers';
 import { smsSegments } from '@qm/domain';
 import { vapidFromEnv, webPushTransport } from '../_shared/web-push.ts';
+import { walletApnsTransport } from '../_shared/wallet-apns.ts';
+import { apnsConfigFromEnv, apnsTransport } from '../_shared/apns.ts';
 import { createObserver } from '../_shared/observe.ts';
 import { providerFactories } from './factories.ts';
 import { sharedSender } from './extensions.ts';
@@ -45,6 +49,23 @@ if (mailpit) {
 
 if (Deno.env.get('VAPID_PRIVATE_KEY')) {
   channels.push(vapidWebPushChannel({ transport: webPushTransport(vapidFromEnv()) }));
+}
+
+// Staff alerts to iPhones (lane P): needs the APNs auth key (APNS_KEY, APNS_KEY_ID, APNS_TEAM_ID)
+// and the app's bundle id (APNS_BUNDLE_ID); APNS_ENV=sandbox for development builds. Without them
+// the channel is unavailable and its rows dead-letter as no_channel (no staff has a token yet).
+const apnsConfig = apnsConfigFromEnv((name) => Deno.env.get(name));
+if (apnsConfig && Deno.env.get('APNS_BUNDLE_ID')) {
+  channels.push(apnsChannel({ bundleId: env('APNS_BUNDLE_ID'), transport: await apnsTransport(apnsConfig) }));
+}
+
+// Wallet pass updates: an empty APNs push with the Pass Type ID certificate as client certificate.
+// Without the three variables the channel is unavailable (rows dead-letter as no_channel).
+if (Deno.env.get('WALLET_PASS_TYPE_ID') && Deno.env.get('WALLET_PASS_CERT') && Deno.env.get('WALLET_PASS_KEY')) {
+  channels.push(walletChannel({
+    passTypeId: env('WALLET_PASS_TYPE_ID'),
+    transport: walletApnsTransport(env('WALLET_PASS_CERT'), env('WALLET_PASS_KEY')),
+  }));
 }
 
 // Telegram is free: one bot per deployment. Without the token the channel is simply unavailable

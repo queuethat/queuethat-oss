@@ -11,6 +11,7 @@ import {
   usePairDevice,
   useServedVersion,
 } from './api.ts';
+import { isNative } from '../../lib/platform.ts';
 import { APP_VERSION, shouldReload } from './version.ts';
 
 type DeviceKind = 'display' | 'kiosk';
@@ -86,6 +87,8 @@ function PairedDevice({ children }: { children: ReactNode }) {
   }, [revoked, forget]);
 
   useEffect(() => {
+    // A bundled app reloads into the same bundle: updates come from the store (U5).
+    if (isNative()) return;
     const now = Date.now();
     const check = {
       running: APP_VERSION,
