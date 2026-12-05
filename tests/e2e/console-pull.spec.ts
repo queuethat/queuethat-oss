@@ -76,7 +76,7 @@ test('a short pull does nothing, a medium pull reveals search and it stays', asy
   expect(fieldY).toBeLessThan((await staff.getByTestId('section-waiting').boundingBox())!.y);
   await field.fill('Pull Pia');
   await expect(staff.getByTestId('search-hit')).toContainText('Pull Pia');
-  // Filters moved behind one button and open in a dialog.
+  // Filters moved behind one button and open in a sheet.
   await staff.getByRole('button', { name: 'Filters' }).click();
   await expect(staff.getByRole('dialog', { name: 'Filters' })).toBeVisible();
   await expectNoSeriousA11yViolations(staff);

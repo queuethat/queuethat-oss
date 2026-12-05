@@ -1,4 +1,4 @@
-import { Badge, Button, Card, Dialog, Input, TicketNumber } from '@qm/ui';
+import { Badge, Button, Card, Input, Sheet, TicketNumber } from '@qm/ui';
 import { useEffect, useState } from 'react';
 import { useTranslation } from '../../../lib/translation.tsx';
 import { ACTIVE_STATES, useSearchVisits, useVisitForDetail, type SearchHit } from '../api.ts';
@@ -104,13 +104,16 @@ export function ConsoleSearch({
             {t('console.search.filters')}
             {isFiltering(filters) ? <Badge tone="info">{t('console.search.on')}</Badge> : null}
           </Button>
-          <Dialog
+          <Sheet
             open={filtersOpen}
-            onClose={() => setFiltersOpen(false)}
+            onOpenChange={setFiltersOpen}
             title={t('console.search.filters')}
+            detents={['half', 'full']}
+            resizeLabel={t('console.search.resize')}
+            closeLabel={t('console.search.close')}
           >
             <div className="[&>[role=group]]:flex-wrap">{chipRow}</div>
-          </Dialog>
+          </Sheet>
         </div>
       ) : (
         <>

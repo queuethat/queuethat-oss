@@ -476,6 +476,8 @@
       "hintShort": "Name, ticket or phone",
       "filters": "Filters",
       "on": "On",
+      "resize": "Resize",
+      "close": "Close",
       "clear": "Clear filters",
       "results": "Search results",
       "none": "No one matches that.",
