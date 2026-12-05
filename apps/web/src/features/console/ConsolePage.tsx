@@ -10,7 +10,7 @@ import {
   ConnectionIndicator,
   EmptyState,
   Select,
-  Spinner,
+  Skeleton,
   Tabs,
   useToast,
 } from '@qm/ui';
@@ -461,7 +461,9 @@ export function ConsolePage({
   });
 
   if (!location || !queues.data || !counters.data) {
-    return <Spinner label={t('console.loading')} className="mx-auto my-16" />;
+    return (
+      <Skeleton label={t('console.loading')} rows={5} className="mx-auto my-6 max-w-3xl px-4" />
+    );
   }
   // Until a counter is chosen the phone shows the settings, so the first visit can pick one.
   const barShown = barOpen || !myCounter;
@@ -692,7 +694,9 @@ export function ConsolePage({
                     .then((row) => announce('complete', row), failed)
                 }
               />
-              {visits.data ? (
+              {/* A failed refresh hides the list while online, so nobody acts on stale guests; offline
+                  the last list stays, because actions queue on the device (U4, #216). */}
+              {visits.data && !(visits.isError && online) ? (
                 <VisitList
                   confirmRequest={confirmRequest}
                   onConfirmRequest={clearConfirmRequest}
@@ -764,7 +768,7 @@ export function ConsolePage({
               ) : visits.isError ? (
                 <VisitListError onRetry={() => void visits.refetch()} />
               ) : (
-                <Spinner label={t('console.loadingList')} className="mx-auto my-8" />
+                <Skeleton label={t('console.loadingList')} rows={4} />
               )}
               <ConsoleSearch
                 locationId={location.id}
