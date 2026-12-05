@@ -52,3 +52,5 @@ against a local stack.
 - **Sign-in CAPTCHA.** When the build sets `VITE_AUTH_TURNSTILE_SITE_KEY`, the Turnstile widget
   runs on `capacitor://localhost`. The site key's hostname list has to allow `localhost`, or
   sign-in fails in the app.
+
+Real-device results (sign-in, tabs, Call next, Undo on an iPhone): [ios-device-pass.md](ios-device-pass.md).
