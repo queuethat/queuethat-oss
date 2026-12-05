@@ -118,12 +118,13 @@ export function PullToRefresh({
         ? t('console.pull.refresh')
         : t('console.pull.search');
   if (!enabled) return null;
+  // -mt-3 cancels the console's gap-3, so the closed gap takes no room.
   return (
     <div
       data-phone-screen
       data-testid="pull"
       data-phase={pulling > 0 ? phase : undefined}
-      className={`flex items-end justify-center overflow-hidden text-sm text-muted ${pulling > 0 ? '' : 'motion-safe:transition-[height]'}`}
+      className={`-mt-3 flex items-end justify-center overflow-hidden text-sm text-muted ${pulling > 0 ? '' : 'motion-safe:transition-[height]'}`}
       style={{ height: refreshing ? '2.75rem' : `${pulling}px` }}
     >
       {refreshing ? (
