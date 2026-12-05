@@ -31,7 +31,7 @@ async function drag(row: Locator, x0: number, x1: number) {
 }
 
 async function setUp(staff: Page, names: string[]) {
-  test.skip(test.info().project.name !== 'iphone', 'touch layout');
+  test.skip(test.info().project.name !== 'iphone', 'touch layout'); // #246
   await staff.setViewportSize({ width: 390, height: 844 });
   await staff.addInitScript(() =>
     localStorage.setItem('qm.console.hints', JSON.stringify(['callNext', 'undo', 'shortcuts'])),
