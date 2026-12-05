@@ -1,7 +1,7 @@
 -- Lane P, P2: staff alerts for a guest joining, arriving and writing; who gets them; the abuse bound.
 begin;
 \ir ../helpers/_setup.psql
-select plan(24);
+select plan(26);
 select tests.create_world();
 delete from vault.secrets where name in ('dispatcher_url', 'dispatcher_key');
 delete from app.staff_push_devices;
@@ -111,6 +111,16 @@ select tests.clear_alerts();
 insert into app.visit_messages (org_id, location_id, visit_id, sender, staff_user_id, body)
 values (tests.id('org_a'), tests.id('loc_a'), tests.id('g3'), 'staff', tests.id('staff'), 'Coming');
 select is((select count(*)::int from tests.alerts), 0, 'a staff message alerts nobody');
+
+-- A member limited to other locations, and a join in another org.
+select tests.clear_alerts();
+update app.memberships set location_ids = array[tests.id('loc_a2')] where org_id = tests.id('org_a') and user_id = tests.id('manager');
+select private.enqueue_staff_alert('joined', tests.id('org_a'), tests.id('loc_a'), tests.id('queue_p'), null, null);
+select is((select count(*)::int from tests.alerts where device = 'd_manager'), 0, 'a member limited to other locations gets none');
+select tests.clear_alerts();
+insert into app.queues (id, org_id, location_id, name, ticket_prefix) values (tests.new_id('queue_pb'), tests.id('org_b'), tests.id('loc_b'), 'Push B', 'B');
+select tests.new_visit('gb', 'queue_pb');
+select is((select array_agg(device) from tests.alerts), array['d_other_org'], 'a join in org B alerts only org B''s devices');
 
 -- The dispatcher gets the token or the keys and no consent hurdle.
 select tests.new_visit('g9', 'queue_p');

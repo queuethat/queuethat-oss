@@ -14,7 +14,7 @@
 -- Abuse bound (anon-reachable: a guest's join triggers this): per device, location and kind a
 -- new alert is skipped while one was queued in the last 30 seconds. The check runs under an
 -- advisory lock so concurrent joins cannot both pass it. So 100 joins in a minute give at most two
--- pushes per device; a device cap per event bounds the work.
+-- pushes per device, location and kind (a device that hears from several locations gets that bound for each); at most 50 devices per event bound the work.
 
 alter table app.notification_templates drop constraint notification_templates_trigger_check;
 alter table app.notification_templates add constraint notification_templates_trigger_check
@@ -67,6 +67,7 @@ declare
   v_shift_roster boolean;
   v_vars jsonb;
   n int := 0;
+  v_rows int;
 begin
   -- Most orgs have no registered device: a join then costs one index probe.
   if not exists (select 1 from app.staff_push_devices x where x.org_id = p_org_id and x.disabled_at is null) then
@@ -78,12 +79,11 @@ begin
   end if;
   select coalesce(q.use_shift_schedule, false) into v_use_shifts from app.queues q where q.id = p_queue_id;
   v_shift_roster := coalesce(v_use_shifts, false) and private.scheduled_servers(p_location_id) > 0;
-  select count(*)::int into v_waiting from app.visits x where x.location_id = p_location_id and x.status = 'waiting';
-  v_vars := jsonb_build_object('location_id', p_location_id, 'location_name', v_loc.name,
-                               'waiting', v_waiting, 'badge', v_waiting);
 
+  -- Locked in id order, so two joins at one location never take the same devices in opposite orders.
   for d in
-    select dev.id, dev.platform
+    select * from (
+    select dev.id, dev.platform, dev.last_seen
     from app.staff_push_devices dev
     join app.memberships m on m.org_id = dev.org_id and m.user_id = dev.user_id
     left join app.staff_alert_prefs p on p.org_id = dev.org_id and p.user_id = dev.user_id
@@ -103,27 +103,38 @@ begin
                                                 and s.during @> now()))
       -- A shared counter tablet's own account: alerts follow people, who sign in with a PIN.
       and not exists (select 1 from app.operator_sessions os
-                      where os.device_user_id = dev.user_id and os.ended_at is null and os.expires_at > now())
+                      where os.org_id = dev.org_id and os.device_user_id = dev.user_id and os.ended_at is null and os.expires_at > now())
       -- A member limited to some lines is alerted for those lines only.
       and not exists (select 1 from app.organizations o
                       where o.id = dev.org_id and o.scope_staff_to_lines and m.queue_ids is not null
                         and p_queue_id is not null and not (p_queue_id = any (m.queue_ids))
                         and not exists (select 1 from app.queues pq
                                         where pq.pulls_from = p_queue_id and pq.id = any (m.queue_ids)))
-    order by dev.last_seen desc
+    order by dev.last_seen desc, dev.id
     limit 50
+    ) s order by s.id
   loop
-    perform pg_advisory_xact_lock(hashtextextended('staff_alert:' || d.id || ':' || p_location_id || ':' || p_kind, 0));
+    -- Never wait: a busy lock means another join is queuing this device's alert right now.
+    continue when not pg_try_advisory_xact_lock(hashtextextended('staff_alert:' || d.id || ':' || p_location_id || ':' || p_kind, 0));
     continue when exists (
       select 1 from app.notifications x
-      where x.recipient_ref = d.id and x.template_key = v_key and x.created_at > now() - interval '30 seconds'
+      where x.recipient_ref = d.id and x.template_key = v_key and x.template_key like 'staff\_%'
+        and x.created_at > now() - interval '30 seconds'
         and x.vars ->> 'location_id' = p_location_id::text);
+    if v_vars is null then
+      -- Counted through the location's queues, whose index covers waiting visits.
+      select count(*)::int into v_waiting from app.visits x
+      where x.queue_id in (select q.id from app.queues q where q.location_id = p_location_id) and x.status = 'waiting';
+      v_vars := jsonb_build_object('location_id', p_location_id, 'location_name', v_loc.name,
+                                   'waiting', v_waiting, 'badge', v_waiting);
+    end if;
     insert into app.notifications (org_id, visit_id, event_id, channel, recipient_ref, template_key, template_version,
                                    vars, dedupe_key)
     values (p_org_id, null, p_event_id, case d.platform when 'ios' then 'apns' else 'push' end::app.notification_channel,
             d.id, v_key, 1, v_vars, 'staff:' || p_kind || ':' || d.id || ':' || coalesce(p_event_id, 0) || ':' || extract(epoch from clock_timestamp()))
     on conflict (dedupe_key) do nothing;
-    n := n + 1;
+    get diagnostics v_rows = row_count;
+    n := n + v_rows;
   end loop;
   return n;
 end $$;
@@ -173,7 +184,7 @@ declare
 begin
   select * into v from app.visits where id = new.visit_id;
   begin
-    perform private.enqueue_staff_alert('replied', new.org_id, new.location_id, v.queue_id, v.assigned_staff_id, null);
+    perform private.enqueue_staff_alert('replied', v.org_id, v.location_id, v.queue_id, v.assigned_staff_id, null);
   exception when others then
     raise warning 'staff alert skipped: %', sqlstate;
   end;
@@ -327,4 +338,5 @@ begin
                         else jsonb_strip_nulls(jsonb_build_object('location_name', l.name)) || n.vars end) base (vars)
   left join lateral private.resolve_template(n.org_id, coalesce(v.queue_id, ap.queue_id), n.template_key, n.channel,
                                              coalesce(v.locale, ap.locale, o.default_locale)) t on true;
-end $$;notify pgrst, 'reload schema';
+end $$;
+notify pgrst, 'reload schema';
