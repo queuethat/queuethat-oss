@@ -469,6 +469,7 @@
     "search": {
       "label": "Search guests",
       "hint": "Name, ticket or the last digits of a phone number.",
+      "hintShort": "Name, ticket or phone",
       "filters": "Filters",
       "on": "On",
       "clear": "Clear filters",

@@ -89,7 +89,7 @@ export function ConsoleSearch({
       type="search"
       data-shortcut="search"
       label={t('console.search.label')}
-      placeholder={t('console.search.hint')}
+      placeholder={t(compact ? 'console.search.hintShort' : 'console.search.hint')}
       value={text}
       maxLength={80}
       onChange={(event) => setText(event.target.value)}
