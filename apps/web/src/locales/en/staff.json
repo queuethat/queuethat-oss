@@ -840,6 +840,7 @@
     "dismiss": "Dismiss",
     "homeScreen": "On iPhone and iPad, add this page to the Home Screen first, then open it from there to turn alerts on.",
     "unavailable": "This browser cannot receive alerts. Use the installed app or another browser.",
-    "failed": "Could not change alerts. Try again."
+    "failed": "Could not change alerts. Try again.",
+    "operator": "Alerts go to your own phone. Sign in on it with your own account to turn them on."
   }
 }

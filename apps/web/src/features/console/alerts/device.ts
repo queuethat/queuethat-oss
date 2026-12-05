@@ -1,6 +1,9 @@
 import { pushSupport, subscribeToPush, type PushSupport } from '../../guest/push.ts';
 import { isNative } from '../../../lib/platform.ts';
 import { supabase } from '../../../lib/supabase.ts';
+import { KEY, isRegisteredHere, unregisterThisDevice, type Stored } from './registration.ts';
+
+export { isRegisteredHere, unregisterThisDevice };
 
 /**
  * What the native shell offers for staff alerts. The shell (S2) puts an object with this shape on
@@ -27,24 +30,6 @@ export async function alertSupport(): Promise<AlertSupport> {
   }
   return pushSupport();
 }
-
-const KEY = 'qm.staff.alerts.device';
-
-interface Stored {
-  platform: 'web' | 'ios';
-  key: string;
-}
-
-const stored = (): Stored | null => {
-  try {
-    return JSON.parse(localStorage.getItem(KEY) ?? 'null') as Stored | null;
-  } catch {
-    return null;
-  }
-};
-
-/** True when this device registered itself for alerts and has not turned them off. */
-export const isRegisteredHere = (): boolean => stored() !== null;
 
 /**
  * Turns alerts on for this device: asks the browser (or the app) for permission, then registers it
@@ -79,16 +64,4 @@ export async function registerThisDevice(orgId: string, locationId?: string): Pr
     KEY,
     JSON.stringify({ platform: 'web', key: keys.endpoint } satisfies Stored),
   );
-}
-
-/** Turns alerts off for this device. Safe to call when nothing is registered. */
-export async function unregisterThisDevice(): Promise<void> {
-  const s = stored();
-  if (!s) return;
-  const { error } = await supabase.rpc('unregister_staff_device', {
-    p_platform: s.platform,
-    p_key: s.key,
-  });
-  if (error) throw error;
-  localStorage.removeItem(KEY);
 }

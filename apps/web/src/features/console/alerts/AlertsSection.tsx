@@ -1,6 +1,7 @@
 import { AnnouncementBanner, Select, Switch } from '@qm/ui';
 import { useEffect, useState } from 'react';
 import { useTranslation } from '../../../lib/translation.tsx';
+import { getOperator } from '../../operator/session.ts';
 import {
   ALERT_KINDS,
   useAlertPrefs,
@@ -46,6 +47,19 @@ export function AlertsSection({ orgId, locationId }: { orgId: string; locationId
       void alertSupport().then(setSupport);
     }
   };
+
+  // A shared tablet signs in as one account and people take turns with a PIN: alerts follow a person's
+  // own phone, so under an operator the section only explains that.
+  if (getOperator()) {
+    return (
+      <section aria-label={t('alerts.title')} className="flex flex-col gap-2">
+        <h2 className="text-lg font-bold">{t('alerts.title')}</h2>
+        <p role="status" className="text-sm">
+          {t('alerts.operator')}
+        </p>
+      </section>
+    );
+  }
 
   const blocked = support === 'blocked' || support === 'native_blocked' || step === 'denied';
   const usable = support === 'available' || support === 'native';
