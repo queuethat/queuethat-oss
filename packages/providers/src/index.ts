@@ -67,6 +67,14 @@ export { solvePow, type SolveOptions } from './captcha/powSolver.ts';
 export { postmarkEmailChannel, type PostmarkOptions } from './email/postmark.ts';
 export { resendEmailChannel } from './email/resend.ts';
 export type { HttpEmailOptions } from './email/shared.ts';
+export {
+  apnsChannel,
+  isApnsToken,
+  type ApnsChannelOptions,
+  type ApnsRequest,
+  type ApnsTransport,
+} from './apns/channel.ts';
+export { apnsJwt, apnsTokenSource, importApnsKey } from './apns/jwt.ts';
 export { walletChannel, type WalletChannelOptions } from './wallet/channel.ts';
 export { buildPkpass, type PassSigner } from './wallet/pkpass.ts';
 export {
