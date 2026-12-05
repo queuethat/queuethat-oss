@@ -7,10 +7,6 @@ import { freshQueue } from './support/queues.ts';
 // rests open on More and No-show, a long left marks a no-show, a still press opens the menu.
 // Every one has a visible control too (the row's button and its "More actions" menu).
 
-test.beforeEach((_fixtures, testInfo) => {
-  test.skip(testInfo.project.name !== 'iphone', 'touch layout');
-});
-
 /** Drags the row's touch surface from x0 to x1 the way a finger does: down, moves, up. */
 async function drag(row: Locator, x0: number, x1: number) {
   await row.evaluate(
@@ -35,6 +31,7 @@ async function drag(row: Locator, x0: number, x1: number) {
 }
 
 async function setUp(staff: Page, names: string[]) {
+  test.skip(test.info().project.name !== 'iphone', 'touch layout');
   await staff.setViewportSize({ width: 390, height: 844 });
   await staff.addInitScript(() =>
     localStorage.setItem('qm.console.hints', JSON.stringify(['callNext', 'undo', 'shortcuts'])),
@@ -122,11 +119,8 @@ test('a called guest sits under the Now heading, above the line, with Call again
   devices,
 }) => {
   const { staff } = devices;
-  const rows = await setUp(staff, ['Now Nia']);
-  await rows
-    .first()
-    .getByRole('button', { name: /^Call / })
-    .click();
+  await setUp(staff, ['Now Nia']);
+  await staff.getByRole('button', { name: /^Call next/ }).click();
   await expect(staff.getByRole('heading', { name: 'Now' })).toBeVisible();
   const called = staff.getByTestId('section-called');
   await expect(called.getByRole('button', { name: /^Call again/ })).toBeVisible();

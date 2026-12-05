@@ -415,6 +415,30 @@ describe('VisitList gestures and the phone layout (iPhone redesign slice 2)', ()
   });
 });
 
+describe('the calm phone row', () => {
+  afterEach(() => vi.unstubAllGlobals());
+  it("moves a waiting guest's Call into the menu, first, and shows one flag", async () => {
+    asPhone();
+    const onAction = vi.fn();
+    const row = visit({
+      ticket: 'A040',
+      source: 'appointment',
+      tags: ['VIP'],
+      actions: ['call', 'no_show'],
+    });
+    render(<VisitList visits={[row]} onAction={onAction} />);
+    expect(screen.queryByRole('button', { name: 'Call A040' })).toBeNull();
+    expect(screen.getByTestId('appointment-badge').className).not.toContain('max-sm:hidden');
+    expect(screen.getByTestId('row-tags').parentElement!.className).toContain('max-sm:hidden');
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: 'More actions for A040' }));
+    const items = screen.getAllByRole('menuitem');
+    expect(items[0]!.textContent).toBe('Call');
+    await user.click(items[0]!);
+    expect(onAction).toHaveBeenCalledWith(row, 'call');
+  });
+});
+
 describe('phoneFlag', () => {
   const none = {
     deliveryWarning: false,
