@@ -456,6 +456,7 @@ export function ConsolePage({
   const queue = currentQueue();
   const inQueue = inCallOrder(lineVisits(queue, visits.data ?? []), callOrder.data);
   const nextId = [...(callOrder.data ?? [])].find(([, rank]) => rank === 1)?.[0] ?? null;
+  const nextName = nextId ? (inQueue.find((v) => v.id === nextId)?.name ?? null) : null;
   const waitingIn = waitingCount;
 
   // Lines are tabs only; the open line stays listed even when the "My lines" view hides it.
@@ -603,7 +604,12 @@ export function ConsolePage({
                 ),
               }))}
             />
-            <div id={PANEL_ID} role="tabpanel" aria-labelledby={`tab-${queue.id}`}>
+            <div
+              id={PANEL_ID}
+              role="tabpanel"
+              aria-labelledby={`tab-${queue.id}`}
+              className="max-sm:pb-32"
+            >
               {offline.available ? null : (
                 <Card role="alert" className="mb-4 bg-warning-soft text-warning-strong">
                   {t('console.offline.unavailable')}
@@ -622,7 +628,12 @@ export function ConsolePage({
                 queue={queue}
                 timeZone={location.tz}
               />
-              <div className="mb-3 grid grid-cols-[2fr_1fr] gap-3">
+              {/* On a phone the dock is pinned to the bottom edge and names who Call next takes
+                  (the database's ranking), so a tap is never blind. */}
+              <div
+                className="mb-3 grid grid-cols-[2fr_1fr] gap-3 max-sm:fixed max-sm:inset-x-0 max-sm:bottom-[var(--tabbar-h,0px)] max-sm:z-10 max-sm:mb-0 max-sm:border-t max-sm:border-border max-sm:bg-bg max-sm:p-3 max-sm:pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+                data-testid="call-dock"
+              >
                 {mayCall ? (
                   <BigButton
                     disabled={nobodyToCall(queue) || !online || onBreak}
@@ -630,7 +641,9 @@ export function ConsolePage({
                     loadingLabel={t('console.calling')}
                     onClick={() => callNextOn(queue.id)}
                   >
-                    {t('console.callNext')}
+                    {nextName
+                      ? t('console.callNextNamed', { name: nextName })
+                      : t('console.callNext')}
                   </BigButton>
                 ) : null}
                 {onBreak && <p className="col-span-2 text-sm">{t('presence.callDisabled')}</p>}

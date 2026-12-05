@@ -55,6 +55,7 @@ export function VisitDetail({
   };
   return (
     <Dialog
+      sheet
       open={open}
       onClose={onClose}
       title={t('console.detail.title', { ticket: visit.ticket })}
