@@ -1,5 +1,5 @@
 import { expect, expectNoSeriousA11yViolations, test } from './fixtures.ts';
-import { guestJoins, openQueue, pickRowAction } from './support/console.ts';
+import { guestJoins, isPhoneApp, openQueue, pickRowAction } from './support/console.ts';
 import { freshQueue } from './support/queues.ts';
 
 // The console leads with the day's work: Call next, then the line, then the queue controls.
@@ -60,8 +60,11 @@ test('Scan guest QR sits with the counter picker, above the queue', async ({ dev
   await openQueue(staff, queue.id);
 
   const scan = await staff.getByRole('button', { name: 'Scan guest QR' }).boundingBox();
-  const tabs = await staff.getByRole('tab').first().boundingBox();
-  expect(scan!.y).toBeLessThan(tabs!.y);
+  // Wide screens put the line tabs under Scan; the phone has no tabs, so Scan sits above the list.
+  const below = isPhoneApp(staff)
+    ? staff.getByTestId('section-waiting')
+    : staff.getByRole('tab').first();
+  expect(scan!.y).toBeLessThan((await below.boundingBox())!.y);
 });
 
 // DS-24: Remove and No-show are never next to Call; they wait in the overflow menu, and each

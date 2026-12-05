@@ -1,5 +1,11 @@
 import type { Page } from '@playwright/test';
-import { pickRowAction } from './support/console.ts';
+import {
+  closeLineSwitcher,
+  isPhoneApp,
+  lineSwitcher,
+  pickRowAction,
+  selectLine,
+} from './support/console.ts';
 import { createClient } from '@supabase/supabase-js';
 import { randomUUID } from 'node:crypto';
 import { demo } from '../fixtures/demo.ts';
@@ -20,8 +26,9 @@ test('AC1: every control is at least 48px and nothing overflows the tablet', asy
 }, testInfo) => {
   const { staff } = devices;
   await staff.goto('/staff');
-  await expect(staff.getByRole('tab', { name: 'Walk-ins' })).toBeVisible();
-  await expect(staff.getByRole('tab', { name: 'Kids' })).toBeVisible();
+  await expect(await lineSwitcher(staff, 'Walk-ins')).toBeVisible();
+  await expect(await lineSwitcher(staff, 'Kids')).toBeVisible();
+  await closeLineSwitcher(staff);
   // The private location channel authorized with the staff session.
   await expect(staff.locator('[data-state="live"]')).toBeVisible({ timeout: LIVE_TIMEOUT_MS });
 
@@ -61,11 +68,17 @@ test('my counter is remembered by this tablet', async ({ devices }) => {
 test('the chosen queue tab survives a reload', async ({ devices }) => {
   const { staff } = devices;
   await staff.goto('/staff');
-  await staff.getByRole('tab', { name: 'Kids' }).click();
+  await selectLine(staff, 'Kids');
   await expect(staff).toHaveURL(new RegExp(`queue=${demo.queues.kids}`));
   await staff.reload();
-  await expect(staff.getByRole('tab', { name: 'Kids' })).toHaveAttribute('aria-selected', 'true');
-  await expect(staff.getByRole('tabpanel', { name: /^Kids/ })).toBeVisible();
+  await expect(await lineSwitcher(staff, 'Kids', { selected: true })).toBeVisible();
+  await closeLineSwitcher(staff);
+  // Wide screens name the panel after the line; a phone's header carries the line name as its title.
+  await expect(
+    isPhoneApp(staff)
+      ? staff.getByRole('heading', { level: 1, name: 'Kids' })
+      : staff.getByRole('tabpanel', { name: /^Kids/ }),
+  ).toBeVisible();
 });
 
 /** A guest joins a queue (the kids queue by default) from their phone, by the public RPC as /q does. */
@@ -127,7 +140,7 @@ test('C8 AC1: the sound banner stays until tapped, then sound shows as on', asyn
   await staff.goto('/staff');
   const banner = staff.getByRole('region', { name: 'Sound alerts' });
   await expect(banner.getByRole('button', { name: 'Turn on sound' })).toBeVisible();
-  await staff.getByRole('tab', { name: 'Kids' }).click();
+  await selectLine(staff, 'Kids');
   await expect(banner).toBeVisible();
   await banner.getByRole('button', { name: 'Turn on sound' }).click();
   await expect(banner).toHaveCount(0);

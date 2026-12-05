@@ -54,6 +54,56 @@ export async function openQueue(page: Page, queueId: string) {
   await expect(page.locator('[data-state="live"]')).toBeVisible({ timeout: LIVE_TIMEOUT_MS });
 }
 
+/** True on the phone app layout (under 640px), where lines live in the header's title menu. */
+export function isPhoneApp(page: Page): boolean {
+  return (page.viewportSize()?.width ?? Number.POSITIVE_INFINITY) < 640;
+}
+
+/**
+ * The console's line switcher whatever the layout: the line tabs on wide screens, and on a phone
+ * the radio items of the header's title menu (opened here if it is closed). `selected` matches
+ * `aria-selected` on a tab and `aria-checked` on a menu item. Call `closeLineSwitcher` after a
+ * read-only check so the open menu does not cover the screen.
+ */
+export async function lineSwitcher(
+  page: Page,
+  name?: string | RegExp,
+  options: { selected?: boolean } = {},
+): Promise<Locator> {
+  if (!isPhoneApp(page)) {
+    return page.getByRole('tab', { name, selected: options.selected });
+  }
+  const items = page.getByRole('menuitemradio');
+  if ((await items.count()) === 0) {
+    await page.getByRole('button', { name: /: switch line or view$/ }).click();
+    await expect(items.first()).toBeVisible();
+  }
+  return page.getByRole('menuitemradio', { name, checked: options.selected });
+}
+
+/** Opens `name` from the line switcher (a tab click, or a pick from the phone's title menu). */
+export async function selectLine(page: Page, name: string | RegExp): Promise<void> {
+  await (await lineSwitcher(page, name)).click();
+}
+
+/** Opens the Timeline view: a button on wide screens, an item of the title menu on a phone. */
+export async function openTimeline(page: Page): Promise<void> {
+  if (isPhoneApp(page)) {
+    await lineSwitcher(page);
+    await page.getByRole('menuitem', { name: 'Timeline' }).click();
+  } else {
+    await page.getByRole('button', { name: 'Timeline' }).click();
+  }
+}
+
+/** Closes the phone's title menu if it is open; does nothing on wide screens. */
+export async function closeLineSwitcher(page: Page): Promise<void> {
+  if (isPhoneApp(page) && (await page.getByRole('menuitemradio').count()) > 0) {
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('menuitemradio')).toHaveCount(0);
+  }
+}
+
 /**
  * Moves a visit's timestamps back by `hours`, as if the day had happened earlier. Goes around the
  * visit triggers (replica role) because nothing in the product can write the past.

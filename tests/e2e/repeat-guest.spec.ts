@@ -1,4 +1,5 @@
 import { expect, expectNoSeriousA11yViolations, test } from './fixtures.ts';
+import { selectLine } from './support/console.ts';
 import { seedGuest, uniquePhone } from './support/guests.ts';
 import { freshQueue } from './support/queues.ts';
 
@@ -13,7 +14,7 @@ test('AC1: a guest with an earlier visit shows a returning badge within 3 s of j
   const first = `First ${crypto.randomUUID().slice(0, 6)}`;
 
   await staff.goto('/staff');
-  await staff.getByRole('tab', { name: queue.name }).click();
+  await selectLine(staff, queue.name);
   await expect(staff.getByTestId('section-waiting')).toBeVisible();
 
   // Two joins by the same phone (the first is cancelled) and one newcomer.

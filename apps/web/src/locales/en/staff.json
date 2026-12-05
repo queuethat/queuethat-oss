@@ -754,6 +754,8 @@
     "nextBadge": "Next",
     "phone": {
       "tabs": "Sections",
+      "lineMenu": "{{line}}: switch line or view",
+      "search": "Find a guest",
       "tab": {
         "queue": "Queue",
         "today": "Today",
