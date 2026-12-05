@@ -644,6 +644,52 @@ function Row({
       })
     : null;
   const flagClass = (key: PhoneFlag) => (flag && flag !== key ? 'max-sm:hidden' : '');
+  // On a calm phone row the one flag sits under the wait, on the right (as drawn); the other
+  // flags stay in the name column, hidden, and wait in the guest sheet. Called and serving rows
+  // keep the flag with the name.
+  const moved = isPhone && !nowRow;
+  const inName = {
+    deliveryWarning: !(moved && flag === 'deliveryWarning'),
+    late: !(moved && flag === 'late'),
+    booked: !(moved && flag === 'booked'),
+    priority: !(moved && flag === 'priority'),
+    tagged: !(moved && flag === 'tagged'),
+  };
+  const flagBadge = (key: PhoneFlag): ReactNode => {
+    switch (key) {
+      case 'deliveryWarning':
+        return <DeliveryWarning />;
+      case 'late':
+        return (
+          <Badge tone="warning" data-testid="arrival-badge">
+            {t('console.arrival.late')}
+          </Badge>
+        );
+      case 'booked':
+        return (
+          <Badge tone="info" data-testid="appointment-badge">
+            {t('console.appointment.badge')}
+          </Badge>
+        );
+      case 'priority':
+        return (
+          <Badge tone="info" data-testid="priority-badge">
+            {t('console.priority.badge', { name: priorityClass?.name ?? '' })}
+          </Badge>
+        );
+      case 'tagged':
+        return (
+          <span className="flex flex-wrap justify-end gap-1">
+            {tags?.map((n) => (
+              <Badge key={n} tone="info" data-testid="guest-tag-chip">
+                {n}
+              </Badge>
+            ))}
+            <RowTags visit={visit} />
+          </span>
+        );
+    }
+  };
   const recall =
     isPhone && visit.status === 'called' && main !== 'recall' && primary.includes('recall');
   return (
@@ -781,12 +827,12 @@ function Row({
               {t('console.group', { tickets: groupWith.join(', ') })}
             </Badge>
           ) : null}
-          {visit.source === 'appointment' && state !== 'expected' ? (
+          {visit.source === 'appointment' && state !== 'expected' && inName.booked ? (
             <Badge tone="info" data-testid="appointment-badge" className={flagClass('booked')}>
               {t('console.appointment.badge')}
             </Badge>
           ) : null}
-          {arrival ? (
+          {arrival && inName.late ? (
             <Badge
               tone={arrival === 'late' ? 'warning' : 'info'}
               data-testid="arrival-badge"
@@ -800,22 +846,31 @@ function Row({
               {t('console.onTheWay')}
             </Badge>
           ) : null}
-          {priorityClass ? (
+          {priorityClass && inName.priority ? (
             <Badge tone="info" data-testid="priority-badge" className={flagClass('priority')}>
               {t('console.priority.badge', { name: priorityClass.name })}
             </Badge>
           ) : null}
-          {deliveryWarning ? <DeliveryWarning /> : null}
+          {deliveryWarning && inName.deliveryWarning ? <DeliveryWarning /> : null}
           <TextBadge state={textState} />
           {badge ? <ReturningBadge visit={visit} badge={badge} /> : null}
-          {tags?.map((n) => (
-            <Badge key={n} tone="info" data-testid="guest-tag-chip" className={flagClass('tagged')}>
-              {n}
-            </Badge>
-          ))}
-          <span className={`contents ${flagClass('tagged')}`}>
-            <RowTags visit={visit} />
-          </span>
+          {inName.tagged ? (
+            <>
+              {tags?.map((n) => (
+                <Badge
+                  key={n}
+                  tone="info"
+                  data-testid="guest-tag-chip"
+                  className={flagClass('tagged')}
+                >
+                  {n}
+                </Badge>
+              ))}
+              <span className={`contents ${flagClass('tagged')}`}>
+                <RowTags visit={visit} />
+              </span>
+            </>
+          ) : null}
           <ChatBadge visitId={visit.id} />
           {assignee ? (
             <Badge tone="info" data-testid="assignee-badge" className="max-sm:hidden">
@@ -831,9 +886,12 @@ function Row({
               .join(' · ')}
           </span>
         </div>
-        <span className={`shrink-0 text-muted tabular-nums${nowRow ? ' max-sm:hidden' : ''}`}>
-          {since}
-        </span>
+        <div className={moved ? 'flex shrink-0 flex-col items-end gap-1' : 'contents'}>
+          <span className={`shrink-0 text-muted tabular-nums${nowRow ? ' max-sm:hidden' : ''}`}>
+            {since}
+          </span>
+          {moved && flag ? flagBadge(flag) : null}
+        </div>
         {nowCard ? <span aria-hidden="true" className="max-sm:order-3 max-sm:basis-full" /> : null}
         {mainButton}
         {recall ? (
@@ -865,6 +923,31 @@ function Row({
             open
             onClose={() => closeDialog()}
             onSave={onSaveNotes}
+            phone={{
+              statusLine: [
+                since,
+                visit.service,
+                visit.partySize > 1 ? t('console.party', { count: visit.partySize }) : null,
+              ]
+                .filter(Boolean)
+                .join(' · '),
+              forward,
+              busy,
+              onForward: () => {
+                closeDialog();
+                if (forward) void onAction?.(visit, forward);
+              },
+              onMove:
+                onTransfer && visit.status === 'waiting' ? () => setDialog('transfer') : undefined,
+              moreItems: menuItems.filter((i) => !SHEET_OWNED.has(i.id) && i.id !== forward),
+              leaving: destructive.filter(
+                (a): a is 'no_show' | 'remove' => a === 'no_show' || a === 'remove',
+              ),
+              onLeave: (action) => setDialog(action),
+              textState,
+              visitCount: badge?.visitCount,
+              guestId: visit.guestId,
+            }}
           />
         ) : null}
         {dialog === 'history' && timeZone ? (
@@ -963,6 +1046,9 @@ function ReturningBadge({ visit, badge }: { visit: ConsoleVisit; badge: GuestBad
     </>
   );
 }
+
+/** Menu entries the guest sheet already shows as buttons or rows, so More leaves them out. */
+const SHEET_OWNED = new Set(['detail', 'transfer', 'no_show', 'remove']);
 
 /** The one flag a phone row shows, most urgent first; the rest wait in the guest sheet. */
 export type PhoneFlag = 'deliveryWarning' | 'late' | 'booked' | 'priority' | 'tagged';

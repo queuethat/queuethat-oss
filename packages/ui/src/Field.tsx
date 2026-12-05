@@ -2,6 +2,7 @@ import {
   useId,
   type InputHTMLAttributes,
   type ReactNode,
+  type Ref,
   type SelectHTMLAttributes,
   type TextareaHTMLAttributes,
 } from 'react';
@@ -60,7 +61,11 @@ export function FieldShell({
   );
 }
 
-export type InputProps = FieldProps & InputHTMLAttributes<HTMLInputElement>;
+export type InputProps = FieldProps &
+  InputHTMLAttributes<HTMLInputElement> & {
+    /** For focusing the input from outside (React 19 passes `ref` as a prop). */
+    ref?: Ref<HTMLInputElement>;
+  };
 
 /** Labelled text input with optional hint and error. */
 export function Input({ label, hint, error, className, ...rest }: InputProps) {
