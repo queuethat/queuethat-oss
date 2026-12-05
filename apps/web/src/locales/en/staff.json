@@ -762,6 +762,10 @@
       "swipeOn": "Swipe to call or no-show: on",
       "swipeOff": "Swipe to call or no-show: off",
       "admin": "Open Admin on the web"
+    },
+    "pane": {
+      "label": "Selected guest",
+      "empty": "Tap a guest's name to see their details here."
     }
   },
   "presence": {

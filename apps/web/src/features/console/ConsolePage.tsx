@@ -86,7 +86,8 @@ import { useWakeLock } from '../display/useWakeLock.ts';
 import { myLinesQuery } from './lines/api.ts';
 import { callableCount, inCallOrder, lineVisits } from './lines/lines.ts';
 import { LinesToggle, useLineView } from './lines/LinesBoard.tsx';
-import { useIsPhone } from '../../lib/viewport.ts';
+import { useIsPhone, useIsWide } from '../../lib/viewport.ts';
+import { VisitDetail } from './detail/VisitDetail.tsx';
 import { PhoneScreen, PhoneTabs } from './phone/PhoneTabs.tsx';
 import { TABBAR_HEIGHT, type PhoneTab } from './phone/tabs.ts';
 
@@ -121,6 +122,8 @@ export function ConsolePage({
   useWakeLock();
   const { t } = useTranslation('staff');
   const phone = useIsPhone();
+  // Landscape tablets and wider keep the selected guest open beside the line.
+  const wide = useIsWide();
   const { location } = useCurrentLocation();
   const queues = useConsoleQueues(location?.id);
   const openState = useLocationOpenState(location?.id);
@@ -479,10 +482,11 @@ export function ConsolePage({
 
   // Phones show one tab at a time: the queue's own parts hide (they stay mounted, so live data and
   // the chime keep running) and the phone screens, marked data-phone-screen, show instead.
+  const selectedVisit = (visits.data ?? []).find((v) => v.id === selectedId);
   const onOtherTab = phone && !!onTab && tab !== 'queue';
   return (
     <div
-      className={`flex flex-col gap-3${onOtherTab ? ' [&>:not([data-phone-screen])]:hidden' : ''}`}
+      className={`flex flex-col gap-3${wide ? ' pr-[25rem]' : ''}${onOtherTab ? ' [&>:not([data-phone-screen])]:hidden' : ''}`}
       style={
         phone && onTab
           ? ({
@@ -693,6 +697,8 @@ export function ConsolePage({
                   confirmRequest={confirmRequest}
                   onConfirmRequest={clearConfirmRequest}
                   selectedId={selectedId}
+                  onSelect={setSelectedId}
+                  paneOpen={wide}
                   pendingIds={pendingIds}
                   visits={applyFilters(inQueue, filters, { userId, counterId: myCounter })}
                   nextId={nextId}
@@ -809,6 +815,27 @@ export function ConsolePage({
         )}
       </div>
       {phone ? null : <TodayPanel locationId={location.id} tz={location.tz} />}
+      {wide ? (
+        <aside
+          aria-label={t('console.pane.label')}
+          data-testid="guest-pane"
+          className="fixed bottom-4 right-4 top-24 z-10 w-96 overflow-y-auto rounded-card border border-border bg-surface p-5 shadow-lg"
+        >
+          {selectedVisit ? (
+            <VisitDetail
+              key={selectedVisit.id}
+              inline
+              open
+              visit={selectedVisit}
+              suggestions={[]}
+              onClose={() => setSelectedId(null)}
+              onSave={saveNotes}
+            />
+          ) : (
+            <p className="text-muted">{t('console.pane.empty')}</p>
+          )}
+        </aside>
+      ) : null}
       {phone && onTab ? (
         <>
           <PhoneScreen

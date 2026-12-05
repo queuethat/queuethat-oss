@@ -263,3 +263,40 @@ test('phone: tabs switch between Queue, Today, Inbox and More', async ({ devices
   const bar = (await tabs.boundingBox())!;
   expect(dock.y + dock.height).toBeLessThanOrEqual(bar.y + 1);
 });
+
+// U3 (#214): landscape keeps the selected guest open beside the line; portrait slides it over.
+for (const mode of [
+  { name: 'landscape', width: 1194, height: 834 },
+  { name: 'portrait', width: 834, height: 1194 },
+]) {
+  test(`ipad ${mode.name}: a guest's name opens the details ${mode.name === 'landscape' ? 'in the pane' : 'as a slide-over'}`, async ({
+    devices,
+  }, testInfo) => {
+    test.skip(testInfo.project.name !== 'ipad', 'tablet layout'); // #214
+    const { staff } = devices;
+    await staff.setViewportSize({ width: mode.width, height: mode.height });
+    await staff.addInitScript(() =>
+      localStorage.setItem('qm.console.hints', JSON.stringify(['callNext', 'undo', 'shortcuts'])),
+    );
+    const queue = await freshQueue();
+    await guestJoins('Pane Pia', queue.id);
+    await openQueue(staff, queue.id);
+
+    await staff.getByRole('button', { name: 'Pane Pia', exact: true }).click();
+    if (mode.name === 'landscape') {
+      const pane = staff.getByTestId('guest-pane');
+      await expect(pane.getByRole('heading', { name: /Details for/ })).toBeVisible();
+      await expect(staff.getByRole('dialog')).toHaveCount(0);
+      // The line stays usable beside the pane.
+      const row = (await staff.getByTestId('visit').first().boundingBox())!;
+      const box = (await pane.boundingBox())!;
+      expect(row.x + row.width).toBeLessThanOrEqual(box.x);
+    } else {
+      const sheet = staff.getByRole('dialog');
+      await expect(sheet).toBeVisible();
+      const box = (await sheet.boundingBox())!;
+      expect(box.x + box.width).toBeGreaterThan(mode.width - 4);
+      expect(box.width).toBeLessThan(mode.width * 0.6);
+    }
+  });
+}

@@ -161,6 +161,8 @@ export function VisitList({
   lineOf,
   nextId,
   selectedId,
+  onSelect,
+  paneOpen = false,
   pendingIds,
   deliveryWarnings,
   textStates,
@@ -178,6 +180,10 @@ export function VisitList({
   pendingIds?: Set<string | null>;
   /** The row the keyboard shortcuts act on (S-10). */
   selectedId?: string | null;
+  /** Tapping a guest's name selects the row (the landscape guest pane shows it). */
+  onSelect?: (id: string) => void;
+  /** The guest pane is on screen, so a name tap selects instead of opening a dialog. */
+  paneOpen?: boolean;
   visits: ConsoleVisit[];
   /** The location's zone, for appointment times. */
   timeZone?: string;
@@ -277,6 +283,8 @@ export function VisitList({
                           <Row
                             visit={v}
                             selected={selectedId === v.id}
+                            onSelect={onSelect}
+                            paneOpen={paneOpen}
                             pending={pendingIds?.has(v.id) ?? false}
                             state={state}
                             now={now}
@@ -327,6 +335,8 @@ export function VisitList({
                         <Row
                           visit={v}
                           selected={selectedId === v.id}
+                          onSelect={onSelect}
+                          paneOpen={paneOpen}
                           pending={pendingIds?.has(v.id) ?? false}
                           state={state}
                           now={now}
@@ -369,6 +379,8 @@ export function VisitList({
 function Row({
   visit,
   selected = false,
+  onSelect,
+  paneOpen = false,
   pending = false,
   state,
   now,
@@ -400,6 +412,8 @@ function Row({
   confirmRequest?: ConfirmRequest | null;
   onConfirmRequest?: () => void;
   selected?: boolean;
+  onSelect?: (id: string) => void;
+  paneOpen?: boolean;
   pending?: boolean;
   deliveryWarning?: boolean;
   timeZone?: string;
@@ -613,7 +627,10 @@ function Row({
           <Button
             variant="quiet"
             className="-ml-4 justify-start self-start truncate text-lg font-medium"
-            onClick={() => setDialog('detail')}
+            onClick={() => {
+              onSelect?.(visit.id);
+              if (!paneOpen) setDialog('detail');
+            }}
           >
             {visit.name ?? t('console.noName')}
             {visit.partySize > 1 ? ` · ${t('console.party', { count: visit.partySize })}` : ''}
