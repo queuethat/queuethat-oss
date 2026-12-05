@@ -1421,6 +1421,20 @@ export type Database = {
 { Args: { "p_location_id": string }; Returns: {
               "text_state": string,"visit_id": string
             }[]
+                           },
+"wallet_pass_serial":
+{ Args: { "p_token": string }; Returns: string
+                           },
+"wallet_register":
+{ Args: { "p_device_library_id": string,"p_push_token": string,"p_token": string }; Returns: undefined
+                           },
+"wallet_unregister":
+{ Args: { "p_device_library_id": string,"p_token": string }; Returns: undefined
+                           },
+"wallet_updated_serials":
+{ Args: { "p_device_library_id": string,"p_since": string }; Returns: {
+              "serial": string,"updated_at": string
+            }[]
                            }
           }
           Enums: {
@@ -3097,6 +3111,32 @@ isOneToOne: true
                   Relationships: [
                     
                   ]
+                },"pass_registrations": {
+                  Row: {
+                    "created_at": string,"device_library_id": string,"id": string,"org_id": string,"pass_updated_at": string,"push_token": string,"visit_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"device_library_id": string,"id"?: string,"org_id": string,"pass_updated_at"?: string,"push_token": string,"visit_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"device_library_id"?: string,"id"?: string,"org_id"?: string,"pass_updated_at"?: string,"push_token"?: string,"visit_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "pass_registrations_org_id_visit_id_fkey"
+      columns: ["org_id","visit_id"]
+isOneToOne: false
+      referencedRelation: "staff_visits"
+      referencedColumns: ["org_id","id"]
+    },{
+      foreignKeyName: "pass_registrations_org_id_visit_id_fkey"
+      columns: ["org_id","visit_id"]
+isOneToOne: false
+      referencedRelation: "visits"
+      referencedColumns: ["org_id","id"]
+    }
+                  ]
                 },"pay_codes": {
                   Row: {
                     "code_hash": string,"created_at": string,"expires_at": string,"org_id": string,"payment_id": string
@@ -4417,7 +4457,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "actor_kind": "staff"|"guest"|"device"|"system"|"platform"|"api_key","appointment_status": "booked"|"cancelled"|"checked_in"|"no_show"|"completed"|"offered"|"pending_payment","assignment_strategy": "none"|"round_robin"|"least_busy","availability_kind": "unavailable"|"extra","capacity_scope": "slot"|"day","contact_channel": "phone"|"email"|"telegram","device_kind": "display"|"kiosk","event_status": "scheduled"|"cancelled","intake_field_type": "text"|"select"|"checkbox"|"phone"|"number"|"date","intake_sensitivity": "normal"|"personal"|"sensitive","intake_visibility": "guest"|"staff_only","join_restriction": "none"|"onsite_code"|"geofence","member_role": "staff"|"manager"|"admin"|"owner","message_category": "transactional"|"marketing","notification_channel": "push"|"email"|"sms"|"whatsapp"|"console"|"telegram","notification_status": "queued"|"claimed"|"sent"|"failed"|"dead"|"suppressed","org_status": "active"|"suspended"|"pending_deletion","payment_status": "created"|"held"|"captured"|"released"|"failed","priority_condition": "source"|"intake_answer","resource_kind": "counter"|"desk"|"room"|"table"|"chair"|"staff","signage_kind": "image"|"text","single_active_scope": "off"|"location"|"org","support_scope": "read"|"act","waitlist_status": "waiting"|"offered"|"claimed"|"expired"|"cancelled"
+            "actor_kind": "staff"|"guest"|"device"|"system"|"platform"|"api_key","appointment_status": "booked"|"cancelled"|"checked_in"|"no_show"|"completed"|"offered"|"pending_payment","assignment_strategy": "none"|"round_robin"|"least_busy","availability_kind": "unavailable"|"extra","capacity_scope": "slot"|"day","contact_channel": "phone"|"email"|"telegram","device_kind": "display"|"kiosk","event_status": "scheduled"|"cancelled","intake_field_type": "text"|"select"|"checkbox"|"phone"|"number"|"date","intake_sensitivity": "normal"|"personal"|"sensitive","intake_visibility": "guest"|"staff_only","join_restriction": "none"|"onsite_code"|"geofence","member_role": "staff"|"manager"|"admin"|"owner","message_category": "transactional"|"marketing","notification_channel": "push"|"email"|"sms"|"whatsapp"|"console"|"telegram"|"wallet","notification_status": "queued"|"claimed"|"sent"|"failed"|"dead"|"suppressed","org_status": "active"|"suspended"|"pending_deletion","payment_status": "created"|"held"|"captured"|"released"|"failed","priority_condition": "source"|"intake_answer","resource_kind": "counter"|"desk"|"room"|"table"|"chair"|"staff","signage_kind": "image"|"text","single_active_scope": "off"|"location"|"org","support_scope": "read"|"act","waitlist_status": "waiting"|"offered"|"claimed"|"expired"|"cancelled"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -4537,7 +4577,7 @@ export const Constants = {
           }
         },"app": {
           Enums: {
-            "actor_kind": ["staff", "guest", "device", "system", "platform", "api_key"],"appointment_status": ["booked", "cancelled", "checked_in", "no_show", "completed", "offered", "pending_payment"],"assignment_strategy": ["none", "round_robin", "least_busy"],"availability_kind": ["unavailable", "extra"],"capacity_scope": ["slot", "day"],"contact_channel": ["phone", "email", "telegram"],"device_kind": ["display", "kiosk"],"event_status": ["scheduled", "cancelled"],"intake_field_type": ["text", "select", "checkbox", "phone", "number", "date"],"intake_sensitivity": ["normal", "personal", "sensitive"],"intake_visibility": ["guest", "staff_only"],"join_restriction": ["none", "onsite_code", "geofence"],"member_role": ["staff", "manager", "admin", "owner"],"message_category": ["transactional", "marketing"],"notification_channel": ["push", "email", "sms", "whatsapp", "console", "telegram"],"notification_status": ["queued", "claimed", "sent", "failed", "dead", "suppressed"],"org_status": ["active", "suspended", "pending_deletion"],"payment_status": ["created", "held", "captured", "released", "failed"],"priority_condition": ["source", "intake_answer"],"resource_kind": ["counter", "desk", "room", "table", "chair", "staff"],"signage_kind": ["image", "text"],"single_active_scope": ["off", "location", "org"],"support_scope": ["read", "act"],"waitlist_status": ["waiting", "offered", "claimed", "expired", "cancelled"]
+            "actor_kind": ["staff", "guest", "device", "system", "platform", "api_key"],"appointment_status": ["booked", "cancelled", "checked_in", "no_show", "completed", "offered", "pending_payment"],"assignment_strategy": ["none", "round_robin", "least_busy"],"availability_kind": ["unavailable", "extra"],"capacity_scope": ["slot", "day"],"contact_channel": ["phone", "email", "telegram"],"device_kind": ["display", "kiosk"],"event_status": ["scheduled", "cancelled"],"intake_field_type": ["text", "select", "checkbox", "phone", "number", "date"],"intake_sensitivity": ["normal", "personal", "sensitive"],"intake_visibility": ["guest", "staff_only"],"join_restriction": ["none", "onsite_code", "geofence"],"member_role": ["staff", "manager", "admin", "owner"],"message_category": ["transactional", "marketing"],"notification_channel": ["push", "email", "sms", "whatsapp", "console", "telegram", "wallet"],"notification_status": ["queued", "claimed", "sent", "failed", "dead", "suppressed"],"org_status": ["active", "suspended", "pending_deletion"],"payment_status": ["created", "held", "captured", "released", "failed"],"priority_condition": ["source", "intake_answer"],"resource_kind": ["counter", "desk", "room", "table", "chair", "staff"],"signage_kind": ["image", "text"],"single_active_scope": ["off", "location", "org"],"support_scope": ["read", "act"],"waitlist_status": ["waiting", "offered", "claimed", "expired", "cancelled"]
           }
         }
 } as const

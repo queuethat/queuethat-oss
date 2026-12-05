@@ -483,6 +483,12 @@ tables:
     allow:
       select: [owner, admin]
 
+  app.pass_registrations:
+    where: id = tests.id('pass_a')
+    update: push_token = push_token
+    insert: (org_id, visit_id, device_library_id, push_token) values (tests.id('org_a'), tests.id('visit_a'), 'device-library-2', repeat('ab', 16))
+    allow: {} # only the wallet-pass Edge Function (service_role) touches device tokens
+
   app.channel_link_codes:
     where: org_id = tests.id('org_a')
     update: used_at = used_at
