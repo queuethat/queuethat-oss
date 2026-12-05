@@ -439,6 +439,25 @@ describe('the calm phone row', () => {
   });
 });
 
+describe('the phone Now section and empty sections', () => {
+  afterEach(() => vi.unstubAllGlobals());
+  it('hides empty Expected and No-shows, and keeps Done quiet on a serving guest', () => {
+    asPhone();
+    render(
+      <VisitList
+        visits={[visit({ ticket: 'A050', status: 'serving', actions: ['complete'] })]}
+        onAction={vi.fn()}
+      />,
+    );
+    expect(screen.queryByTestId('section-expected')).toBeNull();
+    expect(screen.queryByTestId('section-no_show')).toBeNull();
+    expect(screen.getByTestId('section-waiting')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Done with A050' }).className).not.toContain(
+      'bg-primary',
+    );
+  });
+});
+
 describe('phoneFlag', () => {
   const none = {
     deliveryWarning: false,

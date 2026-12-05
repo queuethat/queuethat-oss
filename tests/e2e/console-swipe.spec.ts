@@ -87,10 +87,16 @@ test('a long left swipe marks a no-show, with Undo', async ({ devices }) => {
   await expect(staff.getByRole('button', { name: 'Undo' })).toBeVisible();
 });
 
-test('press and hold opens the row menu', async ({ devices }) => {
+test('press and hold opens the row menu, above the Call next dock', async ({ devices }) => {
   const { staff } = devices;
-  const rows = await setUp(staff, ['Hold Hal']);
-  await rows.first().evaluate(async (li) => {
+  const rows = await setUp(staff, ['Hold Hal', 'Hold Hope', 'Hold Hugo', 'Hold Hana', 'Hold Hank']);
+  // The lowest row, scrolled to sit just above the dock: no room below, so the menu opens upward.
+  const row = rows.last();
+  await row.evaluate((li) => {
+    const dock = document.querySelector('[data-testid="call-dock"]')!.getBoundingClientRect();
+    window.scrollBy(0, li.getBoundingClientRect().bottom - dock.top + 4);
+  });
+  await row.evaluate(async (li) => {
     const el = li.firstElementChild!;
     const init = { pointerType: 'touch', pointerId: 9, clientX: 150, clientY: 300, bubbles: true };
     el.dispatchEvent(new PointerEvent('pointerdown', init));
@@ -100,6 +106,10 @@ test('press and hold opens the row menu', async ({ devices }) => {
   const menu = staff.getByRole('menu');
   await expect(menu).toBeVisible();
   await expect(menu.getByRole('menuitem', { name: 'No-show' })).toBeVisible();
+  const box = (await menu.boundingBox())!;
+  const dock = (await staff.getByTestId('call-dock').boundingBox())!;
+  expect(box.y).toBeGreaterThanOrEqual(0);
+  expect(box.y + box.height).toBeLessThanOrEqual(dock.y + 1);
   // The hold opened the menu and did not also open the guest sheet.
   await expect(staff.getByRole('dialog')).toHaveCount(0);
 });

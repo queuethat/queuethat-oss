@@ -19,7 +19,7 @@ import {
   type MenuItem,
 } from '@qm/ui';
 import { Link } from '@tanstack/react-router';
-import { useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from '../../lib/translation.tsx';
 import { useNow } from '../../lib/now.ts';
 import { useIsPhone } from '../../lib/viewport.ts';
@@ -44,6 +44,7 @@ import { GuestLine, RemoveAndBlock } from './RemoveAndBlock.tsx';
 import { afterIdForMove } from './reorder/position.ts';
 import { forwardAction, panelWidth, useSwipeEnabled } from './swipe/swipe.ts';
 import { useRowSwipe } from './swipe/useRowSwipe.ts';
+import { fitMenu } from './swipe/fitMenu.ts';
 import { SortableRow, SortableWaiting } from './reorder/SortableWaiting.tsx';
 import {
   type ActiveState,
@@ -248,6 +249,9 @@ export function VisitList({
         if (later && rows.length === 0) return null;
         // Called and serving guests are pinned above the line only while there are some.
         if ((state === 'called' || state === 'serving') && rows.length === 0) return null;
+        // A phone shows appointments and no-shows only when there are some (slice 2 review).
+        if (isPhone && (state === 'expected' || state === 'no_show') && rows.length === 0)
+          return null;
         return (
           <section key={key} aria-labelledby={`section-${key}`} data-testid={`section-${key}`}>
             <div
@@ -502,6 +506,17 @@ function Row({
   // the menu (first item), a right swipe and Call next; called and serving guests keep buttons.
   const isPhone = useIsPhone();
   const compact = isPhone && !journeyStep && state !== 'called' && state !== 'serving';
+  // Called: a two-line card (name and ticket, then status), buttons below. Serving: a quiet row.
+  const nowCard = isPhone && state === 'called';
+  const nowRow = isPhone && (state === 'called' || state === 'serving');
+  const since =
+    state === 'expected'
+      ? t('console.expectedAt', {
+          time: formatLocalTime(new Date(visit.since), timeZone ?? 'UTC', i18n.language),
+        })
+      : minutes === 0
+        ? t(`console.since.${state}Now`)
+        : t(`console.since.${state}`, { count: minutes });
   // One button per row: the guest's next step. Everything else waits in the overflow menu, so
   // Remove never sits beside Call (DS-24).
   const mainButton =
@@ -516,8 +531,10 @@ function Row({
       </Button>
     ) : main && !compact ? (
       <Button
+        // One filled button per view: a serving guest's Done is quiet on a phone.
+        variant={isPhone && state === 'serving' ? 'secondary' : 'primary'}
         loading={busy}
-        className={`md:min-h-target-big${state === 'called' ? ' max-sm:flex-1' : ''}`}
+        className={`md:min-h-target-big${nowCard ? ' max-sm:order-4 max-sm:flex-1' : ''}`}
         aria-label={t(`console.actionLabel.${main}`, { ticket: visit.ticket })}
         onClick={call(main)}
       >
@@ -600,6 +617,22 @@ function Row({
     onNoShow: () => void onAction?.(visit, 'no_show'),
     onHold: openMenu,
   });
+  const quietMenu = isPhone && swipeOn && Boolean(onAction) && !sort;
+  // However the menu opens (hold, More, the button), keep it above the dock.
+  const hasMenu = menuItems.length > 0;
+  useEffect(() => {
+    const slot = menuSlot.current;
+    if (!slot || !hasMenu) return;
+    const observer = new MutationObserver(() => {
+      const menu = slot.querySelector<HTMLElement>('[role="menu"]');
+      if (menu && !menu.dataset.fitted) {
+        menu.dataset.fitted = 'true';
+        fitMenu(menu);
+      }
+    });
+    observer.observe(slot, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, [hasMenu]);
   // One flag on a phone row, the most urgent: text failed, late, booked, priority, then tags.
   const flag = isPhone
     ? phoneFlag({
@@ -638,27 +671,27 @@ function Row({
           {caps.more ? (
             <Button
               variant="secondary"
-              className="h-full flex-1 flex-col gap-1 rounded-none px-1 text-sm"
+              className="h-full flex-1 flex-col gap-0.5 rounded-none px-1 text-sm whitespace-nowrap"
               onClick={() => {
                 closeSwipe();
                 openMenu();
               }}
             >
-              <Icon icon={iconEllipsis} />
+              <Icon icon={iconEllipsis} size="sm" />
               {t('console.swipe.more')}
             </Button>
           ) : null}
           {canNoShow ? (
             <Button
               variant="destructive"
-              className="h-full flex-1 flex-col gap-1 rounded-none px-1 text-sm"
+              className="h-full flex-1 flex-col gap-0.5 rounded-none px-1 text-sm whitespace-nowrap"
               aria-label={t('console.actionLabel.no_show', { ticket: visit.ticket })}
               onClick={() => {
                 closeSwipe();
                 void onAction?.(visit, 'no_show');
               }}
             >
-              <Icon icon={iconX} />
+              <Icon icon={iconX} size="sm" />
               {t('console.action.no_show')}
             </Button>
           ) : null}
@@ -702,7 +735,9 @@ function Row({
             </Button>
           </div>
         ) : null}
-        <span className="shrink-0 text-2xl font-bold tabular-nums max-sm:font-mono max-sm:text-sm max-sm:font-medium max-sm:text-muted sm:w-20">
+        <span
+          className={`shrink-0 text-2xl font-bold tabular-nums max-sm:font-mono max-sm:text-sm max-sm:font-medium max-sm:text-muted sm:w-20${nowCard ? ' max-sm:order-2 max-sm:self-start max-sm:pt-3' : ''}`}
+        >
           {visit.ticket}
         </span>
         {pending ? <Badge tone="warning">{t('console.offline.pending')}</Badge> : null}
@@ -711,11 +746,11 @@ function Row({
             {t('console.nextBadge')}
           </Badge>
         ) : null}
-        {visit.status === 'called' ? (
+        {visit.status === 'called' && !nowCard ? (
           <StatusPill status="called">{t('console.status.called')}</StatusPill>
         ) : null}
         <div
-          className={`flex min-w-32 flex-1 flex-col${isPhone && state !== 'called' ? ' max-sm:min-w-0' : ' max-sm:-order-1 max-sm:basis-full'}`}
+          className={`flex min-w-32 flex-1 flex-col${isPhone ? ` max-sm:min-w-0 max-sm:*:whitespace-nowrap${nowCard ? ' max-sm:order-1' : ''}` : ' max-sm:-order-1 max-sm:basis-full'}`}
         >
           {/* Tapping the name opens the guest sheet: every other action is one tap away there. */}
           {onSaveNotes ? (
@@ -788,35 +823,23 @@ function Row({
             </Badge>
           ) : null}
           <span className="truncate text-muted">
-            {[
-              visit.service,
-              state !== 'waiting' && visit.counter,
-              isPhone &&
-                state === 'serving' &&
-                (minutes === 0
-                  ? t('console.since.servingNow')
-                  : t('console.since.serving', { count: minutes })),
-            ]
+            {(nowRow
+              ? [since, visit.counter, visit.service]
+              : [visit.service, state !== 'waiting' && visit.counter]
+            )
               .filter(Boolean)
               .join(' · ')}
           </span>
         </div>
-        <span
-          className={`shrink-0 text-muted tabular-nums${isPhone && state === 'serving' ? ' max-sm:hidden' : ''}`}
-        >
-          {state === 'expected'
-            ? t('console.expectedAt', {
-                time: formatLocalTime(new Date(visit.since), timeZone ?? 'UTC', i18n.language),
-              })
-            : minutes === 0
-              ? t(`console.since.${state}Now`)
-              : t(`console.since.${state}`, { count: minutes })}
+        <span className={`shrink-0 text-muted tabular-nums${nowRow ? ' max-sm:hidden' : ''}`}>
+          {since}
         </span>
+        {nowCard ? <span aria-hidden="true" className="max-sm:order-3 max-sm:basis-full" /> : null}
         {mainButton}
         {recall ? (
           <Button
             variant="secondary"
-            className="max-sm:flex-1"
+            className="max-sm:order-4 max-sm:flex-1"
             loading={busy}
             aria-label={t('console.actionLabel.recall', { ticket: visit.ticket })}
             onClick={call('recall')}
@@ -826,10 +849,11 @@ function Row({
         ) : null}
         {menuItems.length > 0 ? (
           // The VoiceOver and keyboard path to everything a swipe or a hold does.
-          <span ref={menuSlot} className="contents">
+          // With swipes on, a phone hides it until it has focus: the row's width goes to the guest.
+          <span ref={menuSlot} className={nowCard ? 'max-sm:order-4' : 'contents'}>
             <Menu
               label={t('console.moreActions', { ticket: visit.ticket })}
-              triggerClassName="md:min-h-target-big max-sm:min-w-target"
+              triggerClassName={`md:min-h-target-big max-sm:min-w-target${quietMenu ? ' max-sm:sr-only max-sm:focus:not-sr-only' : ''}`}
               items={menuItems}
             />
           </span>
