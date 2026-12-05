@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { expect, expectNoSeriousA11yViolations, LIVE_TIMEOUT_MS, test } from './fixtures.ts';
+import { closeLineSwitcher, lineSwitcher } from './support/console.ts';
 import { supabaseEnv } from './support/env.ts';
 import { freshQueue } from './support/queues.ts';
 
@@ -36,7 +37,8 @@ test.describe('as staff', () => {
   test('AC2: the button is hidden', async ({ devices }) => {
     const { staff } = devices;
     await staff.goto('/staff');
-    await expect(staff.getByRole('tab', { name: 'Walk-ins' })).toBeVisible();
+    await expect(await lineSwitcher(staff, 'Walk-ins')).toBeVisible();
+    await closeLineSwitcher(staff);
     await expect(staff.getByRole('button', { name: 'Message everyone' })).toHaveCount(0);
   });
 });

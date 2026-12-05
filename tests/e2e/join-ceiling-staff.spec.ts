@@ -2,6 +2,7 @@ import { createClient } from '@supabase/supabase-js';
 import { randomUUID } from 'node:crypto';
 import { demo } from '../fixtures/demo.ts';
 import { expect, LIVE_TIMEOUT_MS, test } from './fixtures.ts';
+import { closeLineSwitcher, lineSwitcher } from './support/console.ts';
 import { supabaseEnv } from './support/env.ts';
 import { freshQueue } from './support/queues.ts';
 import { testUsers } from './support/users.ts';
@@ -50,7 +51,10 @@ test('a queue at its hourly online ceiling shows staff a banner within 3 s', asy
     await onlineJoin(queue.id, `Guest ${i + 1}`);
   }
   await expect(banner).toBeVisible({ timeout: 3_000 });
-  await expect(staff.getByRole('tab', { selected: true })).toContainText('Online full');
+  await expect(await lineSwitcher(staff, undefined, { selected: true })).toContainText(
+    'Online full',
+  );
+  await closeLineSwitcher(staff);
 });
 
 test('at the ceiling the join page sends guests to the front desk and Join is disabled', async ({

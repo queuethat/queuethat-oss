@@ -1,7 +1,13 @@
 import { createClient } from '@supabase/supabase-js';
 import { restAs } from './support/accounts.ts';
 import { bookableLocation } from './support/booking.ts';
-import { guestJoins } from './support/console.ts';
+import {
+  closeLineSwitcher,
+  guestJoins,
+  isPhoneApp,
+  lineSwitcher,
+  selectLine,
+} from './support/console.ts';
 import { supabaseEnv } from './support/env.ts';
 import {
   expect,
@@ -94,14 +100,18 @@ for (const scoped of [false, true]) {
     await staff.goto('/staff');
     await expect(staff.locator('[data-state="live"]')).toBeVisible({ timeout: LIVE_TIMEOUT_MS });
     // Lines are tabs only: a provider sees their line and the pool.
-    const tabs = staff.getByRole('tab');
-    await expect(tabs).toHaveText([/Ana/, /Anyone/]);
-    // Unscoped, the provider may look at every line; scoped, only their own.
-    await expect(staff.getByRole('button', { name: 'All lines', exact: true })).toHaveCount(
-      scoped ? 0 : 1,
-    );
+    await expect(await lineSwitcher(staff)).toHaveText([/Ana/, /Anyone/]);
+    // Unscoped, the provider may look at every line; scoped, only their own. On a phone the
+    // switch is an item of the title menu, which `lineSwitcher` has just opened.
+    await expect(
+      staff.getByRole(isPhoneApp(staff) ? 'menuitem' : 'button', {
+        name: 'All lines',
+        exact: true,
+      }),
+    ).toHaveCount(scoped ? 0 : 1);
     // The main panel opens on Ana's line, whose one Call next reaches the pool.
-    await expect(staff.getByRole('tab', { name: /Ana/, selected: true })).toBeVisible();
+    await expect(await lineSwitcher(staff, /Ana/, { selected: true })).toBeVisible();
+    await closeLineSwitcher(staff);
     await expect(staff.getByText('Next comes from Anyone.')).toBeVisible();
     await expect(staff.getByRole('button', { name: 'Call next' })).toHaveCount(1);
     await expectNoSeriousA11yViolations(staff);
@@ -119,10 +129,11 @@ test('the front desk sees every line on one screen', async ({ devices }) => {
   await signInAs(staff, shop.owner);
   await staff.goto('/staff');
   await expect(staff.locator('[data-state="live"]')).toBeVisible({ timeout: LIVE_TIMEOUT_MS });
-  await expect(staff.getByRole('tab')).toHaveText([/Appointments/, /Ana/, /Ben/, /Anyone/]);
-  await expect(staff.getByRole('tab', { name: /Ben/ })).toContainText('1');
-  await staff.getByRole('tab', { name: /Ben/ }).click();
-  await expect(staff.getByRole('tab', { name: /Ben/, selected: true })).toBeVisible();
+  await expect(await lineSwitcher(staff)).toHaveText([/Appointments/, /Ana/, /Ben/, /Anyone/]);
+  await expect(await lineSwitcher(staff, /Ben/)).toContainText('1');
+  await selectLine(staff, /Ben/);
+  await expect(await lineSwitcher(staff, /Ben/, { selected: true })).toBeVisible();
+  await closeLineSwitcher(staff);
   await expect(staff).toHaveURL(new RegExp(`queue=${shop.ben}`));
   await expect(staff.getByTestId('section-waiting')).toContainText('B001');
 });
@@ -142,7 +153,8 @@ test('a provider line lists the pool it calls from, and keeps the called guest i
   await signInAs(staff, shop.staff);
   await staff.goto('/staff');
   await expect(staff.locator('[data-state="live"]')).toBeVisible({ timeout: LIVE_TIMEOUT_MS });
-  await expect(staff.getByRole('tab', { name: /Ana/, selected: true })).toBeVisible();
+  await expect(await lineSwitcher(staff, /Ana/, { selected: true })).toBeVisible();
+  await closeLineSwitcher(staff);
   const waiting = staff.getByTestId('section-waiting');
   await expect(waiting).toContainText('Pat');
   await expect(waiting).toContainText('Sky');

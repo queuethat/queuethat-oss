@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { demo } from '../fixtures/demo.ts';
 import { expect, expectNoSeriousA11yViolations, LIVE_TIMEOUT_MS, test } from './fixtures.ts';
+import { closeLineSwitcher, lineSwitcher } from './support/console.ts';
 import { supabaseEnv } from './support/env.ts';
 import { freshQueue } from './support/queues.ts';
 
@@ -47,7 +48,8 @@ test('AC1: a paused queue shows paused on the join page and keeps its guests', a
   await controls.getByRole('button', { name: 'Pause' }).click();
   await expect(controls).toContainText('Paused: no new guests for now');
   await expect(controls).toContainText('Everyone already waiting keeps their place.');
-  await expect(staff.getByRole('tab', { name: new RegExp(queue.name) })).toContainText('Paused');
+  await expect(await lineSwitcher(staff, new RegExp(queue.name))).toContainText('Paused');
+  await closeLineSwitcher(staff);
   await expectNoSeriousA11yViolations(staff);
 
   await guest.goto(`/q/${demo.locationSlug}`);
