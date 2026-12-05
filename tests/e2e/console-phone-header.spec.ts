@@ -24,6 +24,13 @@ test('the header shows the line name and how many wait, and little sits above th
   const header = staff.getByTestId('phone-header');
   await expect(header.getByRole('button', { name: new RegExp(queue.name) })).toBeVisible();
   await expect(header).toContainText('3 waiting');
+  // The line name is a large title: Button's own text size must not win over the title's.
+  const titleSize = await header
+    .getByRole('button', { name: new RegExp(queue.name) })
+    .locator('span')
+    .first()
+    .evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+  expect(titleSize).toBeGreaterThanOrEqual(28);
   // The header is two rows: connection with Scan and Search, then the title and its count. (The
   // app shell's brand, location and Account rows above it move into More in slice 5, and what
   // sits below it varies with prompts, so the guest and Call next below are what must fit.)

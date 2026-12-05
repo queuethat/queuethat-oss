@@ -111,7 +111,7 @@ describe('Popover', () => {
         items={[
           { id: 'a', label: 'Ana', checked: true, onSelect: vi.fn() },
           { id: 'b', label: 'Ben', checked: false, onSelect: onPick },
-          { id: 'c', label: 'Timeline', onSelect: vi.fn() },
+          { id: 'c', label: 'Timeline', divider: true, onSelect: vi.fn() },
         ]}
       />,
     );
@@ -120,6 +120,7 @@ describe('Popover', () => {
     const radios = screen.getAllByRole('menuitemradio');
     expect(radios.map((r) => r.getAttribute('aria-checked'))).toEqual(['true', 'false']);
     expect(screen.getByRole('menuitem', { name: 'Timeline' })).toBeTruthy();
+    expect(screen.getAllByRole('separator')).toHaveLength(1);
     await user.click(radios[1]!);
     expect(onPick).toHaveBeenCalled();
   });

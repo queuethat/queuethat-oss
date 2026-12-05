@@ -578,11 +578,14 @@ export function ConsolePage({
               ))}
             </Select>
           </div>
-          <PresenceBar
-            locationId={location.id}
-            counterId={myCounter ?? null}
-            counterLabels={new Map((counters.data ?? []).map((c) => [c.id, c.label]))}
-          />
+          {/* With no desk chosen a phone shows only the desk picker; the status control stays mounted. */}
+          <div className={phoneApp && !myCounter ? 'hidden' : 'contents'}>
+            <PresenceBar
+              locationId={location.id}
+              counterId={myCounter ?? null}
+              counterLabels={new Map((counters.data ?? []).map((c) => [c.id, c.label]))}
+            />
+          </div>
           <SoundAlerts visits={visits.data} reminderIds={reminders.overdue.map((o) => o.id)} />
         </div>
         <div

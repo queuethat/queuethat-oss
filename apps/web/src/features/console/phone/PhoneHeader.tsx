@@ -65,10 +65,18 @@ export function PhoneHeader({
       },
     })),
     ...(linesView
-      ? [{ id: 'lines', label: t(`console.lines.${other}`), onSelect: () => onLinesView(other) }]
+      ? [
+          {
+            id: 'lines',
+            label: t(`console.lines.${other}`),
+            divider: true,
+            onSelect: () => onLinesView(other),
+          },
+        ]
       : []),
     {
       id: 'view',
+      divider: !linesView,
       label: t(view === 'queue' ? 'console.timeline.tab' : 'console.timeline.queueTab'),
       onSelect: () => onView(view === 'queue' ? 'timeline' : 'queue'),
     },
@@ -114,10 +122,12 @@ export function PhoneHeader({
         label={t('console.phone.lineMenu', { line: title })}
         align="start"
         triggerVariant="quiet"
-        triggerClassName="-ml-2 gap-1 px-2 text-3xl font-semibold tracking-tight"
+        triggerClassName="-ml-2 gap-1 px-2"
         trigger={
           <>
-            <span aria-hidden="true">{title}</span>
+            <span aria-hidden="true" className="text-3xl font-semibold tracking-tight">
+              {title}
+            </span>
             <Icon icon={iconChevronDown} className="text-accent" />
           </>
         }
