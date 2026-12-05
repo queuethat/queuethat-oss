@@ -12,6 +12,9 @@ import { OfflineBanner } from '../features/pwa/OfflineBanner.tsx';
 import { UpdatePrompt } from '../features/pwa/UpdatePrompt.tsx';
 import { useTranslation } from '../lib/translation.tsx';
 import { hostDecision } from '../lib/host.ts';
+import { isNative } from '../lib/platform.ts';
+import { nativeAllows } from '../lib/nativeRoutes.ts';
+import { UpdateRequired, useNativeUpdateRequired } from '../features/native/UpdateRequired.tsx';
 import '../styles.css';
 
 export interface RouterContext {
@@ -21,6 +24,10 @@ export interface RouterContext {
 export const Route = createRootRouteWithContext<RouterContext>()({
   // 3-DOM2 (#371): on a business's own domain, `/` is its join page and staff routes move to the main host.
   beforeLoad: async ({ location }) => {
+    // The native staff app opens only staff and sign-in; everything else lives on the web (U5).
+    if (isNative() && !nativeAllows(location.pathname)) {
+      throw redirect({ to: '/staff', replace: true });
+    }
     const decision = await hostDecision(location.pathname, location.searchStr);
     if (decision.kind === 'redirect') {
       window.location.replace(decision.href);
@@ -40,6 +47,8 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 });
 
 function RootLayout() {
+  const updateRequired = useNativeUpdateRequired();
+  if (updateRequired) return <UpdateRequired />;
   return (
     <>
       <div className="sticky top-0 z-10">

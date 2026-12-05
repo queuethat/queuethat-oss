@@ -5,8 +5,14 @@ import type { Plugin } from 'vite';
  * TVs and kiosks can tell when a new deploy is live and reload themselves. The bundle reads
  * its own version from `__APP_VERSION__`. `APP_VERSION` overrides it (e.g. a git sha); by
  * default every build gets a fresh UTC timestamp. The dev server always reports "dev".
+ * `MIN_NATIVE_VERSION` adds the oldest native app build the server still supports (U5, #206).
  */
-export function appVersion(version = process.env.APP_VERSION): Plugin {
+export function appVersion(
+  version = process.env.APP_VERSION,
+  minNativeVersion = process.env.MIN_NATIVE_VERSION,
+): Plugin {
+  const body = () =>
+    JSON.stringify({ version: resolved, ...(minNativeVersion ? { minNativeVersion } : {}) });
   let resolved = 'dev';
   return {
     name: 'qm-app-version',
@@ -20,14 +26,14 @@ export function appVersion(version = process.env.APP_VERSION): Plugin {
       server.middlewares.use('/version.json', (_req, res) => {
         res.setHeader('Content-Type', 'application/json');
         res.setHeader('Cache-Control', 'no-store');
-        res.end(JSON.stringify({ version: resolved }));
+        res.end(body());
       });
     },
     generateBundle() {
       this.emitFile({
         type: 'asset',
         fileName: 'version.json',
-        source: JSON.stringify({ version: resolved }),
+        source: body(),
       });
     },
   };
