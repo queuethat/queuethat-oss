@@ -1,5 +1,6 @@
 import type { Database } from '@qm/db-types';
 import { errorCode } from '@qm/domain';
+import { haptic } from '@qm/native';
 import {
   keepPreviousData,
   queryOptions,
@@ -379,6 +380,9 @@ export function useCallNext() {
       });
       if (error) throw error;
       return data?.id ? data : null;
+    },
+    onSuccess: (called) => {
+      if (called) void haptic('light');
     },
     onSettled: refresh,
   });

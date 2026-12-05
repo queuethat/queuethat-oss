@@ -16,11 +16,13 @@ import { ContactSupportButton } from '../features/admin/support/ContactSupport.t
 import { isNative } from '../lib/platform.ts';
 import { ExtensionBanners } from '../extensions/ExtensionBanners.tsx';
 import { useAlertTaps } from '../features/native/useAlertTaps.ts';
+import { useKeepAwake } from '../features/native/useKeepAwake.ts';
 
 /** Staff console and admin: tablet-first (768-1280px), large targets. */
 export function StaffLayout({ area }: { area: 'staff' | 'admin' | 'onboarding' | 'auth' }) {
   const { t } = useTranslation('common');
   useAlertTaps();
+  useKeepAwake(area === 'staff');
   return (
     <ToastProvider
       regionLabel={t('toast.region')}
