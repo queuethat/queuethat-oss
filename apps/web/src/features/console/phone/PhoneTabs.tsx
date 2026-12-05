@@ -9,6 +9,7 @@ import { AccountMenu } from '../../auth/AccountMenu.tsx';
 import type { useCurrentLocation } from '../../auth/current.ts';
 import type { ConsoleVisit } from '../api.ts';
 import { UnreadChatContext } from '../chat/Unread.tsx';
+import { AlertsSection } from '../alerts/AlertsSection.tsx';
 import { chooseCounter } from '../counter.ts';
 import { VisitDetail, type OnSaveNotes } from '../detail/VisitDetail.tsx';
 import { PresenceBar } from '../presence/PresenceBar.tsx';
@@ -142,6 +143,7 @@ export function PhoneScreen({
             counterLabels={new Map(counters.map((c) => [c.id, c.label]))}
           />
           <SoundAlerts visits={visits} reminderIds={reminderIds} />
+          <AlertsSection orgId={location.org_id} locationId={location.id} />
           <Button variant="secondary" aria-pressed={swipeOn} onClick={() => setSwipe(!swipeOn)}>
             {t(swipeOn ? 'console.phone.swipeOn' : 'console.phone.swipeOff')}
           </Button>
