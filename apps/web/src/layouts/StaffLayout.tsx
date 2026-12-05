@@ -15,10 +15,12 @@ import { HelpLink } from '../features/admin/support/HelpLink.tsx';
 import { ContactSupportButton } from '../features/admin/support/ContactSupport.tsx';
 import { isNative } from '../lib/platform.ts';
 import { ExtensionBanners } from '../extensions/ExtensionBanners.tsx';
+import { useAlertTaps } from '../features/native/useAlertTaps.ts';
 
 /** Staff console and admin: tablet-first (768-1280px), large targets. */
 export function StaffLayout({ area }: { area: 'staff' | 'admin' | 'onboarding' | 'auth' }) {
   const { t } = useTranslation('common');
+  useAlertTaps();
   return (
     <ToastProvider
       regionLabel={t('toast.region')}
