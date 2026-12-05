@@ -255,6 +255,8 @@ test('phone: tabs switch between Queue, Today, Inbox and More', async ({ devices
   await tabs.getByRole('button', { name: 'More' }).click();
   await expect(staff.locator('section[data-phone-screen]').getByLabel('My counter')).toBeVisible();
   await expect(staff.getByRole('link', { name: 'Open Admin on the web' })).toBeVisible();
+  // P4: the Alerts section is there; without a push key in the test build it says so instead of offering a switch.
+  await expect(staff.getByRole('region', { name: 'Alerts', exact: true })).toBeVisible();
 
   await tabs.getByRole('button', { name: 'Queue' }).click();
   await expect(staff.getByTestId('call-dock')).toBeVisible();
