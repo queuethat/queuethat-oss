@@ -26,6 +26,7 @@ export { ConfirmDialog, type ConfirmDialogProps } from './ConfirmDialog.tsx';
 export { ConnectionIndicator, type ConnectionState } from './ConnectionIndicator.tsx';
 export { DataTable, type DataColumn, type DataTableProps } from './DataTable.tsx';
 export { Dialog, type DialogProps } from './Dialog.tsx';
+export { Sheet, type SheetDetent, type SheetProps } from './Sheet.tsx';
 export { Disclosure, type DisclosureProps } from './Disclosure.tsx';
 export { EmptyState } from './EmptyState.tsx';
 export {
