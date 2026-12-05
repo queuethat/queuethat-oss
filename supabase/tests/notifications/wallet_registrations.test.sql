@@ -1,7 +1,7 @@
 -- W1 (#209): Wallet pass registrations and the service-only RPCs behind the wallet-pass function.
 begin;
 \ir ../helpers/_setup.psql
-select plan(18);
+select plan(20);
 select tests.create_world();
 
 delete from app.business_hours where location_id = tests.id('loc_a');
@@ -54,6 +54,12 @@ select is((select count(*) from api.wallet_updated_serials((select d from kept),
 
 select api.wallet_unregister(tests.tok(), (select d from kept));
 select is((select count(*) from api.wallet_updated_serials((select d from kept), null)), 0::bigint, 'unregistering removes it (and an unknown device lists nothing)');
+
+-- The tag Wallet echoes is whole milliseconds: a list answer must not stay "newer" than its own tag.
+update app.pass_registrations set pass_updated_at = timestamptz '2026-12-05 10:00:00.123456+00'
+where device_library_id = 'device-library-1';
+select is((select updated_at from api.wallet_updated_serials('device-library-1', null)), timestamptz '2026-12-05 10:00:00.123+00', 'updated_at is whole milliseconds');
+select is((select count(*) from api.wallet_updated_serials('device-library-1', timestamptz '2026-12-05 10:00:00.123+00')), 0::bigint, '... so the tag it hands out lists nothing more');
 
 select * from finish();
 rollback;
