@@ -181,7 +181,6 @@ function PhoneSheet(props: SheetProps) {
   const detents: SheetDetent[] = props.detents?.length ? props.detents : ['half', 'full'];
   const initial = props.initial && detents.includes(props.initial) ? props.initial : detents[0]!;
   const ref = useRef<HTMLDialogElement>(null);
-  const bodyRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
   const [detent, setDetent] = useState<SheetDetent>(initial);
   const [entered, setEntered] = useState(false);
@@ -343,7 +342,6 @@ function PhoneSheet(props: SheetProps) {
             </div>
           </div>
           <div
-            ref={bodyRef}
             data-testid="sheet-body"
             {...(atHalf ? dragHandlers : {})}
             onFocus={(event) => {
