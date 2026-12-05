@@ -67,3 +67,10 @@ export { solvePow, type SolveOptions } from './captcha/powSolver.ts';
 export { postmarkEmailChannel, type PostmarkOptions } from './email/postmark.ts';
 export { resendEmailChannel } from './email/resend.ts';
 export type { HttpEmailOptions } from './email/shared.ts';
+export { buildPkpass, type PassSigner } from './wallet/pkpass.ts';
+export {
+  isWalletPushToken,
+  sendWalletPush,
+  type WalletPushResult,
+  type WalletPushTransport,
+} from './wallet/push.ts';
