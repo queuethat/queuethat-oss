@@ -204,6 +204,20 @@ tables:
     allow:
       select: [owner, admin, manager, staff]
 
+  app.staff_push_devices:
+    where: user_id = tests.id('staff')
+    update: app_version = app_version
+    insert: (org_id, user_id, platform, token) values (tests.id('org_a'), tests.id('manager'), 'ios', repeat('cd', 32))
+    allow:
+      select: [staff] # a member's own device only; nobody else, managers included
+
+  app.staff_alert_prefs:
+    where: user_id = tests.id('staff')
+    update: scope = scope
+    insert: (org_id, user_id) values (tests.id('org_a'), tests.id('manager'))
+    allow:
+      select: [staff] # own choices only
+
   app.service_resources:
     where: service_id = tests.id('service_a') and counter_id = tests.id('counter_a')
     update: created_at = created_at
