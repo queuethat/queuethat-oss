@@ -88,6 +88,7 @@ import { callableCount, inCallOrder, lineVisits } from './lines/lines.ts';
 import { LinesToggle, useLineView } from './lines/LinesBoard.tsx';
 import { useIsPhone, useIsWide } from '../../lib/viewport.ts';
 import { VisitDetail } from './detail/VisitDetail.tsx';
+import { PhoneHeader, type HeaderLine } from './phone/PhoneHeader.tsx';
 import { PhoneScreen, PhoneTabs } from './phone/PhoneTabs.tsx';
 import { TABBAR_HEIGHT, type PhoneTab } from './phone/tabs.ts';
 
@@ -465,8 +466,10 @@ export function ConsolePage({
       <Skeleton label={t('console.loading')} rows={5} className="mx-auto my-6 max-w-3xl px-4" />
     );
   }
+  // On a phone with tabs, the header row replaces the title bar, line tabs and view buttons.
+  const phoneApp = phone && !!onTab;
   // Until a counter is chosen the phone shows the settings, so the first visit can pick one.
-  const barShown = barOpen || !myCounter;
+  const barShown = phoneApp ? !myCounter : barOpen || !myCounter;
   const queue = currentQueue();
   const inQueue = inCallOrder(lineVisits(queue, visits.data ?? []), callOrder.data);
   const nextId = [...(callOrder.data ?? [])].find(([, rank]) => rank === 1)?.[0] ?? null;
@@ -485,12 +488,23 @@ export function ConsolePage({
   // Phones show one tab at a time: the queue's own parts hide (they stay mounted, so live data and
   // the chime keep running) and the phone screens, marked data-phone-screen, show instead.
   const selectedVisit = (visits.data ?? []).find((v) => v.id === selectedId);
-  const onOtherTab = phone && !!onTab && tab !== 'queue';
+  const onOtherTab = phoneApp && tab !== 'queue';
+  const headerLine = (q: ConsoleQueue): HeaderLine => ({
+    id: q.id,
+    name: q.name,
+    waiting: waitingIn(q.id),
+    state:
+      q.manualState !== 'open'
+        ? t(`console.state.${q.manualState}`)
+        : pausedUntil(q)
+          ? t('console.state.onlineFull')
+          : null,
+  });
   return (
     <div
       className={`flex flex-col gap-3${wide ? ' pr-[25rem]' : ''}${onOtherTab ? ' [&>:not([data-phone-screen])]:hidden' : ''}`}
       style={
-        phone && onTab
+        phoneApp
           ? ({
               '--tabbar-h': `calc(${TABBAR_HEIGHT} + env(safe-area-inset-bottom))`,
             } as CSSProperties)
@@ -504,26 +518,46 @@ export function ConsolePage({
         openState={openState.data}
         disabled={!online}
       />
+      {phoneApp ? (
+        <PhoneHeader
+          line={queue ? headerLine(queue) : undefined}
+          lines={tabQueues.map(headerLine)}
+          onLine={onQueueChange}
+          linesView={lines.canSwitch ? lines.view : null}
+          onLinesView={lines.setChoice}
+          view={view}
+          onView={setView}
+          connection={connection}
+          onScan={() => setScanning(true)}
+        />
+      ) : null}
       <div
         className="grid grid-cols-2 items-end gap-x-3 gap-y-2 sm:flex sm:flex-wrap sm:gap-x-4"
         data-testid="console-bar"
       >
-        <div className="col-span-2 flex items-center gap-3 sm:col-auto">
-          <h1 className="text-xl font-bold">{t('console.title')}</h1>
-          <ConnectionIndicator state={connection} label={t(`console.connection.${connection}`)} />
-        </div>
-        <Button variant="secondary" onClick={() => setScanning(true)}>
-          {t('console.scan.open')}
-        </Button>
-        <Button
-          variant="secondary"
-          className="sm:hidden"
-          aria-expanded={barShown}
-          aria-controls="console-bar-more"
-          onClick={() => setBarOpen(!barShown)}
-        >
-          {t('console.bar.more')}
-        </Button>
+        {phoneApp ? null : (
+          <>
+            <div className="col-span-2 flex items-center gap-3 sm:col-auto">
+              <h1 className="text-xl font-bold">{t('console.title')}</h1>
+              <ConnectionIndicator
+                state={connection}
+                label={t(`console.connection.${connection}`)}
+              />
+            </div>
+            <Button variant="secondary" onClick={() => setScanning(true)}>
+              {t('console.scan.open')}
+            </Button>
+            <Button
+              variant="secondary"
+              className="sm:hidden"
+              aria-expanded={barShown}
+              aria-controls="console-bar-more"
+              onClick={() => setBarOpen(!barShown)}
+            >
+              {t('console.bar.more')}
+            </Button>
+          </>
+        )}
         {/* On a phone these settings fold away: they rarely change, and the line must stay on screen. */}
         <div id="console-bar-more" className={`${barShown ? 'contents' : 'hidden'} sm:contents`}>
           <div className="w-full sm:w-48">
@@ -554,7 +588,7 @@ export function ConsolePage({
         <div
           role="group"
           aria-label={t('console.timeline.view')}
-          className="col-span-2 flex gap-2 sm:col-auto sm:ml-auto"
+          className={`col-span-2 flex gap-2 sm:col-auto sm:ml-auto${phoneApp ? ' hidden' : ''}`}
         >
           {VIEWS.map((id) => (
             <Button
@@ -605,36 +639,44 @@ export function ConsolePage({
           />
         ) : queue ? (
           <>
-            <LinesToggle view={lines.view} canSwitch={lines.canSwitch} onChoose={lines.setChoice} />
-            <Tabs
-              label={t('console.queues')}
-              panelId={PANEL_ID}
-              value={queue.id}
-              onChange={onQueueChange}
-              items={tabQueues.map((q) => ({
-                id: q.id,
-                label: q.name,
-                extra: (
-                  <>
-                    {visits.data ? (
-                      <Badge aria-label={t('console.waitingCount', { count: waitingIn(q.id) })}>
-                        {waitingIn(q.id)}
-                      </Badge>
-                    ) : null}
-                    {q.manualState === 'open' ? null : (
-                      <Badge tone="warning">{t(`console.state.${q.manualState}`)}</Badge>
-                    )}
-                    {q.manualState === 'open' && pausedUntil(q) ? (
-                      <Badge tone="warning">{t('console.state.onlineFull')}</Badge>
-                    ) : null}
-                  </>
-                ),
-              }))}
-            />
+            {phoneApp ? null : (
+              <LinesToggle
+                view={lines.view}
+                canSwitch={lines.canSwitch}
+                onChoose={lines.setChoice}
+              />
+            )}
+            {phoneApp ? null : (
+              <Tabs
+                label={t('console.queues')}
+                panelId={PANEL_ID}
+                value={queue.id}
+                onChange={onQueueChange}
+                items={tabQueues.map((q) => ({
+                  id: q.id,
+                  label: q.name,
+                  extra: (
+                    <>
+                      {visits.data ? (
+                        <Badge aria-label={t('console.waitingCount', { count: waitingIn(q.id) })}>
+                          {waitingIn(q.id)}
+                        </Badge>
+                      ) : null}
+                      {q.manualState === 'open' ? null : (
+                        <Badge tone="warning">{t(`console.state.${q.manualState}`)}</Badge>
+                      )}
+                      {q.manualState === 'open' && pausedUntil(q) ? (
+                        <Badge tone="warning">{t('console.state.onlineFull')}</Badge>
+                      ) : null}
+                    </>
+                  ),
+                }))}
+              />
+            )}
             <div
               id={PANEL_ID}
-              role="tabpanel"
-              aria-labelledby={`tab-${queue.id}`}
+              role={phoneApp ? undefined : 'tabpanel'}
+              aria-labelledby={phoneApp ? undefined : `tab-${queue.id}`}
               className="max-sm:pb-32"
             >
               {offline.available ? null : (
