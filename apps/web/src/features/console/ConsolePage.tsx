@@ -588,7 +588,7 @@ export function ConsolePage({
         <div
           role="group"
           aria-label={t('console.timeline.view')}
-          className={`col-span-2 flex gap-2 sm:col-auto sm:ml-auto${phoneApp ? ' hidden' : ''}`}
+          className={`${phoneApp ? 'hidden ' : ''}col-span-2 flex gap-2 sm:col-auto sm:ml-auto`}
         >
           {VIEWS.map((id) => (
             <Button
