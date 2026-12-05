@@ -25,6 +25,7 @@ import {
   RadioGroup,
   Segmented,
   Select,
+  Sheet,
   Spinner,
   Switch,
   StatusPill,
@@ -128,6 +129,10 @@ function Catalogue() {
 
         <Section title="Dialog">
           <DialogDemo />
+        </Section>
+
+        <Section title="Sheet">
+          <SheetDemo />
         </Section>
 
         <Section title="ConfirmDestructive">
@@ -450,6 +455,92 @@ function PhoneDemo() {
         defaultValue="+442079460958"
         error="Example error"
       />
+    </div>
+  );
+}
+
+function SheetDemo() {
+  const [guest, setGuest] = useState(false);
+  const [add, setAdd] = useState(false);
+  const [name, setName] = useState('');
+  const [asked, setAsked] = useState(false);
+  const closeAdd = () => {
+    setAdd(false);
+    setName('');
+    setAsked(false);
+  };
+  return (
+    <div className="flex flex-wrap gap-3">
+      <Button variant="secondary" onClick={() => setGuest(true)}>
+        Open guest sheet
+      </Button>
+      <Button variant="secondary" onClick={() => setAdd(true)}>
+        Open add guest
+      </Button>
+      <Sheet
+        open={guest}
+        onOpenChange={setGuest}
+        title="A13 Ana R."
+        hideTitle
+        resizeLabel="Resize"
+        closeLabel="Close"
+      >
+        <div className="flex flex-col gap-3">
+          <p className="text-2xl font-semibold">
+            <span className="mr-2 font-mono text-base text-muted">A13</span>Ana R.
+          </p>
+          <p className="text-muted">Waiting 8 min · Haircut · party of 2</p>
+          <Button className="w-full">Call Ana</Button>
+          {Array.from({ length: 12 }, (_, i) => (
+            <p key={i} className="border-b border-border py-3">
+              Detail row {i + 1}
+            </p>
+          ))}
+          <Button variant="secondary">Last action</Button>
+        </div>
+      </Sheet>
+      <Sheet
+        open={add}
+        onOpenChange={(next) => (next ? setAdd(true) : closeAdd())}
+        title="Add a guest"
+        detents={['full']}
+        resizeLabel="Resize"
+        closeLabel="Close"
+        dismissGuard={() => {
+          if (!name) return true;
+          setAsked(true);
+          return false;
+        }}
+        leading={
+          <Button
+            variant="quiet"
+            className="px-2"
+            onClick={() => (name ? setAsked(true) : closeAdd())}
+          >
+            Cancel
+          </Button>
+        }
+        trailing={
+          <Button variant="quiet" className="px-2" disabled={!name} onClick={closeAdd}>
+            Add
+          </Button>
+        }
+      >
+        <Input label="Name" value={name} onChange={(e) => setName(e.target.value)} />
+        {asked ? (
+          <div role="alert" className="mt-4 flex flex-col gap-3">
+            <p>Discard this guest?</p>
+            <div className="flex gap-3">
+              <Button variant="destructive" onClick={closeAdd}>
+                Discard
+              </Button>
+              <Button variant="secondary" onClick={() => setAsked(false)}>
+                Keep editing
+              </Button>
+            </div>
+          </div>
+        ) : null}
+      </Sheet>
     </div>
   );
 }
