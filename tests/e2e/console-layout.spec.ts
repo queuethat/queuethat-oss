@@ -300,3 +300,25 @@ for (const mode of [
     }
   });
 }
+
+// U4 (#216): a failed refresh hides the list while online instead of leaving stale guests to act on.
+test('a failed refresh hides the line and offers Retry, which brings it back', async ({
+  devices,
+}) => {
+  test.setTimeout(60_000);
+  const { staff } = devices;
+  const queue = await freshQueue();
+  await guestJoins('Stale Stu', queue.id);
+  await openQueue(staff, queue.id);
+  await expect(staff.getByRole('button', { name: 'Stale Stu', exact: true })).toBeVisible();
+
+  await staff.route('**/rest/v1/staff_visits*', (route) => route.abort());
+  // A new guest pulses the location, so the console refetches and the refetch fails.
+  await guestJoins('Pulse Pat', queue.id);
+  await expect(staff.getByText("Couldn't load the list")).toBeVisible({ timeout: 30_000 });
+  await expect(staff.getByRole('button', { name: 'Stale Stu', exact: true })).toHaveCount(0);
+
+  await staff.unroute('**/rest/v1/staff_visits*');
+  await staff.getByRole('button', { name: 'Try again' }).click();
+  await expect(staff.getByRole('button', { name: 'Stale Stu', exact: true })).toBeVisible();
+});
