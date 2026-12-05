@@ -747,7 +747,22 @@
       "no_consent": "No texts: the guest hasn't agreed to texts",
       "texting_off": "No texts: texting is off for this business"
     },
-    "nextBadge": "Next"
+    "nextBadge": "Next",
+    "phone": {
+      "tabs": "Sections",
+      "tab": {
+        "queue": "Queue",
+        "today": "Today",
+        "inbox": "Inbox",
+        "more": "More"
+      },
+      "unread": "{{count}} unread messages",
+      "todayEmpty": "No appointments today.",
+      "inboxEmpty": "No unread messages.",
+      "swipeOn": "Swipe to call or no-show: on",
+      "swipeOff": "Swipe to call or no-show: off",
+      "admin": "Open Admin on the web"
+    }
   },
   "presence": {
     "label": "Your status",
