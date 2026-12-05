@@ -1,6 +1,6 @@
 import { useDeliveryWarnings, useTextStates } from './messages/api.ts';
 import { errorCode, formatLocalTime } from '@qm/domain';
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { CountryCode } from '@qm/ui/phone';
 import {
   Badge,
@@ -86,6 +86,9 @@ import { useWakeLock } from '../display/useWakeLock.ts';
 import { myLinesQuery } from './lines/api.ts';
 import { callableCount, inCallOrder, lineVisits } from './lines/lines.ts';
 import { LinesToggle, useLineView } from './lines/LinesBoard.tsx';
+import { useIsPhone } from '../../lib/viewport.ts';
+import { PhoneScreen, PhoneTabs } from './phone/PhoneTabs.tsx';
+import { TABBAR_HEIGHT, type PhoneTab } from './phone/tabs.ts';
 
 /** Roles that may block a guest (the database enforces the same ladder). */
 const MANAGER_ROLES: string[] = ['manager', 'admin', 'owner'];
@@ -103,15 +106,21 @@ type DoneAction = Exclude<VisitAction, 'call' | 'cancel' | 'expire'>;
 export function ConsolePage({
   queueId,
   onQueueChange,
+  tab = 'queue',
+  onTab,
 }: {
   queueId: string | undefined;
   onQueueChange: (queueId: string) => void;
+  /** Phone tab (U2, #212); wider screens show everything on one page and ignore it. */
+  tab?: PhoneTab;
+  onTab?: (tab: PhoneTab) => void;
 }) {
   // A counter tablet watching the line isn't idle (see useLiveScreenActivity).
   useLiveScreenActivity();
   // ...and a sleeping counter tablet would miss new joiners, so keep the screen on.
   useWakeLock();
   const { t } = useTranslation('staff');
+  const phone = useIsPhone();
   const { location } = useCurrentLocation();
   const queues = useConsoleQueues(location?.id);
   const openState = useLocationOpenState(location?.id);
@@ -468,8 +477,20 @@ export function ConsolePage({
   const lineOf = pool ? (v: ConsoleVisit) => (v.queueId === pool.id ? pool.name : null) : undefined;
   const mixed = !!pool && inQueue.some((v) => v.queueId === pool.id && v.status === 'waiting');
 
+  // Phones show one tab at a time: the queue's own parts hide (they stay mounted, so live data and
+  // the chime keep running) and the phone screens, marked data-phone-screen, show instead.
+  const onOtherTab = phone && !!onTab && tab !== 'queue';
   return (
-    <div className="flex flex-col gap-3">
+    <div
+      className={`flex flex-col gap-3${onOtherTab ? ' [&>:not([data-phone-screen])]:hidden' : ''}`}
+      style={
+        phone && onTab
+          ? ({
+              '--tabbar-h': `calc(${TABBAR_HEIGHT} + env(safe-area-inset-bottom))`,
+            } as CSSProperties)
+          : undefined
+      }
+    >
       <ExtensionSlot name="console.guestTags" props={{ guestIds, onTags: setGuestTags }} />
       <OpenCloseNudge
         tz={location.tz}
@@ -787,7 +808,21 @@ export function ConsolePage({
           <EmptyState title={t('console.noQueues')} />
         )}
       </div>
-      <TodayPanel locationId={location.id} tz={location.tz} />
+      {phone ? null : <TodayPanel locationId={location.id} tz={location.tz} />}
+      {phone && onTab ? (
+        <>
+          <PhoneScreen
+            tab={tab}
+            location={location}
+            visits={visits.data ?? []}
+            counters={counters.data ?? []}
+            myCounter={myCounter ?? null}
+            onSaveNotes={saveNotes}
+            reminderIds={reminders.overdue.map((o) => o.id)}
+          />
+          <PhoneTabs tab={tab} onTab={onTab} />
+        </>
+      ) : null}
     </div>
   );
 }

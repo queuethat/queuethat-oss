@@ -193,8 +193,10 @@ test('phone: the Call next dock names the next guest and stays on screen', async
   await expect(dock.getByRole('button', { name: 'Call next · Dock Dana' })).toBeVisible();
   const viewport = staff.viewportSize()!;
   const box = (await dock.boundingBox())!;
-  expect(box.y + box.height).toBeGreaterThan(viewport.height - 4);
-  expect(box.y + box.height).toBeLessThanOrEqual(viewport.height);
+  // Pinned to the bottom, just above the tab bar.
+  const bar = (await staff.getByRole('navigation', { name: 'Sections' }).boundingBox())!;
+  expect(Math.abs(box.y + box.height - bar.y)).toBeLessThanOrEqual(1);
+  expect(bar.y + bar.height).toBeGreaterThan(viewport.height - 4);
 
   // The guest sheet rises from the bottom edge, with the name as its way in.
   await staff.getByRole('button', { name: 'Dock Dana', exact: true }).click();
@@ -230,4 +232,34 @@ test('phone: swiping a row right calls the guest, with Undo', async ({ devices }
     'Swipe Sam',
   );
   await expect(staff.getByRole('button', { name: 'Undo' })).toBeVisible();
+});
+
+// U2 (#212): bottom tabs on a phone; Inbox lists guests who wrote; More holds the settings.
+test('phone: tabs switch between Queue, Today, Inbox and More', async ({ devices }, testInfo) => {
+  test.skip(testInfo.project.name !== 'iphone', 'phone layout'); // #212
+  const { staff } = devices;
+  await staff.setViewportSize({ width: 390, height: 844 });
+  await staff.addInitScript(() =>
+    localStorage.setItem('qm.console.hints', JSON.stringify(['callNext', 'undo', 'shortcuts'])),
+  );
+  const queue = await freshQueue();
+  await guestJoins('Tabs Tess', queue.id);
+  await openQueue(staff, queue.id);
+
+  const tabs = staff.getByRole('navigation', { name: 'Sections' });
+  await expect(tabs).toBeVisible();
+  await tabs.getByRole('button', { name: 'Inbox' }).click();
+  await expect(staff.getByText('No unread messages.')).toBeVisible();
+  await expect(staff.getByTestId('call-dock')).toBeHidden();
+
+  await tabs.getByRole('button', { name: 'More' }).click();
+  await expect(staff.locator('section[data-phone-screen]').getByLabel('My counter')).toBeVisible();
+  await expect(staff.getByRole('link', { name: 'Open Admin on the web' })).toBeVisible();
+
+  await tabs.getByRole('button', { name: 'Queue' }).click();
+  await expect(staff.getByTestId('call-dock')).toBeVisible();
+  // The dock rides above the tab bar, not under it.
+  const dock = (await staff.getByTestId('call-dock').boundingBox())!;
+  const bar = (await tabs.boundingBox())!;
+  expect(dock.y + dock.height).toBeLessThanOrEqual(bar.y + 1);
 });
