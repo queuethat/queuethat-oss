@@ -20,6 +20,11 @@ async function top(page: Page) {
   return box?.y ?? -1;
 }
 
+/** Keep the finger still long enough that the release is not a flick (velocity window 100ms). */
+async function holdStill(page: Page) {
+  await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 150)));
+}
+
 /** A full-height sheet keeps a 56px gap at the top (FULL_TOP_GAP). */
 const FULL_TOP = 56;
 /** Half height covers 66% of an 844px screen (HALF_RATIO). */
@@ -33,6 +38,7 @@ test.describe('on a phone', () => {
   }) => {
     const { trigger, sheet } = await openGuest(page);
     await expect(sheet).toHaveAttribute('data-detent', 'half');
+    await expect(sheet.getByRole('heading', { name: 'A13 Ana R.' })).toBeFocused();
     await expectNoSeriousA11yViolations(page);
 
     const grabber = page.getByRole('button', { name: 'Resize' });
@@ -84,6 +90,7 @@ test.describe('on a phone', () => {
     await page.mouse.down();
     await page.mouse.move(195, fullTop + 62, { steps: 5 });
     await expect.poll(() => top(page)).toBeGreaterThan(fullTop + 30);
+    await holdStill(page);
     await page.mouse.up();
     await expect(sheet).toHaveAttribute('data-detent', 'full');
     await expect.poll(() => top(page)).toBe(FULL_TOP);
@@ -95,6 +102,23 @@ test.describe('on a phone', () => {
     await page.mouse.move(195, 820, { steps: 5 });
     await page.mouse.up();
     await expect(sheet).toBeHidden();
+  });
+
+  test('a quick flick moves one step, even when short', async ({ page }) => {
+    const { sheet } = await openGuest(page);
+    // Short and fast up on the body: half to full.
+    await page.mouse.move(195, HALF_TOP + 200);
+    await page.mouse.down();
+    await page.mouse.move(195, HALF_TOP + 170, { steps: 2 });
+    await page.mouse.up();
+    await expect(sheet).toHaveAttribute('data-detent', 'full');
+    await expect.poll(() => top(page)).toBe(FULL_TOP);
+    // Short and fast down on the grabber: full to half.
+    await page.mouse.move(195, FULL_TOP + 12);
+    await page.mouse.down();
+    await page.mouse.move(195, FULL_TOP + 50, { steps: 2 });
+    await page.mouse.up();
+    await expect(sheet).toHaveAttribute('data-detent', 'half');
   });
 
   test('tapping the backdrop closes it', async ({ page }) => {

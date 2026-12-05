@@ -53,6 +53,18 @@ describe('settleSheet', () => {
     expect(settleSheet(geo, 'half', half - 201)).toBe('half');
   });
 
+  it('a flick moves one step in its direction, whatever the distance', () => {
+    expect(settleSheet(geo, 'half', -20, -0.8)).toBe('full');
+    expect(settleSheet(geo, 'full', 20, 0.8)).toBe('half');
+    expect(settleSheet(geo, 'half', 20, 0.8)).toBe('closed');
+    expect(settleSheet(geo, 'full', -20, -0.8)).toBe('full');
+    expect(settleSheet({ viewport: 800, detents: ['full'] }, 'full', 20, 0.8)).toBe('closed');
+    // A fast long drag is not held back to one step.
+    expect(settleSheet(geo, 'full', 700, 2)).toBe('closed');
+    // Below the flick speed the distance decides.
+    expect(settleSheet(geo, 'full', 20, 0.3)).toBe('full');
+  });
+
   it('never rests at a detent the sheet does not allow', () => {
     expect(settleSheet({ viewport: 800, detents: ['full'] }, 'full', 300)).toBe('full');
   });
@@ -64,6 +76,11 @@ describe('Sheet', () => {
     expect(dialog.getAttribute('aria-labelledby')).toBeTruthy();
     expect(dialog.getAttribute('data-detent')).toBe('full');
     expect((dialog as HTMLDialogElement).open).toBe(true);
+  });
+
+  it('starts focus on the title, so a screen reader announces the sheet, not the grabber', async () => {
+    await openSheet();
+    expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Ana R.' }));
   });
 
   it('the grabber button toggles half and full height', async () => {

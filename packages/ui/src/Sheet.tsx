@@ -75,26 +75,41 @@ export function detentHeight(detent: SheetDetent, viewport: number): number {
     : Math.round(viewport * HALF_RATIO);
 }
 
+/** Release speed, in px per ms, above which a drag counts as a flick. */
+export const FLICK_SPEED = 0.5;
+
 /**
- * Where a drag released `dy` pixels below its start (negative = up) leaves a sheet that rested
- * at `from`: the allowed detent nearest the visible height, or `closed` below the close line.
+ * Where a drag released `dy` pixels below its start (negative = up) at `velocity` px/ms leaves a
+ * sheet that rested at `from`: the allowed detent nearest the visible height, or `closed` below
+ * the close line. A flick goes at least one step in its direction (full, half, closed), so a
+ * short quick swipe still moves the sheet and a long one is not held back.
  */
 export function settleSheet(
   { viewport, detents }: SheetGeometry,
   from: SheetDetent,
   dy: number,
+  velocity = 0,
 ): SheetDetent | 'closed' {
   const visible = detentHeight(from, viewport) - dy;
-  if (visible < viewport * CLOSE_RATIO) return 'closed';
-  let best: SheetDetent = detents[0] ?? from;
+  let best: SheetDetent | 'closed' = detents[0] ?? from;
   for (const d of detents) {
     if (
       Math.abs(detentHeight(d, viewport) - visible) <
-      Math.abs(detentHeight(best, viewport) - visible)
+      Math.abs(detentHeight(best as SheetDetent, viewport) - visible)
     )
       best = d;
   }
-  return best;
+  if (visible < viewport * CLOSE_RATIO) best = 'closed';
+  if (Math.abs(velocity) < FLICK_SPEED) return best;
+  const steps: (SheetDetent | 'closed')[] = ['closed'];
+  if (detents.includes('half')) steps.push('half');
+  if (detents.includes('full')) steps.push('full');
+  const step = Math.min(
+    steps.length - 1,
+    Math.max(0, steps.indexOf(from) + (velocity > 0 ? -1 : 1)),
+  );
+  const rank = steps.indexOf(best);
+  return steps[velocity > 0 ? Math.min(step, rank) : Math.max(step, rank)]!;
 }
 
 /** Visible viewport height and how far the on-screen keyboard pushes the bottom edge up. */
@@ -182,6 +197,7 @@ function PhoneSheet(props: SheetProps) {
   const initial = props.initial && detents.includes(props.initial) ? props.initial : detents[0]!;
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
+  const titleRef = useRef<HTMLHeadingElement>(null);
   const [detent, setDetent] = useState<SheetDetent>(initial);
   const [entered, setEntered] = useState(false);
   const [dragY, setDragY] = useState<number | null>(null);
@@ -196,7 +212,8 @@ function PhoneSheet(props: SheetProps) {
       setDetent(initial);
       setEntered(false);
       dialog.showModal();
-      initialFocusRef?.current?.focus();
+      // Start on the title so VoiceOver reads the sheet's name, not the grabber.
+      (initialFocusRef?.current ?? titleRef.current)?.focus();
       const frame = requestAnimationFrame(() => setEntered(true));
       return () => cancelAnimationFrame(frame);
     }
@@ -235,12 +252,18 @@ function PhoneSheet(props: SheetProps) {
     const id = event.pointerId;
     const startY = event.clientY;
     let moved = false;
+    // Recent samples for the release velocity.
+    let samples: { y: number; t: number }[] = [{ y: startY, t: event.timeStamp }];
     dragging.current = true;
     const move = (e: PointerEvent) => {
       if (e.pointerId !== id) return;
       const dy = e.clientY - startY;
       if (!moved && Math.abs(dy) < DRAG_SLOP) return;
       moved = true;
+      samples = [
+        ...samples.filter((p) => e.timeStamp - p.t < 100),
+        { y: e.clientY, t: e.timeStamp },
+      ];
       const rest = live.current.restOffset;
       // Above the full height the sheet resists instead of detaching from the bottom edge.
       setDragY(Math.max(dy, -rest - Math.sqrt(Math.max(0, -dy - rest))));
@@ -257,7 +280,13 @@ function PhoneSheet(props: SheetProps) {
       setDragY(null);
       const { viewport: vh, detents: allowed, detent: from, props: p } = live.current;
       const dy = e.type === 'pointercancel' ? 0 : e.clientY - startY;
-      const next = settleSheet({ viewport: vh, detents: allowed }, from, dy);
+      const first = samples[0]!;
+      const dt = e.timeStamp - first.t;
+      const velocity =
+        e.type === 'pointercancel' || dt <= 0 || e.timeStamp - samples.at(-1)!.t > 100
+          ? 0
+          : (e.clientY - first.y) / dt;
+      const next = settleSheet({ viewport: vh, detents: allowed }, from, dy, velocity);
       if (next === 'closed') requestClose(p);
       else setDetent(next);
     };
@@ -286,7 +315,7 @@ function PhoneSheet(props: SheetProps) {
       }}
       className={cx(
         'fixed inset-x-0 top-auto m-0 max-h-none w-full max-w-none p-0',
-        'flex-col overflow-hidden rounded-t-xl border border-b-0 border-border bg-surface text-fg open:flex',
+        'flex-col overflow-hidden rounded-t-xl border border-b-0 border-border bg-bg text-fg open:flex',
         'backdrop:bg-black/40',
         dragY === null &&
           'transition-transform duration-(--duration-slow) ease-[cubic-bezier(0.32,0.72,0,1)]',
@@ -335,7 +364,12 @@ function PhoneSheet(props: SheetProps) {
                   </button>
                 )}
               </div>
-              <h2 id={titleId} className={cx('text-lg font-semibold', hideTitle && 'sr-only')}>
+              <h2
+                ref={titleRef}
+                id={titleId}
+                tabIndex={-1}
+                className={cx('text-lg font-semibold outline-none', hideTitle && 'sr-only')}
+              >
                 {title}
               </h2>
               <div className="justify-self-end">{trailing}</div>
