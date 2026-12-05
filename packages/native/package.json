@@ -12,7 +12,11 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
+    "@capacitor-community/keep-awake": "8.0.1",
     "@capacitor/core": "9.1.0",
-    "@capacitor/preferences": "9.0.2"
+    "@capacitor/haptics": "9.0.0",
+    "@capacitor/preferences": "9.0.2",
+    "@capacitor/push-notifications": "9.0.2",
+    "@capawesome/capacitor-badge": "8.0.4"
   }
 }
