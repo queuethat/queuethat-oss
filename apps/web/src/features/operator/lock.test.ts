@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const m = vi.hoisted(() => ({ rpc: vi.fn(async () => ({ error: null as unknown, data: null })) }));
+const m = vi.hoisted(() => ({
+  rpc: vi.fn(async (_name: string, _args?: unknown) => ({ error: null as unknown, data: null })),
+}));
 vi.mock('../../lib/supabase.ts', () => ({ supabase: { rpc: m.rpc } }));
 
 import { KEY } from '../console/alerts/registration.ts';
