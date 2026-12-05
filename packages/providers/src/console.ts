@@ -39,7 +39,9 @@ export function consoleChannel({
             ? msg.to.value
             : msg.to.kind === 'wallet'
               ? 'wallet-pass'
-              : msg.to.endpoint,
+              : msg.to.kind === 'apns'
+                ? 'staff-iphone'
+                : msg.to.endpoint,
         subject: msg.subject ?? null,
         body,
         ...(counted && { encoding: counted.encoding, segments: counted.segments }),

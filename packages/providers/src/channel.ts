@@ -15,12 +15,16 @@ export type NotificationTrigger =
   | 'help'
   | 'appointment_reminder'
   | 'appointment_confirmed'
-  | 'reply_verify';
+  | 'reply_verify'
+  | 'staff_joined'
+  | 'staff_arrived'
+  | 'staff_replied';
 
 /** Same shape as `api.outbox_job.recipient`. */
 export type Recipient =
   | { kind: 'push'; endpoint: string; p256dh: string; auth: string }
   | { kind: 'wallet'; push_token: string } // APNs token Wallet registered for a pass
+  | { kind: 'apns'; token: string } // APNs device token of a staff member's iPhone
   | { kind: 'address'; value: string }; // E.164 phone or lower-case email
 
 /** Decided by the database (`api.claim_outbox`); channels never look these up themselves. */
@@ -52,6 +56,8 @@ export interface OutboundMessage {
   html?: string;
   /** Deep link to the guest's status page. */
   url?: string;
+  /** APNs only: the app icon badge (people waiting). */
+  badge?: number;
   /** RFC 8058 one-click unsubscribe endpoint; email channels send it as List-Unsubscribe. */
   unsubscribeUrl?: string;
   /** WhatsApp only: the approved template to send and whether the 24 h service window is open. */

@@ -271,6 +271,8 @@ async function outcome(
     html,
     // A relative /a/ or /v/ path is a credential shown only as the button, never as a bare url.
     url: managePath || job.status_url?.startsWith('/v/') ? undefined : (job.status_url ?? undefined),
+    // A staff alert's badge is the waiting count the database snapshotted; a guest row has none.
+    badge: job.channel === 'apns' && typeof vars.badge === 'number' && Number.isInteger(vars.badge) ? vars.badge : undefined,
     unsubscribeUrl,
     whatsapp,
     policy: {
