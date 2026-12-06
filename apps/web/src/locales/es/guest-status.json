@@ -151,10 +151,6 @@
     "offline": {
       "title": "Sin conexión",
       "body": "Se sigue mostrando tu última posición. Se actualiza al volver la conexión."
-    },
-    "wallet": {
-      "add": "Añadir a Apple Wallet",
-      "hint": "Tu lugar y estado se actualizan en la pantalla de bloqueo, aunque cierres esta página."
     }
   }
 }

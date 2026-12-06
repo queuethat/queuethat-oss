@@ -19,8 +19,6 @@ export interface AppConfig {
   publicJoin: string;
   /** True on an install started with DEMO_MODE=true (#212). */
   demoMode: boolean;
-  /** The wallet-pass Edge Function URL (no trailing slash). Empty hides "Add to Apple Wallet". */
-  walletPassUrl: string;
   /** Terms of service page linked from sign-up and the SMS opt-in. Empty hides the link. */
   termsUrl: string;
   /** Privacy notice linked from sign-up, the SMS opt-in and the retention sentence. Empty hides the link. */
@@ -36,7 +34,6 @@ export type RuntimeConfig = Partial<
     | 'SUPABASE_ANON_KEY'
     | 'PUBLIC_URL'
     | 'VAPID_PUBLIC_KEY'
-    | 'WALLET_PASS_URL'
     | 'TELEGRAM_BOT'
     | 'SENTRY_DSN'
     | 'AUTH_TURNSTILE_SITE_KEY'
@@ -80,7 +77,6 @@ export function readConfig(
     supabaseAnonKey: pick('SUPABASE_ANON_KEY', 'VITE_SUPABASE_ANON_KEY'),
     publicUrl: pick('PUBLIC_URL', 'VITE_PUBLIC_URL'),
     vapidPublicKey: pick('VAPID_PUBLIC_KEY', 'VITE_VAPID_PUBLIC_KEY'),
-    walletPassUrl: pick('WALLET_PASS_URL', 'VITE_WALLET_PASS_URL').replace(/\/+$/, ''),
     telegramBot: pick('TELEGRAM_BOT', 'VITE_TELEGRAM_BOT').replace(/^@/, ''),
     sentryDsn: pick('SENTRY_DSN', 'VITE_SENTRY_DSN'),
     authTurnstileSiteKey: pick('AUTH_TURNSTILE_SITE_KEY', 'VITE_AUTH_TURNSTILE_SITE_KEY'),

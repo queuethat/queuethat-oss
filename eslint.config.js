@@ -14,8 +14,6 @@ export default tseslint.config(
       'docs/**',
       'packages/db-types/src/database.types.ts',
       'apps/web/src/routeTree.gen.ts',
-      'apps/ios/ios/**',
-      'apps/ios/www/**',
       'supabase/functions/**',
       'ee/supabase/functions/**',
       '**/playwright-report/**',

@@ -207,7 +207,7 @@ tables:
   app.staff_push_devices:
     where: user_id = tests.id('staff')
     update: app_version = app_version
-    insert: (org_id, user_id, platform, token) values (tests.id('org_a'), tests.id('manager'), 'ios', repeat('cd', 32))
+    insert: (org_id, user_id, platform, endpoint, p256dh, auth) values (tests.id('org_a'), tests.id('manager'), 'web', 'https://fcm.googleapis.com/fcm/send/cd', repeat('A', 87), repeat('B', 22))
     allow:
       select: [staff] # a member's own device only; nobody else, managers included
 
@@ -496,12 +496,6 @@ tables:
     insert: (org_id, visit_id, endpoint, p256dh, auth) values (tests.id('org_a'), tests.id('visit_a'), 'https://push.example/2', 'k', 'a')
     allow:
       select: [owner, admin]
-
-  app.pass_registrations:
-    where: id = tests.id('pass_a')
-    update: push_token = push_token
-    insert: (org_id, visit_id, device_library_id, push_token) values (tests.id('org_a'), tests.id('visit_a'), 'device-library-2', repeat('ab', 16))
-    allow: {} # only the wallet-pass Edge Function (service_role) touches device tokens
 
   app.channel_link_codes:
     where: org_id = tests.id('org_a')

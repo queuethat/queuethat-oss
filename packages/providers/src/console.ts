@@ -34,14 +34,7 @@ export function consoleChannel({
         org_id: msg.orgId,
         notification_id: msg.outboxId,
         channel: kind,
-        recipient:
-          msg.to.kind === 'address'
-            ? msg.to.value
-            : msg.to.kind === 'wallet'
-              ? 'wallet-pass'
-              : msg.to.kind === 'apns'
-                ? 'staff-iphone'
-                : msg.to.endpoint,
+        recipient: msg.to.kind === 'address' ? msg.to.value : msg.to.endpoint,
         subject: msg.subject ?? null,
         body,
         ...(counted && { encoding: counted.encoding, segments: counted.segments }),

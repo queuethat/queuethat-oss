@@ -939,7 +939,6 @@
     "scopeAll": "Every guest",
     "blockedLabel": "Blocked",
     "blocked": "Notifications are blocked for this site. Allow them in your browser settings, then turn alerts on here.",
-    "blockedNative": "Notifications are off for QueueThat Staff. Allow them in Settings, then turn alerts on here.",
     "dismiss": "Dismiss",
     "homeScreen": "On iPhone and iPad, add this page to the Home Screen first, then open it from there to turn alerts on.",
     "unavailable": "This browser cannot receive alerts. Use the installed app or another browser.",

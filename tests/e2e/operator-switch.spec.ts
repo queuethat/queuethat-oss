@@ -118,18 +118,21 @@ test("P5: switching operator unregisters the tablet account's alert device", asy
   const { staff } = devices;
   const name = `Alerts ${crypto.randomUUID().slice(0, 8)}`;
   await createMember(name, { pin: '2468' });
-  // A phone registered for the tablet account; a real push subscription can't be made in e2e.
-  const token = Array.from({ length: 64 }, () => Math.floor(Math.random() * 16).toString(16)).join(
-    '',
-  );
+  // A browser registered for the tablet account; a real push subscription can't be made in e2e.
+  const token = `https://fcm.googleapis.com/fcm/send/${crypto.randomUUID()}`;
   const { serviceRoleKey, url } = supabaseEnv();
   const admin = createClient(url, serviceRoleKey, { auth: { persistSession: false } });
-  const { error } = await admin.schema('app').from('staff_push_devices').insert({
-    org_id: demo.orgId,
-    user_id: demoUsers.e2eStaff.id,
-    platform: 'ios',
-    token,
-  });
+  const { error } = await admin
+    .schema('app')
+    .from('staff_push_devices')
+    .insert({
+      org_id: demo.orgId,
+      user_id: demoUsers.e2eStaff.id,
+      platform: 'web',
+      endpoint: token,
+      p256dh: 'A'.repeat(87),
+      auth: 'B'.repeat(22),
+    });
   if (error) throw error;
   const count = async () =>
     (
@@ -137,13 +140,13 @@ test("P5: switching operator unregisters the tablet account's alert device", asy
         .schema('app')
         .from('staff_push_devices')
         .select('id', { count: 'exact', head: true })
-        .eq('token', token)
+        .eq('endpoint', token)
     ).count;
   expect(await count()).toBe(1);
 
   await staff.addInitScript(
     ([k, v]) => window.localStorage.setItem(k as string, v as string),
-    ['qm.staff.alerts.device', JSON.stringify({ platform: 'ios', key: token })],
+    ['qm.staff.alerts.device', JSON.stringify({ platform: 'web', key: token })],
   );
   await staff.goto('/staff');
   await openFromAccountMenu(staff, 'Switch operator');

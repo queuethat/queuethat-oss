@@ -17,7 +17,6 @@
     "@qm/db-types": "workspace:*",
     "@qm/domain": "workspace:*",
     "@qm/error-reporting": "workspace:*",
-    "@qm/native": "workspace:*",
     "@qm/ui": "workspace:*",
     "@sentry/browser": "11.10.0",
     "@supabase/realtime-js": "2.118.0",

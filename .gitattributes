@@ -5,6 +5,3 @@ apps/web/src/routeTree.gen.ts linguist-generated=true
 supabase/tests/helpers/_generated.psql linguist-generated=true
 supabase/tests/rls/matrix.test.sql linguist-generated=true
 deploy/load/results/** linguist-generated=true
-apps/ios/ios/App/App.xcodeproj/** linguist-generated=true
-apps/ios/ios/App/App/Base.lproj/** linguist-generated=true
-apps/ios/ios/App/CapApp-SPM/** linguist-generated=true

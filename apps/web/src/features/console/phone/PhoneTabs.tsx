@@ -2,7 +2,7 @@ import { Badge, Button, Segmented, Select } from '@qm/ui';
 import { Link } from '@tanstack/react-router';
 import { useContext, useId, useState, type ReactNode } from 'react';
 import { appConfig } from '../../../lib/config.ts';
-import { isNative } from '../../../lib/platform.ts';
+import { isEmbedded } from '../../../lib/appShell.ts';
 import { useTranslation } from '../../../lib/translation.tsx';
 import { TodayPanel } from '../../appointments/TodayPanel.tsx';
 import { AccountMenu } from '../../auth/AccountMenu.tsx';
@@ -194,7 +194,7 @@ export function PhoneScreen({
           <Group title={t('console.phone.group.account')}>
             <AccountMenu />
             {/* Setup and billing stay on the web (no prices in the app). */}
-            {isNative() ? (
+            {isEmbedded() ? (
               // Opens in the system browser; the app itself never shows setup or billing.
               appConfig().publicUrl ? (
                 <a

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { isNative } from '../../lib/platform.ts';
+import { isEmbedded } from '../../lib/appShell.ts';
 
 const SW_URL = `${import.meta.env.BASE_URL}sw.js`;
 
@@ -19,7 +19,7 @@ export function useAppUpdate(): { updateReady: boolean; apply: () => void } {
   useEffect(() => {
     const container = navigator.serviceWorker;
     // The native app bundles its code: a service worker would only cache a second copy (U5).
-    if (!container || import.meta.env.DEV || isNative()) return;
+    if (!container || import.meta.env.DEV || isEmbedded()) return;
     let cancelled = false;
 
     // A worker that installs while another one controls the page is an update, not the first install.

@@ -1430,20 +1430,6 @@ export type Database = {
 { Args: { "p_location_id": string }; Returns: {
               "text_state": string,"visit_id": string
             }[]
-                           },
-"wallet_pass_serial":
-{ Args: { "p_token": string }; Returns: string
-                           },
-"wallet_register":
-{ Args: { "p_device_library_id": string,"p_push_token": string,"p_token": string }; Returns: undefined
-                           },
-"wallet_unregister":
-{ Args: { "p_device_library_id": string,"p_token": string }; Returns: undefined
-                           },
-"wallet_updated_serials":
-{ Args: { "p_device_library_id": string,"p_since": string }; Returns: {
-              "serial": string,"updated_at": string
-            }[]
                            }
           }
           Enums: {
@@ -3119,32 +3105,6 @@ isOneToOne: true
                   }
                   Relationships: [
                     
-                  ]
-                },"pass_registrations": {
-                  Row: {
-                    "created_at": string,"device_library_id": string,"id": string,"org_id": string,"pass_updated_at": string,"push_token": string,"visit_id": string
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "created_at"?: string,"device_library_id": string,"id"?: string,"org_id": string,"pass_updated_at"?: string,"push_token": string,"visit_id": string
-                  }
-                  Update: {
-                    "created_at"?: string,"device_library_id"?: string,"id"?: string,"org_id"?: string,"pass_updated_at"?: string,"push_token"?: string,"visit_id"?: string
-                  }
-                  Relationships: [
-                    {
-      foreignKeyName: "pass_registrations_org_id_visit_id_fkey"
-      columns: ["org_id","visit_id"]
-isOneToOne: false
-      referencedRelation: "staff_visits"
-      referencedColumns: ["org_id","id"]
-    },{
-      foreignKeyName: "pass_registrations_org_id_visit_id_fkey"
-      columns: ["org_id","visit_id"]
-isOneToOne: false
-      referencedRelation: "visits"
-      referencedColumns: ["org_id","id"]
-    }
                   ]
                 },"pay_codes": {
                   Row: {

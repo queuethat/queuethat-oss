@@ -28,7 +28,7 @@ select throws_ok(
      values (tests.id('org_a'), tests.id('guest_a'), 'phone', '415-555-0123', 'staff') $$,
   '23514', null, 'phone contacts must be E.164');
 select is((select count(*) from app.notification_templates where org_id is null and trigger in ('called', 'almost_up')),
-  14::bigint, 'default called and almost_up templates exist for push, email, console, telegram and sms (English and Spanish) and wallet (English only: the pass text is never shown)');
+  12::bigint, 'default called and almost_up templates exist for push, email, console, telegram and sms (English and Spanish)');
 
 select * from finish();
 rollback;

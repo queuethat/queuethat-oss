@@ -151,10 +151,6 @@
     "offline": {
       "title": "Vous êtes hors ligne",
       "body": "Votre dernière position reste affichée. Elle se met à jour dès que vous êtes reconnecté."
-    },
-    "wallet": {
-      "add": "Ajouter à Apple Wallet",
-      "hint": "Votre place et votre statut se mettent à jour sur l’écran verrouillé, même si vous fermez cette page."
     }
   }
 }

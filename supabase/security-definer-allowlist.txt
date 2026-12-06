@@ -487,8 +487,3 @@ api.set_my_name
 api.get_call_order
 api.get_day_hours
 
-# W1 (#209) wallet pass registrations (service_role only)
-api.wallet_pass_serial
-api.wallet_register
-api.wallet_unregister
-api.wallet_updated_serials
