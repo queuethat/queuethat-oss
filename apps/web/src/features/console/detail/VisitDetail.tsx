@@ -1,6 +1,8 @@
 import { Badge, Button, Dialog, Input, Textarea } from '@qm/ui';
 import { useState } from 'react';
 import { useTranslation } from '../../../lib/translation.tsx';
+import { useIsPhone } from '../../../lib/viewport.ts';
+import { GuestSheet, type GuestSheetProps } from './GuestSheet.tsx';
 import type { NotesTarget } from '../api.ts';
 import { MessagesSection } from '../messages/Messages.tsx';
 import { ChatPanel } from '../chat/ChatPanel.tsx';
@@ -9,6 +11,12 @@ import { PaymentsSection } from '../payments/PaymentsSection.tsx';
 import { PartyEditor } from './PartyEditor.tsx';
 import { VisitAnswers } from './answers/VisitAnswers.tsx';
 import { WaiverRecord } from './waiver/WaiverRecord.tsx';
+
+/** The row's side of the phone guest sheet: everything it adds to the visit and the notes editor. */
+export type PhoneSheetProps = Omit<
+  GuestSheetProps,
+  'visit' | 'noteSummary' | 'noteEditor' | 'extras' | 'whatsapp' | 'forms' | 'onClose'
+>;
 
 export const NOTES_MAX = 1000;
 export const TAGS_MAX = 10;
@@ -29,8 +37,9 @@ export function VisitDetail({
   onClose,
   onSave,
   inline = false,
+  phone,
 }: {
-  visit: NotesTarget & { status?: string };
+  visit: NotesTarget & { status?: string; name?: string | null };
   /** Tags other visits carry today, most useful first. */
   suggestions: string[];
   open: boolean;
@@ -38,7 +47,13 @@ export function VisitDetail({
   onSave: OnSaveNotes;
   /** Render in place (the landscape guest pane) instead of in a dialog. */
   inline?: boolean;
+  /**
+   * What the phone guest sheet needs from the row (next step, leaving actions, more items). Without
+   * it, or from 640px up, the details open as the side dialog, unchanged.
+   */
+  phone?: PhoneSheetProps;
 }) {
+  const isPhone = useIsPhone();
   const { t } = useTranslation('staff');
   const [notes, setNotes] = useState(visit.notes);
   const [tags, setTags] = useState(visit.tags);
@@ -66,15 +81,8 @@ export function VisitDetail({
       </Button>
     </div>
   );
-  const content = (
-    <div className="flex flex-col gap-4">
-      {open ? <VisitAnswers visit={visit} /> : null}
-      {open ? <WaiverRecord visitId={visit.id} /> : null}
-      <WhatsAppButton visitId={visit.id} ticket={visit.ticket} />
-      {open ? <MessagesSection visitId={visit.id} /> : null}
-      {open ? <PaymentsSection visitId={visit.id} visitStatus={visit.status ?? ''} /> : null}
-      <PartyEditor visit={visit} />
-      <ChatPanel visitId={visit.id} />
+  const notesEditor = (
+    <>
       <Textarea
         label={t('console.detail.notes')}
         hint={t('console.detail.count', { count: notes.length, max: NOTES_MAX })}
@@ -134,8 +142,51 @@ export function VisitDetail({
           </div>
         ) : null}
       </div>
+    </>
+  );
+  const content = (
+    <div className="flex flex-col gap-4">
+      {open ? <VisitAnswers visit={visit} /> : null}
+      {open ? <WaiverRecord visitId={visit.id} /> : null}
+      <WhatsAppButton visitId={visit.id} ticket={visit.ticket} />
+      {open ? <MessagesSection visitId={visit.id} /> : null}
+      {open ? <PaymentsSection visitId={visit.id} visitStatus={visit.status ?? ''} /> : null}
+      <PartyEditor visit={visit} />
+      <ChatPanel visitId={visit.id} />
+      {notesEditor}
     </div>
   );
+  if (phone && isPhone && !inline) {
+    return (
+      <GuestSheet
+        {...phone}
+        visit={{ id: visit.id, ticket: visit.ticket, name: visit.name ?? null }}
+        noteSummary={notes.trim().slice(0, 24)}
+        noteEditor={
+          <>
+            {notesEditor}
+            {footer}
+          </>
+        }
+        forms={
+          open ? (
+            <>
+              <VisitAnswers visit={visit} />
+              <WaiverRecord visitId={visit.id} />
+            </>
+          ) : null
+        }
+        whatsapp={<WhatsAppButton visitId={visit.id} ticket={visit.ticket} />}
+        extras={
+          <>
+            {open ? <PaymentsSection visitId={visit.id} visitStatus={visit.status ?? ''} /> : null}
+            <PartyEditor visit={visit} />
+          </>
+        }
+        onClose={onClose}
+      />
+    );
+  }
   if (inline) {
     return (
       <section

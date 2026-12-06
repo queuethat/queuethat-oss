@@ -13,6 +13,11 @@ export const iconChevronUp: IconDef = 'M6 15l6-6 6 6';
 export const iconChevronRight: IconDef = 'M9 6l6 6-6 6';
 export const iconArrowRight: IconDef = 'M5 12h14M13 6l6 6-6 6';
 export const iconMenu: IconDef = 'M4 7h16M4 12h16M4 17h16';
+export const iconMessage: IconDef =
+  'M5 5h14a1 1 0 011 1v9a1 1 0 01-1 1h-8l-5 4v-4H5a1 1 0 01-1-1V6a1 1 0 011-1z';
+export const iconPhone: IconDef =
+  'M6 4h3l2 5-2 1.5a11 11 0 005 5L15 13l5 2v3a2 2 0 01-2 2A15 15 0 014 6a2 2 0 012-2z';
+export const iconMove: IconDef = 'M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4';
 export const iconEllipsis: IconDef = 'M5 12h.01M12 12h.01M19 12h.01';
 export const iconSearch: IconDef = 'M11 5a6 6 0 100 12 6 6 0 000-12zM20 20l-4.2-4.2';
 export const iconHome: IconDef = 'M4 11l8-7 8 7M6 9.5V20h12V9.5';

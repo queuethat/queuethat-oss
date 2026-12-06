@@ -208,12 +208,16 @@ function PhoneSheet(props: SheetProps) {
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
-    if (open && !dialog.open) {
-      setDetent(initial);
-      setEntered(false);
-      dialog.showModal();
-      // Start on the title so VoiceOver reads the sheet's name, not the grabber.
-      (initialFocusRef?.current ?? titleRef.current)?.focus();
+    if (open) {
+      if (!dialog.open) {
+        setDetent(initial);
+        setEntered(false);
+        dialog.showModal();
+        // Start on the title so VoiceOver reads the sheet's name, not the grabber.
+        (initialFocusRef?.current ?? titleRef.current)?.focus();
+      }
+      // Scheduled on every run, so a sheet mounted already open still slides in when React
+      // re-runs the effect (StrictMode) and the first frame request was cancelled.
       const frame = requestAnimationFrame(() => setEntered(true));
       return () => cancelAnimationFrame(frame);
     }

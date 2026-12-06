@@ -55,6 +55,9 @@ export {
   iconArrowRight,
   iconMenu,
   iconEllipsis,
+  iconMessage,
+  iconPhone,
+  iconMove,
   iconSearch,
   iconHome,
   iconList,
@@ -90,5 +93,6 @@ export {
 export { Skeleton, type SkeletonProps } from './Skeleton.tsx';
 export { Spinner } from './Spinner.tsx';
 export { Stepper, type StepperProps } from './Stepper.tsx';
+export { NumberStepper, type NumberStepperProps } from './NumberStepper.tsx';
 export { Tabs, type TabItem, type TabsProps } from './Tabs.tsx';
 export { ToastProvider, useToast, type ToastOptions, type ToastTone } from './Toast.tsx';
