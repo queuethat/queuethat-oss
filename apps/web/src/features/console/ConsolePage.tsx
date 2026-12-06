@@ -1,6 +1,7 @@
 import { useDeliveryWarnings, useTextStates } from './messages/api.ts';
 import { errorCode, formatLocalTime } from '@qm/domain';
 import { useCallback, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { flushSync } from 'react-dom';
 import type { CountryCode } from '@qm/ui/phone';
 import {
   Badge,
@@ -59,7 +60,7 @@ import { useServingReminders } from './serving-reminder/useServingReminders.ts';
 import { SoundAlerts } from './SoundAlerts.tsx';
 import { VisitList, VisitListError, type ConfirmRequest } from './VisitList.tsx';
 import { ConsoleSearch } from './search/ConsoleSearch.tsx';
-import { applyFilters, useFilters } from './search/filters.ts';
+import { applyFilters, isFiltering, useFilters } from './search/filters.ts';
 import { assigneeLabel, type AssignTargets, type OnAssign } from './assign/AssignDialog.tsx';
 import type { OnPriority } from './priority/PriorityDialog.tsx';
 import { activeClassesQuery, useSetVisitPriority } from '../admin/priority/api.ts';
@@ -90,6 +91,7 @@ import { useIsPhone, useIsWide } from '../../lib/viewport.ts';
 import { VisitDetail } from './detail/VisitDetail.tsx';
 import { PhoneHeader, type HeaderLine } from './phone/PhoneHeader.tsx';
 import { PhoneScreen, PhoneTabs } from './phone/PhoneTabs.tsx';
+import { PullToRefresh, useRefresh } from './phone/PullToRefresh.tsx';
 import { TABBAR_HEIGHT, type PhoneTab } from './phone/tabs.ts';
 
 /** Roles that may block a guest (the database enforces the same ladder). */
@@ -172,6 +174,19 @@ export function ConsolePage({
   const now = useNow(15_000);
   const [scanning, setScanning] = useState(false);
   const [view, setView] = useState<'queue' | 'timeline'>('queue');
+  // Phone: search sits under the title, hidden until a pull or the Search icon reveals it.
+  const [searchShown, setSearchShown] = useState(false);
+  const { refreshing, refresh } = useRefresh();
+  const showSearch = () => {
+    // Render it now, inside the tap, so iOS raises the keyboard on focus.
+    flushSync(() => {
+      setView('queue');
+      setSearchShown(true);
+    });
+    const field = document.querySelector<HTMLElement>('[data-shortcut="search"]');
+    field?.scrollIntoView({ block: 'center' });
+    field?.focus();
+  };
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [helpOpen, setHelpOpen] = useState(false);
   // Phones fold the counter, status and sound controls away until asked for.
@@ -455,6 +470,7 @@ export function ConsolePage({
       case 'addGuest':
         return click('[data-shortcut="add-guest"]');
       case 'search':
+        if (phone && onTab) return showSearch();
         return document.querySelector<HTMLElement>('[data-shortcut="search"]')?.focus();
       case 'help':
         return setHelpOpen(true);
@@ -489,6 +505,22 @@ export function ConsolePage({
   // the chime keep running) and the phone screens, marked data-phone-screen, show instead.
   const selectedVisit = (visits.data ?? []).find((v) => v.id === selectedId);
   const onOtherTab = phoneApp && tab !== 'queue';
+  const search = (
+    <ConsoleSearch
+      locationId={location.id}
+      timeZone={location.tz}
+      services={[...new Set([...inQueue.map((v) => v.service), ...filters.services])].filter(
+        (x): x is string => !!x,
+      )}
+      tags={[...new Set([...inQueue.flatMap((v) => v.tags), ...filters.tags])]}
+      filters={filters}
+      onFilters={setFilters}
+      onSaveNotes={saveNotes}
+      compact={phoneApp}
+      shown={tab === 'queue'}
+      onClose={() => setSearchShown(false)}
+    />
+  );
   const headerLine = (q: ConsoleQueue): HeaderLine => ({
     id: q.id,
     name: q.name,
@@ -529,8 +561,19 @@ export function ConsolePage({
           onView={setView}
           connection={connection}
           onScan={() => setScanning(true)}
+          onSearch={showSearch}
+          onRefresh={refresh}
         />
       ) : null}
+      {phoneApp && (searchShown || isFiltering(filters)) && queue && view === 'queue'
+        ? search
+        : null}
+      <PullToRefresh
+        enabled={phoneApp && tab !== 'more'}
+        refreshing={refreshing}
+        onRefresh={refresh}
+        onSearch={tab === 'queue' && queue ? () => setSearchShown(true) : undefined}
+      />
       <div
         className="grid grid-cols-2 items-end gap-x-3 gap-y-2 sm:flex sm:flex-wrap sm:gap-x-4"
         data-testid="console-bar"
@@ -815,17 +858,7 @@ export function ConsolePage({
               ) : (
                 <Skeleton label={t('console.loadingList')} rows={4} />
               )}
-              <ConsoleSearch
-                locationId={location.id}
-                timeZone={location.tz}
-                services={[
-                  ...new Set([...inQueue.map((v) => v.service), ...filters.services]),
-                ].filter((x): x is string => !!x)}
-                tags={[...new Set([...inQueue.flatMap((v) => v.tags), ...filters.tags])]}
-                filters={filters}
-                onFilters={setFilters}
-                onSaveNotes={saveNotes}
-              />
+              {phoneApp ? null : search}
               <DoneToday visits={done.data ?? []} timeZone={location.tz} />
               <section aria-labelledby="queue-tools" className="mt-8">
                 <h2 id="queue-tools" className="mb-3 text-lg font-semibold">

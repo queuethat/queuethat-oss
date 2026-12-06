@@ -11,13 +11,18 @@ import {
   LinkButton,
   Menu,
   StatusPill,
+  iconBell,
+  iconCheck,
+  iconEllipsis,
   iconRefresh,
+  iconX,
   type MenuItem,
 } from '@qm/ui';
 import { Link } from '@tanstack/react-router';
-import { useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from '../../lib/translation.tsx';
 import { useNow } from '../../lib/now.ts';
+import { useIsPhone } from '../../lib/viewport.ts';
 import { ScreenEmpty } from '../../components/ScreenEmpty.tsx';
 import { DueSoon } from './DueSoon.tsx';
 import { ShareLine } from './ShareLine.tsx';
@@ -37,7 +42,9 @@ import { ChatBadge } from './chat/Unread.tsx';
 import { RowTags, VisitDetail, type OnSaveNotes } from './detail/VisitDetail.tsx';
 import { GuestLine, RemoveAndBlock } from './RemoveAndBlock.tsx';
 import { afterIdForMove } from './reorder/position.ts';
-import { swipeOf, useSwipeEnabled } from './swipe/swipe.ts';
+import { forwardAction, panelWidth, useSwipeEnabled } from './swipe/swipe.ts';
+import { useRowSwipe } from './swipe/useRowSwipe.ts';
+import { fitMenu } from './swipe/fitMenu.ts';
 import { SortableRow, SortableWaiting } from './reorder/SortableWaiting.tsx';
 import {
   type ActiveState,
@@ -223,9 +230,17 @@ export function VisitList({
   const suggestions = tagSuggestions(visits);
   const groupWith = (v: ConsoleVisit) =>
     v.groupKey ? (groups.get(v.groupKey)?.filter((x) => x !== v.ticket) ?? []) : [];
+  // On a phone, called and serving guests share one "Now" heading above the line (slice 2).
+  const isPhone = useIsPhone();
+  const nowCount = visits.filter((v) => v.status === 'called' || v.status === 'serving').length;
   return (
     <div className="flex flex-col gap-4">
       <DueSoon visits={visits} now={now} timeZone={timeZone ?? 'UTC'} />
+      {isPhone && nowCount > 0 ? (
+        <h2 className="-mb-3 text-sm font-semibold tracking-wide text-muted uppercase">
+          {t('console.section.now')}
+        </h2>
+      ) : null}
       {SECTIONS.map(({ key, state, later }) => {
         const rows = visits.filter(
           (v) => v.status === state && (state !== 'expected' || (v.arriveAfter !== null) === later),
@@ -234,10 +249,22 @@ export function VisitList({
         if (later && rows.length === 0) return null;
         // Called and serving guests are pinned above the line only while there are some.
         if ((state === 'called' || state === 'serving') && rows.length === 0) return null;
+        // A phone shows appointments and no-shows only when there are some (slice 2 review).
+        if (isPhone && (state === 'expected' || state === 'no_show') && rows.length === 0)
+          return null;
         return (
           <section key={key} aria-labelledby={`section-${key}`} data-testid={`section-${key}`}>
-            <div className="mb-2 flex items-center justify-between gap-3">
-              <h2 id={`section-${key}`} className="text-lg font-semibold">
+            <div
+              className={`flex items-center justify-between gap-3${isPhone && (state === 'called' || state === 'serving') ? '' : ' mb-2'}`}
+            >
+              <h2
+                id={`section-${key}`}
+                className={
+                  isPhone && (state === 'called' || state === 'serving')
+                    ? 'sr-only'
+                    : 'text-lg font-semibold'
+                }
+              >
                 {t(`console.section.${key}`, { count: rows.length })}
               </h2>
               {state === 'waiting' && onMove && rows.length > 1 ? (
@@ -475,6 +502,21 @@ function Row({
   const arrival = state === 'expected' ? arrivalState(visit, now) : null;
   const queueName = queues.find((q) => q.id === visit.journeyNextQueueId)?.name ?? '';
   const call = (action: VisitAction) => () => void onAction?.(visit, action);
+  // A phone row is calm: ticket, name, one line and the wait (slice 2). Its next step moves into
+  // the menu (first item), a right swipe and Call next; called and serving guests keep buttons.
+  const isPhone = useIsPhone();
+  const compact = isPhone && !journeyStep && state !== 'called' && state !== 'serving';
+  // Called: a two-line card (name and ticket, then status), buttons below. Serving: a quiet row.
+  const nowCard = isPhone && state === 'called';
+  const nowRow = isPhone && (state === 'called' || state === 'serving');
+  const since =
+    state === 'expected'
+      ? t('console.expectedAt', {
+          time: formatLocalTime(new Date(visit.since), timeZone ?? 'UTC', i18n.language),
+        })
+      : minutes === 0
+        ? t(`console.since.${state}Now`)
+        : t(`console.since.${state}`, { count: minutes });
   // One button per row: the guest's next step. Everything else waits in the overflow menu, so
   // Remove never sits beside Call (DS-24).
   const mainButton =
@@ -487,10 +529,12 @@ function Row({
       >
         {t('console.journey.send', { queue: queueName })}
       </Button>
-    ) : main ? (
+    ) : main && !compact ? (
       <Button
+        // One filled button per view: a serving guest's Done is quiet on a phone.
+        variant={isPhone && state === 'serving' ? 'secondary' : 'primary'}
         loading={busy}
-        className="md:min-h-target-big"
+        className={`md:min-h-target-big${nowCard ? ' max-sm:order-4 max-sm:flex-1' : ''}`}
         aria-label={t(`console.actionLabel.${main}`, { ticket: visit.ticket })}
         onClick={call(main)}
       >
@@ -499,7 +543,7 @@ function Row({
     ) : null;
   const menuItems: MenuItem[] = [
     ...primary
-      .filter((action) => action !== main)
+      .filter((action) => compact || action !== main)
       .map((action) => ({
         id: action,
         label: t(`console.action.${action}`),
@@ -547,219 +591,327 @@ function Row({
       ? [{ id: 'block', label: t('console.block.trigger'), onSelect: () => setDialog('block') }]
       : []),
   ];
-  // Swipe right = Call, left = No-show: the same actions, offered only when the row allows them,
-  // and undoable from the toast (I-9). Touch only, so a mouse drag never acts.
+  // Swipe right = the guest's next step, left = leaving, hold = this menu (iPhone redesign
+  // slice 2). Each is a shortcut to a control that stays on screen; the database's
+  // `allowed_actions` decide what each may do. Touch only, so a mouse drag never acts.
   const [swipeOn] = useSwipeEnabled();
-  const touch = useRef<{ x: number; y: number } | null>(null);
-  const swipe = swipeOn && onAction && !sort && !pending;
-  const swipeHandlers = swipe
-    ? {
-        onPointerDown: (e: React.PointerEvent) => {
-          touch.current = e.pointerType === 'touch' ? { x: e.clientX, y: e.clientY } : null;
-        },
-        onPointerUp: (e: React.PointerEvent) => {
-          const start = touch.current;
-          touch.current = null;
-          if (!start) return;
-          const dir = swipeOf(e.clientX - start.x, e.clientY - start.y);
-          const action = dir === 'right' ? 'call' : dir === 'left' ? 'no_show' : null;
-          if (action && visit.actions.includes(action)) void onAction(visit, action);
-        },
-        onPointerCancel: () => {
-          touch.current = null;
-        },
+  const forward = onAction ? forwardAction(visit.actions) : null;
+  const canNoShow = destructive.includes('no_show');
+  const caps = { forward: forward !== null, noShow: canNoShow, more: menuItems.length > 0 };
+  const menuSlot = useRef<HTMLSpanElement>(null);
+  const openMenu = () => {
+    const trigger = menuSlot.current?.querySelector<HTMLButtonElement>('button[aria-haspopup]');
+    if (trigger && trigger.getAttribute('aria-expanded') !== 'true') trigger.click();
+  };
+  const {
+    ref: swipeRef,
+    offset,
+    dragging,
+    handlers: swipeHandlers,
+    close: closeSwipe,
+  } = useRowSwipe({
+    swipe: Boolean(swipeOn && onAction && !sort && !pending),
+    hold: Boolean(onAction && !sort && menuItems.length > 0),
+    caps,
+    onForward: () => forward && void onAction?.(visit, forward),
+    onNoShow: () => void onAction?.(visit, 'no_show'),
+    onHold: openMenu,
+  });
+  const quietMenu = isPhone && swipeOn && Boolean(onAction) && !sort;
+  // However the menu opens (hold, More, the button), keep it above the dock.
+  const hasMenu = menuItems.length > 0;
+  useEffect(() => {
+    const slot = menuSlot.current;
+    if (!slot || !hasMenu) return;
+    const observer = new MutationObserver(() => {
+      const menu = slot.querySelector<HTMLElement>('[role="menu"]');
+      if (menu && !menu.dataset.fitted) {
+        menu.dataset.fitted = 'true';
+        fitMenu(menu);
       }
-    : {};
+    });
+    observer.observe(slot, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, [hasMenu]);
+  // One flag on a phone row, the most urgent: text failed, late, booked, priority, then tags.
+  const flag = isPhone
+    ? phoneFlag({
+        deliveryWarning,
+        late: arrival === 'late',
+        booked: visit.source === 'appointment' && state !== 'expected',
+        priority: Boolean(priorityClass),
+        tagged: (tags?.length ?? 0) > 0 || visit.tags.length > 0,
+      })
+    : null;
+  const flagClass = (key: PhoneFlag) => (flag && flag !== key ? 'max-sm:hidden' : '');
+  const recall =
+    isPhone && visit.status === 'called' && main !== 'recall' && primary.includes('recall');
   return (
-    <Card
+    <div
+      ref={swipeRef}
       {...swipeHandlers}
-      aria-current={selected ? 'true' : undefined}
-      data-selected={selected ? 'true' : undefined}
-      className={`flex touch-pan-y flex-wrap items-center gap-4${visit.status === 'called' ? ' border-l-8 border-l-state-called-edge' : ''}${visit.status === 'serving' ? ' border-l-8 border-l-state-serving-edge' : ''}${sort?.dragging ? ' opacity-70 shadow-lg' : ''}${selected ? ' ring-4 ring-primary' : ''}`}
+      className={`relative touch-pan-y rounded-card pointer-coarse:select-none pointer-coarse:[-webkit-touch-callout:none]${offset !== 0 ? ' overflow-hidden' : ''}`}
     >
-      {sort && move ? (
-        <div className="flex shrink-0 gap-1">
-          {sort.grip}
-          <Button
-            variant="secondary"
-            className="px-3"
-            disabled={move.index === 0}
-            aria-label={t('console.reorder.top', { ticket: visit.ticket })}
-            onClick={() => move.to(0)}
-          >
-            {t('console.reorder.topGlyph')}
-          </Button>
-          <Button
-            variant="secondary"
-            className="px-3"
-            disabled={move.index === 0}
-            aria-label={t('console.reorder.up', { ticket: visit.ticket })}
-            onClick={() => move.to(move.index - 1)}
-          >
-            {t('console.reorder.upGlyph')}
-          </Button>
-          <Button
-            variant="secondary"
-            className="px-3"
-            disabled={move.index === move.total - 1}
-            aria-label={t('console.reorder.down', { ticket: visit.ticket })}
-            onClick={() => move.to(move.index + 1)}
-          >
-            {t('console.reorder.downGlyph')}
-          </Button>
+      {offset > 0 && forward ? (
+        <div
+          aria-hidden="true"
+          className="absolute inset-y-0 left-0 flex items-center gap-2 bg-accent px-6 font-semibold text-on-accent"
+          style={{ width: offset }}
+        >
+          <Icon icon={forward === 'complete' || forward === 'check_in' ? iconCheck : iconBell} />
+          {t(`console.action.${forward}`)}
         </div>
       ) : null}
-      <span className="shrink-0 text-2xl font-bold tabular-nums max-sm:font-mono max-sm:text-sm max-sm:font-medium max-sm:text-muted sm:w-20">
-        {visit.ticket}
-      </span>
-      {pending ? <Badge tone="warning">{t('console.offline.pending')}</Badge> : null}
-      {nextUp && state === 'waiting' ? (
-        <Badge tone="success" data-testid="next-badge">
-          {t('console.nextBadge')}
-        </Badge>
+      {offset < 0 ? (
+        <div
+          className="absolute inset-y-0 right-0 flex"
+          style={{ width: Math.max(-offset, panelWidth(caps)) }}
+          data-testid="swipe-panel"
+        >
+          {caps.more ? (
+            <Button
+              variant="secondary"
+              className="h-full flex-1 flex-col gap-0.5 rounded-none px-1 text-sm whitespace-nowrap"
+              onClick={() => {
+                closeSwipe();
+                openMenu();
+              }}
+            >
+              <Icon icon={iconEllipsis} size="sm" />
+              {t('console.swipe.more')}
+            </Button>
+          ) : null}
+          {canNoShow ? (
+            <Button
+              variant="destructive"
+              className="h-full flex-1 flex-col gap-0.5 rounded-none px-1 text-sm whitespace-nowrap"
+              aria-label={t('console.actionLabel.no_show', { ticket: visit.ticket })}
+              onClick={() => {
+                closeSwipe();
+                void onAction?.(visit, 'no_show');
+              }}
+            >
+              <Icon icon={iconX} size="sm" />
+              {t('console.action.no_show')}
+            </Button>
+          ) : null}
+        </div>
       ) : null}
-      {visit.status === 'called' ? (
-        <StatusPill status="called">{t('console.status.called')}</StatusPill>
-      ) : null}
-      <div className="flex min-w-32 flex-1 flex-col max-sm:-order-1 max-sm:basis-full">
-        {/* Tapping the name opens the guest sheet: every other action is one tap away there. */}
-        {onSaveNotes ? (
-          <Button
-            variant="quiet"
-            className="-ml-4 justify-start self-start truncate text-lg font-medium"
-            onClick={() => {
-              onSelect?.(visit.id);
-              if (!paneOpen) setDialog('detail');
-            }}
-          >
-            {visit.name ?? t('console.noName')}
-            {visit.partySize > 1 ? ` · ${t('console.party', { count: visit.partySize })}` : ''}
-          </Button>
-        ) : (
-          <span className="truncate text-lg font-medium">
-            {visit.name ?? t('console.noName')}
-            {visit.partySize > 1 ? ` · ${t('console.party', { count: visit.partySize })}` : ''}
-          </span>
-        )}
-        {line ? (
-          <span className="text-sm text-muted" data-testid="line-badge">
-            {t('console.lines.inLine', { line })}
-          </span>
+      <Card
+        aria-current={selected ? 'true' : undefined}
+        data-selected={selected ? 'true' : undefined}
+        style={offset ? { transform: `translateX(${offset}px)` } : undefined}
+        className={`relative flex items-center gap-4${isPhone && state !== 'called' ? ' max-sm:flex-nowrap max-sm:gap-3 max-sm:px-4 max-sm:py-2' : ' flex-wrap max-sm:gap-3 max-sm:p-4'}${dragging ? '' : ' motion-safe:transition-transform'}${visit.status === 'called' ? ' border-l-8 border-l-state-called-edge max-sm:border-2 max-sm:border-state-called-edge max-sm:bg-state-called-soft' : ''}${visit.status === 'serving' ? ' border-l-8 border-l-state-serving-edge max-sm:border-l' : ''}${sort?.dragging ? ' opacity-70 shadow-lg' : ''}${selected ? ' ring-4 ring-primary' : ''}`}
+      >
+        {sort && move ? (
+          <div className="flex shrink-0 gap-1">
+            {sort.grip}
+            <Button
+              variant="secondary"
+              className="px-3"
+              disabled={move.index === 0}
+              aria-label={t('console.reorder.top', { ticket: visit.ticket })}
+              onClick={() => move.to(0)}
+            >
+              {t('console.reorder.topGlyph')}
+            </Button>
+            <Button
+              variant="secondary"
+              className="px-3"
+              disabled={move.index === 0}
+              aria-label={t('console.reorder.up', { ticket: visit.ticket })}
+              onClick={() => move.to(move.index - 1)}
+            >
+              {t('console.reorder.upGlyph')}
+            </Button>
+            <Button
+              variant="secondary"
+              className="px-3"
+              disabled={move.index === move.total - 1}
+              aria-label={t('console.reorder.down', { ticket: visit.ticket })}
+              onClick={() => move.to(move.index + 1)}
+            >
+              {t('console.reorder.downGlyph')}
+            </Button>
+          </div>
         ) : null}
-        {groupWith.length > 0 ? (
-          <Badge tone="info" data-testid="group-badge">
-            {t('console.group', { tickets: groupWith.join(', ') })}
-          </Badge>
-        ) : null}
-        {visit.source === 'appointment' && state !== 'expected' ? (
-          <Badge tone="info" data-testid="appointment-badge">
-            {t('console.appointment.badge')}
-          </Badge>
-        ) : null}
-        {arrival ? (
-          <Badge tone={arrival === 'late' ? 'warning' : 'info'} data-testid="arrival-badge">
-            {t(`console.arrival.${arrival}`)}
-          </Badge>
-        ) : null}
-        {visit.onTheWay ? (
-          <Badge tone="success" data-testid="on-the-way-badge">
-            {t('console.onTheWay')}
-          </Badge>
-        ) : null}
-        {priorityClass ? (
-          <Badge tone="info" data-testid="priority-badge">
-            {t('console.priority.badge', { name: priorityClass.name })}
-          </Badge>
-        ) : null}
-        {deliveryWarning ? <DeliveryWarning /> : null}
-        <TextBadge state={textState} />
-        {badge ? <ReturningBadge visit={visit} badge={badge} /> : null}
-        {tags?.map((n) => (
-          <Badge key={n} tone="info" data-testid="guest-tag-chip">
-            {n}
-          </Badge>
-        ))}
-        <RowTags visit={visit} />
-        <ChatBadge visitId={visit.id} />
-        {assignee ? (
-          <Badge tone="info" data-testid="assignee-badge">
-            {t('console.assign.badge', { who: assignee })}
-          </Badge>
-        ) : null}
-        <span className="truncate text-muted">
-          {[visit.service, state !== 'waiting' && visit.counter].filter(Boolean).join(' · ')}
+        <span
+          className={`shrink-0 text-2xl font-bold tabular-nums max-sm:font-mono max-sm:text-sm max-sm:font-medium max-sm:text-muted sm:w-20${nowCard ? ' max-sm:order-2 max-sm:self-start max-sm:pt-3' : ''}`}
+        >
+          {visit.ticket}
         </span>
-      </div>
-      <span className="shrink-0 text-muted tabular-nums">
-        {state === 'expected'
-          ? t('console.expectedAt', {
-              time: formatLocalTime(new Date(visit.since), timeZone ?? 'UTC', i18n.language),
-            })
-          : minutes === 0
-            ? t(`console.since.${state}Now`)
-            : t(`console.since.${state}`, { count: minutes })}
-      </span>
-      {mainButton}
-      {menuItems.length > 0 ? (
-        <Menu
-          label={t('console.moreActions', { ticket: visit.ticket })}
-          triggerClassName="md:min-h-target-big"
-          items={menuItems}
-        />
-      ) : null}
-      {dialog === 'detail' && onSaveNotes ? (
-        <VisitDetail
-          visit={visit}
-          suggestions={suggestions}
-          open
-          onClose={() => closeDialog()}
-          onSave={onSaveNotes}
-        />
-      ) : null}
-      {dialog === 'history' && timeZone ? (
-        <HistoryDrawer
-          visitId={visit.id}
-          ticket={visit.ticket}
-          timeZone={timeZone}
-          onClose={() => closeDialog()}
-        />
-      ) : null}
-      {dialog === 'priority' && onPriority && priorityClasses ? (
-        <PriorityDialog
-          visit={visit}
-          classes={priorityClasses}
-          onPriority={onPriority}
-          onClose={() => closeDialog()}
-        />
-      ) : null}
-      {dialog === 'assign' && onAssign && assignTargets ? (
-        <AssignDialog
-          visit={visit}
-          targets={assignTargets}
-          onAssign={onAssign}
-          onClose={() => closeDialog()}
-        />
-      ) : null}
-      {dialog === 'transfer' && onTransfer ? (
-        <TransferDialog
-          visit={visit}
-          queues={queues}
-          onTransfer={onTransfer}
-          onClose={() => closeDialog()}
-        />
-      ) : null}
-      {(dialog === 'no_show' || dialog === 'remove') && onAction ? (
-        <Destructive
-          visit={visit}
-          action={dialog}
-          onAction={onAction}
-          onClose={() => closeDialog()}
-        />
-      ) : null}
-      {dialog === 'block' && onBlock ? (
-        <RemoveAndBlock visit={visit} onBlock={onBlock} onClose={() => closeDialog()} />
-      ) : null}
-    </Card>
+        {pending ? <Badge tone="warning">{t('console.offline.pending')}</Badge> : null}
+        {nextUp && state === 'waiting' ? (
+          <Badge tone="success" data-testid="next-badge" className="max-sm:hidden">
+            {t('console.nextBadge')}
+          </Badge>
+        ) : null}
+        {visit.status === 'called' && !nowCard ? (
+          <StatusPill status="called">{t('console.status.called')}</StatusPill>
+        ) : null}
+        <div
+          className={`flex min-w-32 flex-1 flex-col${isPhone ? ` max-sm:min-w-0 max-sm:*:whitespace-nowrap${nowCard ? ' max-sm:order-1' : ''}` : ' max-sm:-order-1 max-sm:basis-full'}`}
+        >
+          {/* Tapping the name opens the guest sheet: every other action is one tap away there. */}
+          {onSaveNotes ? (
+            <Button
+              variant="quiet"
+              className="-ml-4 justify-start self-start truncate text-lg font-medium"
+              onClick={() => {
+                onSelect?.(visit.id);
+                if (!paneOpen) setDialog('detail');
+              }}
+            >
+              {visit.name ?? t('console.noName')}
+              {visit.partySize > 1 ? ` · ${t('console.party', { count: visit.partySize })}` : ''}
+            </Button>
+          ) : (
+            <span className="truncate text-lg font-medium">
+              {visit.name ?? t('console.noName')}
+              {visit.partySize > 1 ? ` · ${t('console.party', { count: visit.partySize })}` : ''}
+            </span>
+          )}
+          {line ? (
+            <span className="text-sm text-muted" data-testid="line-badge">
+              {t('console.lines.inLine', { line })}
+            </span>
+          ) : null}
+          {groupWith.length > 0 ? (
+            <Badge tone="info" data-testid="group-badge">
+              {t('console.group', { tickets: groupWith.join(', ') })}
+            </Badge>
+          ) : null}
+          {visit.source === 'appointment' && state !== 'expected' ? (
+            <Badge tone="info" data-testid="appointment-badge" className={flagClass('booked')}>
+              {t('console.appointment.badge')}
+            </Badge>
+          ) : null}
+          {arrival ? (
+            <Badge
+              tone={arrival === 'late' ? 'warning' : 'info'}
+              data-testid="arrival-badge"
+              className={arrival === 'late' ? flagClass('late') : 'max-sm:hidden'}
+            >
+              {t(`console.arrival.${arrival}`)}
+            </Badge>
+          ) : null}
+          {visit.onTheWay ? (
+            <Badge tone="success" data-testid="on-the-way-badge">
+              {t('console.onTheWay')}
+            </Badge>
+          ) : null}
+          {priorityClass ? (
+            <Badge tone="info" data-testid="priority-badge" className={flagClass('priority')}>
+              {t('console.priority.badge', { name: priorityClass.name })}
+            </Badge>
+          ) : null}
+          {deliveryWarning ? <DeliveryWarning /> : null}
+          <TextBadge state={textState} />
+          {badge ? <ReturningBadge visit={visit} badge={badge} /> : null}
+          {tags?.map((n) => (
+            <Badge key={n} tone="info" data-testid="guest-tag-chip" className={flagClass('tagged')}>
+              {n}
+            </Badge>
+          ))}
+          <span className={`contents ${flagClass('tagged')}`}>
+            <RowTags visit={visit} />
+          </span>
+          <ChatBadge visitId={visit.id} />
+          {assignee ? (
+            <Badge tone="info" data-testid="assignee-badge" className="max-sm:hidden">
+              {t('console.assign.badge', { who: assignee })}
+            </Badge>
+          ) : null}
+          <span className="truncate text-muted">
+            {(nowRow
+              ? [since, visit.counter, visit.service]
+              : [visit.service, state !== 'waiting' && visit.counter]
+            )
+              .filter(Boolean)
+              .join(' · ')}
+          </span>
+        </div>
+        <span className={`shrink-0 text-muted tabular-nums${nowRow ? ' max-sm:hidden' : ''}`}>
+          {since}
+        </span>
+        {nowCard ? <span aria-hidden="true" className="max-sm:order-3 max-sm:basis-full" /> : null}
+        {mainButton}
+        {recall ? (
+          <Button
+            variant="secondary"
+            className="max-sm:order-4 max-sm:flex-1"
+            loading={busy}
+            aria-label={t('console.actionLabel.recall', { ticket: visit.ticket })}
+            onClick={call('recall')}
+          >
+            {t('console.action.recall')}
+          </Button>
+        ) : null}
+        {menuItems.length > 0 ? (
+          // The VoiceOver and keyboard path to everything a swipe or a hold does.
+          // With swipes on, a phone hides it until it has focus: the row's width goes to the guest.
+          <span ref={menuSlot} className={nowCard ? 'max-sm:order-4' : 'contents'}>
+            <Menu
+              label={t('console.moreActions', { ticket: visit.ticket })}
+              triggerClassName={`md:min-h-target-big max-sm:min-w-target${quietMenu ? ' max-sm:sr-only max-sm:focus:not-sr-only' : ''}`}
+              items={menuItems}
+            />
+          </span>
+        ) : null}
+        {dialog === 'detail' && onSaveNotes ? (
+          <VisitDetail
+            visit={visit}
+            suggestions={suggestions}
+            open
+            onClose={() => closeDialog()}
+            onSave={onSaveNotes}
+          />
+        ) : null}
+        {dialog === 'history' && timeZone ? (
+          <HistoryDrawer
+            visitId={visit.id}
+            ticket={visit.ticket}
+            timeZone={timeZone}
+            onClose={() => closeDialog()}
+          />
+        ) : null}
+        {dialog === 'priority' && onPriority && priorityClasses ? (
+          <PriorityDialog
+            visit={visit}
+            classes={priorityClasses}
+            onPriority={onPriority}
+            onClose={() => closeDialog()}
+          />
+        ) : null}
+        {dialog === 'assign' && onAssign && assignTargets ? (
+          <AssignDialog
+            visit={visit}
+            targets={assignTargets}
+            onAssign={onAssign}
+            onClose={() => closeDialog()}
+          />
+        ) : null}
+        {dialog === 'transfer' && onTransfer ? (
+          <TransferDialog
+            visit={visit}
+            queues={queues}
+            onTransfer={onTransfer}
+            onClose={() => closeDialog()}
+          />
+        ) : null}
+        {(dialog === 'no_show' || dialog === 'remove') && onAction ? (
+          <Destructive
+            visit={visit}
+            action={dialog}
+            onAction={onAction}
+            onClose={() => closeDialog()}
+          />
+        ) : null}
+        {dialog === 'block' && onBlock ? (
+          <RemoveAndBlock visit={visit} onBlock={onBlock} onClose={() => closeDialog()} />
+        ) : null}
+      </Card>
+    </div>
   );
 }
 
@@ -810,6 +962,19 @@ function ReturningBadge({ visit, badge }: { visit: ConsoleVisit; badge: GuestBad
       </Dialog>
     </>
   );
+}
+
+/** The one flag a phone row shows, most urgent first; the rest wait in the guest sheet. */
+export type PhoneFlag = 'deliveryWarning' | 'late' | 'booked' | 'priority' | 'tagged';
+const FLAG_ORDER: readonly PhoneFlag[] = [
+  'deliveryWarning',
+  'late',
+  'booked',
+  'priority',
+  'tagged',
+];
+export function phoneFlag(present: Record<PhoneFlag, boolean>): PhoneFlag | null {
+  return FLAG_ORDER.find((f) => present[f]) ?? null;
 }
 
 /** Early, on time or late, by comparing the database's thresholds to the clock. */

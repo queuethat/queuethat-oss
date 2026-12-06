@@ -36,6 +36,8 @@ export function PhoneHeader({
   onView,
   connection,
   onScan,
+  onSearch,
+  onRefresh,
 }: {
   /** The open line; absent when the location has none. */
   line: HeaderLine | undefined;
@@ -48,6 +50,10 @@ export function PhoneHeader({
   onView: (view: 'queue' | 'timeline') => void;
   connection: ConnectionState;
   onScan: () => void;
+  /** Reveals and focuses the search field under the title. */
+  onSearch: () => void;
+  /** Refetches the lists: the title menu's non-gesture path to pull to refresh. */
+  onRefresh: () => void;
 }) {
   const { t } = useTranslation('staff');
   const title = line?.name ?? t('console.title');
@@ -89,6 +95,7 @@ export function PhoneHeader({
           },
         ]
       : []),
+    { id: 'refresh', label: t('console.pull.refreshItem'), onSelect: onRefresh },
   ];
   return (
     <header data-testid="phone-header" className="flex flex-col pt-[env(safe-area-inset-top)]">
@@ -108,11 +115,7 @@ export function PhoneHeader({
           variant="quiet"
           className="px-3"
           aria-label={t('console.phone.search')}
-          onClick={() => {
-            const field = document.querySelector<HTMLElement>('[data-shortcut="search"]');
-            field?.scrollIntoView({ block: 'center' });
-            field?.focus();
-          }}
+          onClick={onSearch}
         >
           <Icon icon={iconSearch} />
         </Button>

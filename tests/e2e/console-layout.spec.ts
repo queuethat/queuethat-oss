@@ -242,8 +242,10 @@ test('phone: swiping a row right calls the guest, with Undo', async ({ devices }
       el.dispatchEvent(
         new PointerEvent(type, { pointerType: 'touch', clientX: x, clientY: 300, bubbles: true }),
       );
+    // The row follows the finger (slice 2), so a swipe needs moves between down and up.
     fire('pointerdown', 20);
-    fire('pointerup', 160);
+    for (const x of [40, 120, 200, 300, 420]) fire('pointermove', x);
+    fire('pointerup', 420);
   });
   await expect(staff.getByTestId('section-called').getByTestId('visit').first()).toContainText(
     'Swipe Sam',
