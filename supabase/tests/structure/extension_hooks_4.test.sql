@@ -1,43 +1,33 @@
--- Extension hooks, part 4: the month a deployment allows no more bookings in. The hook does nothing
--- here; a deployment that replaces its body removes that month from api.get_available_slots.
+-- Extension hooks 4 (migration ..._extension_hooks_4): outbound channels a deployment adds. The hooks
+-- do nothing here; a deployment's body takes effect without redefining the outbox functions.
 begin;
 \ir ../helpers/_setup.psql
-select plan(5);
+select plan(11);
 select tests.create_world();
 
--- loc_a (New York) is open Mondays 09:00-12:00; service_a lasts 20 minutes.
-delete from app.business_hours where location_id = tests.id('loc_a');
-delete from app.hours_exceptions where location_id = tests.id('loc_a');
-delete from app.capacity_rules where service_id = tests.id('service_a');
-delete from app.availability_rules;
-delete from app.availability_exceptions;
-insert into app.business_hours (org_id, location_id, weekday, opens, closes)
-values (tests.id('org_a'), tests.id('loc_a'), 1, '09:00', '12:00');
-update app.booking_policies set slot_minutes = 20, min_notice_minutes = 0, max_days_ahead = 120 where service_id = tests.id('service_a');
+select function_returns('private', 'ext_visit_recipients', array['app.visits', 'text'], 'setof record', 'ext_visit_recipients returns rows');
+select function_returns('private', 'ext_recipient', array['app.notification_channel', 'uuid', 'uuid'], 'jsonb', 'ext_recipient returns jsonb');
+select function_returns('private', 'ext_own_opt_in', array['app.notification_channel'], 'boolean', 'ext_own_opt_in returns boolean');
+select function_returns('private', 'ext_staff_device_valid', array['text', 'text', 'text', 'text', 'text'], 'boolean', 'ext_staff_device_valid returns boolean');
+select function_returns('private', 'ext_staff_channel', array['text'], 'app.notification_channel', 'ext_staff_channel returns a channel');
+select is_empty(
+  $$ select p.oid::regprocedure::text from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+     where n.nspname = 'private' and p.proname like 'ext\_%'
+       and (has_function_privilege('anon', p.oid, 'execute') or has_function_privilege('authenticated', p.oid, 'execute')) $$,
+  'no client role can call a hook directly');
 
-select function_returns('private', 'ext_booking_month_full', array['uuid', 'date'], 'boolean',
-  'ext_booking_month_full(uuid, date) returns boolean');
-select is(private.ext_booking_month_full(tests.id('loc_a'), '2026-12-01'), false, 'it allows every month here');
+-- Here they change nothing.
+select is((select count(*)::int from private.ext_visit_recipients((select v from app.visits v where v.id = tests.id('visit_a')), 'called')), 0, 'no extra recipients');
+select is(private.ext_own_opt_in('push'), false, 'no channel is its own opt-in');
+select is(private.ext_staff_device_valid('ios', repeat('ab', 32), null, null, null), false, 'an unknown staff platform is not valid');
+select throws_ok(format($$ select api.register_staff_device(%L, 'ios', %L) $$, tests.id('org_a'), repeat('ab', 32)), null, null, 'so registering one is refused');
 
--- a range over two months: Monday 2026-12-28 and Monday 2027-01-04
-select tests.as_anon();
-select is((select count(distinct (slot_start at time zone 'America/New_York')::date)::int
-           from api.get_available_slots('test-location-a', tests.id('service_a'), '2026-12-28', '2027-01-05')),
-  2, 'both Mondays are listed while the hook says no');
-
-select tests.as_postgres();
-create or replace function private.ext_booking_month_full(p_location_id uuid, p_month date) returns boolean
-language sql stable set search_path = '' as $$ select p_location_id = tests.id('loc_a') and p_month = date '2026-12-01' $$;
-select tests.as_anon();
-select is((select array_agg(d order by d) from (select distinct (slot_start at time zone 'America/New_York')::date d
-           from api.get_available_slots('test-location-a', tests.id('service_a'), '2026-12-28', '2027-01-05')) x),
-  array['2027-01-04'::date], 'a month the hook calls full lists no slot, the other month is unaffected');
-select tests.as_postgres();
-create or replace function private.ext_booking_month_full(p_location_id uuid, p_month date) returns boolean
-language sql stable set search_path = '' as $$ select true $$;
-select tests.as_anon();
-select is((select count(*)::int from api.get_available_slots('test-location-a', tests.id('service_a'), '2026-12-28', '2027-01-05')),
-  0, 'a deployment that calls every month full lists nothing');
+-- A deployment's body takes effect.
+create or replace function private.ext_staff_device_valid(p_platform text, p_token text, p_endpoint text, p_p256dh text, p_auth text) returns boolean
+language sql immutable set search_path = '' as $$ select p_platform = 'fixture' $$;
+select tests.act_as('staff');
+select throws_ok(format($$ select api.register_staff_device(%L, 'fixture', %L) $$, tests.id('org_a'), repeat('ab', 32)), '23514', null,
+  'an added platform passes validation (the table constraint is the deployment''s to widen)');
 
 select * from finish();
 rollback;
