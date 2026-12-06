@@ -21,6 +21,7 @@ function setup(props: Partial<Parameters<typeof PhoneHeader>[0]> = {}) {
       onLinesView={vi.fn()}
       connection="live"
       onScan={vi.fn()}
+      onTools={vi.fn()}
       onSearch={vi.fn()}
       onRefresh={vi.fn()}
       {...props}

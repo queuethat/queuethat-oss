@@ -7,7 +7,7 @@ import { HINTS, useDismissedHints } from './store.ts';
  * message and the shortcut sheet. One tap on "Got it" hides them for good on this browser. They
  * sit above the lists, never cover anything and never take focus, so a busy desk can ignore them.
  */
-export function ConsoleHints() {
+export function ConsoleHints({ onDismissed }: { onDismissed?: () => void } = {}) {
   const { t } = useTranslation('console-hints');
   const [dismissed, dismiss] = useDismissedHints();
   const shown = HINTS.filter((h) => !dismissed.includes(h));
@@ -28,7 +28,10 @@ export function ConsoleHints() {
       <Button
         variant="secondary"
         aria-describedby="console-hints-text"
-        onClick={() => dismiss(HINTS)}
+        onClick={() => {
+          dismiss(HINTS);
+          onDismissed?.();
+        }}
       >
         {t('dismiss')}
       </Button>

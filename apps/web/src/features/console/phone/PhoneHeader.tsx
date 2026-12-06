@@ -34,6 +34,7 @@ export function PhoneHeader({
   onLinesView,
   connection,
   onScan,
+  onTools,
   onSearch,
   onRefresh,
 }: {
@@ -46,6 +47,8 @@ export function PhoneHeader({
   onLinesView: (view: 'mine' | 'all') => void;
   connection: ConnectionState;
   onScan: () => void;
+  /** Opens the line tools sheet (pause, wait time, message everyone, close). */
+  onTools: () => void;
   /** Reveals and focuses the search field under the title. */
   onSearch: () => void;
   /** Refetches the lists: the title menu's non-gesture path to pull to refresh. */
@@ -80,7 +83,7 @@ export function PhoneHeader({
           {
             id: 'tools',
             label: t('console.toolsTitle'),
-            onSelect: () => document.getElementById('queue-tools')?.scrollIntoView(),
+            onSelect: onTools,
           },
         ]
       : []),

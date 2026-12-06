@@ -768,6 +768,23 @@
       "texting_off": "No texts: texting is off for this business"
     },
     "nextBadge": "Next",
+    "guide": {
+      "title": "Gestures",
+      "done": "Got it",
+      "sample": "A012 · Sam Sample",
+      "sampleSub": "Haircut · party of 2",
+      "sampleWait": "4 min",
+      "right": {
+        "title": "Swipe right",
+        "body": "Moves the guest forward: Call, Start serving, Done or Check in."
+      },
+      "left": {
+        "title": "Swipe left",
+        "body": "A short swipe shows More and No-show. A long swipe marks a no-show, with Undo."
+      },
+      "hold": { "title": "Press and hold", "body": "Opens every action for that guest." },
+      "buttons": "Every gesture is a shortcut. The same actions are always on the row's buttons and menu."
+    },
     "phone": {
       "tabs": "Sections",
       "lineMenu": "{{line}}: switch line or view",
@@ -790,6 +807,7 @@
         "gestures": "Gestures",
         "account": "Account"
       },
+      "showGuide": "Show the gesture guide",
       "sheetResize": "Resize",
       "sheetClose": "Close",
       "inboxMenu": "More actions for {{guest}}",

@@ -85,6 +85,7 @@ export function PhoneScreen({
   reminderIds,
   timeline,
   done,
+  onShowGuide,
 }: {
   tab: PhoneTab;
   location: CurrentLocation;
@@ -96,6 +97,7 @@ export function PhoneScreen({
   /** The console's Timeline and Done today, rendered by the page that owns their data. */
   timeline: ReactNode;
   done: ReactNode;
+  onShowGuide: () => void;
 }) {
   const { t } = useTranslation('staff');
   const [opened, setOpened] = useState<string | null>(null);
@@ -184,6 +186,9 @@ export function PhoneScreen({
           <Group title={t('console.phone.group.gestures')}>
             <Button variant="secondary" aria-pressed={swipeOn} onClick={() => setSwipe(!swipeOn)}>
               {t(swipeOn ? 'console.phone.swipeOn' : 'console.phone.swipeOff')}
+            </Button>
+            <Button variant="secondary" onClick={onShowGuide}>
+              {t('console.phone.showGuide')}
             </Button>
           </Group>
           <Group title={t('console.phone.group.account')}>
