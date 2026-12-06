@@ -70,8 +70,8 @@ export function AlertsSection({
     );
   }
 
-  const blocked = support === 'blocked' || support === 'native_blocked' || step === 'denied';
-  const usable = support === 'available' || support === 'native';
+  const blocked = support === 'blocked' || step === 'denied';
+  const usable = support === 'available';
   const current = prefs.data;
   const flip = (kind: AlertKind) => {
     if (!current) return;
@@ -89,7 +89,7 @@ export function AlertsSection({
         <AnnouncementBanner
           severity="warning"
           label={t('alerts.blockedLabel')}
-          message={t(support === 'native_blocked' ? 'alerts.blockedNative' : 'alerts.blocked')}
+          message={t('alerts.blocked')}
           dismissLabel={t('alerts.dismiss')}
         />
       ) : null}

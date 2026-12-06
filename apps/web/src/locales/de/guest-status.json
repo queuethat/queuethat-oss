@@ -151,10 +151,6 @@
     "offline": {
       "title": "Sie sind offline",
       "body": "Ihre letzte Position wird weiter angezeigt. Sie wird aktualisiert, sobald Sie wieder verbunden sind."
-    },
-    "wallet": {
-      "add": "Zu Apple Wallet hinzufügen",
-      "hint": "Ihr Platz und Status aktualisieren sich auf dem Sperrbildschirm, auch wenn Sie diese Seite schließen."
     }
   }
 }

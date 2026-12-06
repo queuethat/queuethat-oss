@@ -13,25 +13,25 @@ create view tests.alerts as
   where n.template_key like 'staff\_%';
 grant select on tests.alerts to public;
 
--- One phone, signed in as the manager.
+-- One browser, signed in as the manager.
 select tests.act_as('manager');
-select api.register_staff_device(tests.id('org_a'), 'ios', repeat('9f', 32));
+select api.register_staff_device(tests.id('org_a'), 'web', null, 'https://fcm.googleapis.com/fcm/send/9f', repeat('A', 87), repeat('B', 22));
 select tests.as_postgres();
 select tests.new_visit('h1', 'queue_h');
 select is((select array_agg(device_user) from tests.alerts), array[tests.id('manager')], 'alerts go to the signed-in member');
 
--- The phone is handed to the staff member, who signs in and registers it: the manager hears nothing more.
+-- The browser is handed to the staff member, who signs in and registers it: the manager hears nothing more.
 delete from app.notifications where template_key like 'staff\_%';
 select tests.act_as('staff');
-select api.register_staff_device(tests.id('org_a'), 'ios', repeat('9f', 32));
+select api.register_staff_device(tests.id('org_a'), 'web', null, 'https://fcm.googleapis.com/fcm/send/9f', repeat('A', 87), repeat('B', 22));
 select tests.as_postgres();
 select tests.new_visit('h2', 'queue_h');
 select is((select array_agg(device_user) from tests.alerts), array[tests.id('staff')], 'after the handover alerts go to the new member only');
-select is((select count(*)::int from app.staff_push_devices), 1, 'the phone is still one row');
+select is((select count(*)::int from app.staff_push_devices), 1, 'the browser is still one row');
 
 -- Signing out unregisters it.
 select tests.act_as('staff');
-select api.unregister_staff_device('ios', repeat('9f', 32));
+select api.unregister_staff_device('web', 'https://fcm.googleapis.com/fcm/send/9f');
 select tests.as_postgres();
 delete from app.notifications where template_key like 'staff\_%';
 select tests.new_visit('h3', 'queue_h');
@@ -39,7 +39,7 @@ select is((select count(*)::int from tests.alerts), 0, 'after unregistering nobo
 
 -- Leaving the org removes the member's devices and choices with them.
 select tests.act_as('manager');
-select api.register_staff_device(tests.id('org_a'), 'ios', repeat('8e', 32));
+select api.register_staff_device(tests.id('org_a'), 'web', null, 'https://fcm.googleapis.com/fcm/send/8e', repeat('A', 87), repeat('B', 22));
 select api.set_staff_alert_prefs(tests.id('org_a'), array['joined'], 'all');
 select tests.as_postgres();
 delete from app.memberships where org_id = tests.id('org_a') and user_id = tests.id('manager');

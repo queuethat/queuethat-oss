@@ -6,7 +6,7 @@ import { supabase } from '../../../lib/supabase.ts';
 export const KEY = 'qm.staff.alerts.device';
 
 export interface Stored {
-  platform: 'web' | 'ios';
+  platform: 'web';
   key: string;
 }
 

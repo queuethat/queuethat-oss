@@ -176,11 +176,6 @@ export interface AppShell {
   authStorage?: () => import('@supabase/supabase-js').SupportedStorage;
   /** Feels a tap; fire and forget. */
   haptic?: (kind: 'tick' | 'success' | 'warning' | 'error' | 'thud') => void;
-  /** Staff alerts through the host instead of the browser. */
-  alerts?: {
-    permission: () => Promise<'granted' | 'denied' | 'prompt'>;
-    token: () => Promise<string | null>;
-  };
   /** Wraps the whole app, for example to ask for an update before anything renders. */
   Gate?: ComponentType<{ children: ReactNode }>;
   /** Mounted once inside the staff layout; renders nothing. `keepAwake` is true on the console. */

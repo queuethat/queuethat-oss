@@ -151,10 +151,6 @@
     "offline": {
       "title": "You're offline",
       "body": "Your last position is still shown. It updates when you reconnect."
-    },
-    "wallet": {
-      "add": "Add to Apple Wallet",
-      "hint": "Your place and status update on your lock screen, even if you close this page."
     }
   }
 }

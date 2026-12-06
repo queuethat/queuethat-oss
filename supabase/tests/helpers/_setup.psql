@@ -436,8 +436,6 @@ begin
   values (tests.new_id('template_a'), tests.id('org_a'), 'called', 'push', 'Your turn {ticket}');
   insert into app.push_subscriptions (id, org_id, visit_id, endpoint, p256dh, auth)
   values (tests.new_id('push_a'), tests.id('org_a'), tests.id('visit_a'), 'https://push.example/1', 'k', 'a');
-  insert into app.pass_registrations (id, org_id, visit_id, device_library_id, push_token)
-  values (tests.new_id('pass_a'), tests.id('org_a'), tests.id('visit_a'), 'device-library-1', repeat('ab', 16));
   insert into app.notifications (id, org_id, visit_id, channel, recipient_ref, template_key,
                                  template_version, dedupe_key)
   values (tests.new_id('notification_a'), tests.id('org_a'), tests.id('visit_a'), 'push',
@@ -502,8 +500,8 @@ begin
           tests.id('staff'), extensions.digest('fixture-operator-token', 'sha256'));
 
   -- Lane P (P1): the staff member's phone and alert choices
-  insert into app.staff_push_devices (id, org_id, user_id, platform, token)
-  values (tests.new_id('staff_device_a'), tests.id('org_a'), tests.id('staff'), 'ios', repeat('ab', 32));
+  insert into app.staff_push_devices (id, org_id, user_id, platform, endpoint, p256dh, auth)
+  values (tests.new_id('staff_device_a'), tests.id('org_a'), tests.id('staff'), 'web', 'https://fcm.googleapis.com/fcm/send/ab', repeat('A', 87), repeat('B', 22));
   insert into app.staff_alert_prefs (org_id, user_id) values (tests.id('org_a'), tests.id('staff'));
 
   -- PLT6 (#412) entitlements
