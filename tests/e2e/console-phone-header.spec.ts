@@ -1,5 +1,11 @@
 import { expect, expectNoSeriousA11yViolations, test } from './fixtures.ts';
-import { closeLineSwitcher, guestJoins, openQueue, selectLine } from './support/console.ts';
+import {
+  closeLineSwitcher,
+  guestJoins,
+  lineSwitcher,
+  openQueue,
+  selectLine,
+} from './support/console.ts';
 import { freshQueue } from './support/queues.ts';
 
 // Staff app redesign, slice 1 (#242): on a phone one header row replaces the title bar, the line
@@ -59,6 +65,14 @@ test('a paused line says so in the header', async ({ devices }) => {
   const { staff } = devices;
   const queue = await freshQueue();
   await openQueue(staff, queue.id);
-  await staff.getByTestId('queue-controls').getByRole('button', { name: 'Pause' }).click();
+  // The line tools live in a sheet behind the title menu (slice 5c).
+  await lineSwitcher(staff);
+  await staff.getByRole('menuitem', { name: 'Queue controls' }).click();
+  await staff
+    .getByRole('dialog')
+    .getByTestId('queue-controls')
+    .getByRole('button', { name: 'Pause' })
+    .click();
+  await staff.keyboard.press('Escape');
   await expect(staff.getByTestId('phone-header')).toContainText('Paused');
 });

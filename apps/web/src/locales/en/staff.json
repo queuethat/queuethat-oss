@@ -292,6 +292,9 @@
     "suspended": "This business is suspended, so the queue can’t change. Contact support.",
     "broadcast": {
       "open": "Message everyone",
+      "rowLabel": "Message everyone waiting",
+      "rowNeedsManager": "Managers can message everyone.",
+      "rowNobody": "Nobody is waiting or called.",
       "title": "Message everyone in {{name}}",
       "description": "Sends one text to every guest who is waiting or has been called.",
       "message": "Message",
@@ -551,6 +554,7 @@
     },
     "waitOverride": {
       "open": "Set wait",
+      "rowLabel": "Set the wait time",
       "title": "Current wait for {{name}}",
       "hint": "Guests are told this wait until it runs out, instead of the usual estimate.",
       "minutes": "Wait in minutes",
@@ -768,6 +772,28 @@
       "texting_off": "No texts: texting is off for this business"
     },
     "nextBadge": "Next",
+    "guide": {
+      "title": "Gestures",
+      "done": "Got it",
+      "sample": "A012 · Sam Sample",
+      "sampleSub": "Haircut · party of 2",
+      "sampleWait": "4 min",
+      "right": {
+        "title": "Swipe right",
+        "body": "Moves the guest forward: Call, Start serving, Done or Check in."
+      },
+      "left": {
+        "title": "Swipe left",
+        "body": "A short swipe shows More and No-show. A long swipe marks a no-show, with Undo."
+      },
+      "hold": { "title": "Press and hold", "body": "Opens every action for that guest." },
+      "buttons": "Tap a guest to see the same actions as buttons.",
+      "tryIt": "Try each one on the sample row.",
+      "stepDone": "Done",
+      "sampleForward": "Call",
+      "sampleMore": "More",
+      "sampleNoShow": "No-show"
+    },
     "phone": {
       "tabs": "Sections",
       "lineMenu": "{{line}}: switch line or view",
@@ -790,6 +816,7 @@
         "gestures": "Gestures",
         "account": "Account"
       },
+      "showGuide": "Show the gesture guide",
       "sheetResize": "Resize",
       "sheetClose": "Close",
       "inboxMenu": "More actions for {{guest}}",

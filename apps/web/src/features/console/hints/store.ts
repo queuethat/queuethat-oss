@@ -61,3 +61,26 @@ export function resetHintsForTest() {
   memory = null;
   snapshot = null;
 }
+
+const GUIDE_KEY = 'qm.console.gestureGuide';
+let guideSeenMemory = false;
+
+/** Whether this browser has been shown the phone gesture guide once (it can always be reopened from More). */
+export function gestureGuideSeen(): boolean {
+  if (guideSeenMemory) return true;
+  try {
+    return localStorage.getItem(GUIDE_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+/** Remember that the gesture guide was shown. */
+export function markGestureGuideSeen() {
+  guideSeenMemory = true;
+  try {
+    localStorage.setItem(GUIDE_KEY, '1');
+  } catch {
+    // Kept in memory above.
+  }
+}

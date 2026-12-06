@@ -19,11 +19,14 @@ export function WaitOverride({
   queue,
   timeZone,
   part = 'both',
+  row = false,
 }: {
   queue: ConsoleQueue;
   timeZone: string;
   /** `banner` is the active-override notice only, `action` the button and dialog only. */
   part?: 'banner' | 'action' | 'both';
+  /** The phone line-tools list: a quiet full-width row instead of a button. */
+  row?: boolean;
 }) {
   const { t, i18n } = useTranslation('staff');
   const now = useNow(15_000);
@@ -68,9 +71,13 @@ export function WaitOverride({
         </Card>
       ) : null}
       {part === 'banner' ? null : (
-        <div className="mb-4">
-          <Button variant="secondary" onClick={() => setOpen(true)}>
-            {t('console.waitOverride.open')}
+        <div className={row ? undefined : 'mb-4'}>
+          <Button
+            variant={row ? 'quiet' : 'secondary'}
+            className={row ? 'w-full justify-start rounded-none' : undefined}
+            onClick={() => setOpen(true)}
+          >
+            {t(row ? 'console.waitOverride.rowLabel' : 'console.waitOverride.open')}
           </Button>
         </div>
       )}

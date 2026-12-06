@@ -11,6 +11,7 @@ import {
   ConnectionIndicator,
   EmptyState,
   Select,
+  Sheet,
   Skeleton,
   Tabs,
   useToast,
@@ -89,7 +90,9 @@ import { callableCount, inCallOrder, lineVisits } from './lines/lines.ts';
 import { LinesToggle, useLineView } from './lines/LinesBoard.tsx';
 import { useIsPhone, useIsWide } from '../../lib/viewport.ts';
 import { VisitDetail } from './detail/VisitDetail.tsx';
+import { GestureGuide } from './phone/GestureGuide.tsx';
 import { PhoneHeader, type HeaderLine } from './phone/PhoneHeader.tsx';
+import { gestureGuideSeen, markGestureGuideSeen } from './hints/store.ts';
 import { PhoneScreen, PhoneTabs } from './phone/PhoneTabs.tsx';
 import { PullToRefresh, useRefresh } from './phone/PullToRefresh.tsx';
 import { TABBAR_HEIGHT, type PhoneTab } from './phone/tabs.ts';
@@ -125,6 +128,8 @@ export function ConsolePage({
   useWakeLock();
   const { t } = useTranslation('staff');
   const phone = useIsPhone();
+  const [toolsOpen, setToolsOpen] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(false);
   // Landscape tablets and wider keep the selected guest open beside the line.
   const wide = useIsWide();
   const { location } = useCurrentLocation();
@@ -535,6 +540,53 @@ export function ConsolePage({
       }
     />
   );
+  const reachableHere =
+    visits.data?.filter(
+      (v) => queue && v.queueId === queue.id && (v.status === 'waiting' || v.status === 'called'),
+    ).length ?? 0;
+  const renderTools = (rows: boolean) =>
+    queue ? (
+      rows ? (
+        <QueueControls
+          key={queue.id}
+          rows
+          queue={queue}
+          locationId={location.id}
+          lines={queues.data}
+          openState={openState.data}
+          tz={location.tz}
+          disabled={!online}
+        >
+          <WaitOverride
+            key={`wait-${queue.id}`}
+            row
+            part="action"
+            queue={queue}
+            timeZone={location.tz}
+          />
+          <Broadcast key={`broadcast-${queue.id}`} row queue={queue} reachable={reachableHere} />
+        </QueueControls>
+      ) : (
+        <>
+          <QueueControls
+            key={queue.id}
+            queue={queue}
+            locationId={location.id}
+            lines={queues.data}
+            openState={openState.data}
+            tz={location.tz}
+            disabled={!online}
+          />
+          <WaitOverride
+            key={`wait-${queue.id}`}
+            part="action"
+            queue={queue}
+            timeZone={location.tz}
+          />
+          <Broadcast key={`broadcast-${queue.id}`} queue={queue} reachable={reachableHere} />
+        </>
+      )
+    ) : null;
   const headerLine = (q: ConsoleQueue): HeaderLine => ({
     id: q.id,
     name: q.name,
@@ -575,6 +627,7 @@ export function ConsolePage({
           onScan={() => setScanning(true)}
           onSearch={showSearch}
           onRefresh={refresh}
+          onTools={() => setToolsOpen(true)}
         />
       ) : null}
       {phoneApp && (searchShown || isFiltering(filters)) && queue && view === 'queue'
@@ -660,7 +713,15 @@ export function ConsolePage({
           ))}
         </div>
       </div>
-      <ConsoleHints />
+      <ConsoleHints
+        onDismissed={() => {
+          // The first-run tips are gone: on a phone, show the gestures once.
+          if (phoneApp && !gestureGuideSeen()) {
+            markGestureGuideSeen();
+            setGuideOpen(true);
+          }
+        }}
+      />
 
       <ShortcutHelp
         open={helpOpen}
@@ -861,36 +922,14 @@ export function ConsolePage({
               )}
               {phoneApp ? null : search}
               {phoneApp ? null : <DoneToday visits={done.data ?? []} timeZone={location.tz} />}
-              <section aria-labelledby="queue-tools" className="mt-8">
-                <h2 id="queue-tools" className="mb-3 text-lg font-semibold">
-                  {t('console.toolsTitle')}
-                </h2>
-                <QueueControls
-                  key={queue.id}
-                  queue={queue}
-                  locationId={location.id}
-                  lines={queues.data}
-                  openState={openState.data}
-                  tz={location.tz}
-                  disabled={!online}
-                />
-                <WaitOverride
-                  key={`wait-${queue.id}`}
-                  part="action"
-                  queue={queue}
-                  timeZone={location.tz}
-                />
-                <Broadcast
-                  key={`broadcast-${queue.id}`}
-                  queue={queue}
-                  reachable={
-                    visits.data?.filter(
-                      (v) =>
-                        v.queueId === queue.id && (v.status === 'waiting' || v.status === 'called'),
-                    ).length ?? 0
-                  }
-                />
-              </section>
+              {phoneApp ? null : (
+                <section aria-labelledby="queue-tools" className="mt-8">
+                  <h2 id="queue-tools" className="mb-3 text-lg font-semibold">
+                    {t('console.toolsTitle')}
+                  </h2>
+                  {renderTools(false)}
+                </section>
+              )}
             </div>
           </>
         ) : (
@@ -919,6 +958,23 @@ export function ConsolePage({
           )}
         </aside>
       ) : null}
+      {phoneApp ? (
+        // data-phone-screen: other tabs hide every direct child without it, and a sheet must stay available there.
+        <div data-phone-screen className="contents">
+          <GestureGuide open={guideOpen} onOpenChange={setGuideOpen} />
+          <Sheet
+            open={toolsOpen && !!queue}
+            onOpenChange={setToolsOpen}
+            title={t('console.toolsTitle')}
+            detents={['half', 'full']}
+            initial="half"
+            resizeLabel={t('console.phone.sheetResize')}
+            closeLabel={t('console.phone.sheetClose')}
+          >
+            {renderTools(true)}
+          </Sheet>
+        </div>
+      ) : null}
       {phone && onTab ? (
         <>
           <PhoneScreen
@@ -930,6 +986,7 @@ export function ConsolePage({
             onSaveNotes={saveNotes}
             reminderIds={reminders.overdue.map((o) => o.id)}
             timeline={timelineEl}
+            onShowGuide={() => setGuideOpen(true)}
             done={
               <DoneToday
                 visits={done.data ?? []}
