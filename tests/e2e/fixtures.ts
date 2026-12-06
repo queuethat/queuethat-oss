@@ -1,6 +1,7 @@
 import { rm } from 'node:fs/promises';
 import { test as base, devices as descriptors, type Page } from '@playwright/test';
 import { signIn } from './support/auth.ts';
+import { touchPages } from './support/console.ts';
 import type { TestUserRole } from './support/users.ts';
 
 export { expect } from '@playwright/test';
@@ -72,7 +73,9 @@ export const test = base.extend<Options & { devices: Devices; freshQueues: void 
           hasTouch,
           ...(videoMode === 'off' ? {} : { recordVideo: { dir: testInfo.outputPath(role) } }),
         });
-        return { role, context, page: await context.newPage() };
+        const page = await context.newPage();
+        if (hasTouch) touchPages.add(page);
+        return { role, context, page };
       }),
     );
     const pages = Object.fromEntries(opened.map((o) => [o.role, o.page])) as unknown as Devices;

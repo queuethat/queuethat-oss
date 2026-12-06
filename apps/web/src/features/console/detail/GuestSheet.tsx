@@ -55,6 +55,8 @@ export interface GuestSheetProps {
   /** Form answers and waiver. */
   forms: ReactNode;
   onClose: () => void;
+  /** Draw in place (the tablet's guest pane) instead of as a bottom sheet. */
+  inline?: boolean;
 }
 
 /**
@@ -82,6 +84,123 @@ export function GuestSheet(props: GuestSheetProps) {
       ? t(`console.texts.${props.textState}` as never)
       : '';
   const toggle = (id: string) => setPanel((p) => (p === id ? null : id));
+  const body = (
+    <div className="flex flex-col gap-4 px-4 pb-6">
+      <div>
+        <p className="flex items-baseline gap-3">
+          <span className="font-mono text-sm text-muted">{visit.ticket}</span>
+          <span className="truncate text-2xl font-semibold">
+            {visit.name ?? t('console.noName')}
+          </span>
+        </p>
+        <p className="text-muted" data-testid="guest-sheet-status">
+          {props.statusLine}
+        </p>
+      </div>
+      {forward ? (
+        <Button className="min-h-target-big w-full" loading={props.busy} onClick={props.onForward}>
+          {t(`console.guestSheet.forward.${forward}`, { who })}
+        </Button>
+      ) : null}
+      <div className="grid grid-flow-col auto-cols-fr gap-2">
+        <Button
+          variant="secondary"
+          className="min-h-target-big"
+          aria-expanded={panel === 'message'}
+          onClick={() => toggle('message')}
+        >
+          <QuickLabel icon={iconMessage}>{t('console.guestSheet.message')}</QuickLabel>
+        </Button>
+        <PhoneButton visitId={visit.id} />
+        {props.onMove ? (
+          <Button variant="secondary" className="min-h-target-big" onClick={props.onMove}>
+            <QuickLabel icon={iconMove}>{t('console.guestSheet.move')}</QuickLabel>
+          </Button>
+        ) : null}
+        <Menu
+          label={t('console.moreActions', { ticket: visit.ticket })}
+          items={props.moreItems}
+          trigger={<QuickLabel icon={iconEllipsis}>{t('console.guestSheet.more')}</QuickLabel>}
+          triggerVariant="secondary"
+          triggerClassName="min-h-target-big w-full"
+        />
+      </div>
+      {panel === 'message' ? (
+        <>
+          <ChatPanel visitId={visit.id} />
+          {props.whatsapp}
+        </>
+      ) : null}
+      <div className="flex flex-col divide-y divide-border rounded-card border border-border bg-surface">
+        <Row
+          label={t('console.guestSheet.note')}
+          value={props.noteSummary || t('console.guestSheet.noteNone')}
+          open={panel === 'note'}
+          onToggle={() => toggle('note')}
+        >
+          {props.noteEditor}
+        </Row>
+        <Row
+          label={t('console.guestSheet.texts')}
+          value={textsValue}
+          open={panel === 'texts'}
+          onToggle={() => toggle('texts')}
+        >
+          {panel === 'texts' ? <MessagesSection visitId={visit.id} /> : null}
+        </Row>
+        {props.visitCount && props.visitCount > 1 && props.guestId ? (
+          <div className="flex min-h-target items-center justify-between gap-3 px-4">
+            <span>{t('console.guestSheet.visits')}</span>
+            <LinkButton
+              variant="quiet"
+              render={(p) => (
+                <Link to="/admin/guests/$guestId" params={{ guestId: props.guestId! }} {...p} />
+              )}
+            >
+              {t('console.guestSheet.visitCount', { count: props.visitCount })}
+            </LinkButton>
+          </div>
+        ) : null}
+        <Row
+          label={t('console.guestSheet.forms')}
+          value={fields?.length ? t('console.guestSheet.formCount', { count: fields.length }) : ''}
+          open={panel === 'forms'}
+          onToggle={() => toggle('forms')}
+        >
+          {props.forms}
+        </Row>
+        <Row
+          label={t('console.guestSheet.details')}
+          value=""
+          open={panel === 'extras'}
+          onToggle={() => toggle('extras')}
+        >
+          {props.extras}
+        </Row>
+      </div>
+      {leaving.length > 0 ? (
+        <div className="flex flex-col rounded-card border border-border bg-surface">
+          {leaving.map((action) => (
+            <Button
+              key={action}
+              variant="quiet"
+              className="min-h-target-big"
+              onClick={() => props.onLeave(action)}
+            >
+              <span className="w-full text-left font-medium text-danger">
+                {t(`console.guestSheet.leave.${action}`)}
+              </span>
+            </Button>
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
+  if (props.inline) {
+    return (
+      <section aria-label={t('console.detail.title', { ticket: visit.ticket })}>{body}</section>
+    );
+  }
   return (
     <Sheet
       open
@@ -95,122 +214,7 @@ export function GuestSheet(props: GuestSheetProps) {
       resizeLabel={t('console.guestSheet.resize')}
       closeLabel={t('console.guestSheet.close')}
     >
-      <div className="flex flex-col gap-4 px-4 pb-6">
-        <div>
-          <p className="flex items-baseline gap-3">
-            <span className="font-mono text-sm text-muted">{visit.ticket}</span>
-            <span className="truncate text-2xl font-semibold">
-              {visit.name ?? t('console.noName')}
-            </span>
-          </p>
-          <p className="text-muted" data-testid="guest-sheet-status">
-            {props.statusLine}
-          </p>
-        </div>
-        {forward ? (
-          <Button
-            className="min-h-target-big w-full"
-            loading={props.busy}
-            onClick={props.onForward}
-          >
-            {t(`console.guestSheet.forward.${forward}`, { who })}
-          </Button>
-        ) : null}
-        <div className="grid grid-flow-col auto-cols-fr gap-2">
-          <Button
-            variant="secondary"
-            className="min-h-target-big"
-            aria-expanded={panel === 'message'}
-            onClick={() => toggle('message')}
-          >
-            <QuickLabel icon={iconMessage}>{t('console.guestSheet.message')}</QuickLabel>
-          </Button>
-          <PhoneButton visitId={visit.id} />
-          {props.onMove ? (
-            <Button variant="secondary" className="min-h-target-big" onClick={props.onMove}>
-              <QuickLabel icon={iconMove}>{t('console.guestSheet.move')}</QuickLabel>
-            </Button>
-          ) : null}
-          <Menu
-            label={t('console.moreActions', { ticket: visit.ticket })}
-            items={props.moreItems}
-            trigger={<QuickLabel icon={iconEllipsis}>{t('console.guestSheet.more')}</QuickLabel>}
-            triggerVariant="secondary"
-            triggerClassName="min-h-target-big w-full"
-          />
-        </div>
-        {panel === 'message' ? (
-          <>
-            <ChatPanel visitId={visit.id} />
-            {props.whatsapp}
-          </>
-        ) : null}
-        <div className="flex flex-col divide-y divide-border rounded-card border border-border bg-surface">
-          <Row
-            label={t('console.guestSheet.note')}
-            value={props.noteSummary || t('console.guestSheet.noteNone')}
-            open={panel === 'note'}
-            onToggle={() => toggle('note')}
-          >
-            {props.noteEditor}
-          </Row>
-          <Row
-            label={t('console.guestSheet.texts')}
-            value={textsValue}
-            open={panel === 'texts'}
-            onToggle={() => toggle('texts')}
-          >
-            {panel === 'texts' ? <MessagesSection visitId={visit.id} /> : null}
-          </Row>
-          {props.visitCount && props.visitCount > 1 && props.guestId ? (
-            <div className="flex min-h-target items-center justify-between gap-3 px-4">
-              <span>{t('console.guestSheet.visits')}</span>
-              <LinkButton
-                variant="quiet"
-                render={(p) => (
-                  <Link to="/admin/guests/$guestId" params={{ guestId: props.guestId! }} {...p} />
-                )}
-              >
-                {t('console.guestSheet.visitCount', { count: props.visitCount })}
-              </LinkButton>
-            </div>
-          ) : null}
-          <Row
-            label={t('console.guestSheet.forms')}
-            value={
-              fields?.length ? t('console.guestSheet.formCount', { count: fields.length }) : ''
-            }
-            open={panel === 'forms'}
-            onToggle={() => toggle('forms')}
-          >
-            {props.forms}
-          </Row>
-          <Row
-            label={t('console.guestSheet.details')}
-            value=""
-            open={panel === 'extras'}
-            onToggle={() => toggle('extras')}
-          >
-            {props.extras}
-          </Row>
-        </div>
-        {leaving.length > 0 ? (
-          <div className="flex flex-col rounded-card border border-border bg-surface">
-            {leaving.map((action) => (
-              <Button
-                key={action}
-                variant="quiet"
-                className="min-h-target-big"
-                onClick={() => props.onLeave(action)}
-              >
-                <span className="w-full text-left font-medium text-danger">
-                  {t(`console.guestSheet.leave.${action}`)}
-                </span>
-              </Button>
-            ))}
-          </div>
-        ) : null}
-      </div>
+      {body}
     </Sheet>
   );
 }

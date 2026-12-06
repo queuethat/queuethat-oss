@@ -428,8 +428,8 @@ describe('the calm phone row', () => {
     });
     render(<VisitList visits={[row]} onAction={onAction} />);
     expect(screen.queryByRole('button', { name: 'Call A040' })).toBeNull();
-    expect(screen.getByTestId('appointment-badge').className).not.toContain('max-sm:hidden');
-    expect(screen.getByTestId('row-tags').parentElement!.className).toContain('max-sm:hidden');
+    expect(screen.getByTestId('appointment-badge').className).not.toContain('touch-app:hidden');
+    expect(screen.getByTestId('row-tags').parentElement!.className).toContain('touch-app:hidden');
     const user = userEvent.setup();
     await user.click(screen.getByRole('button', { name: 'More actions for A040' }));
     const items = screen.getAllByRole('menuitem');

@@ -306,7 +306,7 @@ for (const mode of [
     await staff.getByRole('button', { name: 'Pane Pia', exact: true }).click();
     if (mode.name === 'landscape') {
       const pane = staff.getByTestId('guest-pane');
-      await expect(pane.getByRole('heading', { name: /Details for/ })).toBeVisible();
+      await expect(pane.getByRole('region', { name: /Details for/ })).toBeVisible();
       await expect(staff.getByRole('dialog')).toHaveCount(0);
       // The line stays usable beside the pane.
       const row = (await staff.getByTestId('visit').first().boundingBox())!;
@@ -321,6 +321,54 @@ for (const mode of [
     }
   });
 }
+
+// Slice 7: landscape tablets get a sidebar of lines and screens beside the line and the guest pane.
+test('ipad landscape: the sidebar switches lines and screens, and the pane keeps the guest', async ({
+  devices,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'ipad', 'tablet layout'); // #264
+  const { staff } = devices;
+  await staff.setViewportSize({ width: 1194, height: 834 });
+  await staff.addInitScript(() =>
+    localStorage.setItem('qm.console.hints', JSON.stringify(['callNext', 'undo', 'shortcuts'])),
+  );
+  const queue = await freshQueue();
+  await guestJoins('Side Sia', queue.id);
+  await openQueue(staff, queue.id);
+
+  const sidebar = staff.getByTestId('tablet-sidebar');
+  await expect(sidebar).toBeVisible();
+  await expect(staff.locator('[data-phone-tabbar]')).toHaveCount(0);
+  await expect(sidebar.getByRole('button', { name: new RegExp(queue.name) })).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
+
+  // The line, the dock and the pane sit side by side, none over another.
+  const row = staff.getByRole('button', { name: 'Side Sia', exact: true });
+  await row.click();
+  const pane = (await staff.getByTestId('guest-pane').boundingBox())!;
+  const dock = (await staff.getByTestId('call-dock').boundingBox())!;
+  const side = (await sidebar.boundingBox())!;
+  expect(dock.x).toBeGreaterThanOrEqual(side.x + side.width - 1);
+  expect(dock.x + dock.width).toBeLessThanOrEqual(pane.x + 1);
+  await expect(
+    staff.getByTestId('guest-pane').getByRole('region', { name: /Details for/ }),
+  ).toBeVisible();
+
+  // The pane is the phone guest sheet: the next step is its one filled button.
+  await expect(
+    staff.getByTestId('guest-pane').getByRole('button', { name: 'Call Side Sia' }),
+  ).toBeVisible();
+  await sidebar.getByRole('button', { name: 'Inbox' }).click();
+  await expect(staff.getByRole('heading', { name: 'Inbox', level: 1 })).toBeVisible();
+  await expect(staff.getByTestId('call-dock')).toBeHidden();
+  await sidebar.getByRole('button', { name: 'More' }).click();
+  await expect(staff.locator('section[data-phone-screen]').getByLabel('My counter')).toBeVisible();
+  await sidebar.getByRole('button', { name: new RegExp(queue.name) }).click();
+  await expect(staff.getByTestId('call-dock')).toBeVisible();
+  await expectNoSeriousA11yViolations(staff);
+});
 
 // U4 (#216): a failed refresh hides the list while online instead of leaving stale guests to act on.
 test('a failed refresh hides the line and offers Retry, which brings it back', async ({

@@ -1,5 +1,8 @@
 @import 'tailwindcss';
 @import '@qm/ui/theme.css';
+
+/* The console's touch layout (a phone, or a landscape tablet): ConsolePage sets data-touch-app on <html>. */
+@custom-variant touch-app (:root[data-touch-app] &);
 /* Class names used by ee/ pages (a build installs them with QT_WEB_EXTENSIONS); scanning them adds no code to a build without ee. */
 @source '../../../ee/web';
 
@@ -226,6 +229,13 @@
    load failed, no location, suspended) the shell header stays: it holds the only Sign out. */
 @media (max-width: 639px) {
   .layout-staff[data-layout='staff']:has([data-phone-tabbar]) [data-shell-header] {
+    display: none;
+  }
+}
+
+/* A landscape tablet carries the brand and location at the top of its sidebar. */
+@media (min-width: 1024px) and (pointer: coarse) {
+  .layout-staff[data-layout='staff']:has([data-tablet-sidebar]) [data-shell-header] {
     display: none;
   }
 }

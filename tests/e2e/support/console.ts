@@ -54,9 +54,16 @@ export async function openQueue(page: Page, queueId: string) {
   await expect(page.locator('[data-state="live"]')).toBeVisible({ timeout: LIVE_TIMEOUT_MS });
 }
 
-/** True on the phone app layout (under 640px), where lines live in the header's title menu. */
+/** Pages whose device has a touch screen; the `devices` fixture adds them. */
+export const touchPages = new WeakSet<Page>();
+
+/**
+ * True on the touch app layout, where lines live in the header's title menu: a phone (under 640px)
+ * or a touch screen at landscape-tablet width (1024px and up). Call it inside a test.
+ */
 export function isPhoneApp(page: Page): boolean {
-  return (page.viewportSize()?.width ?? Number.POSITIVE_INFINITY) < 640;
+  if ((page.viewportSize()?.width ?? Number.POSITIVE_INFINITY) < 640) return true;
+  return (page.viewportSize()?.width ?? 0) >= 1024 && touchPages.has(page);
 }
 
 /**

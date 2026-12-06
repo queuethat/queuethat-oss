@@ -796,6 +796,10 @@
     },
     "phone": {
       "tabs": "Sections",
+      "sidebar": {
+        "lines": "Lines",
+        "desk": "Desk"
+      },
       "lineMenu": "{{line}}: switch line or view",
       "search": "Find a guest",
       "tab": {
