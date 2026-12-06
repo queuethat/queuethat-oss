@@ -35,12 +35,13 @@ test('phone: Today has Booked, Timeline and Done, and Inbox opens a chat in a sh
   // Today: three parts, Timeline and Done no longer sit on the Queue screen.
   await expect(staff.getByRole('button', { name: 'Timeline' })).toHaveCount(0);
   await tabs.getByRole('button', { name: 'Today' }).click();
-  await expect(staff.getByText('No appointments today.')).toBeVisible();
   const today = staff.getByRole('region', { name: 'Today' });
+  await expect(today.getByRole('radio', { name: 'Booked' })).toBeChecked();
   await today.getByText('Timeline', { exact: true }).click();
+  await expect(today.getByRole('radio', { name: 'Timeline' })).toBeChecked();
   await expect(staff.locator('section[data-phone-screen]')).toBeVisible();
   await today.getByText('Done', { exact: true }).click();
-  await expect(staff.getByText('Nobody has finished yet today.')).toBeVisible();
+  await expect(today.getByRole('radio', { name: 'Done' })).toBeChecked();
   await expectNoSeriousA11yViolations(staff);
 
   // Inbox: a guest wrote, the conversation is listed, a tap opens the chat sheet.

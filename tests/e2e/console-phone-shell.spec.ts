@@ -20,12 +20,13 @@ const ADMIN_DATABASE_URL =
 /** Sign out is a button on the page, or, when the tab bar stands in, one tap away in More. */
 async function expectSignOutReachable(page: Page) {
   const signOut = page.getByRole('button', { name: 'Sign out' });
-  if (!(await signOut.isVisible())) {
-    await page
-      .getByRole('navigation', { name: 'Sections' })
-      .getByRole('button', { name: 'More' })
-      .click();
-  }
+  const tabs = page.getByRole('navigation', { name: 'Sections' });
+  // The shell header (with Sign out) shows first and hides once the tab bar is up: settle first.
+  const bar = await tabs.waitFor({ timeout: 8_000 }).then(
+    () => true,
+    () => false,
+  );
+  if (bar) await tabs.getByRole('button', { name: 'More' }).click();
   // More scrolls; Sign out must be reachable by scrolling, then fully on screen.
   await signOut.scrollIntoViewIfNeeded();
   await expect(signOut).toBeVisible();

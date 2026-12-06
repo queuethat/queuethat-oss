@@ -268,7 +268,7 @@ test('phone: tabs switch between Queue, Today, Inbox and More', async ({ devices
   const tabs = staff.getByRole('navigation', { name: 'Sections' });
   await expect(tabs).toBeVisible();
   await tabs.getByRole('button', { name: 'Inbox' }).click();
-  await expect(staff.getByText('No conversations yet.')).toBeVisible();
+  await expect(staff.getByRole('heading', { name: 'Inbox', level: 1 })).toBeVisible();
   await expect(staff.getByTestId('call-dock')).toBeHidden();
 
   await tabs.getByRole('button', { name: 'More' }).click();
