@@ -1,7 +1,7 @@
 import { Badge, Button, Dialog, Input, Textarea } from '@qm/ui';
 import { useState } from 'react';
 import { useTranslation } from '../../../lib/translation.tsx';
-import { useIsPhone } from '../../../lib/viewport.ts';
+import { useIsTouchLayout } from '../../../lib/viewport.ts';
 import { GuestSheet, type GuestSheetProps } from './GuestSheet.tsx';
 import type { NotesTarget } from '../api.ts';
 import { MessagesSection } from '../messages/Messages.tsx';
@@ -53,7 +53,7 @@ export function VisitDetail({
    */
   phone?: PhoneSheetProps;
 }) {
-  const isPhone = useIsPhone();
+  const isPhone = useIsTouchLayout();
   const { t } = useTranslation('staff');
   const [notes, setNotes] = useState(visit.notes);
   const [tags, setTags] = useState(visit.tags);
@@ -156,10 +156,11 @@ export function VisitDetail({
       {notesEditor}
     </div>
   );
-  if (phone && isPhone && !inline) {
+  if (phone && isPhone) {
     return (
       <GuestSheet
         {...phone}
+        inline={inline}
         visit={{ id: visit.id, ticket: visit.ticket, name: visit.name ?? null }}
         noteSummary={notes.trim().slice(0, 24)}
         noteEditor={

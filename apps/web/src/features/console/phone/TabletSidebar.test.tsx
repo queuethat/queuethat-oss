@@ -9,6 +9,11 @@ vi.mock('../../../lib/translation.tsx', () => ({
   }),
 }));
 
+vi.mock('../../../layouts/BrandLink.tsx', () => ({ BrandLink: () => <span>brand</span> }));
+vi.mock('../../auth/LocationSwitcher.tsx', () => ({
+  LocationSwitcher: () => <span>location</span>,
+}));
+
 const lines = [
   { id: 'a', name: 'Barber', waiting: 5, state: null },
   { id: 'b', name: 'Colour', waiting: 0, state: 'Paused' },
@@ -29,6 +34,12 @@ describe('TabletSidebar', () => {
     fireEvent.click(screen.getByRole('button', { name: /Colour/ }));
     expect(onLine).toHaveBeenCalledWith('b');
     expect(onTab).toHaveBeenCalledWith('queue');
+  });
+
+  it('carries the brand and location at the top, in place of the shell header', () => {
+    render(<TabletSidebar tab="queue" onTab={vi.fn()} lines={lines} lineId="a" onLine={vi.fn()} />);
+    expect(screen.getByText('brand')).toBeTruthy();
+    expect(screen.getByText('location')).toBeTruthy();
   });
 
   it('switches to Today, Inbox and More and marks the open desk screen', () => {

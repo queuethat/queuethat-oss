@@ -20,6 +20,7 @@ import {
 } from '@qm/ui';
 import { Link } from '@tanstack/react-router';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslation } from '../../lib/translation.tsx';
 import { useNow } from '../../lib/now.ts';
 import { useIsTouchLayout } from '../../lib/viewport.ts';
@@ -39,7 +40,12 @@ import type { PriorityClass } from '../admin/priority/api.ts';
 import { DeliveryWarning, TextBadge } from './messages/Messages.tsx';
 import type { TextState } from './messages/api.ts';
 import { ChatBadge } from './chat/Unread.tsx';
-import { RowTags, VisitDetail, type OnSaveNotes } from './detail/VisitDetail.tsx';
+import {
+  RowTags,
+  VisitDetail,
+  type OnSaveNotes,
+  type PhoneSheetProps,
+} from './detail/VisitDetail.tsx';
 import { GuestLine, RemoveAndBlock } from './RemoveAndBlock.tsx';
 import { afterIdForMove } from './reorder/position.ts';
 import { forwardAction, panelWidth, useSwipeEnabled } from './swipe/swipe.ts';
@@ -170,6 +176,7 @@ export function VisitList({
   selectedId,
   onSelect,
   paneOpen = false,
+  paneTarget = null,
   pendingIds,
   deliveryWarnings,
   textStates,
@@ -191,6 +198,8 @@ export function VisitList({
   onSelect?: (id: string) => void;
   /** The guest pane is on screen, so a name tap selects instead of opening a dialog. */
   paneOpen?: boolean;
+  /** Where the selected row draws its guest sheet, when the pane is the touch layout's. */
+  paneTarget?: HTMLElement | null;
   visits: ConsoleVisit[];
   /** The location's zone, for appointment times. */
   timeZone?: string;
@@ -312,6 +321,7 @@ export function VisitList({
                             selected={selectedId === v.id}
                             onSelect={onSelect}
                             paneOpen={paneOpen}
+                            paneTarget={paneTarget}
                             pending={pendingIds?.has(v.id) ?? false}
                             state={state}
                             now={now}
@@ -364,6 +374,7 @@ export function VisitList({
                           selected={selectedId === v.id}
                           onSelect={onSelect}
                           paneOpen={paneOpen}
+                          paneTarget={paneTarget}
                           pending={pendingIds?.has(v.id) ?? false}
                           state={state}
                           now={now}
@@ -408,6 +419,7 @@ function Row({
   selected = false,
   onSelect,
   paneOpen = false,
+  paneTarget = null,
   pending = false,
   state,
   now,
@@ -441,6 +453,7 @@ function Row({
   selected?: boolean;
   onSelect?: (id: string) => void;
   paneOpen?: boolean;
+  paneTarget?: HTMLElement | null;
   pending?: boolean;
   deliveryWarning?: boolean;
   timeZone?: string;
@@ -534,7 +547,7 @@ function Row({
         // One filled button per view: a serving guest's Done is quiet on a phone.
         variant={isPhone && state === 'serving' ? 'secondary' : 'primary'}
         loading={busy}
-        className={`md:min-h-target-big${nowCard ? ' max-sm:order-4 max-sm:flex-1' : ''}`}
+        className={`md:min-h-target-big${nowCard ? ' touch-app:order-4 touch-app:flex-1' : ''}`}
         aria-label={t(`console.actionLabel.${main}`, { ticket: visit.ticket })}
         onClick={call(main)}
       >
@@ -643,7 +656,7 @@ function Row({
         tagged: (tags?.length ?? 0) > 0 || visit.tags.length > 0,
       })
     : null;
-  const flagClass = (key: PhoneFlag) => (flag && flag !== key ? 'max-sm:hidden' : '');
+  const flagClass = (key: PhoneFlag) => (flag && flag !== key ? 'touch-app:hidden' : '');
   // On a calm phone row the one flag sits under the wait, on the right (as drawn); the other
   // flags stay in the name column, hidden, and wait in the guest sheet. Called and serving rows
   // keep the flag with the name.
@@ -692,6 +705,33 @@ function Row({
   };
   const recall =
     isPhone && visit.status === 'called' && main !== 'recall' && primary.includes('recall');
+  const sheetProps: PhoneSheetProps = {
+    statusLine: [
+      since,
+      visit.service,
+      visit.partySize > 1 ? t('console.party', { count: visit.partySize }) : null,
+    ]
+      .filter(Boolean)
+      .join(' · '),
+    forward,
+    busy,
+    onForward: () => {
+      closeDialog();
+      if (forward) void onAction?.(visit, forward);
+    },
+    onMove: onTransfer && visit.status === 'waiting' ? () => setDialog('transfer') : undefined,
+    moreItems: menuItems.filter((i) => !SHEET_OWNED.has(i.id) && i.id !== forward),
+    leaving: destructive.filter(
+      (a): a is 'no_show' | 'remove' => a === 'no_show' || a === 'remove',
+    ),
+    onLeave: (action) => setDialog(action),
+    textState,
+    visitCount: badge?.visitCount,
+    guestId: visit.guestId,
+  };
+  // The touch layout draws the selected guest inline in the pane, from this row's own handlers.
+  const inPane = selected && paneOpen && isPhone && !!paneTarget && !!onSaveNotes;
+
   return (
     <div
       ref={swipeRef}
@@ -747,7 +787,7 @@ function Row({
         aria-current={selected ? 'true' : undefined}
         data-selected={selected ? 'true' : undefined}
         style={offset ? { transform: `translateX(${offset}px)` } : undefined}
-        className={`relative flex items-center gap-4${isPhone && state !== 'called' ? ' max-sm:flex-nowrap max-sm:gap-3 max-sm:px-4 max-sm:py-2' : ' flex-wrap max-sm:gap-3 max-sm:p-4'}${dragging ? '' : ' motion-safe:transition-transform'}${visit.status === 'called' ? ' border-l-8 border-l-state-called-edge max-sm:border-2 max-sm:border-state-called-edge max-sm:bg-state-called-soft' : ''}${visit.status === 'serving' ? ' border-l-8 border-l-state-serving-edge max-sm:border-l' : ''}${sort?.dragging ? ' opacity-70 shadow-lg' : ''}${selected ? ' ring-4 ring-primary' : ''}`}
+        className={`relative flex items-center gap-4${isPhone && state !== 'called' ? ' touch-app:flex-nowrap touch-app:gap-3 touch-app:px-4 touch-app:py-2' : ' flex-wrap touch-app:gap-3 touch-app:p-4'}${dragging ? '' : ' motion-safe:transition-transform'}${visit.status === 'called' ? ' border-l-8 border-l-state-called-edge touch-app:border-2 touch-app:border-state-called-edge touch-app:bg-state-called-soft' : ''}${visit.status === 'serving' ? ' border-l-8 border-l-state-serving-edge touch-app:border-l' : ''}${sort?.dragging ? ' opacity-70 shadow-lg' : ''}${selected ? ' ring-4 ring-primary touch-app:bg-info-soft! touch-app:ring-0' : ''}`}
       >
         {sort && move ? (
           <div className="flex shrink-0 gap-1">
@@ -782,13 +822,13 @@ function Row({
           </div>
         ) : null}
         <span
-          className={`shrink-0 text-2xl font-bold tabular-nums max-sm:font-mono max-sm:text-sm max-sm:font-medium max-sm:text-muted sm:w-20${nowCard ? ' max-sm:order-2 max-sm:self-start max-sm:pt-3' : ''}`}
+          className={`shrink-0 text-2xl font-bold tabular-nums touch-app:font-mono touch-app:text-sm touch-app:font-medium touch-app:text-muted sm:w-20${nowCard ? ' touch-app:order-2 touch-app:self-start touch-app:pt-3' : ''}`}
         >
           {visit.ticket}
         </span>
         {pending ? <Badge tone="warning">{t('console.offline.pending')}</Badge> : null}
         {nextUp && state === 'waiting' ? (
-          <Badge tone="success" data-testid="next-badge" className="max-sm:hidden">
+          <Badge tone="success" data-testid="next-badge" className="touch-app:hidden">
             {t('console.nextBadge')}
           </Badge>
         ) : null}
@@ -796,7 +836,7 @@ function Row({
           <StatusPill status="called">{t('console.status.called')}</StatusPill>
         ) : null}
         <div
-          className={`flex min-w-32 flex-1 flex-col${isPhone ? ` max-sm:min-w-0 max-sm:*:whitespace-nowrap${nowCard ? ' max-sm:order-1' : ''}` : ' max-sm:-order-1 max-sm:basis-full'}`}
+          className={`flex min-w-32 flex-1 flex-col${isPhone ? ` touch-app:min-w-0 touch-app:*:whitespace-nowrap${nowCard ? ' touch-app:order-1' : ''}` : ' touch-app:-order-1 touch-app:basis-full'}`}
         >
           {/* Tapping the name opens the guest sheet: every other action is one tap away there. */}
           {onSaveNotes ? (
@@ -837,7 +877,7 @@ function Row({
             <Badge
               tone={arrival === 'late' ? 'warning' : 'info'}
               data-testid="arrival-badge"
-              className={arrival === 'late' ? flagClass('late') : 'max-sm:hidden'}
+              className={arrival === 'late' ? flagClass('late') : 'touch-app:hidden'}
             >
               {t(`console.arrival.${arrival}`)}
             </Badge>
@@ -874,7 +914,7 @@ function Row({
           ) : null}
           <ChatBadge visitId={visit.id} />
           {assignee ? (
-            <Badge tone="info" data-testid="assignee-badge" className="max-sm:hidden">
+            <Badge tone="info" data-testid="assignee-badge" className="touch-app:hidden">
               {t('console.assign.badge', { who: assignee })}
             </Badge>
           ) : null}
@@ -888,17 +928,19 @@ function Row({
           </span>
         </div>
         <div className={moved ? 'flex shrink-0 flex-col items-end gap-1' : 'contents'}>
-          <span className={`shrink-0 text-muted tabular-nums${nowRow ? ' max-sm:hidden' : ''}`}>
+          <span className={`shrink-0 text-muted tabular-nums${nowRow ? ' touch-app:hidden' : ''}`}>
             {since}
           </span>
           {moved && flag ? flagBadge(flag) : null}
         </div>
-        {nowCard ? <span aria-hidden="true" className="max-sm:order-3 max-sm:basis-full" /> : null}
+        {nowCard ? (
+          <span aria-hidden="true" className="touch-app:order-3 touch-app:basis-full" />
+        ) : null}
         {mainButton}
         {recall ? (
           <Button
             variant="secondary"
-            className="max-sm:order-4 max-sm:flex-1"
+            className="touch-app:order-4 touch-app:flex-1"
             loading={busy}
             aria-label={t('console.actionLabel.recall', { ticket: visit.ticket })}
             onClick={call('recall')}
@@ -909,14 +951,29 @@ function Row({
         {menuItems.length > 0 ? (
           // The VoiceOver and keyboard path to everything a swipe or a hold does.
           // With swipes on, a phone hides it until it has focus: the row's width goes to the guest.
-          <span ref={menuSlot} className={nowCard ? 'max-sm:order-4' : 'contents'}>
+          <span ref={menuSlot} className={nowCard ? 'touch-app:order-4' : 'contents'}>
             <Menu
               label={t('console.moreActions', { ticket: visit.ticket })}
-              triggerClassName={`md:min-h-target-big max-sm:min-w-target${quietMenu ? ' max-sm:sr-only max-sm:focus:not-sr-only' : ''}`}
+              triggerClassName={`md:min-h-target-big touch-app:min-w-target${quietMenu ? ' touch-app:sr-only touch-app:focus:not-sr-only' : ''}`}
               items={menuItems}
             />
           </span>
         ) : null}
+        {inPane && onSaveNotes
+          ? createPortal(
+              <VisitDetail
+                key={visit.id}
+                inline
+                visit={visit}
+                suggestions={suggestions}
+                open
+                onClose={() => onSelect?.(visit.id)}
+                onSave={onSaveNotes}
+                phone={sheetProps}
+              />,
+              paneTarget,
+            )
+          : null}
         {dialog === 'detail' && onSaveNotes ? (
           <VisitDetail
             visit={visit}
@@ -924,31 +981,7 @@ function Row({
             open
             onClose={() => closeDialog()}
             onSave={onSaveNotes}
-            phone={{
-              statusLine: [
-                since,
-                visit.service,
-                visit.partySize > 1 ? t('console.party', { count: visit.partySize }) : null,
-              ]
-                .filter(Boolean)
-                .join(' · '),
-              forward,
-              busy,
-              onForward: () => {
-                closeDialog();
-                if (forward) void onAction?.(visit, forward);
-              },
-              onMove:
-                onTransfer && visit.status === 'waiting' ? () => setDialog('transfer') : undefined,
-              moreItems: menuItems.filter((i) => !SHEET_OWNED.has(i.id) && i.id !== forward),
-              leaving: destructive.filter(
-                (a): a is 'no_show' | 'remove' => a === 'no_show' || a === 'remove',
-              ),
-              onLeave: (action) => setDialog(action),
-              textState,
-              visitCount: badge?.visitCount,
-              guestId: visit.guestId,
-            }}
+            phone={sheetProps}
           />
         ) : null}
         {dialog === 'history' && timeZone ? (

@@ -306,7 +306,7 @@ for (const mode of [
     await staff.getByRole('button', { name: 'Pane Pia', exact: true }).click();
     if (mode.name === 'landscape') {
       const pane = staff.getByTestId('guest-pane');
-      await expect(pane.getByRole('heading', { name: /Details for/ })).toBeVisible();
+      await expect(pane.getByRole('region', { name: /Details for/ })).toBeVisible();
       await expect(staff.getByRole('dialog')).toHaveCount(0);
       // The line stays usable beside the pane.
       const row = (await staff.getByTestId('visit').first().boundingBox())!;
@@ -353,9 +353,13 @@ test('ipad landscape: the sidebar switches lines and screens, and the pane keeps
   expect(dock.x).toBeGreaterThanOrEqual(side.x + side.width - 1);
   expect(dock.x + dock.width).toBeLessThanOrEqual(pane.x + 1);
   await expect(
-    staff.getByTestId('guest-pane').getByRole('heading', { name: /Details for/ }),
+    staff.getByTestId('guest-pane').getByRole('region', { name: /Details for/ }),
   ).toBeVisible();
 
+  // The pane is the phone guest sheet: the next step is its one filled button.
+  await expect(
+    staff.getByTestId('guest-pane').getByRole('button', { name: 'Call Side Sia' }),
+  ).toBeVisible();
   await sidebar.getByRole('button', { name: 'Inbox' }).click();
   await expect(staff.getByRole('heading', { name: 'Inbox', level: 1 })).toBeVisible();
   await expect(staff.getByTestId('call-dock')).toBeHidden();

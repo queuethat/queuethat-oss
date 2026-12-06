@@ -90,6 +90,7 @@ import { callableCount, inCallOrder, lineVisits } from './lines/lines.ts';
 import { LinesToggle, useLineView } from './lines/LinesBoard.tsx';
 import { useIsTabletWide, useIsTouchLayout, useIsWide } from '../../lib/viewport.ts';
 import { VisitDetail } from './detail/VisitDetail.tsx';
+import { TouchAppMarker } from './phone/TouchAppMarker.tsx';
 import { TabletSidebar } from './phone/TabletSidebar.tsx';
 import { GestureGuide } from './phone/GestureGuide.tsx';
 import { PhoneHeader, type HeaderLine } from './phone/PhoneHeader.tsx';
@@ -132,6 +133,8 @@ export function ConsolePage({
   const tabletWide = useIsTabletWide();
   const [toolsOpen, setToolsOpen] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
+  // Where the touch layout's selected row draws its guest sheet (the right-hand pane).
+  const [paneEl, setPaneEl] = useState<HTMLElement | null>(null);
   // Landscape tablets and wider keep the selected guest open beside the line.
   const wide = useIsWide();
   const { location } = useCurrentLocation();
@@ -615,6 +618,7 @@ export function ConsolePage({
           : undefined
       }
     >
+      {phoneApp ? <TouchAppMarker /> : null}
       <ExtensionSlot name="console.guestTags" props={{ guestIds, onTags: setGuestTags }} />
       <OpenCloseNudge
         tz={location.tz}
@@ -863,6 +867,7 @@ export function ConsolePage({
                   selectedId={selectedId}
                   onSelect={setSelectedId}
                   paneOpen={wide}
+                  paneTarget={paneEl}
                   pendingIds={pendingIds}
                   visits={applyFilters(inQueue, filters, { userId, counterId: myCounter })}
                   nextId={nextId}
@@ -951,9 +956,11 @@ export function ConsolePage({
         <aside
           aria-label={t('console.pane.label')}
           data-testid="guest-pane"
-          className="fixed bottom-4 right-4 top-24 z-10 w-96 overflow-y-auto rounded-card border border-border bg-surface p-5 shadow-lg"
+          className={`fixed bottom-4 right-4 z-10 w-96 overflow-y-auto rounded-card border border-border bg-surface shadow-lg ${phoneApp ? 'top-4 p-0 pt-4' : 'top-24 p-5'}`}
         >
-          {selectedVisit ? (
+          {/* The touch layout fills this from the selected row, so the pane shows the same guest sheet as a phone. */}
+          {phoneApp ? <div ref={setPaneEl} /> : null}
+          {selectedVisit && !phoneApp ? (
             <VisitDetail
               key={selectedVisit.id}
               inline
@@ -963,7 +970,7 @@ export function ConsolePage({
               onClose={() => setSelectedId(null)}
               onSave={saveNotes}
             />
-          ) : (
+          ) : selectedVisit ? null : (
             <p className="text-muted">{t('console.pane.empty')}</p>
           )}
         </aside>
