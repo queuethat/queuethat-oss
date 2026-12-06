@@ -326,7 +326,7 @@ for (const mode of [
 test('ipad landscape: the sidebar switches lines and screens, and the pane keeps the guest', async ({
   devices,
 }, testInfo) => {
-  test.skip(testInfo.project.name !== 'ipad', 'tablet layout');
+  test.skip(testInfo.project.name !== 'ipad', 'tablet layout'); // #264
   const { staff } = devices;
   await staff.setViewportSize({ width: 1194, height: 834 });
   await staff.addInitScript(() =>
