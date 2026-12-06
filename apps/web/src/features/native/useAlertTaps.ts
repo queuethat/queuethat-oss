@@ -9,10 +9,13 @@ export function useAlertTaps(): void {
     if (!isNative()) return;
     let stop: (() => Promise<void>) | undefined;
     let unmounted = false;
-    void onNotificationTap(({ path }) => void router.navigate({ href: path })).then((remove) => {
-      if (unmounted) void remove();
-      else stop = remove;
-    });
+    void onNotificationTap(({ path }) => void router.navigate({ href: path })).then(
+      (remove) => {
+        if (unmounted) void remove();
+        else stop = remove;
+      },
+      () => {},
+    );
     return () => {
       unmounted = true;
       void stop?.();
