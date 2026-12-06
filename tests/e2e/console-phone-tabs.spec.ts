@@ -60,6 +60,19 @@ test('phone: Today has Booked, Timeline and Done, and Inbox opens a chat in a sh
   await staff.keyboard.press('Escape');
   // Read now: still listed (not only unread ones).
   await expect(row).toContainText('Inbox Ivy');
+  // Press and hold opens the row's menu (the same one as its "..." button).
+  await row.evaluate((li) => {
+    li.firstElementChild!.dispatchEvent(
+      new PointerEvent('pointerdown', {
+        pointerType: 'touch',
+        clientX: 100,
+        clientY: 100,
+        bubbles: true,
+      }),
+    );
+  });
+  await expect(staff.getByRole('menuitem', { name: 'Open guest' })).toBeVisible({ timeout: 3_000 });
+  await staff.keyboard.press('Escape');
 
   // More: iOS Settings style groups.
   await tabs.getByRole('button', { name: 'More' }).click();

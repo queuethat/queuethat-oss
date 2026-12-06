@@ -26,6 +26,8 @@ async function expectSignOutReachable(page: Page) {
       .getByRole('button', { name: 'More' })
       .click();
   }
+  // More scrolls; Sign out must be reachable by scrolling, then fully on screen.
+  await signOut.scrollIntoViewIfNeeded();
   await expect(signOut).toBeVisible();
   const box = (await signOut.boundingBox())!;
   expect(box.y + box.height).toBeLessThanOrEqual(page.viewportSize()!.height);
