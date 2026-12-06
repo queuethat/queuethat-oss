@@ -540,29 +540,53 @@ export function ConsolePage({
       }
     />
   );
-  const toolsEl = queue ? (
-    <>
-      <QueueControls
-        key={queue.id}
-        queue={queue}
-        locationId={location.id}
-        lines={queues.data}
-        openState={openState.data}
-        tz={location.tz}
-        disabled={!online}
-      />
-      <WaitOverride key={`wait-${queue.id}`} part="action" queue={queue} timeZone={location.tz} />
-      <Broadcast
-        key={`broadcast-${queue.id}`}
-        queue={queue}
-        reachable={
-          visits.data?.filter(
-            (v) => v.queueId === queue.id && (v.status === 'waiting' || v.status === 'called'),
-          ).length ?? 0
-        }
-      />
-    </>
-  ) : null;
+  const reachableHere =
+    visits.data?.filter(
+      (v) => queue && v.queueId === queue.id && (v.status === 'waiting' || v.status === 'called'),
+    ).length ?? 0;
+  const renderTools = (rows: boolean) =>
+    queue ? (
+      rows ? (
+        <QueueControls
+          key={queue.id}
+          rows
+          queue={queue}
+          locationId={location.id}
+          lines={queues.data}
+          openState={openState.data}
+          tz={location.tz}
+          disabled={!online}
+        >
+          <WaitOverride
+            key={`wait-${queue.id}`}
+            row
+            part="action"
+            queue={queue}
+            timeZone={location.tz}
+          />
+          <Broadcast key={`broadcast-${queue.id}`} row queue={queue} reachable={reachableHere} />
+        </QueueControls>
+      ) : (
+        <>
+          <QueueControls
+            key={queue.id}
+            queue={queue}
+            locationId={location.id}
+            lines={queues.data}
+            openState={openState.data}
+            tz={location.tz}
+            disabled={!online}
+          />
+          <WaitOverride
+            key={`wait-${queue.id}`}
+            part="action"
+            queue={queue}
+            timeZone={location.tz}
+          />
+          <Broadcast key={`broadcast-${queue.id}`} queue={queue} reachable={reachableHere} />
+        </>
+      )
+    ) : null;
   const headerLine = (q: ConsoleQueue): HeaderLine => ({
     id: q.id,
     name: q.name,
@@ -903,7 +927,7 @@ export function ConsolePage({
                   <h2 id="queue-tools" className="mb-3 text-lg font-semibold">
                     {t('console.toolsTitle')}
                   </h2>
-                  {toolsEl}
+                  {renderTools(false)}
                 </section>
               )}
             </div>
@@ -942,11 +966,12 @@ export function ConsolePage({
             open={toolsOpen && !!queue}
             onOpenChange={setToolsOpen}
             title={t('console.toolsTitle')}
-            detents={['full']}
+            detents={['half', 'full']}
+            initial="half"
             resizeLabel={t('console.phone.sheetResize')}
             closeLabel={t('console.phone.sheetClose')}
           >
-            <div className="flex flex-col gap-4">{toolsEl}</div>
+            {renderTools(true)}
           </Sheet>
         </div>
       ) : null}

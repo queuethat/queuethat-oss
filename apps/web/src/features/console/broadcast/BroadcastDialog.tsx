@@ -14,12 +14,44 @@ const KNOWN_ERRORS = ['rate_limited', 'unknown_variable', 'invalid_input', 'org_
  * guest waiting or called in the queue; staff don't see it (the database refuses them anyway).
  * `reachable` is the number of waiting and called guests, an upper bound the server narrows.
  */
-export function Broadcast({ queue, reachable }: { queue: ConsoleQueue; reachable: number }) {
+export function Broadcast({
+  queue,
+  reachable,
+  row = false,
+}: {
+  queue: ConsoleQueue;
+  reachable: number;
+  /** The phone line-tools list: one quiet row, shown disabled with its reason when it cannot be used. */
+  row?: boolean;
+}) {
   const { t } = useTranslation('staff');
   const role = useCurrentOrg()?.role;
   const allowed = !!role && MANAGER_ROLES.includes(role);
   const history = useBroadcasts(queue.id, allowed);
   const [open, setOpen] = useState(false);
+  if (row) {
+    const reason = !allowed
+      ? t('console.broadcast.rowNeedsManager')
+      : reachable === 0
+        ? t('console.broadcast.rowNobody')
+        : null;
+    return (
+      <div data-testid="broadcast">
+        <Button
+          variant="quiet"
+          className="h-auto min-h-target w-full flex-col items-start justify-center gap-0 rounded-none py-2"
+          disabled={reason !== null}
+          onClick={() => setOpen(true)}
+        >
+          {t('console.broadcast.rowLabel')}
+          {reason ? <span className="text-sm font-normal text-muted">{reason}</span> : null}
+        </Button>
+        {open ? (
+          <Composer queue={queue} reachable={reachable} onClose={() => setOpen(false)} />
+        ) : null}
+      </div>
+    );
+  }
   if (!allowed) return null;
   return (
     <div className="mb-4 flex flex-col gap-2" data-testid="broadcast">

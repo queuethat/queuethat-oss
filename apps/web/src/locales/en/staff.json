@@ -292,6 +292,9 @@
     "suspended": "This business is suspended, so the queue can’t change. Contact support.",
     "broadcast": {
       "open": "Message everyone",
+      "rowLabel": "Message everyone waiting",
+      "rowNeedsManager": "Managers can message everyone.",
+      "rowNobody": "Nobody is waiting or called.",
       "title": "Message everyone in {{name}}",
       "description": "Sends one text to every guest who is waiting or has been called.",
       "message": "Message",
@@ -551,6 +554,7 @@
     },
     "waitOverride": {
       "open": "Set wait",
+      "rowLabel": "Set the wait time",
       "title": "Current wait for {{name}}",
       "hint": "Guests are told this wait until it runs out, instead of the usual estimate.",
       "minutes": "Wait in minutes",
@@ -783,7 +787,12 @@
         "body": "A short swipe shows More and No-show. A long swipe marks a no-show, with Undo."
       },
       "hold": { "title": "Press and hold", "body": "Opens every action for that guest." },
-      "buttons": "Every gesture is a shortcut. The same actions are always on the row's buttons and menu."
+      "buttons": "Tap a guest to see the same actions as buttons.",
+      "tryIt": "Try each one on the sample row.",
+      "stepDone": "Done",
+      "sampleForward": "Call",
+      "sampleMore": "More",
+      "sampleNoShow": "No-show"
     },
     "phone": {
       "tabs": "Sections",

@@ -1,4 +1,5 @@
 import { Button, Card, ConfirmDestructive } from '@qm/ui';
+import type { ReactNode } from 'react';
 import { useTranslation } from '../../lib/translation.tsx';
 import { useNow } from '../../lib/now.ts';
 import { localWhen } from '../guest/hours.ts';
@@ -27,6 +28,8 @@ export function QueueControls({
   openState,
   tz = 'UTC',
   disabled = false,
+  rows = false,
+  children,
 }: {
   queue: ConsoleQueue;
   locationId: string;
@@ -38,6 +41,10 @@ export function QueueControls({
   tz?: string;
   /** Offline: the database is not reachable, so state changes wait (S-12). */
   disabled?: boolean;
+  /** The phone line-tools list: rows in a group, Close actions as text rows in a group of their own. */
+  rows?: boolean;
+  /** Extra rows (rows layout only) between Pause and the Close group. */
+  children?: ReactNode;
 }) {
   const { t, i18n } = useTranslation('staff');
   const change = useSetQueueState(locationId);
@@ -82,6 +89,97 @@ export function QueueControls({
         : t('console.controls.explain.outside_hours_noTime')
       : t(`console.controls.explain.${look}`);
   const busy = change.isPending || many.isPending;
+
+  if (rows) {
+    const danger = 'w-full !justify-start !rounded-none !bg-transparent !text-danger-strong';
+    const group =
+      'divide-y divide-border overflow-hidden rounded-card border border-border bg-surface';
+    return (
+      <div className="flex flex-col gap-4" data-testid="queue-controls">
+        <div>
+          <p className="font-semibold" data-testid="queue-status" data-reason={look}>
+            {t(`console.controls.status.${look}`)}
+          </p>
+          <p className="text-muted">{explain}</p>
+        </div>
+        <div className={group}>
+          <Button
+            variant="quiet"
+            className="w-full justify-start rounded-none"
+            disabled={disabled}
+            loading={busy}
+            loadingLabel={t('console.controls.saving')}
+            onClick={() => void set(state === 'open' ? 'paused' : 'open')}
+          >
+            {t(
+              state === 'open'
+                ? 'console.controls.pause'
+                : state === 'paused'
+                  ? 'console.controls.resume'
+                  : 'console.controls.open',
+            )}
+          </Button>
+          {closedLines.length > 1 ||
+          (closedLines.length === 1 && closedLines[0]?.id !== queue.id) ? (
+            <Button
+              variant="quiet"
+              className="w-full justify-start rounded-none"
+              disabled={busy || disabled}
+              onClick={() =>
+                void setAll(
+                  closedLines.map((line) => line.id),
+                  'open',
+                )
+              }
+            >
+              {t('console.controls.openAll')}
+            </Button>
+          ) : null}
+          {children}
+        </div>
+        {state === 'closed' && stillOpen.length <= 1 ? null : (
+          <div className={group}>
+            {state === 'closed' ? null : (
+              <ConfirmDestructive
+                triggerLabel={t('console.controls.close')}
+                triggerVariant="secondary"
+                triggerClassName={danger}
+                title={t('console.controls.closeTitle', { name: queue.name })}
+                description={t('console.controls.closeDescription')}
+                confirmLabel={t('console.controls.closeConfirm')}
+                cancelLabel={t('console.controls.closeCancel')}
+                disabled={busy || disabled}
+                onConfirm={() => set('closed')}
+              />
+            )}
+            {stillOpen.length > 1 ? (
+              <ConfirmDestructive
+                triggerLabel={t('console.controls.closeAll')}
+                triggerVariant="secondary"
+                triggerClassName={danger}
+                title={t('console.controls.closeAllTitle', { count: stillOpen.length })}
+                description={t('console.controls.closeAllDescription', {
+                  lines: stillOpen.map((line) => line.name).join(', '),
+                })}
+                confirmLabel={t('console.controls.closeAllConfirm')}
+                cancelLabel={t('console.controls.closeCancel')}
+                disabled={busy || disabled}
+                onConfirm={() =>
+                  setAll(
+                    stillOpen.map((line) => line.id),
+                    'closed',
+                  )
+                }
+              />
+            ) : null}
+          </div>
+        )}
+        <p role="alert" className="font-medium text-danger-strong empty:hidden">
+          {failure ? t(failure as 'console.controls.error.unknown') : null}
+        </p>
+      </div>
+    );
+  }
 
   return (
     <Card className="mb-4 flex flex-col gap-3" data-testid="queue-controls">
