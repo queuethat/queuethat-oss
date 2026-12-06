@@ -1,6 +1,7 @@
 import { Spinner } from '@qm/ui';
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { haptic } from '../../../lib/haptics.ts';
 import { useTranslation } from '../../../lib/translation.tsx';
 import { IDLE, phaseOf, pullStep, releaseOf, type PullEvent, type PullState } from './pull.ts';
 
@@ -111,6 +112,10 @@ export function PullToRefresh({
 
   const pulling = state.kind === 'pulling' ? state.distance : 0;
   const phase = phaseOf(pulling);
+  // A tick when the pull is far enough to refresh on release.
+  useEffect(() => {
+    if (phase === 'refresh') haptic('tick');
+  }, [phase]);
   const hint =
     phase === 'refresh'
       ? t('console.pull.release')

@@ -1,5 +1,6 @@
 import { Button, Input } from '@qm/ui';
 import { useContext, useEffect, useRef, useState } from 'react';
+import { haptic } from '../../../lib/haptics.ts';
 import { useTranslation } from '../../../lib/translation.tsx';
 import { useChatMessages, useMarkChatRead, useSendStaffMessage } from './api.ts';
 import { UnreadChatContext } from './Unread.tsx';
@@ -29,6 +30,14 @@ export function ChatPanel({
   const lines = messages.data ?? [];
   const lastGuest = [...lines].reverse().find((m) => m.sender === 'guest')?.id;
   const { mutate: mark } = markRead;
+  // A tick when a guest message arrives while the chat is open, not for the ones already there.
+  const seen = useRef<number | string | undefined | null>(null);
+  useEffect(() => {
+    if (messages.data === undefined) return;
+    if (seen.current !== null && lastGuest !== seen.current && lastGuest !== undefined)
+      haptic('tick');
+    seen.current = lastGuest;
+  }, [messages.data, lastGuest]);
   useEffect(() => {
     if (unread > 0 && lastGuest !== undefined) mark(lastGuest);
   }, [unread, lastGuest, mark]);
