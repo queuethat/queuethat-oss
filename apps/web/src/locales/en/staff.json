@@ -212,7 +212,16 @@
         "invalid_input": "Check the name, party size and number.",
         "unknown": "Couldn't add the guest. Check the connection and try again."
       },
-      "phoneInvalid": "That isn't a full mobile number. Fix it, or clear it to add the guest without texts."
+      "phoneInvalid": "That isn't a full mobile number. Fix it, or clear it to add the guest without texts.",
+      "sheetTitle": "Add a guest",
+      "add": "Add",
+      "discard": {
+        "title": "Discard this guest?",
+        "confirm": "Discard",
+        "keep": "Keep editing"
+      },
+      "partyFewer": "Fewer people",
+      "partyMore": "More people"
     },
     "done": {
       "recall": "Called {{ticket}} again.",
@@ -800,6 +809,38 @@
     "pane": {
       "label": "Selected guest",
       "empty": "Tap a guest's name to see their details here."
+    },
+    "guestSheet": {
+      "resize": "Resize",
+      "close": "Close",
+      "message": "Message",
+      "phone": "Phone",
+      "callNumber": "Call {{number}}",
+      "phoneError": {
+        "noPhone": "No phone number.",
+        "failed": "Couldn't get the number."
+      },
+      "move": "Move",
+      "more": "More",
+      "note": "Note",
+      "texts": "Text updates",
+      "visits": "Visits",
+      "visitCount": "{{count}} visits",
+      "forms": "Forms",
+      "details": "Party and payment",
+      "forward": {
+        "call": "Call {{who}}",
+        "start": "Start serving {{who}}",
+        "complete": "Done with {{who}}",
+        "check_in": "Check in {{who}}"
+      },
+      "leave": {
+        "no_show": "No-show",
+        "remove": "Remove from line"
+      },
+      "noteNone": "Add",
+      "formCount_one": "{{count}} field",
+      "formCount_other": "{{count}} fields"
     }
   },
   "presence": {
