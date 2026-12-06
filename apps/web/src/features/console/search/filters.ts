@@ -19,7 +19,12 @@ export interface Me {
 }
 
 export function isFiltering(f: Filters): boolean {
-  return f.services.length + f.statuses.length + f.tags.length > 0 || f.mine;
+  return filterCount(f) > 0;
+}
+
+/** How many chips are on, for the phone's Filters button. */
+export function filterCount(f: Filters): number {
+  return f.services.length + f.statuses.length + f.tags.length + (f.mine ? 1 : 0);
 }
 
 /** The visits that pass `f`. Pure and applied to the already-loaded live list. */

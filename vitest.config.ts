@@ -58,6 +58,13 @@ export default defineConfig({
       },
       {
         test: {
+          name: 'ios-scripts',
+          include: ['apps/ios/scripts/**/*.test.ts'],
+          environment: 'node',
+        },
+      },
+      {
+        test: {
           name: 'web-scripts',
           root: './apps/web',
           include: ['scripts/**/*.test.{ts,mjs}'],

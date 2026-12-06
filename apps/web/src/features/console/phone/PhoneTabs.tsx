@@ -6,6 +6,7 @@ import { isNative } from '../../../lib/platform.ts';
 import { useTranslation } from '../../../lib/translation.tsx';
 import { TodayPanel } from '../../appointments/TodayPanel.tsx';
 import { AccountMenu } from '../../auth/AccountMenu.tsx';
+import { LocationSwitcher } from '../../auth/LocationSwitcher.tsx';
 import type { useCurrentLocation } from '../../auth/current.ts';
 import type { ConsoleVisit } from '../api.ts';
 import { UnreadChatContext } from '../chat/Unread.tsx';
@@ -29,6 +30,7 @@ export function PhoneTabs({ tab, onTab }: { tab: PhoneTab; onTab: (tab: PhoneTab
   return (
     <nav
       data-phone-screen
+      data-phone-tabbar
       aria-label={t('console.phone.tabs')}
       className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-4 border-t border-border bg-surface pb-[env(safe-area-inset-bottom)]"
       style={{ height: `calc(${TABBAR_HEIGHT} + env(safe-area-inset-bottom))` }}
@@ -121,6 +123,7 @@ export function PhoneScreen({
       ) : null}
       {tab === 'more' ? (
         <div className="flex flex-col gap-4">
+          <LocationSwitcher />
           <Select
             label={t('console.counter.label')}
             value={myCounter ?? ''}

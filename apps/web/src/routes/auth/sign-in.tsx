@@ -1,6 +1,7 @@
 import { Button, Input } from '@qm/ui';
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
+import { isNative } from '../../lib/platform.ts';
 import { useTranslation } from '../../lib/translation.tsx';
 import {
   authErrorCode,
@@ -65,7 +66,9 @@ function SignInPage() {
         </>
       ) : linkSentTo ? (
         <>
-          <p role="status">{t('signIn.linkSent', { email: linkSentTo })}</p>
+          <p role="status">
+            {t(isNative() ? 'signIn.codeSent' : 'signIn.linkSent', { email: linkSentTo })}
+          </p>
           <CodeForm email={linkSentTo} type="email" next={next} />
         </>
       ) : (
@@ -140,7 +143,7 @@ function SignInPage() {
               );
             }}
           >
-            {t('signIn.sendLink')}
+            {t(isNative() ? 'signIn.sendCode' : 'signIn.sendLink')}
           </Button>
         </form>
       )}

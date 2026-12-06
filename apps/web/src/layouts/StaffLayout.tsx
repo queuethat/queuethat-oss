@@ -15,10 +15,14 @@ import { HelpLink } from '../features/admin/support/HelpLink.tsx';
 import { ContactSupportButton } from '../features/admin/support/ContactSupport.tsx';
 import { isNative } from '../lib/platform.ts';
 import { ExtensionBanners } from '../extensions/ExtensionBanners.tsx';
+import { useAlertTaps } from '../features/native/useAlertTaps.ts';
+import { useKeepAwake } from '../features/native/useKeepAwake.ts';
 
 /** Staff console and admin: tablet-first (768-1280px), large targets. */
 export function StaffLayout({ area }: { area: 'staff' | 'admin' | 'onboarding' | 'auth' }) {
   const { t } = useTranslation('common');
+  useAlertTaps();
+  useKeepAwake(area === 'staff');
   return (
     <ToastProvider
       regionLabel={t('toast.region')}
@@ -43,7 +47,10 @@ export function StaffLayout({ area }: { area: 'staff' | 'admin' | 'onboarding' |
             ) : (
               <ExtensionBanners area="onboarding" />
             )}
-            <header className="flex flex-col gap-3 px-6 pt-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+            <header
+              data-shell-header
+              className="flex flex-col gap-3 px-6 pt-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
+            >
               {/* Brand over the location, not beside it: side by side it pushed the one-row header past its
                   width at 1280 px and dropped Sign out to a second row. */}
               <div className="flex flex-col items-start gap-1">
