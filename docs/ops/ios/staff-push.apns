@@ -1,0 +1,10 @@
+{
+  "Simulator Target Bundle": "com.queuethat.staff",
+  "aps": {
+    "alert": { "title": "QueueThat", "body": "A guest wrote to you" },
+    "badge": 2,
+    "sound": "default",
+    "thread-id": "staff"
+  },
+  "url": "/staff?tab=inbox"
+}
