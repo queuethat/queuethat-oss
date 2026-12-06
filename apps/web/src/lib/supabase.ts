@@ -1,4 +1,5 @@
 import type { Database } from '@qm/db-types';
+import { isNative, nativeAuthStorage } from '@qm/native';
 import { createClient } from '@supabase/supabase-js';
 import { AUTH_STORAGE_KEY } from './auth-storage.ts';
 import { appConfig } from './config.ts';
@@ -46,6 +47,7 @@ export const supabase = createClient<Database, 'api'>(url, anonKey, {
   global: { fetch: fetchAsOperator },
   auth: {
     storageKey: AUTH_STORAGE_KEY,
+    ...(isNative() ? { storage: nativeAuthStorage() } : {}),
     // PKCE: an emailed link carries a one-time code that only the browser which asked for it can
     // exchange, so tokens never sit in the URL or history and a crafted link can't swap accounts.
     flowType: 'pkce',

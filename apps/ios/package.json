@@ -1,0 +1,22 @@
+{
+  "name": "@qm/ios",
+  "version": "1.0.0",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "scripts": {
+    "bundle": "node scripts/bundle-web.ts",
+    "sync": "node scripts/bundle-web.ts && cap sync ios",
+    "open": "cap open ios",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@capacitor/core": "9.1.0",
+    "@capacitor/ios": "9.1.0",
+    "@capacitor/preferences": "9.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.1.0",
+    "@types/node": "^26.6.6"
+  }
+}
