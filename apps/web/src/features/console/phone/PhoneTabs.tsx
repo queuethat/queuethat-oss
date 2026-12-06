@@ -2,6 +2,7 @@ import { Badge, Button, Segmented, Select } from '@qm/ui';
 import { Link } from '@tanstack/react-router';
 import { useContext, useId, useState, type ReactNode } from 'react';
 import { appConfig } from '../../../lib/config.ts';
+import { hasHaptics, useHapticsEnabled } from '../../../lib/haptics.ts';
 import { isEmbedded } from '../../../lib/appShell.ts';
 import { useTranslation } from '../../../lib/translation.tsx';
 import { TodayPanel } from '../../appointments/TodayPanel.tsx';
@@ -103,6 +104,7 @@ export function PhoneScreen({
   const [opened, setOpened] = useState<string | null>(null);
   const [part, setPart] = useState<TodayPart>('booked');
   const [swipeOn, setSwipe] = useSwipeEnabled();
+  const [hapticsOn, setHaptics] = useHapticsEnabled();
   if (tab === 'queue') return null;
   const open = visits.find((v) => v.id === opened);
   return (
@@ -181,6 +183,16 @@ export function PhoneScreen({
           </Group>
           <Group title={t('console.phone.group.alerts')}>
             <SoundAlerts visits={visits} reminderIds={reminderIds} />
+            {/* Only where a host app can vibrate: a browser has no vibration to switch. */}
+            {hasHaptics() ? (
+              <Button
+                variant="secondary"
+                aria-pressed={hapticsOn}
+                onClick={() => setHaptics(!hapticsOn)}
+              >
+                {t(hapticsOn ? 'console.phone.hapticsOn' : 'console.phone.hapticsOff')}
+              </Button>
+            ) : null}
             <AlertsSection orgId={location.org_id} locationId={location.id} compact />
           </Group>
           <Group title={t('console.phone.group.gestures')}>

@@ -828,6 +828,8 @@
       "markRead": "Mark as read",
       "swipeOn": "Swipe to call or no-show: on",
       "swipeOff": "Swipe to call or no-show: off",
+      "hapticsOn": "Vibration: on",
+      "hapticsOff": "Vibration: off",
       "admin": "Open Admin on the web"
     },
     "pull": {

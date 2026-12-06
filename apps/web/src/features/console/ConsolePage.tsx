@@ -88,6 +88,7 @@ import { useWakeLock } from '../display/useWakeLock.ts';
 import { myLinesQuery } from './lines/api.ts';
 import { callableCount, inCallOrder, lineVisits } from './lines/lines.ts';
 import { LinesToggle, useLineView } from './lines/LinesBoard.tsx';
+import { haptic } from '../../lib/haptics.ts';
 import { useIsTabletWide, useIsTouchLayout, useIsWide } from '../../lib/viewport.ts';
 import { VisitDetail } from './detail/VisitDetail.tsx';
 import { TouchAppMarker } from './phone/TouchAppMarker.tsx';
@@ -407,7 +408,8 @@ export function ConsolePage({
       }),
     );
   // stale_visit: another tablet got there first; the list has refetched, so say so calmly.
-  const failed = (error: unknown) =>
+  const failed = (error: unknown) => {
+    haptic('error');
     toast.show(
       errorCode(error) === 'stale_visit'
         ? { message: t('console.stale') }
@@ -415,6 +417,7 @@ export function ConsolePage({
           ? { message: t('console.suspended'), tone: 'danger' }
           : { message: t('console.actionFailed'), tone: 'danger' },
     );
+  };
 
   useShortcuts(shortcutsOn, (command) => {
     const current = currentQueue();
