@@ -51,9 +51,6 @@ const PhoneVerify = lazy(() =>
   import('./PhoneVerify.tsx').then((m) => ({ default: m.PhoneVerify })),
 );
 const TextAlerts = lazy(() => import('./TextAlerts.tsx').then((m) => ({ default: m.TextAlerts })));
-const AddToWallet = lazy(() =>
-  import('./AddToWallet.tsx').then((m) => ({ default: m.AddToWallet })),
-);
 const PushOptIn = lazy(() => import('./PushOptIn.tsx').then((m) => ({ default: m.PushOptIn })));
 
 // Below the fold and collapsed: its code (place card, QR, calendar) stays off the 150 KB route budget.
@@ -240,7 +237,6 @@ export function StatusPage({ token }: { token: string }) {
               <PhoneVerify token={token} />
             ) : null}
             {waiting ? <PushOptIn token={token} /> : null}
-            {waiting && appConfig().walletPassUrl ? <AddToWallet token={token} /> : null}
             {waiting && appConfig().telegramBot ? <TelegramOptIn token={token} /> : null}
           </Suspense>
         </QuietBoundary>

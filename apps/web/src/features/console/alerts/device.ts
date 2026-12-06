@@ -1,6 +1,5 @@
-import { pushPermission, pushToken } from '@qm/native';
 import { pushSupport, subscribeToPush, type PushSupport } from '../../guest/push.ts';
-import { isNative } from '../../../lib/platform.ts';
+import { appShell } from '../../../lib/appShell.ts';
 import { supabase } from '../../../lib/supabase.ts';
 import { KEY, isRegisteredHere, unregisterThisDevice, type Stored } from './registration.ts';
 
@@ -10,9 +9,8 @@ export { isRegisteredHere, unregisterThisDevice };
 export type AlertSupport = PushSupport | 'native' | 'native_blocked';
 
 export async function alertSupport(): Promise<AlertSupport> {
-  if (isNative()) {
-    return (await pushPermission()) === 'denied' ? 'native_blocked' : 'native';
-  }
+  const alerts = appShell()?.alerts;
+  if (alerts) return (await alerts.permission()) === 'denied' ? 'native_blocked' : 'native';
   return pushSupport();
 }
 
@@ -22,8 +20,9 @@ export async function alertSupport(): Promise<AlertSupport> {
  * permission is refused, and with the errors of subscribeToPush (timeout, no_worker).
  */
 export async function registerThisDevice(orgId: string, locationId?: string): Promise<void> {
-  if (isNative()) {
-    const token = await pushToken();
+  const alerts = appShell()?.alerts;
+  if (alerts) {
+    const token = await alerts.token();
     if (!token) throw new Error('denied');
     const { error } = await supabase.rpc('register_staff_device', {
       p_org_id: orgId,

@@ -12,9 +12,7 @@ import { OfflineBanner } from '../features/pwa/OfflineBanner.tsx';
 import { UpdatePrompt } from '../features/pwa/UpdatePrompt.tsx';
 import { useTranslation } from '../lib/translation.tsx';
 import { hostDecision } from '../lib/host.ts';
-import { isNative } from '../lib/platform.ts';
-import { nativeAllows } from '../lib/nativeRoutes.ts';
-import { UpdateRequired, useNativeUpdateRequired } from '../features/native/UpdateRequired.tsx';
+import { appShell } from '../lib/appShell.ts';
 import '../styles.css';
 
 export interface RouterContext {
@@ -24,8 +22,9 @@ export interface RouterContext {
 export const Route = createRootRouteWithContext<RouterContext>()({
   // 3-DOM2 (#371): on a business's own domain, `/` is its join page and staff routes move to the main host.
   beforeLoad: async ({ location }) => {
-    // The native staff app opens only staff and sign-in; everything else lives on the web (U5).
-    if (isNative() && !nativeAllows(location.pathname)) {
+    // A host app opens only the paths it allows; everything else lives on the web.
+    const shell = appShell();
+    if (shell && !shell.allowsPath(location.pathname)) {
       throw redirect({ to: '/staff', replace: true });
     }
     const decision = await hostDecision(location.pathname, location.searchStr);
@@ -47,9 +46,8 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 });
 
 function RootLayout() {
-  const updateRequired = useNativeUpdateRequired();
-  if (updateRequired) return <UpdateRequired />;
-  return (
+  const Gate = appShell()?.Gate;
+  const page = (
     <>
       <div className="sticky top-0 z-10">
         <DemoBanner />
@@ -59,6 +57,7 @@ function RootLayout() {
       <Outlet />
     </>
   );
+  return Gate ? <Gate>{page}</Gate> : page;
 }
 
 // Posters and links under these paths are scanned by guests, who have no start page to go to.

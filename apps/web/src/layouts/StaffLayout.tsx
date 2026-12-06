@@ -13,16 +13,13 @@ import { DeletionBanner } from '../features/admin/settings/danger/DeletionBanner
 import { SuspendedBanner } from '../features/admin/support/SuspendedBanner.tsx';
 import { HelpLink } from '../features/admin/support/HelpLink.tsx';
 import { ContactSupportButton } from '../features/admin/support/ContactSupport.tsx';
-import { isNative } from '../lib/platform.ts';
+import { appShell, isEmbedded } from '../lib/appShell.ts';
 import { ExtensionBanners } from '../extensions/ExtensionBanners.tsx';
-import { useAlertTaps } from '../features/native/useAlertTaps.ts';
-import { useKeepAwake } from '../features/native/useKeepAwake.ts';
 
 /** Staff console and admin: tablet-first (768-1280px), large targets. */
 export function StaffLayout({ area }: { area: 'staff' | 'admin' | 'onboarding' | 'auth' }) {
   const { t } = useTranslation('common');
-  useAlertTaps();
-  useKeepAwake(area === 'staff');
+  const Effects = appShell()?.StaffEffects;
   return (
     <ToastProvider
       regionLabel={t('toast.region')}
@@ -32,6 +29,7 @@ export function StaffLayout({ area }: { area: 'staff' | 'admin' | 'onboarding' |
       placement={area === 'staff' ? 'top-on-phone' : 'bottom'}
     >
       <div className="layout-staff" data-layout={area}>
+        {Effects ? <Effects keepAwake={area === 'staff'} /> : null}
         {area === 'auth' ? null : <SessionLimits />}
         {area === 'auth' ? null : (
           // Printed pages (the QR poster) are just the page.
@@ -41,8 +39,8 @@ export function StaffLayout({ area }: { area: 'staff' | 'admin' | 'onboarding' |
                 {area === 'admin' ? <DeletionBanner /> : null}
                 <SuspendedBanner />
                 <MfaRequiredBanner />
-                {/* Hosted banners can carry plans and prices; the native app shows none (U5). */}
-                {isNative() ? null : <ExtensionBanners area={area} />}
+                {/* Hosted banners can carry plans and prices; a host app shows none. */}
+                {isEmbedded() ? null : <ExtensionBanners area={area} />}
               </>
             ) : (
               <ExtensionBanners area="onboarding" />

@@ -2,6 +2,7 @@
 // deployment that runs a shared sender (provider_settings.mode `platform`, see
 // private.deployment_settings.platform_messaging_enabled) ships its own copy of this file.
 // Keep the export's name and shape: changing them breaks every such deployment.
+import type { NotificationChannel } from '@qm/providers';
 import type { SharedSender } from './factories.ts';
 
 /**
@@ -14,4 +15,11 @@ export function sharedSender(_deps: {
   functionsUrl: string;
 }): SharedSender | undefined {
   return undefined;
+}
+
+/** Extra outbound channels for this deployment, built from its environment. This repository adds none. */
+export function extraChannels(_deps: {
+  env(name: string): string | undefined;
+}): Promise<NotificationChannel[]> {
+  return Promise.resolve([]);
 }

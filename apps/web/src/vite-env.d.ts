@@ -5,8 +5,6 @@ interface ImportMetaEnv {
   readonly VITE_SUPABASE_ANON_KEY?: string;
   /** Public VAPID key for web push (N5). Unset hides the alert opt-in. Never the private key. */
   readonly VITE_VAPID_PUBLIC_KEY?: string;
-  /** The wallet-pass Edge Function URL. Unset hides "Add to Apple Wallet" (W4). */
-  readonly VITE_WALLET_PASS_URL?: string;
   /** Telegram bot username (N-3). Unset hides the Telegram opt-in. Public; never the bot token. */
   readonly VITE_TELEGRAM_BOT?: string;
   /** Sentry (or GlitchTip) DSN for error reports (O6). Public by design; unset sends nothing. */

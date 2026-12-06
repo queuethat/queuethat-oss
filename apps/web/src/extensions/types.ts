@@ -1,6 +1,6 @@
 import type { IconDef } from '@qm/ui';
 import type { Database } from '@qm/db-types';
-import type { ComponentType } from 'react';
+import type { ComponentType, ReactNode } from 'react';
 
 /** The admin navigation groups an extension page can join. */
 export type ExtensionNavGroup = 'run' | 'team' | 'setup' | 'advanced' | 'insights' | 'account';
@@ -163,7 +163,33 @@ export type ExtensionSlots = {
  * `extensions` with this shape. Adding a field is backwards compatible; renaming or removing one
  * is a breaking change for every deployment that builds with extensions.
  */
+
+/**
+ * A host app that embeds this web app (for example a packaged wrapper). The open-source build has
+ * none; a deployment that ships one installs it through its extension module. Every member is
+ * optional except `allowsPath`: the app reads them and never learns what the host is.
+ */
+export interface AppShell {
+  /** The only paths the embedded app opens; the router redirects the rest to /staff. */
+  allowsPath: (pathname: string) => boolean;
+  /** Where the sign-in session is kept, when the host has somewhere safer than localStorage. */
+  authStorage?: () => import('@supabase/supabase-js').SupportedStorage;
+  /** Feels a tap; fire and forget. */
+  haptic?: (kind: 'tick' | 'success' | 'warning' | 'error' | 'thud') => void;
+  /** Staff alerts through the host instead of the browser. */
+  alerts?: {
+    permission: () => Promise<'granted' | 'denied' | 'prompt'>;
+    token: () => Promise<string | null>;
+  };
+  /** Wraps the whole app, for example to ask for an update before anything renders. */
+  Gate?: ComponentType<{ children: ReactNode }>;
+  /** Mounted once inside the staff layout; renders nothing. `keepAwake` is true on the console. */
+  StaffEffects?: ComponentType<{ keepAwake: boolean }>;
+}
+
 export interface WebExtensions {
+  /** The host app that embeds this build, if any. */
+  appShell?: AppShell;
   // Keep the module that exports this light: the router imports it into every route's chunk, the
   // guest pages' too. Load pages, banners, slots and strings with dynamic import().
   adminPages: ExtensionAdminPage[];

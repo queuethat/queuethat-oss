@@ -8,5 +8,3 @@ playwright-report/
 playwright-report-visual/
 test-results/
 packages/domain/src/generated/
-apps/ios/www/
-apps/ios/ios/
