@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LicenseRef-QueueThat-EE
-import { atLocalTime, localTimeValue } from '@qm/domain';
+import { fromLocalDateTime, localTimeValue } from '@qm/domain';
 import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@app/lib/supabase.ts';
 
@@ -58,9 +58,13 @@ const addDays = (day: string, n: number) => {
   return d.toISOString().slice(0, 10);
 };
 
-/** The instant of `hhmm` on the location's wall clock on `day`. */
+/**
+ * The instant of `hhmm` on the location's wall clock on `day`. Built from the wall-clock date and
+ * time directly: going through "noon UTC on `day`" put zones of UTC+12 and beyond (New Zealand in
+ * summer, Tonga, Kiribati) on the next day.
+ */
 export const instantOn = (day: string, hhmm: string, timeZone: string) =>
-  atLocalTime(hhmm, new Date(`${day}T12:00:00Z`), timeZone);
+  fromLocalDateTime(`${day}T${hhmm}`, timeZone);
 
 const range = (from: Date, to: Date) => `[${from.toISOString()},${to.toISOString()})`;
 
