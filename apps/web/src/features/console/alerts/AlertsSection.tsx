@@ -23,7 +23,16 @@ import {
  * choices follow the member to every device. Nothing here names a guest: the alert carries only the
  * location and how many are waiting.
  */
-export function AlertsSection({ orgId, locationId }: { orgId: string; locationId: string }) {
+export function AlertsSection({
+  orgId,
+  locationId,
+  compact = false,
+}: {
+  orgId: string;
+  locationId: string;
+  /** Inside a titled group (phone More): no heading of its own and a one-line intro. */
+  compact?: boolean;
+}) {
   const { t } = useTranslation('staff');
   const prefs = useAlertPrefs(orgId);
   const setPrefs = useSetAlertPrefs(orgId);
@@ -53,7 +62,7 @@ export function AlertsSection({ orgId, locationId }: { orgId: string; locationId
   if (getOperator()) {
     return (
       <section aria-label={t('alerts.title')} className="flex flex-col gap-2">
-        <h2 className="text-lg font-bold">{t('alerts.title')}</h2>
+        {compact ? null : <h2 className="text-lg font-bold">{t('alerts.title')}</h2>}
         <p role="status" className="text-sm">
           {t('alerts.operator')}
         </p>
@@ -74,8 +83,8 @@ export function AlertsSection({ orgId, locationId }: { orgId: string; locationId
 
   return (
     <section aria-label={t('alerts.title')} className="flex flex-col gap-3">
-      <h2 className="text-lg font-bold">{t('alerts.title')}</h2>
-      <p className="text-sm text-muted">{t('alerts.intro')}</p>
+      {compact ? null : <h2 className="text-lg font-bold">{t('alerts.title')}</h2>}
+      <p className="text-sm text-muted">{t(compact ? 'alerts.introShort' : 'alerts.intro')}</p>
       {blocked ? (
         <AnnouncementBanner
           severity="warning"

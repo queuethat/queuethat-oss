@@ -32,8 +32,6 @@ export function PhoneHeader({
   onLine,
   linesView,
   onLinesView,
-  view,
-  onView,
   connection,
   onScan,
   onSearch,
@@ -46,8 +44,6 @@ export function PhoneHeader({
   /** Present only when the person may switch between their own lines and all lines. */
   linesView: 'mine' | 'all' | null;
   onLinesView: (view: 'mine' | 'all') => void;
-  view: 'queue' | 'timeline';
-  onView: (view: 'queue' | 'timeline') => void;
   connection: ConnectionState;
   onScan: () => void;
   /** Reveals and focuses the search field under the title. */
@@ -64,9 +60,8 @@ export function PhoneHeader({
       label: [l.name, t('console.waitingCount', { count: l.waiting }), l.state]
         .filter(Boolean)
         .join(' · '),
-      checked: l.id === line?.id && view === 'queue',
+      checked: l.id === line?.id,
       onSelect: () => {
-        onView('queue');
         onLine(l.id);
       },
     })),
@@ -80,13 +75,7 @@ export function PhoneHeader({
           },
         ]
       : []),
-    {
-      id: 'view',
-      divider: !linesView,
-      label: t(view === 'queue' ? 'console.timeline.tab' : 'console.timeline.queueTab'),
-      onSelect: () => onView(view === 'queue' ? 'timeline' : 'queue'),
-    },
-    ...(line && view === 'queue'
+    ...(line
       ? [
           {
             id: 'tools',
@@ -136,7 +125,7 @@ export function PhoneHeader({
         }
         items={items}
       />
-      {line && view === 'queue' ? (
+      {line ? (
         <p className="flex items-center gap-2 text-muted">
           {t('console.waitingCount', { count: line.waiting })}
           {line.state ? <Badge tone="warning">{line.state}</Badge> : null}

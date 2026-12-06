@@ -36,6 +36,50 @@ export function useUnreadChat(locationId: string | undefined) {
   });
 }
 
+/** The newest message of one conversation, for the phone Inbox list. */
+export interface Conversation {
+  visitId: string;
+  sender: 'guest' | 'staff';
+  body: string;
+  createdAt: string;
+}
+
+/**
+ * Every conversation at the location, newest first (the Inbox lists read ones too, not only
+ * unread). Live on the same `loc:` signal as the unread counts.
+ */
+export function useConversations(locationId: string | undefined) {
+  return useLiveQuery({
+    topic: locationId ? `loc:${locationId}` : null,
+    queryKey: ['console', 'conversations', locationId],
+    queryFn: async (): Promise<Conversation[]> => {
+      const { data, error } = await supabase
+        .schema('app')
+        .from('visit_messages')
+        .select('visit_id, sender, body, created_at')
+        .eq('location_id', locationId!)
+        .order('id', { ascending: false })
+        .limit(300);
+      if (error) throw error;
+      const seen = new Set<string>();
+      const out: Conversation[] = [];
+      for (const m of data) {
+        if (seen.has(m.visit_id)) continue;
+        seen.add(m.visit_id);
+        out.push({
+          visitId: m.visit_id,
+          sender: m.sender as Conversation['sender'],
+          body: m.body,
+          createdAt: m.created_at,
+        });
+      }
+      return out;
+    },
+    jitterMs: 0,
+    enabled: !!locationId,
+  });
+}
+
 /** One visit's messages, oldest first. `unread` re-runs the read when the unread count moves. */
 export function useChatMessages(visitId: string, unread: number) {
   return useQuery({

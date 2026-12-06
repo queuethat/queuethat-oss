@@ -6,10 +6,19 @@ import type { DoneVisit } from '../api.ts';
 import { HistoryDrawer } from './HistoryDrawer.tsx';
 
 /** Visits finished in the last hours, each with its history, so a dispute can be settled after the fact. */
-export function DoneToday({ visits, timeZone }: { visits: DoneVisit[]; timeZone: string }) {
+export function DoneToday({
+  visits,
+  timeZone,
+  emptyLabel,
+}: {
+  visits: DoneVisit[];
+  timeZone: string;
+  /** When set, an empty list shows this text instead of nothing (the phone's Today tab). */
+  emptyLabel?: string;
+}) {
   const { t, i18n } = useTranslation('staff');
   const [open, setOpen] = useState<DoneVisit | null>(null);
-  if (visits.length === 0) return null;
+  if (visits.length === 0) return emptyLabel ? <p className="text-muted">{emptyLabel}</p> : null;
   return (
     <section aria-labelledby="section-done" data-testid="section-done" className="mt-4">
       <h2 id="section-done" className="mb-2 text-lg font-semibold">

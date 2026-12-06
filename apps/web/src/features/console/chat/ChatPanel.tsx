@@ -1,5 +1,5 @@
 import { Button, Input } from '@qm/ui';
-import { useContext, useEffect, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import { useTranslation } from '../../../lib/translation.tsx';
 import { useChatMessages, useMarkChatRead, useSendStaffMessage } from './api.ts';
 import { UnreadChatContext } from './Unread.tsx';
@@ -12,7 +12,14 @@ export const CHAT_MAX = 500;
  * Opening the sheet marks what the guest said as read. Chat is off per queue; the database says so
  * with `chat_disabled`.
  */
-export function ChatPanel({ visitId }: { visitId: string }) {
+export function ChatPanel({
+  visitId,
+  variant = 'panel',
+}: {
+  visitId: string;
+  /** `sheet`: the phone's full-height chat: bubbles scroll above quick replies and the composer, pinned to the bottom. */
+  variant?: 'panel' | 'sheet';
+}) {
   const { t } = useTranslation('staff');
   const unread = useContext(UnreadChatContext)[visitId] ?? 0;
   const messages = useChatMessages(visitId, unread);
@@ -25,25 +32,55 @@ export function ChatPanel({ visitId }: { visitId: string }) {
   useEffect(() => {
     if (unread > 0 && lastGuest !== undefined) mark(lastGuest);
   }, [unread, lastGuest, mark]);
+  const sheet = variant === 'sheet';
+  const end = useRef<HTMLLIElement>(null);
+  useEffect(() => {
+    if (sheet) end.current?.scrollIntoView?.({ block: 'end' });
+  }, [sheet, lines.length]);
   const post = (body: string) => {
     const text = body.trim();
     if (text) send.mutate(text, { onSuccess: () => setDraft('') });
   };
   return (
-    <section className="flex flex-col gap-2" aria-labelledby={`chat-${visitId}`}>
-      <h3 id={`chat-${visitId}`} className="font-medium">
+    <section
+      className={sheet ? 'flex h-full min-h-0 flex-col gap-2' : 'flex flex-col gap-2'}
+      aria-labelledby={`chat-${visitId}`}
+    >
+      <h3 id={`chat-${visitId}`} className={sheet ? 'sr-only' : 'font-medium'}>
         {t('console.chat.title')}
       </h3>
-      <ul aria-live="polite" className="flex max-h-48 flex-col gap-1 overflow-y-auto">
+      <ul
+        aria-live="polite"
+        className={
+          sheet
+            ? 'flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overscroll-contain py-2'
+            : 'flex max-h-48 flex-col gap-1 overflow-y-auto'
+        }
+      >
         {lines.length === 0 ? <li>{t('console.chat.empty')}</li> : null}
-        {lines.map((m) => (
-          <li key={m.id} className={m.sender === 'staff' ? 'text-right' : undefined}>
-            <span className="font-medium">{t(`console.chat.from.${m.sender}`)}: </span>
-            {m.body}
-          </li>
-        ))}
+        {lines.map((m) =>
+          sheet ? (
+            <li
+              key={m.id}
+              className={`max-w-[80%] rounded-card px-3 py-2 ${
+                m.sender === 'staff'
+                  ? 'self-end bg-primary text-on-primary'
+                  : 'self-start border border-border bg-surface'
+              }`}
+            >
+              <span className="sr-only">{t(`console.chat.from.${m.sender}`)}: </span>
+              {m.body}
+            </li>
+          ) : (
+            <li key={m.id} className={m.sender === 'staff' ? 'text-right' : undefined}>
+              <span className="font-medium">{t(`console.chat.from.${m.sender}`)}: </span>
+              {m.body}
+            </li>
+          ),
+        )}
+        <li ref={end} aria-hidden="true" className="h-0" />
       </ul>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex shrink-0 flex-wrap gap-2">
         {QUICK.map((key) => (
           <Button
             key={key}
@@ -56,7 +93,7 @@ export function ChatPanel({ visitId }: { visitId: string }) {
         ))}
       </div>
       <form
-        className="flex items-end gap-2"
+        className="flex shrink-0 items-end gap-2"
         onSubmit={(event) => {
           event.preventDefault();
           post(draft);
@@ -67,7 +104,11 @@ export function ChatPanel({ visitId }: { visitId: string }) {
             label={t('console.chat.message')}
             value={draft}
             maxLength={CHAT_MAX}
-            hint={t('console.chat.count', { count: draft.length, max: CHAT_MAX })}
+            hint={
+              !sheet || draft.length >= CHAT_MAX - 50
+                ? t('console.chat.count', { count: draft.length, max: CHAT_MAX })
+                : undefined
+            }
             onChange={(event) => setDraft(event.target.value)}
           />
         </div>
