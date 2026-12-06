@@ -219,7 +219,9 @@
         "title": "Discard this guest?",
         "confirm": "Discard",
         "keep": "Keep editing"
-      }
+      },
+      "partyFewer": "Fewer people",
+      "partyMore": "More people"
     },
     "done": {
       "recall": "Called {{ticket}} again.",
@@ -788,7 +790,6 @@
       "callNumber": "Call {{number}}",
       "phoneError": {
         "noPhone": "No phone number.",
-        "optedOut": "Opted out of contact.",
         "failed": "Couldn't get the number."
       },
       "move": "Move",
@@ -798,7 +799,7 @@
       "visits": "Visits",
       "visitCount": "{{count}} visits",
       "forms": "Forms",
-      "details": "Party, payment, WhatsApp",
+      "details": "Party and payment",
       "forward": {
         "call": "Call {{who}}",
         "start": "Start serving {{who}}",
@@ -808,7 +809,10 @@
       "leave": {
         "no_show": "No-show",
         "remove": "Remove from line"
-      }
+      },
+      "noteNone": "Add",
+      "formCount_one": "{{count}} field",
+      "formCount_other": "{{count}} fields"
     }
   },
   "presence": {

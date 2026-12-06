@@ -804,7 +804,8 @@ function Row({
               variant="quiet"
               className="-ml-4 justify-start self-start truncate text-lg font-medium"
               onClick={() => {
-                onSelect?.(visit.id);
+                // A phone has no side pane, so nothing stays selected behind the sheet.
+                if (!isPhone) onSelect?.(visit.id);
                 if (!paneOpen) setDialog('detail');
               }}
             >

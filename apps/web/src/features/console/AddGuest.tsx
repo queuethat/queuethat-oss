@@ -6,6 +6,7 @@ import {
   ConfirmDialog,
   Dialog,
   Input,
+  NumberStepper,
   Select,
   Sheet,
   useToast,
@@ -229,15 +230,27 @@ export function AddGuest({
           ))}
         </Select>
       ) : null}
-      <Input
-        label={t('console.addGuest.party')}
-        type="number"
-        inputMode="numeric"
-        min={1}
-        max={50}
-        value={party}
-        onChange={(e) => setParty(e.target.value)}
-      />
+      {isPhone ? (
+        <NumberStepper
+          label={t('console.addGuest.party')}
+          value={Number.parseInt(party, 10) || 1}
+          min={1}
+          max={50}
+          onChange={(n) => setParty(String(n))}
+          decreaseLabel={t('console.addGuest.partyFewer')}
+          increaseLabel={t('console.addGuest.partyMore')}
+        />
+      ) : (
+        <Input
+          label={t('console.addGuest.party')}
+          type="number"
+          inputMode="numeric"
+          min={1}
+          max={50}
+          value={party}
+          onChange={(e) => setParty(e.target.value)}
+        />
+      )}
       <Suspense fallback={<Input label={t('console.addGuest.phone')} disabled />}>
         <PhoneInput
           label={t('console.addGuest.phone')}

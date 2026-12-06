@@ -1,9 +1,25 @@
-import { Button, LinkButton, Menu, Sheet, type MenuItem } from '@qm/ui';
+import {
+  Button,
+  Icon,
+  LinkButton,
+  Menu,
+  Sheet,
+  iconChevronDown,
+  iconChevronRight,
+  iconEllipsis,
+  iconMessage,
+  iconMove,
+  iconPhone,
+  type MenuItem,
+} from '@qm/ui';
 import { Link } from '@tanstack/react-router';
 import { useState, type ReactNode } from 'react';
-import { errorCode } from '@qm/domain';
+import { formatLocalTime } from '@qm/domain';
 import { useTranslation } from '../../../lib/translation.tsx';
-import { useLogManualContact } from '../contact/api.ts';
+import { useCurrentLocation } from '../../auth/current.ts';
+import { useRevealPhone } from '../contact/api.ts';
+import { useVisitNotifications } from '../messages/api.ts';
+import { useVisitAnswers } from './answers/api.ts';
 import { ChatPanel } from '../chat/ChatPanel.tsx';
 import { MessagesSection } from '../messages/Messages.tsx';
 import type { ForwardAction } from '../swipe/swipe.ts';
@@ -32,8 +48,10 @@ export interface GuestSheetProps {
   noteSummary: string;
   /** The notes and tags editor with its own Save. */
   noteEditor: ReactNode;
-  /** Party, payments and WhatsApp: everything the sheet showed before the redesign. */
+  /** Party size and payments. */
   extras: ReactNode;
+  /** The WhatsApp button, shown with the chat. */
+  whatsapp: ReactNode;
   /** Form answers and waiver. */
   forms: ReactNode;
   onClose: () => void;
@@ -49,6 +67,20 @@ export function GuestSheet(props: GuestSheetProps) {
   const { visit, forward, leaving } = props;
   const who = visit.name ?? visit.ticket;
   const [panel, setPanel] = useState<string | null>(null);
+  const { location } = useCurrentLocation();
+  const sent = useVisitNotifications(visit.id).data?.at(-1);
+  const fields = useVisitAnswers(visit.id).data?.fields.filter((f) => f.type !== 'heading');
+  // What the row would show once opened, so staff can skip opening it.
+  const textsValue = sent?.status
+    ? [
+        t(`console.messages.status.${sent.status}` as never),
+        sent.created_at ? formatLocalTime(sent.created_at, location?.tz ?? 'UTC') : '',
+      ]
+        .filter(Boolean)
+        .join(' ')
+    : props.textState && props.textState !== 'none'
+      ? t(`console.texts.${props.textState}` as never)
+      : '';
   const toggle = (id: string) => setPanel((p) => (p === id ? null : id));
   return (
     <Sheet
@@ -91,27 +123,32 @@ export function GuestSheet(props: GuestSheetProps) {
             aria-expanded={panel === 'message'}
             onClick={() => toggle('message')}
           >
-            {t('console.guestSheet.message')}
+            <QuickLabel icon={iconMessage}>{t('console.guestSheet.message')}</QuickLabel>
           </Button>
           <PhoneButton visitId={visit.id} />
           {props.onMove ? (
             <Button variant="secondary" className="min-h-target-big" onClick={props.onMove}>
-              {t('console.guestSheet.move')}
+              <QuickLabel icon={iconMove}>{t('console.guestSheet.move')}</QuickLabel>
             </Button>
           ) : null}
           <Menu
             label={t('console.moreActions', { ticket: visit.ticket })}
             items={props.moreItems}
-            trigger={t('console.guestSheet.more')}
+            trigger={<QuickLabel icon={iconEllipsis}>{t('console.guestSheet.more')}</QuickLabel>}
             triggerVariant="secondary"
             triggerClassName="min-h-target-big w-full"
           />
         </div>
-        {panel === 'message' ? <ChatPanel visitId={visit.id} /> : null}
+        {panel === 'message' ? (
+          <>
+            <ChatPanel visitId={visit.id} />
+            {props.whatsapp}
+          </>
+        ) : null}
         <div className="flex flex-col divide-y divide-border rounded-card border border-border bg-surface">
           <Row
             label={t('console.guestSheet.note')}
-            value={props.noteSummary}
+            value={props.noteSummary || t('console.guestSheet.noteNone')}
             open={panel === 'note'}
             onToggle={() => toggle('note')}
           >
@@ -119,11 +156,7 @@ export function GuestSheet(props: GuestSheetProps) {
           </Row>
           <Row
             label={t('console.guestSheet.texts')}
-            value={
-              props.textState && props.textState !== 'none'
-                ? t(`console.texts.${props.textState}` as never)
-                : ''
-            }
+            value={textsValue}
             open={panel === 'texts'}
             onToggle={() => toggle('texts')}
           >
@@ -144,7 +177,9 @@ export function GuestSheet(props: GuestSheetProps) {
           ) : null}
           <Row
             label={t('console.guestSheet.forms')}
-            value=""
+            value={
+              fields?.length ? t('console.guestSheet.formCount', { count: fields.length }) : ''
+            }
             open={panel === 'forms'}
             onToggle={() => toggle('forms')}
           >
@@ -165,10 +200,12 @@ export function GuestSheet(props: GuestSheetProps) {
               <Button
                 key={action}
                 variant="quiet"
-                className="min-h-target-big justify-start text-danger-strong"
+                className="min-h-target-big"
                 onClick={() => props.onLeave(action)}
               >
-                <span className="w-full text-left">{t(`console.guestSheet.leave.${action}`)}</span>
+                <span className="w-full text-left font-medium text-danger">
+                  {t(`console.guestSheet.leave.${action}`)}
+                </span>
               </Button>
             ))}
           </div>
@@ -202,7 +239,10 @@ function Row({
       >
         <span className="flex w-full items-center justify-between gap-3">
           <span>{label}</span>
-          <span className="truncate text-muted">{value}</span>
+          <span className="flex min-w-0 items-center gap-1 text-muted">
+            <span className="truncate">{value}</span>
+            <Icon icon={open ? iconChevronDown : iconChevronRight} size="sm" />
+          </span>
         </span>
       </Button>
       {open ? <div className="flex flex-col gap-4 px-4 pb-4">{children}</div> : null}
@@ -210,15 +250,24 @@ function Row({
   );
 }
 
+/** A quick action: icon above its label, as drawn. */
+function QuickLabel({ icon, children }: { icon: string; children: ReactNode }) {
+  return (
+    <span className="flex flex-col items-center gap-1 text-sm">
+      <Icon icon={icon} size="sm" />
+      {children}
+    </span>
+  );
+}
+
 /**
- * The number stays hidden until the tap. The database hands it back through the audited contact
- * call (an opted-out guest is refused there), and it is shown, never logged (I-13).
+ * The number stays hidden until the tap, then shows as a call link. It is read, not logged: a phone
+ * call is not a WhatsApp tap, and the number never goes to the console log (I-13).
  */
 function PhoneButton({ visitId }: { visitId: string }) {
   const { t } = useTranslation('staff');
-  const log = useLogManualContact();
-  const [error, setError] = useState<'noPhone' | 'optedOut' | 'failed' | null>(null);
-  const number = log.data;
+  const reveal = useRevealPhone();
+  const number = reveal.data;
   if (number) {
     return (
       <LinkButton
@@ -231,26 +280,17 @@ function PhoneButton({ visitId }: { visitId: string }) {
       </LinkButton>
     );
   }
+  const error = reveal.isError ? 'failed' : reveal.isSuccess ? 'noPhone' : null;
   return (
     <div className="flex flex-col">
       <Button
         variant="secondary"
         className="min-h-target-big"
-        loading={log.isPending}
-        disabled={error === 'noPhone' || error === 'optedOut'}
-        onClick={() => {
-          setError(null);
-          log.mutate(visitId, {
-            onError: (e) => {
-              const code = errorCode(e);
-              setError(
-                code === 'suppressed' ? 'optedOut' : code === 'no_contact' ? 'noPhone' : 'failed',
-              );
-            },
-          });
-        }}
+        loading={reveal.isPending}
+        disabled={error === 'noPhone'}
+        onClick={() => reveal.mutate(visitId)}
       >
-        {t('console.guestSheet.phone')}
+        <QuickLabel icon={iconPhone}>{t('console.guestSheet.phone')}</QuickLabel>
       </Button>
       {error ? (
         <p role="status" className="text-sm text-muted">

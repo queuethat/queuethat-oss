@@ -15,7 +15,7 @@ import { WaiverRecord } from './waiver/WaiverRecord.tsx';
 /** The row's side of the phone guest sheet: everything it adds to the visit and the notes editor. */
 export type PhoneSheetProps = Omit<
   GuestSheetProps,
-  'visit' | 'noteSummary' | 'noteEditor' | 'extras' | 'forms' | 'onClose'
+  'visit' | 'noteSummary' | 'noteEditor' | 'extras' | 'whatsapp' | 'forms' | 'onClose'
 >;
 
 export const NOTES_MAX = 1000;
@@ -176,9 +176,9 @@ export function VisitDetail({
             </>
           ) : null
         }
+        whatsapp={<WhatsAppButton visitId={visit.id} ticket={visit.ticket} />}
         extras={
           <>
-            <WhatsAppButton visitId={visit.id} ticket={visit.ticket} />
             {open ? <PaymentsSection visitId={visit.id} visitStatus={visit.status ?? ''} /> : null}
             <PartyEditor visit={visit} />
           </>

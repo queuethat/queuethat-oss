@@ -64,7 +64,10 @@ test('the filled button moves the guest forward; Remove from line asks first', a
     .getByRole('button', { name: /Gone Gus/ })
     .click();
   const sheet = staff.getByRole('dialog', { name: /^Details for / });
-  await sheet.getByRole('button', { name: /^Remove/ }).click();
+  // No-show and Remove read as different in kind: the danger colour, not ink.
+  const remove = sheet.getByRole('button', { name: /^Remove/ });
+  await expect(remove.locator('span')).toHaveCSS('color', 'rgb(180, 35, 24)');
+  await remove.click();
   const confirm = staff.getByRole('alertdialog').or(staff.getByRole('dialog', { name: /Remove/ }));
   await expect(confirm.first()).toBeVisible();
   await expect(rows).toHaveCount(1);
@@ -83,13 +86,15 @@ test('Add guest is a full sheet: Cancel asks before discarding, the party size i
   await sheet.getByRole('button', { name: 'Cancel' }).click();
   await staff.getByRole('button', { name: 'Keep editing' }).click();
   await expect(sheet.getByLabel(/^Name/)).toHaveValue('Typed Tess');
-  await sheet.getByLabel('Party size').fill('3');
+  const more = sheet.getByRole('button', { name: 'More people' });
+  await more.click();
+  await more.click();
   await sheet.getByRole('button', { name: 'Add', exact: true }).click();
   await expect(staff.getByText(/^Added /)).toBeVisible();
   await staff.getByRole('button', { name: 'Add guest' }).click();
-  await expect(
-    staff.getByRole('dialog', { name: 'Add a guest' }).getByLabel('Party size'),
-  ).toHaveValue('3');
+  await expect(staff.getByRole('dialog', { name: 'Add a guest' }).getByRole('status')).toHaveText(
+    '3',
+  );
   await staff
     .getByRole('dialog', { name: 'Add a guest' })
     .getByRole('button', { name: 'Cancel' })
