@@ -39,9 +39,11 @@ test('the guest sheet opens half height with the next step, hides the phone, and
   await expect(sheet.getByText(/\+\d{6,}/)).toHaveCount(0);
   await sheet.getByRole('button', { name: 'Phone' }).click();
   await expect(sheet.getByText('No phone number.')).toBeVisible();
-  const half = (await sheet.boundingBox())!.height;
+  await expect(sheet).toHaveAttribute('data-detent', 'half');
+  await expect.poll(async () => (await sheet.boundingBox())!.y).toBe(844 - Math.round(844 * 0.66));
   await sheet.getByRole('button', { name: 'Resize' }).click();
-  await expect.poll(async () => (await sheet.boundingBox())!.height).toBeGreaterThan(half);
+  await expect(sheet).toHaveAttribute('data-detent', 'full');
+  await expect.poll(async () => (await sheet.boundingBox())!.y).toBe(56);
   await expectNoSeriousA11yViolations(staff);
 });
 

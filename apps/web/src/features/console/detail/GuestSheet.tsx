@@ -168,7 +168,7 @@ export function GuestSheet(props: GuestSheetProps) {
                 className="min-h-target-big justify-start text-danger-strong"
                 onClick={() => props.onLeave(action)}
               >
-                {t(`console.guestSheet.leave.${action}`)}
+                <span className="w-full text-left">{t(`console.guestSheet.leave.${action}`)}</span>
               </Button>
             ))}
           </div>
@@ -200,8 +200,10 @@ function Row({
         aria-expanded={open}
         onClick={onToggle}
       >
-        <span>{label}</span>
-        <span className="truncate text-muted">{value}</span>
+        <span className="flex w-full items-center justify-between gap-3">
+          <span>{label}</span>
+          <span className="truncate text-muted">{value}</span>
+        </span>
       </Button>
       {open ? <div className="flex flex-col gap-4 px-4 pb-4">{children}</div> : null}
     </div>
