@@ -220,3 +220,12 @@
     width: 100%;
   }
 }
+
+/* The phone console draws its own header and a tab bar with Account in More, so the shell's brand,
+   location and account row (~150 px) is hidden once the tab bar is on screen. Until then (loading,
+   load failed, no location, suspended) the shell header stays: it holds the only Sign out. */
+@media (max-width: 639px) {
+  .layout-staff[data-layout='staff']:has([data-phone-tabbar]) [data-shell-header] {
+    display: none;
+  }
+}

@@ -98,7 +98,7 @@ export function PhoneHeader({
     { id: 'refresh', label: t('console.pull.refreshItem'), onSelect: onRefresh },
   ];
   return (
-    <header data-testid="phone-header" className="flex flex-col">
+    <header data-testid="phone-header" className="flex flex-col pt-[env(safe-area-inset-top)]">
       <div className="flex items-center justify-end gap-1">
         <span className="mr-auto">
           <ConnectionIndicator state={connection} label={t(`console.connection.${connection}`)} />

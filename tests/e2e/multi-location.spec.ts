@@ -5,6 +5,7 @@ import { expect, test } from './fixtures.ts';
 import { signInAs } from './support/auth.ts';
 import { supabaseEnv } from './support/env.ts';
 import { uniqueEmail } from './support/mail.ts';
+import { isPhoneApp } from './support/console.ts';
 
 // 2B-ORG4 (#268): an owner of two locations switches between them and watches both on one page.
 // The owner belongs to an organization of their own, so the demo location stays the only one demo staff see.
@@ -70,8 +71,22 @@ test('AC1: switching location changes the console without a reload', async ({ br
   const page = await context.newPage();
   await signInAs(page, { email, password: DEMO_PASSWORD });
   await page.goto('/staff');
-  await expect(page.getByLabel('Location')).toBeVisible();
-  await page.getByLabel('Location').selectOption({ label: `Bravo ${suffix}` });
+  // On a phone the location picker lives in More; the other tabs hide until you come back.
+  const phone = isPhoneApp(page);
+  if (phone)
+    await page
+      .getByRole('navigation', { name: 'Sections' })
+      .getByRole('button', { name: 'More' })
+      .click();
+  // The shell's header keeps a hidden copy of the picker on a phone; use the one on screen.
+  const picker = page.getByLabel('Location').filter({ visible: true });
+  await expect(picker).toBeVisible();
+  await picker.selectOption({ label: `Bravo ${suffix}` });
+  if (phone)
+    await page
+      .getByRole('navigation', { name: 'Sections' })
+      .getByRole('button', { name: 'Queue' })
+      .click();
   await expect(page.getByText('Bravo line').first()).toBeVisible();
   await expect(page.getByText('Alpha line')).toHaveCount(0);
   await context.close();

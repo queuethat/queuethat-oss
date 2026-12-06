@@ -147,7 +147,7 @@ for (const size of [
   });
 }
 
-// #81: on a phone the console header is one account menu, and the Undo toast never covers Call next.
+// #81: on a phone the account menu sits in More, and the Undo toast never covers Call next.
 test('phone: account menu instead of tablet buttons, and the Undo toast clears Call next', async ({
   devices,
 }) => {
@@ -161,7 +161,21 @@ test('phone: account menu instead of tablet buttons, and the Undo toast clears C
   await openQueue(staff, queue.id);
   await expect(staff.getByRole('button', { name: 'Switch operator' })).toHaveCount(0);
   await expect(staff.getByRole('button', { name: 'Set my PIN' })).toHaveCount(0);
-  await expect(staff.getByTestId('account-menu')).toBeVisible();
+  // The shell's brand, location and account rows are gone on a phone: the line starts at the top
+  // and the account menu lives in More.
+  await expect(staff.getByTestId('account-menu')).toBeHidden();
+  await expect(staff.locator('[data-shell-header]')).toBeHidden();
+  await staff
+    .getByRole('navigation', { name: 'Sections' })
+    .getByRole('button', { name: 'More' })
+    .click();
+  await expect(
+    staff.locator('section[data-phone-screen]').getByTestId('account-menu'),
+  ).toBeVisible();
+  await staff
+    .getByRole('navigation', { name: 'Sections' })
+    .getByRole('button', { name: 'Queue' })
+    .click();
 
   const callNext = staff.getByRole('button', { name: /^Call next/ });
   await callNext.click();
