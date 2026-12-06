@@ -88,8 +88,9 @@ import { useWakeLock } from '../display/useWakeLock.ts';
 import { myLinesQuery } from './lines/api.ts';
 import { callableCount, inCallOrder, lineVisits } from './lines/lines.ts';
 import { LinesToggle, useLineView } from './lines/LinesBoard.tsx';
-import { useIsPhone, useIsWide } from '../../lib/viewport.ts';
+import { useIsTabletWide, useIsTouchLayout, useIsWide } from '../../lib/viewport.ts';
 import { VisitDetail } from './detail/VisitDetail.tsx';
+import { TabletSidebar } from './phone/TabletSidebar.tsx';
 import { GestureGuide } from './phone/GestureGuide.tsx';
 import { PhoneHeader, type HeaderLine } from './phone/PhoneHeader.tsx';
 import { gestureGuideSeen, markGestureGuideSeen } from './hints/store.ts';
@@ -127,7 +128,8 @@ export function ConsolePage({
   // ...and a sleeping counter tablet would miss new joiners, so keep the screen on.
   useWakeLock();
   const { t } = useTranslation('staff');
-  const phone = useIsPhone();
+  const phone = useIsTouchLayout();
+  const tabletWide = useIsTabletWide();
   const [toolsOpen, setToolsOpen] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
   // Landscape tablets and wider keep the selected guest open beside the line.
@@ -489,6 +491,8 @@ export function ConsolePage({
   }
   // On a phone with tabs, the header row replaces the title bar, line tabs and view buttons.
   const phoneApp = phone && !!onTab;
+  // Landscape tablet: a sidebar of lines and tabs takes the place of the bottom tab bar.
+  const sidebar = phoneApp && tabletWide;
   // Until a counter is chosen the phone shows the settings, so the first visit can pick one.
   const barShown = phoneApp ? !myCounter : barOpen || !myCounter;
   const queue = currentQueue();
@@ -600,11 +604,13 @@ export function ConsolePage({
   });
   return (
     <div
-      className={`flex flex-col gap-3${wide ? ' pr-[25rem]' : ''}${onOtherTab ? ' [&>:not([data-phone-screen])]:hidden' : ''}`}
+      className={`flex flex-col gap-3${wide ? ' pr-[25rem]' : ''}${sidebar ? ' pl-60' : ''}${onOtherTab ? ' [&>:not([data-phone-screen])]:hidden' : ''}`}
       style={
         phoneApp
           ? ({
-              '--tabbar-h': `calc(${TABBAR_HEIGHT} + env(safe-area-inset-bottom))`,
+              '--tabbar-h': sidebar
+                ? '0px'
+                : `calc(${TABBAR_HEIGHT} + env(safe-area-inset-bottom))`,
             } as CSSProperties)
           : undefined
       }
@@ -785,7 +791,7 @@ export function ConsolePage({
               id={PANEL_ID}
               role={phoneApp ? undefined : 'tabpanel'}
               aria-labelledby={phoneApp ? undefined : `tab-${queue.id}`}
-              className="max-sm:pb-32"
+              className={phoneApp ? 'pb-32' : 'max-sm:pb-32'}
             >
               {offline.available ? null : (
                 <Card role="alert" className="mb-4 bg-warning-soft text-warning-strong">
@@ -808,7 +814,11 @@ export function ConsolePage({
               {/* On a phone the dock is pinned to the bottom edge and names who Call next takes
                   (the database's ranking), so a tap is never blind. */}
               <div
-                className="mb-3 grid grid-cols-[2fr_1fr] gap-3 max-sm:fixed max-sm:inset-x-0 max-sm:bottom-[var(--tabbar-h,0px)] max-sm:z-10 max-sm:mb-0 max-sm:border-t max-sm:border-border max-sm:bg-bg max-sm:p-3 max-sm:pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+                className={`mb-3 grid grid-cols-[2fr_1fr] gap-3 max-sm:fixed max-sm:inset-x-0 max-sm:bottom-[var(--tabbar-h,0px)] max-sm:z-10 max-sm:mb-0 max-sm:border-t max-sm:border-border max-sm:bg-bg max-sm:p-3 max-sm:pb-[max(0.75rem,env(safe-area-inset-bottom))]${
+                  phoneApp
+                    ? ` fixed bottom-[var(--tabbar-h,0px)] z-10 mb-0 border-t border-border bg-bg p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] ${sidebar ? 'left-60 right-[25rem]' : 'inset-x-0'}`
+                    : ''
+                }`}
                 data-testid="call-dock"
               >
                 {mayCall ? (
@@ -995,7 +1005,17 @@ export function ConsolePage({
               />
             }
           />
-          <PhoneTabs tab={tab} onTab={onTab} />
+          {sidebar ? (
+            <TabletSidebar
+              tab={tab}
+              onTab={onTab}
+              lines={tabQueues.map(headerLine)}
+              lineId={queue?.id}
+              onLine={onQueueChange}
+            />
+          ) : (
+            <PhoneTabs tab={tab} onTab={onTab} />
+          )}
         </>
       ) : null}
     </div>

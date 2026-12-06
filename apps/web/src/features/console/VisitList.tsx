@@ -22,7 +22,7 @@ import { Link } from '@tanstack/react-router';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from '../../lib/translation.tsx';
 import { useNow } from '../../lib/now.ts';
-import { useIsPhone } from '../../lib/viewport.ts';
+import { useIsTouchLayout } from '../../lib/viewport.ts';
 import { ScreenEmpty } from '../../components/ScreenEmpty.tsx';
 import { DueSoon } from './DueSoon.tsx';
 import { ShareLine } from './ShareLine.tsx';
@@ -231,7 +231,7 @@ export function VisitList({
   const groupWith = (v: ConsoleVisit) =>
     v.groupKey ? (groups.get(v.groupKey)?.filter((x) => x !== v.ticket) ?? []) : [];
   // On a phone, called and serving guests share one "Now" heading above the line (slice 2).
-  const isPhone = useIsPhone();
+  const isPhone = useIsTouchLayout();
   const nowCount = visits.filter((v) => v.status === 'called' || v.status === 'serving').length;
   return (
     <div className="flex flex-col gap-4">
@@ -504,7 +504,7 @@ function Row({
   const call = (action: VisitAction) => () => void onAction?.(visit, action);
   // A phone row is calm: ticket, name, one line and the wait (slice 2). Its next step moves into
   // the menu (first item), a right swipe and Call next; called and serving guests keep buttons.
-  const isPhone = useIsPhone();
+  const isPhone = useIsTouchLayout();
   const compact = isPhone && !journeyStep && state !== 'called' && state !== 'serving';
   // Called: a two-line card (name and ticket, then status), buttons below. Serving: a quiet row.
   const nowCard = isPhone && state === 'called';
@@ -805,7 +805,7 @@ function Row({
               className="-ml-4 justify-start self-start truncate text-lg font-medium"
               onClick={() => {
                 // A phone has no side pane, so nothing stays selected behind the sheet.
-                if (!isPhone) onSelect?.(visit.id);
+                if (!isPhone || paneOpen) onSelect?.(visit.id);
                 if (!paneOpen) setDialog('detail');
               }}
             >
