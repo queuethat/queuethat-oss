@@ -105,11 +105,15 @@ export function PhoneScreen({
   const open = visits.find((v) => v.id === opened);
   return (
     <section data-phone-screen className="px-4 pb-24" aria-label={t(`console.phone.tab.${tab}`)}>
-      <h1 className="mb-3 text-xl font-bold">{t(`console.phone.tab.${tab}`)}</h1>
+      <h1 className="mb-3 text-3xl font-semibold tracking-tight">
+        {t(`console.phone.tab.${tab}`)}
+      </h1>
       {tab === 'today' ? (
         <div className="flex flex-col gap-4">
           <Segmented
             label={t('console.phone.todayView')}
+            hideLabel
+            quiet
             options={TODAY_PARTS.map((id) => ({
               value: id,
               label: t(`console.phone.today.${id}`),
@@ -131,7 +135,12 @@ export function PhoneScreen({
         </div>
       ) : null}
       {tab === 'inbox' ? (
-        <PhoneInbox locationId={location.id} visits={visits} onOpenGuest={setOpened} />
+        <PhoneInbox
+          locationId={location.id}
+          timeZone={location.tz}
+          visits={visits}
+          onOpenGuest={setOpened}
+        />
       ) : null}
       {open ? (
         <VisitDetail
@@ -170,7 +179,7 @@ export function PhoneScreen({
           </Group>
           <Group title={t('console.phone.group.alerts')}>
             <SoundAlerts visits={visits} reminderIds={reminderIds} />
-            <AlertsSection orgId={location.org_id} locationId={location.id} />
+            <AlertsSection orgId={location.org_id} locationId={location.id} compact />
           </Group>
           <Group title={t('console.phone.group.gestures')}>
             <Button variant="secondary" aria-pressed={swipeOn} onClick={() => setSwipe(!swipeOn)}>

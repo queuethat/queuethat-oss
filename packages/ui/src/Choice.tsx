@@ -99,8 +99,12 @@ function Group({
   hint,
   error,
   className,
+  hideLabel,
   children,
-}: Pick<GroupProps, 'label' | 'hint' | 'error' | 'className'> & { children: ReactNode }) {
+}: Pick<GroupProps, 'label' | 'hint' | 'error' | 'className'> & {
+  hideLabel?: boolean;
+  children: ReactNode;
+}) {
   const f = useField({ hint, error });
   return (
     <fieldset
@@ -108,7 +112,7 @@ function Group({
       aria-invalid={error ? true : undefined}
       className={cx('flex min-w-0 flex-col gap-1 border-0 p-0', className)}
     >
-      <legend className="mb-1 p-0 font-medium">{label}</legend>
+      <legend className={cx('p-0 font-medium', hideLabel ? 'sr-only' : 'mb-1')}>{label}</legend>
       {children}
       <Notes hint={hint} hintId={f.hintId} error={error} errorId={f.errorId} />
     </fieldset>
@@ -142,13 +146,33 @@ export function RadioGroup({ options, value, onChange, disabled, ...group }: Gro
 }
 
 /** Two to five short exclusive options on one row (a view mode, a unit). Same semantics as RadioGroup. */
-export function Segmented({ options, value, onChange, disabled, ...group }: GroupProps) {
+export function Segmented({
+  options,
+  value,
+  onChange,
+  disabled,
+  quiet,
+  hideLabel,
+  ...group
+}: GroupProps & {
+  /** A full-width quiet track with a raised selected segment (iOS style), instead of a filled one. */
+  quiet?: boolean;
+  /** Keep the label as the group's accessible name only. */
+  hideLabel?: boolean;
+}) {
   const name = useId();
   return (
-    <Group {...group}>
-      <div className="inline-flex w-fit max-w-full flex-wrap rounded-control border border-border-control bg-surface p-0.5">
+    <Group {...group} hideLabel={hideLabel}>
+      <div
+        className={cx(
+          'rounded-control p-0.5',
+          quiet
+            ? 'flex w-full bg-secondary'
+            : 'inline-flex w-fit max-w-full flex-wrap border border-border-control bg-surface',
+        )}
+      >
         {options.map((o) => (
-          <label key={o.value} className="relative flex cursor-pointer">
+          <label key={o.value} className={cx('relative flex cursor-pointer', quiet && 'flex-1')}>
             <input
               type="radio"
               name={name}
@@ -161,7 +185,9 @@ export function Segmented({ options, value, onChange, disabled, ...group }: Grou
             <span
               className={cx(
                 'flex min-h-target min-w-16 items-center justify-center rounded-sm px-4 font-medium',
-                'peer-checked:bg-primary peer-checked:text-on-primary',
+                quiet
+                  ? 'w-full peer-checked:bg-surface peer-checked:shadow-sm'
+                  : 'peer-checked:bg-primary peer-checked:text-on-primary',
                 'peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus',
                 'peer-disabled:opacity-60',
               )}

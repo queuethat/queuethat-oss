@@ -49,7 +49,7 @@ test('phone: Today has Booked, Timeline and Done, and Inbox opens a chat in a sh
   await guest.getByLabel('Your message').fill('Running 5 min late');
   await guest.getByRole('button', { name: 'Send' }).click();
   await tabs.getByRole('button', { name: /^Inbox/ }).click();
-  const row = staff.getByTestId('inbox-row');
+  const row = staff.getByTestId('inbox-row').filter({ hasText: 'Inbox Ivy' });
   await expect(row).toContainText('Inbox Ivy', { timeout: 10_000 });
   await expect(row).toContainText('Running 5 min late');
   await row.getByRole('button').first().click();

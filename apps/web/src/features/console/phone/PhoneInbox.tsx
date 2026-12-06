@@ -1,4 +1,5 @@
-import { Badge, Button, EmptyState, Menu, Sheet } from '@qm/ui';
+import { formatLocalTime } from '@qm/domain';
+import { Button, EmptyState, Menu, Sheet } from '@qm/ui';
 import { useContext, useRef, useState } from 'react';
 import { useTranslation } from '../../../lib/translation.tsx';
 import type { ConsoleVisit } from '../api.ts';
@@ -13,10 +14,12 @@ import { useRowSwipe } from '../swipe/useRowSwipe.ts';
  */
 export function PhoneInbox({
   locationId,
+  timeZone,
   visits,
   onOpenGuest,
 }: {
   locationId: string;
+  timeZone: string;
   visits: ConsoleVisit[];
   onOpenGuest: (visitId: string) => void;
 }) {
@@ -34,12 +37,14 @@ export function PhoneInbox({
       {rows.length === 0 ? (
         <EmptyState title={t('console.phone.inboxEmpty')} />
       ) : (
-        <ul className="flex flex-col gap-2">
+        <ul className="divide-y divide-border overflow-hidden rounded-card border border-border bg-surface">
           {rows.map((c) => (
             <InboxRow
               key={c.visitId}
               visit={byId.get(c.visitId)!}
               preview={c.body}
+              at={c.createdAt}
+              timeZone={timeZone}
               unread={unread[c.visitId] ?? 0}
               onChat={() => setChat(c.visitId)}
               onOpenGuest={() => onOpenGuest(c.visitId)}
@@ -57,7 +62,7 @@ export function PhoneInbox({
         resizeLabel={t('console.phone.sheetResize')}
         closeLabel={t('console.phone.sheetClose')}
       >
-        {open ? <ChatPanel visitId={open.id} /> : null}
+        {open ? <ChatPanel visitId={open.id} variant="sheet" /> : null}
       </Sheet>
     </>
   );
@@ -66,22 +71,26 @@ export function PhoneInbox({
 function InboxRow({
   visit,
   preview,
+  at,
+  timeZone,
   unread,
   onChat,
   onOpenGuest,
 }: {
   visit: ConsoleVisit;
   preview: string;
+  at: string;
+  timeZone: string;
   unread: number;
   onChat: () => void;
   onOpenGuest: () => void;
 }) {
-  const { t } = useTranslation('staff');
+  const { t, i18n } = useTranslation('staff');
   const lines = useChatMessages(visit.id, unread);
   const markRead = useMarkChatRead(visit.id);
   const lastGuest = [...(lines.data ?? [])].reverse().find((m) => m.sender === 'guest')?.id;
   const name = `${visit.ticket} · ${visit.name ?? t('console.noName')}`;
-  // Press and hold opens the same menu as the button (slice 2's gesture, without swipes).
+  // Press and hold opens the same menu as the (visually hidden until focused) "..." button.
   const menuSlot = useRef<HTMLSpanElement>(null);
   const { ref, handlers } = useRowSwipe({
     swipe: false,
@@ -99,23 +108,33 @@ function InboxRow({
       <div
         ref={ref}
         {...handlers}
-        className="flex select-none items-stretch gap-2 [-webkit-touch-callout:none]"
+        className="flex select-none items-center gap-2 px-3 [-webkit-touch-callout:none]"
       >
-        <Button variant="secondary" className="min-w-0 flex-1 justify-between" onClick={onChat}>
-          <span className="flex min-w-0 flex-col items-start text-left">
-            <span className="truncate font-medium">{name}</span>
-            <span className="max-w-full truncate text-muted">{preview}</span>
+        <span
+          aria-hidden="true"
+          className={`size-2.5 shrink-0 rounded-full ${unread > 0 ? 'bg-accent' : 'bg-transparent'}`}
+        />
+        <Button
+          variant="quiet"
+          className="h-auto min-h-target min-w-0 flex-1 justify-start py-2 text-left"
+          onClick={onChat}
+        >
+          <span className="flex min-w-0 flex-col items-start">
+            <span className="max-w-full truncate font-medium">{name}</span>
+            <span className="max-w-full truncate font-normal text-muted">{preview}</span>
+            {unread > 0 ? (
+              <span className="sr-only">{t('console.chat.unread', { count: unread })}</span>
+            ) : null}
           </span>
-          {unread > 0 ? (
-            <Badge tone="info" aria-label={t('console.chat.unread', { count: unread })}>
-              {unread}
-            </Badge>
-          ) : null}
         </Button>
+        <span className="shrink-0 text-sm text-muted">
+          {formatLocalTime(at, timeZone, i18n.language)}
+        </span>
         <span ref={menuSlot} className="flex">
           <Menu
             label={t('console.phone.inboxMenu', { guest: name })}
             trigger="⋯"
+            triggerClassName="sr-only focus:not-sr-only focus:min-h-11"
             items={[
               { id: 'guest', label: t('console.phone.openGuest'), onSelect: onOpenGuest },
               ...(unread > 0 && lastGuest !== undefined
