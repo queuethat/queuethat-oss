@@ -11,7 +11,7 @@ import { freshQueue } from './support/queues.ts';
 // the tab bar is on screen. Sign out must stay reachable in every state, with or without the bar.
 
 const phoneOnly = (testInfo: TestInfo) =>
-  test.skip(testInfo.project.name !== 'iphone', 'phone layout');
+  test.skip(testInfo.project.name !== 'iphone', 'phone layout'); // #249
 
 const ADMIN_DATABASE_URL =
   process.env.E2E_ADMIN_DATABASE_URL ??
