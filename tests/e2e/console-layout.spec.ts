@@ -163,13 +163,15 @@ test('phone: account menu instead of tablet buttons, and the Undo toast clears C
   await expect(staff.getByRole('button', { name: 'Set my PIN' })).toHaveCount(0);
   // The shell's brand, location and account rows are gone on a phone: the line starts at the top
   // and the account menu lives in More.
-  await expect(staff.getByTestId('account-menu')).toHaveCount(0);
-  await expect(staff.locator('[data-layout="staff"] > .print\\:hidden > header')).toHaveCount(0);
+  await expect(staff.getByTestId('account-menu')).toBeHidden();
+  await expect(staff.locator('[data-shell-header]')).toBeHidden();
   await staff
     .getByRole('navigation', { name: 'Sections' })
     .getByRole('button', { name: 'More' })
     .click();
-  await expect(staff.getByTestId('account-menu')).toBeVisible();
+  await expect(
+    staff.locator('section[data-phone-screen]').getByTestId('account-menu'),
+  ).toBeVisible();
   await staff
     .getByRole('navigation', { name: 'Sections' })
     .getByRole('button', { name: 'Queue' })
@@ -240,8 +242,10 @@ test('phone: swiping a row right calls the guest, with Undo', async ({ devices }
       el.dispatchEvent(
         new PointerEvent(type, { pointerType: 'touch', clientX: x, clientY: 300, bubbles: true }),
       );
+    // The row follows the finger (slice 2), so a swipe needs moves between down and up.
     fire('pointerdown', 20);
-    fire('pointerup', 160);
+    for (const x of [40, 120, 200, 300, 420]) fire('pointermove', x);
+    fire('pointerup', 420);
   });
   await expect(staff.getByTestId('section-called').getByTestId('visit').first()).toContainText(
     'Swipe Sam',

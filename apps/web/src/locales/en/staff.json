@@ -29,7 +29,8 @@
       "serving": "Serving ({{count}})",
       "no_show": "No-shows ({{count}})",
       "expected": "Expected ({{count}})",
-      "later": "Later today ({{count}})"
+      "later": "Later today ({{count}})",
+      "now": "Now"
     },
     "empty": {
       "waiting": "No one is waiting.",
@@ -124,6 +125,9 @@
     "nobodyWaiting": "No one is waiting.",
     "stale": "Someone else just changed this guest. The list is up to date now.",
     "actionFailed": "That didn't go through. Try again.",
+    "swipe": {
+      "more": "More"
+    },
     "action": {
       "call": "Call",
       "start": "Start",
@@ -469,7 +473,14 @@
     "search": {
       "label": "Search guests",
       "hint": "Name, ticket or the last digits of a phone number.",
+      "hintShort": "Name, ticket or phone",
       "filters": "Filters",
+      "onCount_one": "{{count}} filter on",
+      "onCount_other": "{{count}} filters on",
+      "cancel": "Cancel",
+      "done": "Done",
+      "resize": "Resize",
+      "close": "Close",
       "clear": "Clear filters",
       "results": "Search results",
       "none": "No one matches that.",
@@ -764,6 +775,13 @@
       "swipeOn": "Swipe to call or no-show: on",
       "swipeOff": "Swipe to call or no-show: off",
       "admin": "Open Admin on the web"
+    },
+    "pull": {
+      "search": "Pull for search",
+      "refresh": "Pull further to refresh",
+      "release": "Release to refresh",
+      "updating": "Updating",
+      "refreshItem": "Refresh"
     },
     "pane": {
       "label": "Selected guest",

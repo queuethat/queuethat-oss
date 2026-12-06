@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ConsoleVisit } from '../api.ts';
-import { applyFilters, isFiltering, NO_FILTERS, toggle } from './filters.ts';
+import { applyFilters, filterCount, isFiltering, NO_FILTERS, toggle } from './filters.ts';
 
 const visit = (id: string, over: Partial<ConsoleVisit>) =>
   ({ id, service: null, status: 'waiting', tags: [], ...over }) as ConsoleVisit;
@@ -65,5 +65,14 @@ describe('toggle', () => {
   it('adds then removes', () => {
     expect(toggle(['a'], 'b')).toEqual(['a', 'b']);
     expect(toggle(['a', 'b'], 'a')).toEqual(['b']);
+  });
+});
+
+describe('filterCount', () => {
+  it('counts every chip that is on', () => {
+    expect(filterCount(NO_FILTERS)).toBe(0);
+    expect(
+      filterCount({ services: ['Trim'], statuses: ['waiting', 'called'], tags: [], mine: true }),
+    ).toBe(4);
   });
 });
