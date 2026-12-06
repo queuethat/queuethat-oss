@@ -86,11 +86,15 @@ export async function selectLine(page: Page, name: string | RegExp): Promise<voi
   await (await lineSwitcher(page, name)).click();
 }
 
-/** Opens the Timeline view: a button on wide screens, an item of the title menu on a phone. */
+/** Opens the Timeline view: a button on wide screens, a part of the Today tab on a phone. */
 export async function openTimeline(page: Page): Promise<void> {
   if (isPhoneApp(page)) {
-    await lineSwitcher(page);
-    await page.getByRole('menuitem', { name: 'Timeline' }).click();
+    // On a phone the Timeline is a part of the Today tab.
+    await page
+      .getByRole('navigation', { name: 'Sections' })
+      .getByRole('button', { name: 'Today' })
+      .click();
+    await page.getByRole('radio', { name: 'Timeline' }).check({ force: true });
   } else {
     await page.getByRole('button', { name: 'Timeline' }).click();
   }

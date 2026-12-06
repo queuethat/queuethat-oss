@@ -1,6 +1,6 @@
-import { Badge, Button, EmptyState, Select } from '@qm/ui';
+import { Badge, Button, Segmented, Select } from '@qm/ui';
 import { Link } from '@tanstack/react-router';
-import { useContext, useState } from 'react';
+import { useContext, useId, useState, type ReactNode } from 'react';
 import { appConfig } from '../../../lib/config.ts';
 import { isNative } from '../../../lib/platform.ts';
 import { useTranslation } from '../../../lib/translation.tsx';
@@ -10,6 +10,7 @@ import { LocationSwitcher } from '../../auth/LocationSwitcher.tsx';
 import type { useCurrentLocation } from '../../auth/current.ts';
 import type { ConsoleVisit } from '../api.ts';
 import { UnreadChatContext } from '../chat/Unread.tsx';
+import { PhoneInbox } from './PhoneInbox.tsx';
 import { AlertsSection } from '../alerts/AlertsSection.tsx';
 import { chooseCounter } from '../counter.ts';
 import { VisitDetail, type OnSaveNotes } from '../detail/VisitDetail.tsx';
@@ -55,6 +56,24 @@ export function PhoneTabs({ tab, onTab }: { tab: PhoneTab; onTab: (tab: PhoneTab
   );
 }
 
+const TODAY_PARTS = ['booked', 'timeline', 'done'] as const;
+type TodayPart = (typeof TODAY_PARTS)[number];
+
+/** A titled group of settings, in the style of iOS Settings. */
+function Group({ title, children }: { title: string; children: ReactNode }) {
+  const id = useId();
+  return (
+    <div role="group" aria-labelledby={id} className="flex flex-col gap-3">
+      <h2 id={id} className="text-sm font-semibold uppercase tracking-wide text-muted">
+        {title}
+      </h2>
+      <div className="flex flex-col gap-3 rounded-card border border-border bg-surface p-4">
+        {children}
+      </div>
+    </div>
+  );
+}
+
 /** The Today, Inbox and More screens; Queue is the console itself. */
 export function PhoneScreen({
   tab,
@@ -64,6 +83,8 @@ export function PhoneScreen({
   myCounter,
   onSaveNotes,
   reminderIds,
+  timeline,
+  done,
 }: {
   tab: PhoneTab;
   location: CurrentLocation;
@@ -72,45 +93,45 @@ export function PhoneScreen({
   myCounter: string | null;
   onSaveNotes: OnSaveNotes;
   reminderIds: string[];
+  /** The console's Timeline and Done today, rendered by the page that owns their data. */
+  timeline: ReactNode;
+  done: ReactNode;
 }) {
   const { t } = useTranslation('staff');
-  const unread = useContext(UnreadChatContext);
   const [opened, setOpened] = useState<string | null>(null);
+  const [part, setPart] = useState<TodayPart>('booked');
   const [swipeOn, setSwipe] = useSwipeEnabled();
   if (tab === 'queue') return null;
-  const withMessages = visits.filter((v) => (unread[v.id] ?? 0) > 0);
   const open = visits.find((v) => v.id === opened);
   return (
     <section data-phone-screen className="px-4 pb-24" aria-label={t(`console.phone.tab.${tab}`)}>
       <h1 className="mb-3 text-xl font-bold">{t(`console.phone.tab.${tab}`)}</h1>
       {tab === 'today' ? (
-        <TodayPanel
-          locationId={location.id}
-          tz={location.tz}
-          emptyLabel={t('console.phone.todayEmpty')}
-        />
+        <div className="flex flex-col gap-4">
+          <Segmented
+            label={t('console.phone.todayView')}
+            options={TODAY_PARTS.map((id) => ({
+              value: id,
+              label: t(`console.phone.today.${id}`),
+            }))}
+            value={part}
+            onChange={(next) => setPart(next as TodayPart)}
+          />
+          {part === 'booked' ? (
+            <TodayPanel
+              locationId={location.id}
+              tz={location.tz}
+              emptyLabel={t('console.phone.todayEmpty')}
+            />
+          ) : part === 'timeline' ? (
+            timeline
+          ) : (
+            done
+          )}
+        </div>
       ) : null}
       {tab === 'inbox' ? (
-        withMessages.length === 0 ? (
-          <EmptyState title={t('console.phone.inboxEmpty')} />
-        ) : (
-          <ul className="flex flex-col gap-2">
-            {withMessages.map((v) => (
-              <li key={v.id}>
-                <Button
-                  variant="secondary"
-                  className="w-full justify-between"
-                  onClick={() => setOpened(v.id)}
-                >
-                  <span className="truncate">
-                    {v.ticket} · {v.name ?? t('console.noName')}
-                  </span>
-                  <Badge tone="info">{unread[v.id]}</Badge>
-                </Button>
-              </li>
-            ))}
-          </ul>
-        )
+        <PhoneInbox locationId={location.id} visits={visits} onOpenGuest={setOpened} />
       ) : null}
       {open ? (
         <VisitDetail
@@ -122,53 +143,61 @@ export function PhoneScreen({
         />
       ) : null}
       {tab === 'more' ? (
-        <div className="flex flex-col gap-4">
-          <LocationSwitcher />
-          <Select
-            label={t('console.counter.label')}
-            value={myCounter ?? ''}
-            onChange={(event) => chooseCounter(location.id, event.target.value)}
-          >
-            {myCounter ? null : (
-              <option value="" disabled>
-                {t('console.counter.placeholder')}
-              </option>
-            )}
-            {counters.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.label}
-              </option>
-            ))}
-          </Select>
-          <PresenceBar
-            locationId={location.id}
-            counterId={myCounter}
-            counterLabels={new Map(counters.map((c) => [c.id, c.label]))}
-          />
-          <SoundAlerts visits={visits} reminderIds={reminderIds} />
-          <AlertsSection orgId={location.org_id} locationId={location.id} />
-          <Button variant="secondary" aria-pressed={swipeOn} onClick={() => setSwipe(!swipeOn)}>
-            {t(swipeOn ? 'console.phone.swipeOn' : 'console.phone.swipeOff')}
-          </Button>
-          <AccountMenu />
-          {/* Setup and billing stay on the web (no prices in the app). */}
-          {isNative() ? (
-            // Opens in the system browser; the app itself never shows setup or billing.
-            appConfig().publicUrl ? (
-              <a
-                href={`${appConfig().publicUrl.replace(/\/$/, '')}/admin`}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex min-h-target items-center underline"
-              >
+        <div className="flex flex-col gap-6">
+          <Group title={t('console.phone.group.shift')}>
+            <LocationSwitcher />
+            <Select
+              label={t('console.counter.label')}
+              value={myCounter ?? ''}
+              onChange={(event) => chooseCounter(location.id, event.target.value)}
+            >
+              {myCounter ? null : (
+                <option value="" disabled>
+                  {t('console.counter.placeholder')}
+                </option>
+              )}
+              {counters.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.label}
+                </option>
+              ))}
+            </Select>
+            <PresenceBar
+              locationId={location.id}
+              counterId={myCounter}
+              counterLabels={new Map(counters.map((c) => [c.id, c.label]))}
+            />
+          </Group>
+          <Group title={t('console.phone.group.alerts')}>
+            <SoundAlerts visits={visits} reminderIds={reminderIds} />
+            <AlertsSection orgId={location.org_id} locationId={location.id} />
+          </Group>
+          <Group title={t('console.phone.group.gestures')}>
+            <Button variant="secondary" aria-pressed={swipeOn} onClick={() => setSwipe(!swipeOn)}>
+              {t(swipeOn ? 'console.phone.swipeOn' : 'console.phone.swipeOff')}
+            </Button>
+          </Group>
+          <Group title={t('console.phone.group.account')}>
+            <AccountMenu />
+            {/* Setup and billing stay on the web (no prices in the app). */}
+            {isNative() ? (
+              // Opens in the system browser; the app itself never shows setup or billing.
+              appConfig().publicUrl ? (
+                <a
+                  href={`${appConfig().publicUrl.replace(/\/$/, '')}/admin`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex min-h-target items-center underline"
+                >
+                  {t('console.phone.admin')}
+                </a>
+              ) : null
+            ) : (
+              <Link to="/admin" className="inline-flex min-h-target items-center underline">
                 {t('console.phone.admin')}
-              </a>
-            ) : null
-          ) : (
-            <Link to="/admin" className="inline-flex min-h-target items-center underline">
-              {t('console.phone.admin')}
-            </Link>
-          )}
+              </Link>
+            )}
+          </Group>
         </div>
       ) : null}
     </section>

@@ -521,6 +521,20 @@ export function ConsolePage({
       onClose={() => setSearchShown(false)}
     />
   );
+  const timelineEl = (
+    <Timeline
+      visits={visits.data ?? []}
+      timeZone={location.tz}
+      now={now}
+      day={dayHours.data ?? null}
+      busy={visitAction.isPending ? visitAction.variables.visit.id : null}
+      onCheckIn={(visit) =>
+        void visitAction
+          .mutateAsync({ visit, action: 'check_in', counterId: myCounter })
+          .then((row) => announce('check_in', row), failed)
+      }
+    />
+  );
   const headerLine = (q: ConsoleQueue): HeaderLine => ({
     id: q.id,
     name: q.name,
@@ -557,8 +571,6 @@ export function ConsolePage({
           onLine={onQueueChange}
           linesView={lines.canSwitch ? lines.view : null}
           onLinesView={lines.setChoice}
-          view={view}
-          onView={setView}
           connection={connection}
           onScan={() => setScanning(true)}
           onSearch={showSearch}
@@ -671,18 +683,7 @@ export function ConsolePage({
 
       <div className="contents">
         {view === 'timeline' ? (
-          <Timeline
-            visits={visits.data ?? []}
-            timeZone={location.tz}
-            now={now}
-            day={dayHours.data ?? null}
-            busy={visitAction.isPending ? visitAction.variables.visit.id : null}
-            onCheckIn={(visit) =>
-              void visitAction
-                .mutateAsync({ visit, action: 'check_in', counterId: myCounter })
-                .then((row) => announce('check_in', row), failed)
-            }
-          />
+          timelineEl
         ) : queue ? (
           <>
             {phoneApp ? null : (
@@ -859,7 +860,7 @@ export function ConsolePage({
                 <Skeleton label={t('console.loadingList')} rows={4} />
               )}
               {phoneApp ? null : search}
-              <DoneToday visits={done.data ?? []} timeZone={location.tz} />
+              {phoneApp ? null : <DoneToday visits={done.data ?? []} timeZone={location.tz} />}
               <section aria-labelledby="queue-tools" className="mt-8">
                 <h2 id="queue-tools" className="mb-3 text-lg font-semibold">
                   {t('console.toolsTitle')}
@@ -928,6 +929,14 @@ export function ConsolePage({
             myCounter={myCounter ?? null}
             onSaveNotes={saveNotes}
             reminderIds={reminders.overdue.map((o) => o.id)}
+            timeline={timelineEl}
+            done={
+              <DoneToday
+                visits={done.data ?? []}
+                timeZone={location.tz}
+                emptyLabel={t('console.phone.doneEmpty')}
+              />
+            }
           />
           <PhoneTabs tab={tab} onTab={onTab} />
         </>

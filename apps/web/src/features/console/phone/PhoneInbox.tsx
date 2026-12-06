@@ -46,18 +46,18 @@ export function PhoneInbox({
           ))}
         </ul>
       )}
-      {open ? (
-        <Sheet
-          open
-          onOpenChange={(next) => (next ? undefined : setChat(null))}
-          title={`${open.ticket} · ${open.name ?? t('console.noName')}`}
-          detents={['full']}
-          resizeLabel={t('console.phone.sheetResize')}
-          closeLabel={t('console.phone.sheetClose')}
-        >
-          <ChatPanel visitId={open.id} />
-        </Sheet>
-      ) : null}
+      <Sheet
+        open={!!open}
+        onOpenChange={(next) => (next ? undefined : setChat(null))}
+        title={
+          open ? `${open.ticket} · ${open.name ?? t('console.noName')}` : t('console.chat.title')
+        }
+        detents={['full']}
+        resizeLabel={t('console.phone.sheetResize')}
+        closeLabel={t('console.phone.sheetClose')}
+      >
+        {open ? <ChatPanel visitId={open.id} /> : null}
+      </Sheet>
     </>
   );
 }

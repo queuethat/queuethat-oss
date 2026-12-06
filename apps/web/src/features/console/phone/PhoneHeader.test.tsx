@@ -12,7 +12,6 @@ const ben: HeaderLine = { id: 'b', name: 'Ben', waiting: 0, state: 'Paused' };
 
 function setup(props: Partial<Parameters<typeof PhoneHeader>[0]> = {}) {
   const onLine = vi.fn();
-  const onView = vi.fn();
   render(
     <PhoneHeader
       line={ana}
@@ -20,8 +19,6 @@ function setup(props: Partial<Parameters<typeof PhoneHeader>[0]> = {}) {
       onLine={onLine}
       linesView={null}
       onLinesView={vi.fn()}
-      view="queue"
-      onView={onView}
       connection="live"
       onScan={vi.fn()}
       onSearch={vi.fn()}
@@ -29,7 +26,7 @@ function setup(props: Partial<Parameters<typeof PhoneHeader>[0]> = {}) {
       {...props}
     />,
   );
-  return { onLine, onView, user: userEvent.setup() };
+  return { onLine, user: userEvent.setup() };
 }
 
 describe('PhoneHeader', () => {
@@ -63,13 +60,6 @@ describe('PhoneHeader', () => {
     await user.click(screen.getByRole('button', { name: /switch line or view/ }));
     expect(screen.queryByRole('menuitem', { name: 'Queue controls' })).toBeNull();
     expect(screen.queryByText(/waiting/)).toBeNull();
-  });
-
-  it('switches between the queue and the timeline from the menu', async () => {
-    const { user, onView } = setup();
-    await user.click(screen.getByRole('button', { name: /switch line or view/ }));
-    await user.click(screen.getByRole('menuitem', { name: 'Timeline' }));
-    expect(onView).toHaveBeenCalledWith('timeline');
   });
 
   it('offers Refresh in the menu and Search as an icon, without the gesture', async () => {

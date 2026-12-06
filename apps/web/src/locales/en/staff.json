@@ -771,7 +771,21 @@
       },
       "unread": "{{count}} unread messages",
       "todayEmpty": "No appointments today.",
-      "inboxEmpty": "No unread messages.",
+      "inboxEmpty": "No conversations yet.",
+      "todayView": "Today",
+      "today": { "booked": "Booked", "timeline": "Timeline", "done": "Done" },
+      "doneEmpty": "Nobody has finished yet today.",
+      "group": {
+        "shift": "This shift",
+        "alerts": "Alerts",
+        "gestures": "Gestures",
+        "account": "Account"
+      },
+      "sheetResize": "Resize",
+      "sheetClose": "Close",
+      "inboxMenu": "More actions for {{guest}}",
+      "openGuest": "Open guest",
+      "markRead": "Mark as read",
       "swipeOn": "Swipe to call or no-show: on",
       "swipeOff": "Swipe to call or no-show: off",
       "admin": "Open Admin on the web"
