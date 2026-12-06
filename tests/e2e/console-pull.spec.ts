@@ -166,3 +166,67 @@ test('on Today a pull refreshes but reveals no search', async ({ devices }) => {
   await expect(staff.getByRole('status').filter({ hasText: 'Updating' })).toBeAttached();
   await expect(staff.getByRole('searchbox', { name: 'Search guests' })).toHaveCount(0);
 });
+
+test('Cancel clears and closes search; idle search closes itself on scroll or tab change', async ({
+  devices,
+}) => {
+  const { staff } = devices;
+  const queue = await freshQueue();
+  await guestJoins('Pull Rae', queue.id);
+  await openQueue(staff, queue.id);
+  const field = staff.getByRole('searchbox', { name: 'Search guests' });
+  const scroll = () => staff.evaluate(() => window.dispatchEvent(new Event('scroll')));
+
+  // The label is for screen readers only on the phone.
+  await pull(staff, 130);
+  await expect(field).toBeVisible();
+  const label = await staff.getByText('Search guests', { exact: true }).boundingBox();
+  expect(label!.width).toBeLessThanOrEqual(1);
+
+  // In use (text typed, focus or not): scrolling never closes it. Cancel clears and closes.
+  await field.fill('Rae');
+  await field.blur();
+  await scroll();
+  await expect(field).toHaveValue('Rae');
+  await staff.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await expect(field).toHaveCount(0);
+  await pull(staff, 130);
+  await expect(field).toHaveValue('');
+
+  // Empty and unfocused: a scroll closes it.
+  await scroll();
+  await expect(field).toHaveCount(0);
+
+  // Empty and unfocused: leaving the tab closes it.
+  await pull(staff, 130);
+  const tabs = staff.getByRole('navigation', { name: 'Sections' });
+  await tabs.getByRole('button', { name: 'Today' }).click();
+  await tabs.getByRole('button', { name: 'Queue' }).click();
+  await expect(field).toHaveCount(0);
+});
+
+test('a filter keeps search open and the Filters button counts it', async ({ devices }) => {
+  const { staff } = devices;
+  const queue = await freshQueue();
+  await guestJoins('Pull Sol', queue.id);
+  await openQueue(staff, queue.id);
+  const field = staff.getByRole('searchbox', { name: 'Search guests' });
+
+  await pull(staff, 130);
+  await staff.getByRole('button', { name: 'Filters' }).click();
+  const sheet = staff.getByRole('dialog', { name: 'Filters' });
+  await sheet.getByRole('button', { name: 'Waiting', exact: true }).click();
+  await sheet.getByRole('button', { name: 'Done' }).click();
+  await expect(staff.getByRole('button', { name: /^Filters/ })).toContainText('1');
+  await expect(staff.getByLabel('1 filter on')).toBeVisible();
+
+  await staff.evaluate(() => window.dispatchEvent(new Event('scroll')));
+  const tabs = staff.getByRole('navigation', { name: 'Sections' });
+  await tabs.getByRole('button', { name: 'Today' }).click();
+  await tabs.getByRole('button', { name: 'Queue' }).click();
+  await expect(field).toBeVisible();
+  // Cancel turns the filter off too, so nothing filters the list unseen.
+  await staff.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await expect(field).toHaveCount(0);
+  await expect(staff.getByTestId('section-waiting')).toContainText('Pull Sol');
+});

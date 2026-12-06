@@ -1,10 +1,10 @@
 import { Badge, Button, Card, Input, Sheet, TicketNumber } from '@qm/ui';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from '../../../lib/translation.tsx';
 import { ACTIVE_STATES, useSearchVisits, useVisitForDetail, type SearchHit } from '../api.ts';
 import { VisitDetail, type OnSaveNotes } from '../detail/VisitDetail.tsx';
 import { HistoryDrawer } from '../history/HistoryDrawer.tsx';
-import { isFiltering, NO_FILTERS, toggle, type Filters } from './filters.ts';
+import { filterCount, isFiltering, NO_FILTERS, toggle, type Filters } from './filters.ts';
 
 const DEBOUNCE_MS = 300;
 
@@ -22,6 +22,8 @@ export function ConsoleSearch({
   onFilters,
   onSaveNotes,
   compact = false,
+  shown = true,
+  onClose,
 }: {
   locationId: string;
   timeZone: string;
@@ -33,6 +35,13 @@ export function ConsoleSearch({
   onSaveNotes: OnSaveNotes;
   /** Phone: the chips move behind a Filters button so the field takes one row under the title. */
   compact?: boolean;
+  /** Compact only: false while another phone tab is up (the row stays mounted, hidden). */
+  shown?: boolean;
+  /**
+   * Compact only: hide the row. Called by Cancel, and when the row is idle (no text, no filter,
+   * nothing focused or open in it) as the list scrolls or the tab changes. Never while in use.
+   */
+  onClose?: () => void;
 }) {
   const { t } = useTranslation('staff');
   const [text, setText] = useState('');
@@ -52,6 +61,37 @@ export function ConsoleSearch({
     </Button>
   );
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const row = useRef<HTMLElement>(null);
+  const idle = () =>
+    text === '' &&
+    !isFiltering(filters) &&
+    !filtersOpen &&
+    !openId &&
+    !historyOf &&
+    !row.current?.contains(document.activeElement);
+  const closeIfIdle = useRef(() => {});
+  useEffect(() => {
+    closeIfIdle.current = () => {
+      if (idle()) onClose?.();
+    };
+  });
+  useEffect(() => {
+    if (!compact) return;
+    const onScroll = () => closeIfIdle.current();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [compact]);
+  useEffect(() => {
+    if (compact && !shown) closeIfIdle.current();
+  }, [compact, shown]);
+  const cancel = () => {
+    setText('');
+    setQuery('');
+    onFilters(NO_FILTERS);
+    (document.activeElement as HTMLElement | null)?.blur();
+    onClose?.();
+  };
+  const count = filterCount(filters);
   const hits = query.length >= 2 ? (search.data ?? []) : [];
   const chipRow = (
     <div
@@ -96,13 +136,25 @@ export function ConsoleSearch({
     />
   );
   return (
-    <section aria-label={t('console.search.section')} className="mb-3 flex flex-col gap-2">
+    <section
+      ref={row}
+      aria-label={t('console.search.section')}
+      className="mb-3 flex flex-col gap-2"
+    >
       {compact ? (
         <div className="flex items-end gap-2">
-          <div className="min-w-0 flex-1">{field}</div>
+          {/* The placeholder and the section say what it is; the label stays for screen readers. */}
+          <div className="min-w-0 flex-1 [&_label]:sr-only">{field}</div>
           <Button variant="secondary" aria-haspopup="dialog" onClick={() => setFiltersOpen(true)}>
             {t('console.search.filters')}
-            {isFiltering(filters) ? <Badge tone="info">{t('console.search.on')}</Badge> : null}
+            {count > 0 ? (
+              <Badge tone="info" aria-label={t('console.search.onCount', { count })}>
+                {count}
+              </Badge>
+            ) : null}
+          </Button>
+          <Button variant="quiet" className="px-2" onClick={cancel}>
+            {t('console.search.cancel')}
           </Button>
           <Sheet
             open={filtersOpen}
@@ -111,6 +163,11 @@ export function ConsoleSearch({
             detents={['half', 'full']}
             resizeLabel={t('console.search.resize')}
             closeLabel={t('console.search.close')}
+            trailing={
+              <Button variant="quiet" onClick={() => setFiltersOpen(false)}>
+                {t('console.search.done')}
+              </Button>
+            }
           >
             <div className="[&>[role=group]]:flex-wrap">{chipRow}</div>
           </Sheet>

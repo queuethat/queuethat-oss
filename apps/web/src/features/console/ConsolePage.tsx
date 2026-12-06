@@ -60,7 +60,7 @@ import { useServingReminders } from './serving-reminder/useServingReminders.ts';
 import { SoundAlerts } from './SoundAlerts.tsx';
 import { VisitList, VisitListError, type ConfirmRequest } from './VisitList.tsx';
 import { ConsoleSearch } from './search/ConsoleSearch.tsx';
-import { applyFilters, useFilters } from './search/filters.ts';
+import { applyFilters, isFiltering, useFilters } from './search/filters.ts';
 import { assigneeLabel, type AssignTargets, type OnAssign } from './assign/AssignDialog.tsx';
 import type { OnPriority } from './priority/PriorityDialog.tsx';
 import { activeClassesQuery, useSetVisitPriority } from '../admin/priority/api.ts';
@@ -517,6 +517,8 @@ export function ConsolePage({
       onFilters={setFilters}
       onSaveNotes={saveNotes}
       compact={phoneApp}
+      shown={tab === 'queue'}
+      onClose={() => setSearchShown(false)}
     />
   );
   const headerLine = (q: ConsoleQueue): HeaderLine => ({
@@ -563,7 +565,9 @@ export function ConsolePage({
           onRefresh={refresh}
         />
       ) : null}
-      {phoneApp && searchShown && queue && view === 'queue' ? search : null}
+      {phoneApp && (searchShown || isFiltering(filters)) && queue && view === 'queue'
+        ? search
+        : null}
       <PullToRefresh
         enabled={phoneApp && tab !== 'more'}
         refreshing={refreshing}
