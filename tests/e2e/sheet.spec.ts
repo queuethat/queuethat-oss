@@ -25,6 +25,44 @@ async function holdStill(page: Page) {
   await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 150)));
 }
 
+/**
+ * A short, fast drag from y0 to y1, played inside the page with 6ms between events, spun on the page's thread. Playwright's
+ * mouse costs a round trip per event, and under load those gaps exceed the sheet's 100ms velocity
+ * window, which turns a flick into a slow drag. Here the speed is fixed by the page's own clock.
+ */
+async function flick(page: Page, y0: number, y1: number) {
+  await page.evaluate(
+    ({ x, from, to }) => {
+      // Spin instead of using timers: a timer can stall past the sheet's 100ms window under load.
+      const wait = (ms: number) => {
+        const end = performance.now() + ms;
+        while (performance.now() < end);
+      };
+      const init = (y: number): PointerEventInit => ({
+        pointerId: 1,
+        pointerType: 'mouse',
+        isPrimary: true,
+        button: 0,
+        buttons: 1,
+        clientX: x,
+        clientY: y,
+        bubbles: true,
+        cancelable: true,
+        composed: true,
+      });
+      const target = document.elementFromPoint(x, from) ?? document.body;
+      target.dispatchEvent(new PointerEvent('pointerdown', init(from)));
+      wait(6);
+      window.dispatchEvent(new PointerEvent('pointermove', init((from + to) / 2)));
+      wait(6);
+      window.dispatchEvent(new PointerEvent('pointermove', init(to)));
+      wait(6);
+      window.dispatchEvent(new PointerEvent('pointerup', { ...init(to), buttons: 0 }));
+    },
+    { x: 195, from: y0, to: y1 },
+  );
+}
+
 /** A full-height sheet keeps a 56px gap at the top (FULL_TOP_GAP). */
 const FULL_TOP = 56;
 /** Half height covers 66% of an 844px screen (HALF_RATIO). */
@@ -107,17 +145,11 @@ test.describe('on a phone', () => {
   test('a quick flick moves one step, even when short', async ({ page }) => {
     const { sheet } = await openGuest(page);
     // Short and fast up on the body: half to full.
-    await page.mouse.move(195, HALF_TOP + 200);
-    await page.mouse.down();
-    await page.mouse.move(195, HALF_TOP + 170, { steps: 2 });
-    await page.mouse.up();
+    await flick(page, HALF_TOP + 200, HALF_TOP + 170);
     await expect(sheet).toHaveAttribute('data-detent', 'full');
     await expect.poll(() => top(page)).toBe(FULL_TOP);
     // Short and fast down on the grabber: full to half.
-    await page.mouse.move(195, FULL_TOP + 12);
-    await page.mouse.down();
-    await page.mouse.move(195, FULL_TOP + 50, { steps: 2 });
-    await page.mouse.up();
+    await flick(page, FULL_TOP + 12, FULL_TOP + 50);
     await expect(sheet).toHaveAttribute('data-detent', 'half');
   });
 
