@@ -19,7 +19,7 @@
   },
   "dependencies": {
     "@qm/db-types": "workspace:*",
-    "libphonenumber-js": "^1.13.15",
+    "libphonenumber-js": "^1.13.17",
     "qrcode-generator": "^2.0.4"
   },
   "peerDependencies": {
@@ -29,8 +29,8 @@
   "devDependencies": {
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",
-    "@testing-library/user-event": "^14.6.8",
-    "@types/react": "^19.3.0",
+    "@testing-library/user-event": "^14.6.13",
+    "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "jsqr": "1.4.0",
     "react": "^19.3.1",
