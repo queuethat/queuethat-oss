@@ -27,7 +27,8 @@ select throws_ok(
   $$ insert into app.guest_contacts (org_id, guest_id, channel, value, created_source)
      values (tests.id('org_a'), tests.id('guest_a'), 'phone', '415-555-0123', 'staff') $$,
   '23514', null, 'phone contacts must be E.164');
-select is((select count(*) from app.notification_templates where org_id is null and trigger in ('called', 'almost_up')),
+select is((select count(*) from app.notification_templates where org_id is null and trigger in ('called', 'almost_up')
+    and channel in ('push', 'email', 'console', 'telegram', 'sms')),
   12::bigint, 'default called and almost_up templates exist for push, email, console, telegram and sms (English and Spanish)');
 
 select * from finish();
