@@ -78,12 +78,18 @@ async function dispatchFor(visitId: string, site: string) {
   await dispatch({
     reserve: () => Promise.resolve('allowed'),
     async claim(limit, leaseSeconds) {
-      const { data, error } = await service
-        .schema('api')
-        .rpc('claim_outbox', { p_limit: limit, p_lease_seconds: leaseSeconds });
-      if (error) throw error;
       // Other specs' rows stay leased and are claimed again when it runs out, as after a crash.
-      return (data as OutboxJob[]).filter((job) => job.visit_id === visitId);
+      // Under a full parallel run the outbox can hold more than one batch of their rows ahead of
+      // ours, so keep claiming until ours turn up or nothing is left.
+      for (;;) {
+        const { data, error } = await service
+          .schema('api')
+          .rpc('claim_outbox', { p_limit: limit, p_lease_seconds: leaseSeconds });
+        if (error) throw error;
+        const jobs = data as OutboxJob[];
+        const ours = jobs.filter((job) => job.visit_id === visitId);
+        if (ours.length > 0 || jobs.length === 0) return ours;
+      }
     },
     stillRelevant: () => Promise.resolve(true),
     async report(outboxId, result) {
