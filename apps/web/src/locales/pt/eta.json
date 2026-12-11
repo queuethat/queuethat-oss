@@ -1,0 +1,11 @@
+{
+  "eta": {
+    "paused": "Seu lugar está reservado",
+    "unstaffed": "Aguardando a equipe começar",
+    "next": "Você é o próximo",
+    "over_hour": "Mais de uma hora",
+    "uncertain": "Tempo de espera incerto",
+    "ok": "Cerca de {{low}}–{{high}} min",
+    "under": "Menos de {{high}} min"
+  }
+}

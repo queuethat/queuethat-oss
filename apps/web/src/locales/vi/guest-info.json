@@ -1,0 +1,21 @@
+{
+  "info": {
+    "title": "Về địa điểm này",
+    "directions": "Chỉ đường",
+    "call": "Gọi {{phone}}",
+    "openUntil": "Mở cửa đến {{time}}",
+    "openUntilLater": "Mở cửa đến {{day}} {{time}}",
+    "opensAt": "Mở cửa lúc {{time}}",
+    "opensAtLater": "Mở cửa {{day}} lúc {{time}}"
+  },
+  "qr": {
+    "title": "Xuất trình tại quầy",
+    "hint": "Nhân viên có thể quét mã này để tìm chỗ của bạn. Mã không chứa liên kết riêng của bạn.",
+    "label": "Mã QR cho số {{ticket}}"
+  },
+  "calendar": {
+    "add": "Thêm vào lịch",
+    "summary": "Đến {{place}}",
+    "note": "Xem vị trí của bạn trong hàng qua liên kết đã gửi cho bạn."
+  }
+}

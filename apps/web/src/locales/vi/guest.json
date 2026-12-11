@@ -1,0 +1,28 @@
+{
+  "unsubscribe": {
+    "title": "Ngừng nhận các email này",
+    "body": "Bạn sẽ không nhận thêm email nào từ cơ sở này về các lượt xếp hàng. Nếu bạn vào hàng của cơ sở này lần nữa, bạn cũng sẽ không nhận email.",
+    "confirm": "Ngừng nhận email",
+    "done": {
+      "title": "Bạn sẽ không nhận các email này nữa",
+      "body": "Bạn có thể đóng trang này."
+    },
+    "invalid": {
+      "title": "Liên kết này không hoạt động",
+      "body": "Hãy dùng liên kết trong email gần nhất, hoặc trả lời email đó và yêu cầu cơ sở ngừng gửi."
+    },
+    "failed": "Đã xảy ra lỗi. Vui lòng thử lại."
+  },
+  "branding": {
+    "terms": "Điều khoản",
+    "privacy": "Chính sách quyền riêng tư",
+    "poweredBy": "Cung cấp bởi {{name}}"
+  },
+  "guestNotFound": {
+    "title": "Liên kết này không hoạt động",
+    "body": "Hãy quét lại mã, hoặc nhờ nhân viên cấp liên kết mới."
+  },
+  "language": {
+    "label": "Ngôn ngữ"
+  }
+}

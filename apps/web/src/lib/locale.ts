@@ -1,5 +1,18 @@
 /** The languages guest pages are translated into; `en` is the fallback for every string. */
-export const GUEST_LOCALES = ['en', 'es', 'de', 'fr'] as const;
+export const GUEST_LOCALES = [
+  'en',
+  'es',
+  'de',
+  'fr',
+  'zh',
+  'vi',
+  'tl',
+  'ar',
+  'pa',
+  'ko',
+  'pt',
+  'ru',
+] as const;
 export type GuestLocale = (typeof GUEST_LOCALES)[number];
 
 /** Each language in its own words, so a guest can find theirs whatever the page says now. */
@@ -8,10 +21,29 @@ export const LOCALE_NAMES: Record<GuestLocale, string> = {
   es: 'Español',
   de: 'Deutsch',
   fr: 'Français',
+  zh: '中文（简体）',
+  vi: 'Tiếng Việt',
+  tl: 'Tagalog',
+  ar: 'العربية',
+  pa: 'ਪੰਜਾਬੀ',
+  ko: '한국어',
+  pt: 'Português (Brasil)',
+  ru: 'Русский',
 };
 
 /** Languages whose guest strings are machine-translated and not yet reviewed by a native speaker. */
-export const MACHINE_TRANSLATED: readonly GuestLocale[] = ['de', 'fr'];
+export const MACHINE_TRANSLATED: readonly GuestLocale[] = [
+  'de',
+  'fr',
+  'zh',
+  'vi',
+  'tl',
+  'ar',
+  'pa',
+  'ko',
+  'pt',
+  'ru',
+];
 
 const STORAGE_KEY = 'qm.locale';
 

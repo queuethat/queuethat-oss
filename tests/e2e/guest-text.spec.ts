@@ -54,3 +54,35 @@ test("a guest sees the business's own wording in the offered languages only", as
   await picker.selectOption('es');
   await expect(guest.getByRole('heading', { name: 'Bienvenidos a la barbería' })).toBeVisible();
 });
+
+test('AC4: a location offering English and Chinese lists only those', async ({ devices }) => {
+  const { guest } = devices;
+  const { email, slug } = await ownerOfNewBusiness();
+  const [location] = (await (
+    await restAs(email, `locations?slug=eq.${slug}&select=id,org_id`)
+  ).json()) as { id: string; org_id: string }[];
+  const saved = await restAs(email, `locations?id=eq.${location!.id}`, {
+    method: 'PATCH',
+    body: JSON.stringify({ guest_locales: ['en', 'zh'] }),
+  });
+  expect(saved.ok, await saved.clone().text()).toBe(true);
+  const env = supabaseEnv();
+  const service = createClient(env.url, env.serviceRoleKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const made = await service.schema('app').from('queues').insert({
+    org_id: location!.org_id,
+    location_id: location!.id,
+    name: 'Front desk',
+    ticket_prefix: 'F',
+  });
+  expect(made.error).toBeNull();
+
+  await withPublicJoin(guest, 'dev');
+  await guest.goto(`/q/${slug}`);
+  const picker = guest.getByLabel('Language');
+  await expect(picker.locator('option')).toHaveText(['English', '中文（简体）']);
+  await picker.selectOption('zh');
+  await expect(guest.locator('html')).toHaveAttribute('lang', 'zh');
+  await expect(guest.getByRole('heading', { name: '加入排队' })).toBeVisible();
+});

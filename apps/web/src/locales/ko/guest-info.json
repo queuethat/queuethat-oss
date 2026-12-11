@@ -1,0 +1,21 @@
+{
+  "info": {
+    "title": "이 장소 안내",
+    "directions": "길찾기",
+    "call": "{{phone}}로 전화",
+    "openUntil": "{{time}}까지 영업",
+    "openUntilLater": "{{day}} {{time}}까지 영업",
+    "opensAt": "{{time}}에 영업 시작",
+    "opensAtLater": "{{day}} {{time}}에 영업 시작"
+  },
+  "qr": {
+    "title": "카운터에서 보여 주세요",
+    "hint": "직원이 이 코드를 스캔하여 고객님의 순서를 찾을 수 있습니다. 개인 링크는 포함되어 있지 않습니다.",
+    "label": "{{ticket}}번 번호표 QR 코드"
+  },
+  "calendar": {
+    "add": "캘린더에 추가",
+    "summary": "{{place}} 방문",
+    "note": "전달받은 링크에서 대기 순서를 확인하세요."
+  }
+}

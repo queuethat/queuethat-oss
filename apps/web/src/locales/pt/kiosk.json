@@ -1,0 +1,113 @@
+{
+  "title": "Check-in",
+  "connection": {
+    "live": "Ao vivo",
+    "connecting": "Reconectando",
+    "offline": "Offline"
+  },
+  "welcome": {
+    "title": "Bem-vindo",
+    "start": "Fazer check-in",
+    "appointment": "Tenho um agendamento"
+  },
+  "closed": {
+    "title": "Não estamos fazendo check-in no momento",
+    "org_suspended": "Este local não está disponível.",
+    "closed": "Estamos fechados. Volte durante o horário de funcionamento.",
+    "paused": "O check-in está pausado. Fale com um atendente.",
+    "outside_hours": "Estamos fechados. Volte durante o horário de funcionamento.",
+    "full": "A fila está cheia. Fale com um atendente."
+  },
+  "form": {
+    "title": "Seus dados",
+    "queue": "Qual fila?",
+    "service": "Do que você precisa?",
+    "name": "Primeiro nome",
+    "nameMissing": "Digite seu primeiro nome para que a equipe possa chamar você.",
+    "party": "Quantas pessoas?",
+    "phone": "Número de celular (opcional)",
+    "phoneHint": "Para receber uma mensagem quando for a sua vez.",
+    "phoneHintNoTexts": "Para que a equipe possa ligar para você, se necessário.",
+    "country": "Código do país",
+    "phoneInvalid": "Confira o número de celular ou deixe em branco.",
+    "submit": "Pegar minha senha",
+    "joining": "Fazendo seu check-in",
+    "cancel": "Recomeçar"
+  },
+  "error": {
+    "queue_not_accepting": "Esta fila parou de aceitar check-ins. Fale com um atendente.",
+    "not_found": "Esta fila não está disponível aqui. Fale com um atendente.",
+    "rate_limited": "Muitos check-ins ao mesmo tempo. Aguarde um momento e tente novamente.",
+    "invalid_input": "Confira seu nome e número e tente novamente.",
+    "party_size_out_of_range": "Esta fila não aceita tantas pessoas de uma vez. Fale com um atendente.",
+    "too_many_active_visits": "Este número de pessoas é maior do que um telefone pode registrar. Fale com um atendente.",
+    "unknown": "Não foi possível fazer seu check-in. Tente novamente ou fale com um atendente."
+  },
+  "done": {
+    "title": "Check-in feito",
+    "ticket": "Sua senha",
+    "scan": "Escaneie para acompanhar seu lugar na fila pelo celular.",
+    "qrAlt": "Código QR com o link para o seu lugar na fila",
+    "finish": "Concluir",
+    "clears_one": "Esta tela será limpa em {{count}} segundo.",
+    "clears_other": "Esta tela será limpa em {{count}} segundos."
+  },
+  "idle": {
+    "title": "Ainda está aí?",
+    "body_one": "Esta tela recomeça em {{count}} segundo, e o que você digitou será apagado.",
+    "body_other": "Esta tela recomeça em {{count}} segundos, e o que você digitou será apagado.",
+    "more": "Preciso de mais tempo"
+  },
+  "print": {
+    "setting": "Imprimir senha",
+    "off": "Desativado",
+    "ask": "Perguntar ao cliente",
+    "always": "Sempre",
+    "button": "Imprimir minha senha",
+    "slip": {
+      "ticket": "Sua senha",
+      "joined": "Entrada às {{time}}",
+      "scan": "Escaneie para acompanhar seu lugar na fila."
+    }
+  },
+  "settings": {
+    "summary": "Configurações do dispositivo"
+  },
+  "a11y": {
+    "button": "Acessibilidade",
+    "audio": "Orientação por áudio",
+    "screen": {
+      "welcome": "Bem-vindo. Pressione Fazer check-in para começar.",
+      "form": "Check-in. Digite seu primeiro nome e pressione Pegar minha senha.",
+      "done": "Sua senha é {{ticket}}. Por favor, sente-se.",
+      "appointment": "Check-in de agendamento. Digite seu primeiro nome e os quatro últimos dígitos do seu telefone e pressione Fazer meu check-in."
+    }
+  },
+  "printer": {
+    "connect": "Conectar impressora",
+    "connected": "Impressora: {{name}}",
+    "none": "Nenhuma impressora conectada. As senhas são impressas pelo navegador.",
+    "test": "Impressão de teste",
+    "testQueue": "Senha de teste"
+  },
+  "steps": {
+    "label": "Etapas do check-in",
+    "start": "Início",
+    "details": "Seus dados",
+    "ticket": "Sua senha"
+  },
+  "appointment": {
+    "title": "Encontre seu agendamento",
+    "name": "Primeiro nome",
+    "last4": "Últimos 4 dígitos do telefone usado no agendamento",
+    "submit": "Fazer meu check-in",
+    "back": "Voltar",
+    "error": {
+      "not_found": "Não encontramos um agendamento hoje para esse nome e número. Confira-os e tente novamente, ou fale com um atendente.",
+      "check_in_not_allowed": "O check-in abre 30 minutos antes do seu agendamento. Volte nesse horário.",
+      "rate_limited": "Muitas tentativas. Fale com um atendente.",
+      "invalid_input": "Digite seu primeiro nome e exatamente quatro dígitos.",
+      "unknown": "Não foi possível fazer seu check-in. Tente novamente ou fale com um atendente."
+    }
+  }
+}

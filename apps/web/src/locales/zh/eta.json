@@ -1,0 +1,11 @@
+{
+  "eta": {
+    "paused": "您的位置已保留",
+    "unstaffed": "等待工作人员开始服务",
+    "next": "下一位就是您",
+    "over_hour": "超过一小时",
+    "uncertain": "等待时间不确定",
+    "ok": "约{{low}}–{{high}}分钟",
+    "under": "不到{{high}}分钟"
+  }
+}

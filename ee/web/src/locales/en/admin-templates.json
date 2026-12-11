@@ -54,9 +54,7 @@
     "notConfigured": "Telegram updates are off. Set up a bot to offer them: see docs/ops/telegram.md."
   },
   "language": {
-    "label": "Guest language",
-    "en": "English",
-    "es": "Spanish"
+    "label": "Guest language"
   },
   "previewSms": "Preview as sent (sample data)",
   "locked": "Added to every text; you can't change it",

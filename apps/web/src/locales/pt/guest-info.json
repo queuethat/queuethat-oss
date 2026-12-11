@@ -1,0 +1,21 @@
+{
+  "info": {
+    "title": "Sobre este local",
+    "directions": "Ver como chegar",
+    "call": "Ligar para {{phone}}",
+    "openUntil": "Aberto até {{time}}",
+    "openUntilLater": "Aberto até {{day}} {{time}}",
+    "opensAt": "Abre às {{time}}",
+    "opensAtLater": "Abre {{day}} às {{time}}"
+  },
+  "qr": {
+    "title": "Mostre no balcão",
+    "hint": "A equipe pode escanear este código para encontrar seu lugar. Ele nunca contém seu link privado.",
+    "label": "Código QR da senha {{ticket}}"
+  },
+  "calendar": {
+    "add": "Adicionar ao calendário",
+    "summary": "Visita em {{place}}",
+    "note": "Veja seu lugar na fila no link que você recebeu."
+  }
+}

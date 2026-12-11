@@ -1,0 +1,158 @@
+{
+  "status": {
+    "title": "Vị trí của bạn trong hàng",
+    "group": {
+      "label": "Những người trong nhóm của bạn",
+      "tab": "{{name}} · {{ticket}}"
+    },
+    "leave": {
+      "trigger": "Rời hàng",
+      "title": "Rời hàng?",
+      "body": "Bạn sẽ mất chỗ. Muốn quay lại, bạn cần vào hàng lại ở cuối hàng.",
+      "confirm": "Có, rời hàng",
+      "cancel": "Ở lại trong hàng",
+      "failed": "Không rời hàng được. Hãy kiểm tra kết nối và thử lại."
+    },
+    "undoLeave": {
+      "prompt": "Rời hàng nhầm? Bạn vẫn có thể lấy lại chỗ của mình.",
+      "action": "Lấy lại chỗ của tôi",
+      "failed": "Không đưa bạn trở lại hàng được. Nếu đã quá vài phút, hãy vào hàng lại."
+    },
+    "joinAgain": "Vào hàng lại",
+    "alert": {
+      "soundHint": "Muốn có âm thanh khi đến lượt bạn? Điện thoại của bạn cần một lần chạm trước.",
+      "enableSound": "Bật cảnh báo bằng âm thanh",
+      "soundOn": "Cảnh báo bằng âm thanh đã bật. Hãy giữ trang này mở.",
+      "title": "Đến lượt bạn",
+      "goTo": "Vui lòng đến {{counter}}",
+      "goToDesk": "Vui lòng đến quầy lễ tân",
+      "dismiss": "Đã hiểu"
+    },
+    "loading": "Đang tải vị trí của bạn trong hàng",
+    "notFound": {
+      "title": "Liên kết này đã hết hạn",
+      "body": "Liên kết ngừng hoạt động 12 giờ sau khi lượt đến kết thúc. Hãy hỏi nhân viên nếu bạn nghĩ mình vẫn đang trong hàng."
+    },
+    "loadFailed": {
+      "title": "Không tải được vị trí của bạn trong hàng",
+      "body": "Hãy kiểm tra kết nối. Trang này sẽ tiếp tục thử lại."
+    },
+    "ticket": "Số của bạn",
+    "position_other": "Bạn là người thứ {{count}} trong hàng",
+    "ahead_other": "Có {{count}} người trước bạn",
+    "wait": "Thời gian chờ ước tính",
+    "asOf": "Cập nhật lần cuối lúc {{time}}. Đang kết nối lại…",
+    "keepOpen": "Hãy giữ trang này mở. iPhone không thể báo cho bạn khi trang đã đóng, vì vậy hãy quay lại đây để xem.",
+    "textAlerts": {
+      "title": "Nhận tin nhắn khi đến lượt bạn",
+      "failed": "Bạn đã vào hàng, nhưng cảnh báo bằng tin nhắn đang tắt. Hãy chọn ô và thử lại.",
+      "turnOn": "Bật cảnh báo bằng tin nhắn",
+      "turningOn": "Đang bật cảnh báo bằng tin nhắn",
+      "error": "Không bật được cảnh báo bằng tin nhắn. Hãy thử lại."
+    },
+    "phoneVerify": {
+      "title": "Xác nhận số điện thoại của bạn",
+      "hint": "Chúng tôi sẽ nhắn cho bạn một mã gồm 6 chữ số để biết cảnh báo đến được với bạn.",
+      "send": "Nhắn mã cho tôi",
+      "sending": "Đang gửi mã",
+      "resend": "Gửi mã mới",
+      "codeLabel": "Mã gồm 6 chữ số",
+      "confirm": "Xác nhận",
+      "confirming": "Đang kiểm tra mã",
+      "sent": "Đã gửi mã. Mã có hiệu lực trong 10 phút.",
+      "invalid": "Mã không đúng. Hãy kiểm tra lại, hoặc gửi mã mới.",
+      "verified": "Số điện thoại của bạn đã được xác nhận.",
+      "waiting": "Đang chuẩn bị bước kiểm tra bảo mật. Vui lòng chờ một lát.",
+      "errors": {
+        "rate_limited": "Có quá nhiều lần thử. Vui lòng đợi một lúc rồi thử lại.",
+        "captcha_failed": "Bước kiểm tra bảo mật không thành công. Hãy tải lại trang và thử lại.",
+        "consent_required": "Hãy bật cảnh báo bằng tin nhắn trước.",
+        "sms_unavailable": "Cơ sở này hiện không gửi tin nhắn.",
+        "unknown": "Đã xảy ra lỗi. Hãy thử lại."
+      }
+    },
+    "push": {
+      "enable": "Báo cho tôi khi đến lượt",
+      "enabling": "Đang bật cảnh báo",
+      "on": "Cảnh báo đã bật. Chúng tôi sẽ thông báo khi đến lượt bạn, kể cả khi đã đóng trang này.",
+      "homeScreen": "Trên iPhone, cảnh báo cần trang này nằm trên Màn hình chính: nhấn Chia sẻ, rồi Thêm vào Màn hình chính, mở trang từ đó và nhấn Báo cho tôi. Hoặc hãy giữ trang này mở và quay lại đây để xem.",
+      "denied": "Thông báo đã bị chặn cho trang web này. Hãy giữ trang này mở, hoặc cho phép thông báo trong cài đặt trình duyệt.",
+      "failed": "Không bật được cảnh báo. Hãy giữ trang này mở và quay lại đây để xem.",
+      "prompt": "Hãy cho phép thông báo trong hộp thoại của trình duyệt.",
+      "slow": "Cảnh báo vẫn đang được thiết lập. Việc này có thể mất tới một phút.",
+      "timeout": "Bật cảnh báo mất quá nhiều thời gian. Hãy nhấn Báo cho tôi để thử lại, hoặc giữ trang này mở và quay lại đây để xem."
+    },
+    "connection": {
+      "live": "Trực tiếp",
+      "connecting": "Đang kết nối",
+      "offline": "Ngoại tuyến"
+    },
+    "state": {
+      "expected": "Đã đặt lịch",
+      "waiting": "Đang chờ",
+      "called": "Đã được gọi",
+      "serving": "Đang được phục vụ",
+      "served": "Hoàn tất",
+      "no_show": "Đã lỡ lượt",
+      "cancelled": "Đã rời hàng",
+      "removed": "Đã bị xóa",
+      "expired": "Đã hết hạn",
+      "scheduled": "Đã lên lịch",
+      "dropped_off": "Đã gửi",
+      "in_progress": "Đang thực hiện",
+      "ready": "Sẵn sàng"
+    },
+    "checkIn": {
+      "button": "Tôi đã đến, hãy đăng ký cho tôi",
+      "failed": "Đăng ký chưa thành công. Hãy thử lại, hoặc báo cho nhân viên biết bạn đã đến."
+    },
+    "message": {
+      "called": "Đến lượt bạn. Vui lòng đến {{counter}}.",
+      "calledNoCounter": "Đến lượt bạn. Vui lòng đến quầy lễ tân.",
+      "late": "Bạn đã quá giờ hẹn. Khi đăng ký, bạn sẽ vào cuối hàng.",
+      "movedBack": "Bạn đến sau giờ hẹn nên đã được xếp vào cuối hàng. Cảm ơn bạn đã kiên nhẫn.",
+      "serving": "Bạn đang được phục vụ.",
+      "served": "Cảm ơn bạn đã đến {{location}}.",
+      "no_show": "Chúng tôi đã gọi nhưng không thấy bạn. Hãy hỏi nhân viên nếu bạn vẫn còn ở đây.",
+      "cancelled": "Bạn đã rời hàng.",
+      "removed": "Nhân viên đã xóa bạn khỏi hàng. Hãy hỏi nhân viên nếu đây là nhầm lẫn.",
+      "expired": "Lượt đến này đã kết thúc khi {{location}} đóng cửa trong ngày.",
+      "expected": "Bạn đã đặt lịch. Hãy đăng ký khi bạn đến.",
+      "later": "Bạn sẽ vào hàng lúc {{time}}. Cho đến lúc đó bạn có thể rời đi từ đây."
+    },
+    "alerts": {
+      "toggle": "Chọn cảnh báo của bạn",
+      "title": "Cảnh báo",
+      "intro": "Chọn nội dung chúng tôi sẽ nhắn cho bạn. Không gửi gì khác.",
+      "saveFailed": "Không lưu được thay đổi đó. Cảnh báo của bạn vẫn như cũ.",
+      "calledOffWarning": "Nếu tắt mục này, bạn sẽ không được báo khi đến lượt. Hãy giữ trang này mở và theo dõi số của bạn.",
+      "trigger": {
+        "called": "Đến lượt tôi",
+        "almost_up": "Sắp đến lượt tôi",
+        "position_changed": "Vị trí của tôi trong hàng thay đổi",
+        "eta_changed": "Thời gian chờ ước tính của tôi thay đổi",
+        "broadcast": "Thông báo từ địa điểm",
+        "removed": "Tôi bị xóa khỏi hàng",
+        "served": "Lượt đến của tôi kết thúc",
+        "joined": "Tôi vào hàng",
+        "no_show_warning": "Chỗ của tôi sắp bị nhường cho người khác",
+        "ready": "Đơn hàng của tôi đã sẵn sàng"
+      }
+    },
+    "telegram": {
+      "enable": "Nhận cập nhật qua Telegram",
+      "opening": "Đang mở Telegram",
+      "opened": "Telegram đã mở. Hãy nhấn Bắt đầu trong đó và bạn sẽ nhận cập nhật trong cuộc trò chuyện này. Gửi /stop bất cứ lúc nào để dừng.",
+      "unavailable": "Cập nhật qua Telegram hiện không khả dụng. Hãy giữ trang này mở và quay lại đây để xem.",
+      "failed": "Không mở được Telegram. Hãy thử lại."
+    },
+    "nowIn": "Bạn hiện đang ở trong hàng {{queue}}.",
+    "pos": {
+      "paid": "Cảm ơn bạn. Thanh toán của bạn đã thành công."
+    },
+    "offline": {
+      "title": "Bạn đang ngoại tuyến",
+      "body": "Vị trí gần nhất của bạn vẫn được hiển thị. Vị trí sẽ cập nhật khi bạn kết nối lại."
+    }
+  }
+}

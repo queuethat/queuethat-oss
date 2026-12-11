@@ -1,0 +1,25 @@
+{
+  "title": "Algumas perguntas",
+  "optional": "opcional",
+  "required": "obrigatório",
+  "choose": "Escolha uma opção",
+  "phoneHint": "Inclua o código do país, por exemplo +1 555 0100.",
+  "checkboxYes": "Sim",
+  "invalid": "Confira esta resposta.",
+  "booked": {
+    "title": "Seu agendamento está confirmado",
+    "body": "Mais uma etapa: o estabelecimento precisa de algumas respostas antes da sua visita.",
+    "save": "Salvar respostas",
+    "saving": "Salvando…",
+    "skip": "Continuar sem responder",
+    "failed": "Não foi possível salvar suas respostas. Verifique sua conexão e tente novamente."
+  },
+  "agreement": {
+    "accept": "Li e concordo"
+  },
+  "signature": {
+    "hint": "Digite seu nome completo.",
+    "guardian": "Nome do pai, mãe ou responsável",
+    "guardianHint": "Somente se você estiver assinando por outra pessoa ou tiver menos de 18 anos."
+  }
+}

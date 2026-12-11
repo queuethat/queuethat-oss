@@ -1,0 +1,25 @@
+{
+  "title": "Ilang tanong",
+  "optional": "opsyonal",
+  "required": "kailangan",
+  "choose": "Pumili ng isa",
+  "phoneHint": "Isama ang country code, halimbawa +1 555 0100.",
+  "checkboxYes": "Oo",
+  "invalid": "Pakisuri ang sagot na ito.",
+  "booked": {
+    "title": "Kumpirmado na ang booking mo",
+    "body": "Isa pang hakbang: kailangan ng negosyo ng ilang sagot bago ang pagbisita mo.",
+    "save": "I-save ang mga sagot",
+    "saving": "Sine-save…",
+    "skip": "Magpatuloy nang hindi sumasagot",
+    "failed": "Hindi namin na-save ang mga sagot mo. Suriin ang koneksyon mo at subukan muli."
+  },
+  "agreement": {
+    "accept": "Nabasa ko at sumasang-ayon ako"
+  },
+  "signature": {
+    "hint": "I-type ang buong pangalan mo.",
+    "guardian": "Pangalan ng magulang o tagapag-alaga",
+    "guardianHint": "Kung pumipirma ka lang para sa ibang tao o wala ka pang 18 taong gulang."
+  }
+}

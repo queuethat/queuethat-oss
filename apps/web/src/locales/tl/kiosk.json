@@ -1,0 +1,113 @@
+{
+  "title": "Mag-check in",
+  "connection": {
+    "live": "Live",
+    "connecting": "Muling kumokonekta",
+    "offline": "Offline"
+  },
+  "welcome": {
+    "title": "Welcome",
+    "start": "Mag-check in",
+    "appointment": "May appointment ako"
+  },
+  "closed": {
+    "title": "Hindi kami tumatanggap ng check-in ngayon",
+    "org_suspended": "Hindi available ang lokasyong ito.",
+    "closed": "Sarado kami. Pakibalik sa oras ng pagbubukas.",
+    "paused": "Naka-pause ang check-in. Magtanong sa staff.",
+    "outside_hours": "Sarado kami. Pakibalik sa oras ng pagbubukas.",
+    "full": "Puno na ang pila. Magtanong sa staff."
+  },
+  "form": {
+    "title": "Ang mga detalye mo",
+    "queue": "Aling pila?",
+    "service": "Ano ang kailangan mo?",
+    "name": "Pangalan",
+    "nameMissing": "Ilagay ang pangalan mo para matawag ka ng staff.",
+    "party": "Ilang tao?",
+    "phone": "Numero ng mobile (opsyonal)",
+    "phoneHint": "Para sa text kapag turn mo na.",
+    "phoneHintNoTexts": "Para matawagan ka ng staff kung kailangan.",
+    "country": "Country code",
+    "phoneInvalid": "Suriin ang numero ng mobile, o iwanang walang laman.",
+    "submit": "Kunin ang ticket ko",
+    "joining": "Chine-check in ka",
+    "cancel": "Magsimulang muli"
+  },
+  "error": {
+    "queue_not_accepting": "Hindi na tumatanggap ng check-in ang pilang ito. Magtanong sa staff.",
+    "not_found": "Hindi available dito ang pilang ito. Magtanong sa staff.",
+    "rate_limited": "Masyadong maraming check-in nang sabay-sabay. Maghintay sandali at subukan muli.",
+    "invalid_input": "Suriin ang pangalan at numero mo at subukan muli.",
+    "party_size_out_of_range": "Hindi tumatanggap ang pilang ito ng ganoon karaming tao nang sabay. Magtanong sa staff.",
+    "too_many_active_visits": "Mas marami iyan kaysa sa kayang i-check in ng isang telepono. Magtanong sa staff.",
+    "unknown": "Hindi ka na-check in. Subukan muli, o magtanong sa staff."
+  },
+  "done": {
+    "title": "Naka-check in ka na",
+    "ticket": "Ang ticket mo",
+    "scan": "I-scan para masubaybayan ang pwesto mo sa pila sa telepono mo.",
+    "qrAlt": "QR code na may link sa pwesto mo sa pila",
+    "finish": "Tapos na",
+    "clears_one": "Mabubura ang screen na ito sa loob ng {{count}} segundo.",
+    "clears_other": "Mabubura ang screen na ito sa loob ng {{count}} segundo."
+  },
+  "idle": {
+    "title": "Nandiyan ka pa ba?",
+    "body_one": "Magsisimulang muli ang screen na ito sa loob ng {{count}} segundo, at buburahin ang mga na-type mo.",
+    "body_other": "Magsisimulang muli ang screen na ito sa loob ng {{count}} segundo, at buburahin ang mga na-type mo.",
+    "more": "Kailangan ko ng dagdag na oras"
+  },
+  "print": {
+    "setting": "I-print ang ticket",
+    "off": "Naka-off",
+    "ask": "Tanungin ang bisita",
+    "always": "Palagi",
+    "button": "I-print ang ticket ko",
+    "slip": {
+      "ticket": "Ang ticket mo",
+      "joined": "Sumali noong {{time}}",
+      "scan": "I-scan para masubaybayan ang pwesto mo sa pila."
+    }
+  },
+  "settings": {
+    "summary": "Mga setting ng device"
+  },
+  "a11y": {
+    "button": "Accessibility",
+    "audio": "Gabay na audio",
+    "screen": {
+      "welcome": "Welcome. Pindutin ang Mag-check in para magsimula.",
+      "form": "Check-in. Ilagay ang pangalan mo, pagkatapos ay pindutin ang Kunin ang ticket ko.",
+      "done": "Ang ticket mo ay {{ticket}}. Maupo muna po kayo.",
+      "appointment": "Check-in para sa appointment. Ilagay ang pangalan mo at ang huling apat na digit ng numero ng telepono mo, pagkatapos ay pindutin ang I-check in ako."
+    }
+  },
+  "printer": {
+    "connect": "Ikonekta ang printer",
+    "connected": "Printer: {{name}}",
+    "none": "Walang nakakonektang printer. Piniprint ang mga ticket sa pamamagitan ng browser.",
+    "test": "Test print",
+    "testQueue": "Test ticket"
+  },
+  "steps": {
+    "label": "Mga hakbang sa check-in",
+    "start": "Simula",
+    "details": "Ang mga detalye mo",
+    "ticket": "Ang ticket mo"
+  },
+  "appointment": {
+    "title": "Hanapin ang appointment mo",
+    "name": "Pangalan",
+    "last4": "Huling 4 na digit ng numero ng telepono na ginamit mo sa pag-book",
+    "submit": "I-check in ako",
+    "back": "Bumalik",
+    "error": {
+      "not_found": "Wala kaming nakitang appointment ngayong araw para sa pangalan at numerong iyon. Suriin ang mga ito at subukan muli, o magtanong sa staff.",
+      "check_in_not_allowed": "Bubukas ang check-in 30 minuto bago ang appointment mo. Pakibalik sa oras na iyon.",
+      "rate_limited": "Masyadong maraming subok. Magtanong sa staff.",
+      "invalid_input": "Ilagay ang pangalan mo at eksaktong apat na digit.",
+      "unknown": "Hindi ka na-check in. Subukan muli, o magtanong sa staff."
+    }
+  }
+}

@@ -1,0 +1,164 @@
+{
+  "join": {
+    "title": "Vào hàng chờ",
+    "loading": "Đang tải",
+    "notFound": {
+      "title": "Không tìm thấy hàng chờ này",
+      "body": "Hãy kiểm tra liên kết hoặc quét lại mã."
+    },
+    "loadFailed": {
+      "title": "Không tải được hàng chờ",
+      "body": "Hãy kiểm tra kết nối và tải lại trang."
+    },
+    "queue": "Hàng chờ",
+    "wait": {
+      "waiting_other": "{{count}} người đang chờ",
+      "opensToday": "Mở cửa lúc {{time}}",
+      "opensLater": "Mở cửa {{day}} lúc {{time}}",
+      "asOf": "Tính đến {{time}}"
+    },
+    "queueOption_other": "{{name}} ({{count}} người đang chờ)",
+    "service": "Bạn cần dịch vụ gì?",
+    "servicePlaceholder": "Chọn một mục",
+    "serviceMissing": "Hãy chọn dịch vụ bạn cần để chúng tôi ước tính thời gian chờ.",
+    "name": "Tên",
+    "nameMissing": "Hãy nhập tên của bạn để nhân viên có thể gọi bạn.",
+    "addPerson": "Thêm người khác",
+    "addPersonHint": "Họ sẽ vào hàng cùng bạn với cùng số điện thoại và email.",
+    "otherName": "Tên của người thứ {{number}}",
+    "otherNameMissing": "Hãy nhập tên cho người thứ {{number}}, hoặc xóa người đó.",
+    "removePerson": "Xóa người thứ {{number}}",
+    "phone": "Số điện thoại di động (không bắt buộc)",
+    "party": "Có bao nhiêu người?",
+    "partyFewer": "Bớt một người",
+    "partyMore": "Thêm một người",
+    "partySize_other": "{{count}} người",
+    "phoneHint": "Chỉ dùng để thông báo vị trí của bạn trong hàng.",
+    "phoneHintNoTexts": "Để cơ sở có thể gọi cho bạn khi cần. Cơ sở này không gửi tin nhắn.",
+    "country": "Mã quốc gia",
+    "email": "Email (không bắt buộc)",
+    "emailHint": "Chúng tôi sẽ gửi email khi sắp đến lượt bạn và khi bạn được gọi. Không gửi gì khác.",
+    "intake": {
+      "missing": "Vui lòng trả lời câu hỏi này.",
+      "invalid": "Vui lòng kiểm tra lại câu trả lời này."
+    },
+    "privacy": {
+      "summary": "Cách chúng tôi sử dụng thông tin của bạn",
+      "body": "Chúng tôi chỉ dùng tên, số điện thoại và email của bạn để quản lý vị trí của bạn trong hàng này và thông báo cho bạn về lượt đến này. Nhân viên tại địa điểm này có thể xem các thông tin đó. Màn hình ở khu vực chờ có thể hiển thị tên và chữ cái đầu của họ của bạn, ví dụ James W. Số điện thoại và email của bạn không bao giờ được hiển thị."
+    },
+    "notAccepting": {
+      "closed": "Hàng chờ này hiện đã đóng.",
+      "paused": "Hàng chờ này đang tạm dừng. Vui lòng quay lại sau vài phút.",
+      "outside_hours": "Hàng chờ này hiện ngoài giờ mở cửa.",
+      "full": "Hàng chờ này hiện đã đầy. Vui lòng quay lại sau.",
+      "online_full": "Hàng chờ này hiện không nhận thêm người vào hàng trực tuyến. Vui lòng đăng ký tại quầy lễ tân.",
+      "org_suspended": "Hàng chờ này hiện không nhận khách. Vui lòng nhờ nhân viên giúp đỡ."
+    },
+    "error": {
+      "queue_not_accepting": "Hàng chờ này đã ngừng nhận khách mới. Hãy nhờ nhân viên giúp đỡ.",
+      "capacity_reached": "Hàng chờ này vừa đầy. Vui lòng quay lại sau.",
+      "rate_limited": "Có quá nhiều người vào hàng cùng lúc. Hãy đợi một lát rồi thử lại.",
+      "rate_limited_phone": "Bạn đã vào hàng quá nhiều lần từ điện thoại này. Vui lòng nhờ nhân viên thêm bạn vào.",
+      "rate_limited_network": "Hiện có quá nhiều lượt vào hàng từ mạng này. Vui lòng nhờ nhân viên thêm bạn vào.",
+      "rate_limited_total": "Hàng chờ này hiện không nhận thêm người vào hàng trực tuyến. Vui lòng đăng ký tại quầy lễ tân.",
+      "onsite_code_required": "Địa điểm này yêu cầu mã vào hàng hiển thị trên màn hình ở khu vực chờ. Hãy nhập mã bên dưới.",
+      "onsite_code_invalid": "Mã không đúng. Hãy xem lại màn hình ở khu vực chờ và thử lại. Mã thay đổi sau vài phút.",
+      "onsite_required": "Hàng chờ này dành cho người đang có mặt tại chỗ. Hãy chia sẻ vị trí để chúng tôi kiểm tra, hoặc nhờ nhân viên thêm bạn vào.",
+      "captcha_failed": "Bước xác minh không phải robot chưa đạt. Hãy đợi bước này hoàn tất rồi thử lại, hoặc nhờ nhân viên thêm bạn vào.",
+      "captcha_required": "Chúng tôi chưa xác nhận được bạn không phải robot. Hãy đợi bước xác minh phía trên hoàn tất rồi thử lại, hoặc nhờ nhân viên thêm bạn vào.",
+      "already_in_queue": "Bạn đã ở trong một hàng. Hãy mở số của bạn hoặc hỏi nhân viên.",
+      "no_route": "Chúng tôi không tìm thấy hàng phù hợp cho dịch vụ đó. Vui lòng hỏi tại quầy.",
+      "too_many_active_visits": "Số người này vượt quá mức hàng chờ cho phép một điện thoại đăng ký. Hãy nhờ nhân viên thêm những người còn lại.",
+      "invalid_input": "Hãy kiểm tra tên, số điện thoại và email của bạn rồi thử lại.",
+      "invalid_answers": "Vui lòng kiểm tra câu trả lời của bạn rồi thử lại.",
+      "not_found": "Hàng chờ này không còn nữa. Hãy quét lại mã.",
+      "unknown": "Không vào hàng được. Hãy kiểm tra kết nối và thử lại.",
+      "invalid_arrive_after": "Thời gian đó không có sẵn. Hãy chọn thời gian khác, hoặc vào hàng ngay."
+    },
+    "alreadyJoined": "Bạn đã ở trong hàng với số {{ticket}}. Hãy cho nhân viên xem số này nếu bạn cần giúp đỡ.",
+    "onsiteCode": "Mã vào hàng",
+    "onsiteCodeHint": "Hiển thị trên màn hình ở khu vực chờ.",
+    "captcha": "Đang xác minh bạn không phải robot",
+    "retryIn_other": "Có quá nhiều lần thử từ mạng này. Hãy thử lại sau {{count}} phút.",
+    "pow": {
+      "working": "Đang xác minh bạn không phải robot… {{percent}}%",
+      "ready": "Đã xác minh xong.",
+      "failed": "Chúng tôi không chạy được bước xác minh chặn robot. Hãy tải lại trang, hoặc nhờ nhân viên thêm bạn vào."
+    },
+    "captchaProblem": {
+      "body": "Chúng tôi không chạy được bước xác minh chặn robot. Hãy tải lại trang, hoặc nhờ nhân viên thêm bạn vào.",
+      "reload": "Tải lại trang"
+    },
+    "joining": "Đang vào hàng",
+    "submit": "Vào hàng chờ",
+    "phoneInvalid": "Đây không phải là số di động đầy đủ. Hãy sửa lại, hoặc xóa trống để vào hàng mà không nhận tin nhắn.",
+    "phoneForTexts": "Hãy thêm số di động để nhận tin nhắn, hoặc bỏ chọn ô để vào hàng mà không nhận tin nhắn.",
+    "already": {
+      "named": "Bạn đang chờ trong hàng {{queue}}.",
+      "generic": "Điện thoại, số hoặc email này đang chờ trong một hàng.",
+      "open": "Mở số của tôi",
+      "leave": "Rời hàng đó",
+      "leaveTitle": "Rời hàng đó?",
+      "leaveBody": "Bạn sẽ mất chỗ ở đó. Sau đó bạn có thể vào hàng này.",
+      "leaveConfirm": "Rời hàng đó",
+      "leaveCancel": "Ở lại",
+      "ask": "Hãy dùng liên kết đã gửi cho bạn, hoặc nhờ nhân viên giúp đỡ."
+    },
+    "widget": {
+      "inLineTitle": "Bạn đang trong hàng",
+      "inLineBody": "Mở vị trí của bạn trong hàng để theo dõi lượt của bạn. Trang sẽ mở trong tab mới.",
+      "inLineLink": "Mở vị trí của tôi trong hàng"
+    },
+    "when": {
+      "label": "Khi nào",
+      "now": "Ngay bây giờ",
+      "later": "Sau trong hôm nay",
+      "at": "Giờ đến",
+      "hint": "Giờ theo múi giờ {{zone}}, tức giờ địa phương của địa điểm. Bạn nhận số ngay bây giờ và vào hàng vào giờ này."
+    },
+    "location": {
+      "title": "Bạn có đang ở đây không?",
+      "why": "Hàng chờ này chỉ dành cho người đang ở địa điểm. Chúng tôi chỉ kiểm tra vị trí của bạn một lần để xem bạn có ở gần không, và không lưu lại.",
+      "share": "Chia sẻ vị trí của tôi",
+      "asking": "Đang xác định vị trí của bạn",
+      "shared": "Đã chia sẻ vị trí. Hãy nhấn Vào hàng chờ một lần nữa.",
+      "denied": "Chúng tôi không lấy được vị trí của bạn. Bạn có thể cho phép truy cập vị trí trong cài đặt trình duyệt rồi thử lại, hoặc nhờ nhân viên thêm bạn vào."
+    },
+    "history": {
+      "welcome": "Chào mừng bạn trở lại, {{name}}. Chúng tôi đã điền sẵn tên của bạn từ lần đến trước.",
+      "forget": "Xóa lịch sử của tôi"
+    },
+    "state": {
+      "open": "Đang mở",
+      "paused": "Tạm dừng",
+      "closed": "Đã đóng",
+      "full": "Đã đầy"
+    },
+    "consentLinks": {
+      "prefix": "Hãy đọc",
+      "terms": "Điều khoản dịch vụ",
+      "and": "và",
+      "privacy": "Chính sách quyền riêng tư"
+    },
+    "retention": {
+      "notice": "{{business}} lưu thông tin lượt đến của bạn trong {{count}} ngày.",
+      "notice_other": "{{business}} lưu thông tin lượt đến của bạn trong {{count}} ngày.",
+      "privacyLink": "Thông tin của bạn được sử dụng như thế nào"
+    },
+    "privacyContact": {
+      "intro": "Có thắc mắc về quyền riêng tư? Hãy liên hệ {{name}}:"
+    },
+    "lines": {
+      "title": "Bạn muốn gặp ai?",
+      "anyone": "Bất kỳ ai đang rảnh",
+      "anyoneHint": "Người rảnh tiếp theo sẽ tiếp bạn.",
+      "unavailable": "Hiện không nhận khách"
+    },
+    "closedNow": {
+      "opensToday": "Hiện đã đóng cửa. Hôm nay mở cửa lúc {{time}}.",
+      "opensLater": "Hiện đã đóng cửa. Mở cửa {{day}} lúc {{time}}.",
+      "noTime": "Hiện đã đóng cửa.",
+      "book": "Đặt lịch hẹn"
+    }
+  }
+}

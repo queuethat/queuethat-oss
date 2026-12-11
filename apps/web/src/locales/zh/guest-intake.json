@@ -1,0 +1,25 @@
+{
+  "title": "几个问题",
+  "optional": "选填",
+  "required": "必填",
+  "choose": "请选择一项",
+  "phoneHint": "请包含国家区号，例如 +1 555 0100。",
+  "checkboxYes": "是",
+  "invalid": "请检查此答案。",
+  "booked": {
+    "title": "您的预约已确认",
+    "body": "还有一步：商家在您到访前需要您回答几个问题。",
+    "save": "保存答案",
+    "saving": "正在保存…",
+    "skip": "不回答，继续",
+    "failed": "无法保存您的答案。请检查网络连接后重试。"
+  },
+  "agreement": {
+    "accept": "我已阅读并同意"
+  },
+  "signature": {
+    "hint": "请输入您的全名。",
+    "guardian": "家长或监护人姓名",
+    "guardianHint": "仅在您代他人签署或未满18岁时填写。"
+  }
+}

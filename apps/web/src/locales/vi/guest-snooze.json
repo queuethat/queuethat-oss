@@ -1,0 +1,13 @@
+{
+  "onMyWay": "Tôi đang trên đường đến",
+  "onMyWayDone": "Bạn đang trên đường đến. Nhân viên đã biết.",
+  "needMoreTime": "Tôi cần thêm thời gian",
+  "needMoreTimeLeft_other": "Còn {{count}} lần gia hạn",
+  "needMoreTimeNone": "Không còn lần gia hạn nào",
+  "needMoreTimeHint": "Bạn sẽ lùi lại vài vị trí.",
+  "failed": "Chưa thực hiện được. Hãy thử lại.",
+  "limit": "Bạn đã dùng hết số lần gia hạn.",
+  "arriveBy": "Vui lòng đến trước {{time}}",
+  "warning_other": "Chỗ của bạn sẽ được nhường cho người khác sau {{count}} phút nếu bạn không đến hoặc không xin thêm thời gian.",
+  "warningNow": "Chỗ của bạn sắp được nhường cho người khác. Vui lòng đến ngay."
+}

@@ -14,6 +14,7 @@ import {
 } from '@qm/ui';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
+import { LOCALE_NAMES } from '@app/lib/locale.ts';
 import { useTranslation } from '@app/lib/translation.tsx';
 import { TestText } from './TestText.tsx';
 import { useCurrentOrg } from '@app/features/auth/current.ts';
@@ -89,7 +90,7 @@ export function TemplatesPage() {
       />
       <Tabs
         label={t('language.label')}
-        items={TEMPLATE_LOCALES.map((l) => ({ id: l, label: t(`language.${l}`) }))}
+        items={TEMPLATE_LOCALES.map((l) => ({ id: l, label: LOCALE_NAMES[l] }))}
         value={locale}
         onChange={(id) => {
           setLocale(id as TemplateLocale);
