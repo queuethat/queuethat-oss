@@ -38,7 +38,7 @@ ready (no in-progress state, no multi-day jobs, jobs counted as walk-ins).
 - Accepting predicate (I-8): `private.queue_not_accepting_reason` answers `closed` for a jobs line
   unless the caller is staff of its location. Guests, kiosks, bots and SMS see a closed line, and
   `join_core` refuses them with the usual `queue_not_accepting`. The anonymous surface does not grow.
-- A line that has had a visit cannot change to or from `jobs` (`queue_kind_locked`).
+- A line that has had a visit or booking cannot change to or from `jobs` (`queue_kind_locked`). A visit never moves into or out of a jobs line, and an appointment cannot target one.
 - The day rollover and the auto no-show sweep act on expected, waiting, called and serving
   visits only, so an open job survives any number of days.
 - No undo for job actions: ready is reversible with `reopen`, and destructive steps (cancel,

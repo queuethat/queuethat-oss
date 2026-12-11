@@ -2,7 +2,7 @@
 -- in_progress -> ready -> served, and no waiting-visit rule (position, call_next, capacity) sees a job.
 begin;
 \ir ../helpers/_setup.psql
-select plan(28);
+select plan(32);
 select tests.create_world();
 delete from app.business_hours where location_id in (tests.id('loc_a'), tests.id('loc_b'));
 delete from app.hours_exceptions where location_id in (tests.id('loc_a'), tests.id('loc_b'));
@@ -86,6 +86,18 @@ select private.rollover(now() + interval '3 days');
 select is((select status::text from app.visits where id = tests.id('w1')), 'expired', 'the rollover still closes walk-ins');
 select is((select status::text from app.visits where id = (select id from t_ids where name = 'j2')), 'in_progress',
   'an open job survives the service-day rollover');
+
+-- Review findings: no moves in or out of a jobs line, no bookings into one, kind lock counts bookings.
+select throws_ok($$ select private.set_actor('staff', null, 'transferred'); update app.visits set queue_id = tests.id('jobs_a') where id = tests.id('w1') $$,
+  'P0001', 'illegal_transition', 'a walk-in cannot be moved into a jobs line');
+select throws_ok($$ select private.set_actor('staff', null, 'transferred'); update app.visits set queue_id = tests.id('queue_a') where id = (select id from t_ids where name = 'j2') $$,
+  'P0001', 'illegal_transition', 'a job cannot be moved out of its line');
+select throws_ok($$ insert into app.appointments (org_id, location_id, service_id, queue_id, starts_at, ends_at, local_date, guest_name, guest_phone_e164, source, idempotency_key)
+  values (tests.id('org_a'), tests.id('loc_a'), tests.id('service_a'), tests.id('jobs_a'), now() + interval '1 day', now() + interval '1 day 20 minutes', current_date + 1, 'Bo', '+15551230001', 'guest', gen_random_uuid()) $$,
+  'P0001', 'invalid_input', 'an appointment cannot target a jobs line');
+insert into app.appointments (org_id, location_id, service_id, queue_id, starts_at, ends_at, local_date, guest_name, guest_phone_e164, source, idempotency_key)
+  values (tests.id('org_a'), tests.id('loc_a'), tests.id('service_a'), tests.id('queue_a'), now() + interval '1 day', now() + interval '1 day 20 minutes', current_date + 1, 'Bo', '+15551230001', 'guest', gen_random_uuid());
+select throws_ok($$ update app.queues set kind = 'jobs' where id = tests.id('queue_a') $$, 'P0001', 'queue_kind_locked', 'a line with a booking cannot become a jobs line');
 
 -- Labels (#273): built-in defaults, and a business can rename the job states.
 select is(private.status_label('{}', 'in_progress', 'de'), 'In Arbeit', 'a job state has a built-in label in each language');

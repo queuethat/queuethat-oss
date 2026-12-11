@@ -20,18 +20,33 @@ comment on column app.queues.kind is
   'visit cannot change to or from jobs.';
 
 create function private.guard_queue_kind() returns trigger
-language plpgsql set search_path = '' as $$
+language plpgsql security definer set search_path = '' as $$
 begin
   if new.kind is distinct from old.kind and 'jobs' in (new.kind, old.kind)
-     and exists (select 1 from app.visits v where v.queue_id = old.id) then
+     and (exists (select 1 from app.visits v where v.queue_id = old.id)
+          or exists (select 1 from app.appointments a where a.queue_id = old.id)) then
     raise exception 'queue_kind_locked'
-      using detail = 'a line that has had visits keeps its kind; make a new line instead';
+      using detail = 'a line that has had visits or bookings keeps its kind; make a new line instead';
   end if;
   return new;
 end $$;
 revoke all on function private.guard_queue_kind() from public, anon, authenticated;
 create trigger guard_queue_kind before update of kind on app.queues
   for each row execute function private.guard_queue_kind();
+
+-- Appointments become 'expected' visits, which a jobs line never holds (guard_visit below), so a
+-- booking cannot target one. Services of a jobs line are for drop-offs only.
+create function private.guard_booking_not_jobs() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  if exists (select 1 from app.queues q where q.id = new.queue_id and q.kind = 'jobs') then
+    raise exception 'invalid_input' using detail = 'a jobs line takes drop-offs, not appointments';
+  end if;
+  return new;
+end $$;
+revoke all on function private.guard_booking_not_jobs() from public, anon, authenticated;
+create trigger guard_booking_not_jobs before insert on app.appointments
+  for each row execute function private.guard_booking_not_jobs();
 
 ------------------------------------------------------------------------------------------------
 -- State machine rows
@@ -70,7 +85,7 @@ language sql stable set search_path = '' as $$
          and (select count(*) from app.visits v where v.queue_id = q.id and v.status = 'waiting')
              >= q.capacity then 'full'
     -- A job is a hand-over at the counter: guests, kiosks and bots see a closed line.
-    when q.kind = 'jobs' and not private.has_role(q.org_id, q.location_id, 'staff') then 'closed'
+    when q.kind = 'jobs' and not private.has_queue_access(q.org_id, q.id, 'staff') then 'closed'
   end
   from app.queues q
   join app.organizations o on o.id = q.org_id
@@ -79,8 +94,8 @@ $$;
 comment on function private.queue_not_accepting_reason(uuid, timestamptz) is
   'Why the queue takes no joins at p_at: ''org_suspended'' (the org is not active), ''closed'' '
   '(closed or archived), ''paused'', ''outside_hours'' or ''full'' (waiting count at capacity), '
-  'checked in that order, then ''closed'' for a jobs line when the caller is not staff of its '
-  'location; null when it accepts, or when the queue does not exist. The only accepting rule; '
+  'checked in that order, then ''closed'' for a jobs line when the caller is not staff with access to '
+  'the line; null when it accepts, or when the queue does not exist. The only accepting rule; '
   'public_queue and queue_row report it as not_accepting_reason.';
 
 ------------------------------------------------------------------------------------------------
@@ -130,6 +145,12 @@ begin
   if new.org_id is distinct from old.org_id or new.id is distinct from old.id
      or new.guest_token_hash is distinct from old.guest_token_hash then
     raise exception 'immutable_column' using errcode = '42501';
+  end if;
+
+  -- A visit never moves between a jobs line and another kind (transfer, journey step, move).
+  if new.queue_id is distinct from old.queue_id
+     and exists (select 1 from app.queues q where q.id in (old.queue_id, new.queue_id) and q.kind = 'jobs') then
+    raise exception 'illegal_transition' using detail = 'a visit cannot move into or out of a jobs line';
   end if;
 
   -- Undo is validated by api.undo_event (V3), which restores the previous status.
