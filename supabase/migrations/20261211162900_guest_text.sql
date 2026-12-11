@@ -30,29 +30,42 @@ language sql stable set search_path = '' as $$
     and pg_column_size(p_text) <= 65536
     and not exists (
       select 1 from jsonb_each(p_text) lang
+      cross join lateral (select case when jsonb_typeof(lang.value) = 'object' then lang.value else '{}' end as map) m
       where lang.key <> all (private.guest_languages())
          or jsonb_typeof(lang.value) <> 'object'
+         or (select count(*) from jsonb_object_keys(m.map)) > 400
          or exists (
-           select 1 from jsonb_each(lang.value) s
+           select 1 from jsonb_each(m.map) s
            cross join lateral (select s.value #>> '{}' as body,
                                       regexp_replace(s.value #>> '{}',
                                         '\{\{\s*[A-Za-z_][A-Za-z0-9_]*\s*(,\s*number\s*)?\}\}', ' ', 'g') as plain) b
+           -- The folded text, with the ideographic full stop read as a dot and Arabic-Indic digits as digits,
+           -- as a browser or a reader would.
+           cross join lateral (select translate(private.sms_fold(b.plain), '。٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹',
+                                                '.01234567890123456789') as fold) f
            where s.key !~ '^(guest|guest-join|guest-status|kiosk|display):[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+){0,5}$'
+              or s.key ~ '[:.](__proto__|prototype|constructor)(\.|$)'
               or char_length(s.key) > 120
               or jsonb_typeof(s.value) <> 'string'
               or char_length(btrim(b.body)) not between 1 and 300
-              -- Plain text on one line: no markup, no control characters, braces only as {{placeholders}}.
-              or b.body ~ '[<>[:cntrl:]]'
+              -- Plain text on one line: no markup, no control, bidi-override or zero-width characters,
+              -- braces only as {{placeholders}}.
+              or b.body ~ '[<>[:cntrl:]­​-‏ -‮⁠-⁩﻿]'
               or b.plain ~ '[{}]'
-              or private.sms_text_problem(private.sms_fold(b.plain)) is not null
+              or private.sms_text_problem(f.fold) is not null
+              -- Shown on public pages, so stricter than a text: anything shaped like a domain (any
+              -- ending, Latin, Cyrillic or Greek letters for look-alikes) and 7+ digits however separated.
+              or f.fold ~ '[a-z0-9Ͱ-ϿЀ-ӿ-]\.[a-zͰ-ϿЀ-ӿ]{2,}'
+              or regexp_replace(f.fold, '[ .()/_‐-―-]', '', 'g') ~ '[0-9]{7,}'
          )
     )
 $$;
 comment on function private.valid_guest_text(jsonb) is
   'True for an object of language -> {"namespace:key": text}: languages from private.guest_languages(), keys of the '
   'guest, guest-join, guest-status, kiosk and display namespaces, texts of 1-300 characters on one line without '
-  'angle brackets, with braces only as {{name}} placeholders, passing the SMS text rules (no link, phone number, '
-  'email or blocklisted term); at most 64 KB. Whether a text keeps its base string''s placeholders is checked by '
+  'angle brackets, bidi-override or zero-width characters, with braces only as {{name}} placeholders, passing the '
+  'SMS text rules (no link, phone number, email or blocklisted term) and refusing anything shaped like a domain or '
+  '7+ digits however separated; at most 400 keys per language and 64 KB. Whether a text keeps its base string''s placeholders is checked by '
   'clients, which hold the base strings.';
 
 create function private.valid_guest_locales(p_locales text[]) returns boolean

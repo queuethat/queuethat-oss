@@ -1,7 +1,7 @@
 -- #281: a business's own guest wording (org-wide, per-location override) and offered guest languages.
 begin;
 \ir ../helpers/_setup.psql
-select plan(32);
+select plan(42);
 select tests.create_world();
 
 create function tests.error_of(p_sql text) returns text
@@ -55,6 +55,28 @@ select is(tests.error_of($$ update app.locations set guest_text = '{"en": {"gues
   '23514', 'a phone number is rejected (SMS text rules)');
 select is(tests.error_of($$ update app.organizations set guest_text = '{"en": {"guest-join:join.title": "Big sale today"}}' where id = tests.id('org_a') $$),
   '23514', 'a blocklisted term is rejected on the org too');
+-- Look-alike links and numbers (security review): refused on public pages.
+select is(tests.error_of($$ update app.locations set guest_text = jsonb_build_object('en', jsonb_build_object('guest-join:join.title', 'Pay at ' || chr(8238) || 'moc.knab')) where id = tests.id('loc_a') $$),
+  '23514', 'a right-to-left override character is rejected');
+select is(tests.error_of($$ update app.locations set guest_text = jsonb_build_object('en', jsonb_build_object('guest-join:join.title', 'Hi' || chr(8203) || 'there')) where id = tests.id('loc_a') $$),
+  '23514', 'a zero-width character is rejected');
+select is(tests.error_of($$ update app.locations set guest_text = '{"en": {"guest-join:join.title": "Go to evil。com"}}' where id = tests.id('loc_a') $$),
+  '23514', 'an ideographic full stop domain is rejected');
+select is(tests.error_of($$ update app.locations set guest_text = '{"en": {"guest-join:join.title": "Visit pаypal.cоm now"}}' where id = tests.id('loc_a') $$),
+  '23514', 'a Cyrillic look-alike domain is rejected');
+select is(tests.error_of($$ update app.locations set guest_text = '{"en": {"guest-join:join.title": "Visit evil.ru"}}' where id = tests.id('loc_a') $$),
+  '23514', 'a domain with any ending is rejected');
+select is(tests.error_of($$ update app.locations set guest_text = '{"en": {"guest-join:join.title": "Call 555/123/4567"}}' where id = tests.id('loc_a') $$),
+  '23514', 'a phone number with slashes is rejected');
+select is(tests.error_of($$ update app.locations set guest_text = '{"ar": {"guest-join:join.title": "اتصل ٥٥٥١٢٣٤٥٦٧"}}' where id = tests.id('loc_a') $$),
+  '23514', 'a phone number in Arabic-Indic digits is rejected');
+select is(tests.error_of($$ update app.locations set guest_text = '{"en": {"guest:__proto__.x": "x"}}' where id = tests.id('loc_a') $$),
+  '23514', 'a prototype key is rejected');
+select is(tests.error_of($$ update app.locations set guest_text = jsonb_build_object('en',
+    (select jsonb_object_agg('guest-join:k' || i, 'Hello') from generate_series(1, 401) i)) where id = tests.id('loc_a') $$),
+  '23514', 'more than 400 keys in a language is rejected');
+select lives_ok($$ update app.locations set guest_text = '{"zh": {"guest-join:join.title": "欢迎。请排队"}, "ar": {"guest-join:join.title": "مرحبا بكم. انتظر دورك"}, "en": {"guest-join:join.title": "Open 9-5, Mon-Fri. Thanks!"}}'
+  where id = tests.id('loc_b') $$, 'ordinary Chinese, Arabic and English sentences save');
 select is(tests.error_of($$ update app.locations set guest_locales = '{}' where id = tests.id('loc_a') $$),
   '23514', 'an empty language list is rejected');
 select is(tests.error_of($$ update app.locations set guest_locales = '{en,xx}' where id = tests.id('loc_a') $$),
