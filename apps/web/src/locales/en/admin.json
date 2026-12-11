@@ -249,7 +249,8 @@
       "threshold": "Almost up must be between 1 and 20 places.",
       "joinLater": "Joining later can look ahead 1 to 12 hours.",
       "appointmentWindows": "Appointment windows must be whole minutes from 0 to 240.",
-      "lateVsNoShow": "Late tolerance can't be longer than the no-show time."
+      "lateVsNoShow": "Late tolerance can't be longer than the no-show time.",
+      "jobHold": "Jobs can be kept for 1 to 365 days."
     },
     "showEtaHint": "When off, customers see their place in line only.",
     "save": "Save queue",
@@ -319,6 +320,11 @@
     "joinLater": "Let guests join for later today",
     "joinLaterHint": "Guests pick an arrival time. They get a ticket now and enter the line at that time.",
     "joinLaterMaxHours": "How many hours ahead",
+    "jobsLine": "Drop-off and pickup line",
+    "jobsLineHint": "For pharmacies, repair and grooming. Staff add each job; guests get one message when it is ready. There is no place in line, and guests can't join it themselves. This can't be changed once the line has guests.",
+    "jobsLineFixed": "This is a drop-off and pickup line.",
+    "jobHoldDays": "Keep jobs for (days)",
+    "jobHoldDaysHint": "A job nobody picks up is closed after this many days.",
     "anonymousTickets": "Number-only tickets",
     "anonymousTicketsHint": "Guests are called by ticket number. The kiosk, join page and desk ask no name, and names are never stored. Phone stays optional for alerts. Applies to new tickets.",
     "smsKeyword": "Text-to-join word",

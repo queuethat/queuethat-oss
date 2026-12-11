@@ -28,7 +28,9 @@
       "title": "It's your turn",
       "goTo": "Go to {{counter}}",
       "goToDesk": "Go to the front desk",
-      "dismiss": "Got it"
+      "dismiss": "Got it",
+      "readyTitle": "Your order is ready",
+      "readyBody": "Please come and pick it up."
     },
     "loading": "Loading your place in line",
     "notFound": {
@@ -122,7 +124,10 @@
       "removed": "Staff removed you from the line. Ask them if this is a mistake.",
       "expired": "This visit ended when {{location}} closed for the day.",
       "expected": "You're booked. Check in when you arrive.",
-      "later": "You'll join the line at {{time}}. Until then you can leave from here."
+      "later": "You'll join the line at {{time}}. Until then you can leave from here.",
+      "dropped_off": "We have it. We'll let you know when it's ready.",
+      "in_progress": "We're working on it. We'll let you know when it's ready.",
+      "ready": "It's ready. Please come and pick it up."
     },
     "alerts": {
       "toggle": "Choose your alerts",
@@ -157,6 +162,9 @@
     "offline": {
       "title": "You're offline",
       "body": "Your last position is still shown. It updates when you reconnect."
+    },
+    "job": {
+      "progress": "Progress"
     }
   }
 }
