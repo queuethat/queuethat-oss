@@ -900,6 +900,13 @@ function Row({
               {t(`console.arrival.${arrival}`)}
             </Badge>
           ) : null}
+          {state === 'waiting' &&
+          visit.targetWaitMinutes != null &&
+          minutes > visit.targetWaitMinutes ? (
+            <Badge tone="warning" data-testid="over-target-badge">
+              {t('console.overTarget', { count: minutes - visit.targetWaitMinutes })}
+            </Badge>
+          ) : null}
           {visit.onTheWay ? (
             <Badge tone="success" data-testid="on-the-way-badge">
               {t('console.onTheWay')}
