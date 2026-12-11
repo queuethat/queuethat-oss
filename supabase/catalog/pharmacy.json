@@ -1,6 +1,6 @@
 {
   "key": "pharmacy",
-  "version": 1,
+  "version": 2,
   "tier": 1,
   "mode": "walk_in",
   "health_tagged": true,
@@ -64,6 +64,25 @@
             "es": "Vacunación"
           },
           "minutes": 15
+        }
+      ]
+    },
+    {
+      "name": {
+        "en": "Orders to collect",
+        "es": "Pedidos por recoger"
+      },
+      "prefix": "J",
+      "show_eta": false,
+      "kind": "jobs",
+      "services": [
+        {
+          "name": {
+            "en": "Drop-off",
+            "es": "Entrega"
+          },
+          "minutes": 10,
+          "bookable": false
         }
       ]
     }
