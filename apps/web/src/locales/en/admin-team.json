@@ -106,5 +106,22 @@
     "pickerLabel": "Lines this person works",
     "pickerHint": "Applies while \"Limit staff to their own lines\" is on. Pick at least one line, or all lines for front desk.",
     "allLines": "All lines (front desk)"
+  },
+  "video": {
+    "trigger": "Video link",
+    "triggerSet": "Video link set",
+    "triggerFor": "Video link for {{name}}",
+    "title": "Video link for {{name}}",
+    "description": "Guests they call get this link instead of the service’s, while they are called or being served.",
+    "label": "Meeting link",
+    "hint": "A Google Meet, Zoom, Teams, Webex or Whereby meeting link. Leave empty for none. The same room is reused, so turn on the waiting room or lobby and a passcode.",
+    "cancel": "Cancel",
+    "save": "Save",
+    "saving": "Saving…",
+    "errors": {
+      "permission_denied": "Only owners can set a team member’s video link.",
+      "video_link_invalid": "Use the meeting link itself from Google Meet, Zoom, Teams, Webex or Whereby (for example https://meet.google.com/abc-defg-hij).",
+      "unknown": "Something went wrong. Try again."
+    }
   }
 }
