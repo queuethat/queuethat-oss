@@ -3,6 +3,9 @@ begin;
 \ir ../helpers/_setup.psql
 select plan(19);
 select tests.create_world();
+-- The shared fixture appointment sits on Monday 2026-12-21, which this test's "next Monday" slot hits
+-- when it runs between 2026-12-08 and 2026-12-14; it is no part of what is tested here, so it is cancelled.
+update app.appointments set status = 'cancelled' where id = tests.id('appointment_a');
 
 delete from app.business_hours where location_id = tests.id('loc_a');
 delete from app.capacity_rules where service_id = tests.id('service_a');
