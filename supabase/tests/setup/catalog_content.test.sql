@@ -91,7 +91,8 @@ select is((select count(*) from app.template_catalog c, jsonb_array_elements(c.p
 -- and the reviewed launch catalog is exactly the 14 Tier-1 templates.
 select is((select array_agg(f ->> 'key' || ':' || coalesce(f ->> 'required', 'false') order by n)
            from app.template_catalog c, jsonb_array_elements(c.payload -> 'form' -> 'fields') with ordinality x(f, n)
-           where c.key = 'auto_repair'), array['vehicle:true', 'plate:false', 'issue:false'], 'auto: make required, plate optional');
+           where c.key = 'auto_repair' and c.version = (select max(version) from app.template_catalog where key = 'auto_repair')),
+           array['vehicle:true', 'plate:false', 'issue:false'], 'auto: make required, plate optional');
 select is((select array_agg(key order by key) from (select distinct on (key) key, tier from app.template_catalog
            order by key, version desc) c where tier = 1),
   array['auto_repair', 'barber', 'dental', 'device_repair', 'family_practice', 'hair_salon', 'nail_salon', 'pet_groomer',

@@ -114,6 +114,17 @@ describe('VisitList', () => {
     expect(sections.slice(0, 3)).toEqual(['section-called', 'section-serving', 'section-waiting']);
   });
 
+  it("shows the location's own word for a called guest, and the default without one", () => {
+    const called = [visit({ ticket: 'A003', status: 'called' })];
+    const { unmount } = render(
+      <VisitList visits={called} statusLabels={{ called: { en: 'Your car is ready' } }} />,
+    );
+    expect(screen.getByText('Your car is ready')).toBeTruthy();
+    unmount();
+    render(<VisitList visits={called} />);
+    expect(screen.queryByText('Your car is ready')).toBeNull();
+  });
+
   it('keeps reorder controls behind a Reorder toggle', async () => {
     const onMove = vi.fn();
     render(
