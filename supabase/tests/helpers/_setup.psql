@@ -308,6 +308,11 @@ begin
   -- 2A-Q1 (#100) resources
   insert into app.service_resources (org_id, location_id, service_id, counter_id)
   values (tests.id('org_a'), tests.id('loc_a'), tests.id('service_a'), tests.id('counter_a'));
+  -- #280 skills: an archived desk, so the fixture skill row restricts nobody in other tests.
+  insert into app.counters (id, org_id, location_id, label, archived_at)
+  values (tests.new_id('counter_skill'), tests.id('org_a'), tests.id('loc_a'), 'Old desk', now());
+  insert into app.resource_skills (org_id, location_id, counter_id, service_id)
+  values (tests.id('org_a'), tests.id('loc_a'), tests.id('counter_skill'), tests.id('service_a'));
 
   -- 2P-APT1 (#157) booking config
   insert into app.services (id, org_id, location_id, name, expected_minutes, active) values (tests.new_id('service_a2'), tests.id('org_a'), tests.id('loc_a'), 'Shave', 15, false);

@@ -142,7 +142,7 @@ export type Database = {
         isSetofReturn: true
       } },
 "call_next":
-{ Args: { "p_counter_id": string,"p_idempotency_key": string,"p_queue_id": string }; Returns: Database["api"]['CompositeTypes']["visit_row"]
+{ Args: { "p_counter_id": string,"p_idempotency_key": string,"p_mode"?: string,"p_queue_id": string }; Returns: Database["api"]['CompositeTypes']["visit_row"]
                           SetofOptions: {
         from: "*"
         to: "visit_row"
@@ -1136,6 +1136,11 @@ export type Database = {
                            },
 "send_webhook_test":
 { Args: { "p_endpoint_id": string }; Returns: undefined
+                           },
+"service_target_stats":
+{ Args: { "p_from": string,"p_location_id": string,"p_to": string }; Returns: {
+              "called": number,"service_id": string,"target_wait_minutes": number,"within_target": number,"within_target_rate": number
+            }[]
                            },
 "set_booking_answers":
 { Args: { "p_answers": Json,"p_token": string }; Returns: Json
@@ -3560,6 +3565,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"resource_skills": {
+                  Row: {
+                    "counter_id": string,"created_at": string,"location_id": string,"org_id": string,"service_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "counter_id": string,"created_at"?: string,"location_id": string,"org_id": string,"service_id": string
+                  }
+                  Update: {
+                    "counter_id"?: string,"created_at"?: string,"location_id"?: string,"org_id"?: string,"service_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "resource_skills_org_id_location_id_counter_id_fkey"
+      columns: ["org_id","location_id","counter_id"]
+isOneToOne: false
+      referencedRelation: "counters"
+      referencedColumns: ["org_id","location_id","id"]
+    },{
+      foreignKeyName: "resource_skills_org_id_location_id_service_id_fkey"
+      columns: ["org_id","location_id","service_id"]
+isOneToOne: false
+      referencedRelation: "services"
+      referencedColumns: ["org_id","location_id","id"]
+    }
+                  ]
                 },"retention_runs": {
                   Row: {
                     "appointments_anonymized": number,"contacts_deleted": number,"id": number,"org_id": string,"ran_at": string,"visits_anonymized": number
@@ -3646,14 +3677,14 @@ isOneToOne: false
                   ]
                 },"services": {
                   Row: {
-                    "active": boolean,"color": string | null,"created_at": string,"description": string | null,"expected_minutes": number,"id": string,"journey_id": string | null,"location_id": string,"merged_into_id": string | null,"name": string,"org_id": string,"sort_order": number,"ticket_prefix": string | null
+                    "active": boolean,"color": string | null,"created_at": string,"description": string | null,"expected_minutes": number,"id": string,"journey_id": string | null,"location_id": string,"merged_into_id": string | null,"name": string,"org_id": string,"sort_order": number,"target_wait_minutes": number | null,"ticket_prefix": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "active"?: boolean,"color"?: string | null,"created_at"?: string,"description"?: string | null,"expected_minutes"?: number,"id"?: string,"journey_id"?: string | null,"location_id": string,"merged_into_id"?: string | null,"name": string,"org_id": string,"sort_order"?: number,"ticket_prefix"?: string | null
+                    "active"?: boolean,"color"?: string | null,"created_at"?: string,"description"?: string | null,"expected_minutes"?: number,"id"?: string,"journey_id"?: string | null,"location_id": string,"merged_into_id"?: string | null,"name": string,"org_id": string,"sort_order"?: number,"target_wait_minutes"?: number | null,"ticket_prefix"?: string | null
                   }
                   Update: {
-                    "active"?: boolean,"color"?: string | null,"created_at"?: string,"description"?: string | null,"expected_minutes"?: number,"id"?: string,"journey_id"?: string | null,"location_id"?: string,"merged_into_id"?: string | null,"name"?: string,"org_id"?: string,"sort_order"?: number,"ticket_prefix"?: string | null
+                    "active"?: boolean,"color"?: string | null,"created_at"?: string,"description"?: string | null,"expected_minutes"?: number,"id"?: string,"journey_id"?: string | null,"location_id"?: string,"merged_into_id"?: string | null,"name"?: string,"org_id"?: string,"sort_order"?: number,"target_wait_minutes"?: number | null,"ticket_prefix"?: string | null
                   }
                   Relationships: [
                     {

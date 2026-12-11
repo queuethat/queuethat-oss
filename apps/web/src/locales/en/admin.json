@@ -462,6 +462,8 @@
     "descriptionHint": "Optional. Helps customers pick.",
     "expectedMinutes": "Usual minutes per customer",
     "expectedMinutesHint": "Used to estimate waiting times.",
+    "targetWait": "Target wait in minutes (optional)",
+    "targetWaitHint": "Call next for me favours guests past it, the console marks them and reports show how many were called within it.",
     "ticketPrefix": "Ticket prefix (optional)",
     "ticketPrefixHint": "1 to 3 capital letters. Leave empty to use the queue's own prefix. Tickets will look like {{example}}.",
     "color": "Colour",
@@ -544,6 +546,8 @@
     "seats_one": "{{count}} seat",
     "seats_other": "{{count}} seats",
     "member": "Which team member?",
+    "skills": "Serves",
+    "skillsHint": "Leave all unticked to serve every service. Call next only offers guests of the ticked services.",
     "memberPick": "Choose a member",
     "memberUnnamed": "Unnamed member",
     "save": "Save resource",
@@ -689,6 +693,15 @@
       "wait90": "90th percentile wait (min)",
       "abandon": "Abandonment",
       "noShow": "No-show"
+    },
+    "target": {
+      "title": "Called within target wait, by service",
+      "service": "Service",
+      "target": "Target",
+      "called": "Called",
+      "within": "Within target",
+      "minutes_one": "{{count}} min",
+      "minutes_other": "{{count}} min"
     }
   },
   "feedback": {
