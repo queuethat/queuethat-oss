@@ -14,7 +14,8 @@
 ## Run it yourself
 
 - [Self-hosting](selfhost/README.md) and [self-host backups](selfhost/backups.md).
-- [Kiosk setup](ops/kiosk-setup.md) and [thermal ticket printing](guides/thermal-printing.md).
+- [Kiosk setup](ops/kiosk-setup.md), [thermal ticket printing](guides/thermal-printing.md),
+  [printer test checklist](guides/printer-test-checklist.md) and [supported hardware](guides/supported-hardware.md).
 - Providers: [email](ops/email-providers.md), [Telegram](ops/telegram.md),
   [SMS registration in the US (10DLC)](ops/10dlc-runbook.md), [Turnstile on joins](ops/turnstile.md),
   [Stripe test mode](ops/stripe-test-mode.md), [unsubscribe link secrets](ops/unsubscribe-secrets.md).

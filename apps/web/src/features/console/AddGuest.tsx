@@ -133,7 +133,7 @@ export function AddGuest({
         guest: {
           queueId: queue.id,
           serviceId: service?.id ?? null,
-          name,
+          name: queue.anonymousTickets ? '' : name,
           partySize: Number.parseInt(party, 10) || 1,
           phoneE164: phone,
         },
@@ -196,14 +196,18 @@ export function AddGuest({
 
   const form = (
     <form id="add-guest-form" onSubmit={submit} className="flex flex-col gap-4" noValidate>
-      <Input
-        ref={nameRef}
-        label={t('console.addGuest.name')}
-        hint={t('console.addGuest.nameHint')}
-        maxLength={60}
-        value={name}
-        onChange={(e) => setName(e.target.value)}
-      />
+      {queue.anonymousTickets ? (
+        <p className="text-muted">{t('console.addGuest.numberOnly')}</p>
+      ) : (
+        <Input
+          ref={nameRef}
+          label={t('console.addGuest.name')}
+          hint={t('console.addGuest.nameHint')}
+          maxLength={60}
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+        />
+      )}
       {queue.services.length > 1 ? (
         <Select
           label={t('console.addGuest.service')}
@@ -266,12 +270,15 @@ export function AddGuest({
           }}
         />
       </Suspense>
-      <PhoneMatch
-        locationId={location?.id}
-        phone={phoneState === 'valid' ? phone : null}
-        name={name}
-        onUseName={setName}
-      />
+      {/* A number-only line keeps no name, so there is no saved name to offer. */}
+      {queue.anonymousTickets ? null : (
+        <PhoneMatch
+          locationId={location?.id}
+          phone={phoneState === 'valid' ? phone : null}
+          name={name}
+          onUseName={setName}
+        />
+      )}
       {phoneState === 'valid' && smsEnabled ? (
         <Checkbox
           label={t('console.addGuest.attest.v1')}
