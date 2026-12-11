@@ -9,19 +9,26 @@
 -- The link is tenant data that goes out by SMS and email, so the database accepts only https URLs on
 -- known review hosts (private.review_url_ok); anything else is refused at save and dropped at send.
 
-/** True for an https link on a review site a message may carry. */
+/** True for an https link to a review page a message may carry. */
 create function private.review_url_ok(p_url text) returns boolean
 language sql immutable set search_path = '' as $$
-  select p_url is not null and length(p_url) <= 500
-     and p_url ~ '^https://[A-Za-z0-9.-]+(/[^[:space:]<>"]*)?$'
-     and lower(substring(p_url from '^https://([^/]+)')) in (
-       'search.google.com', 'www.google.com', 'google.com', 'maps.google.com', 'g.page', 'maps.app.goo.gl',
-       'www.yelp.com', 'yelp.com', 'www.facebook.com', 'facebook.com', 'www.tripadvisor.com', 'tripadvisor.com',
-       'www.trustpilot.com', 'trustpilot.com')
+  -- Whole-link patterns, not hosts: a known host with any path would let a redirect or a lookalike
+  -- path ride on the shared sender (google.com/url?q=, /amp/s/, facebook.com/l.php). Printable ASCII only.
+  select p_url is not null and length(p_url) <= 500 and p_url ~ '^[!-~]+$'
+     and (p_url ~ '^https://search\.google\.com/local/writereview\?placeid=[A-Za-z0-9_-]{1,255}$'
+       or p_url ~ '^https://g\.page/r/[A-Za-z0-9_-]{1,200}(/review)?$'
+       or p_url ~ '^https://maps\.app\.goo\.gl/[A-Za-z0-9]{1,100}$'
+       or p_url ~ '^https://(www\.)?google\.com/maps/place/[A-Za-z0-9_%+.,@!:=/-]{1,255}$'
+       or p_url ~ '^https://(www\.)?yelp\.com/(biz|writeareview/biz)/[A-Za-z0-9_-]{1,200}$'
+       or p_url ~ '^https://(www\.)?facebook\.com/[A-Za-z0-9.]{1,100}/reviews/?$'
+       or p_url ~ '^https://(www\.)?tripadvisor\.com/UserReviewEdit-[A-Za-z0-9_-]{1,200}\.html$'
+       or p_url ~ '^https://(www\.)?trustpilot\.com/evaluate/[a-z0-9.-]{1,200}$')
 $$;
 comment on function private.review_url_ok(text) is
-  'True when p_url is an https link (at most 500 characters, no credentials or port) on a known review host: Google, '
-  'Yelp, Facebook, Tripadvisor or Trustpilot. The rule for app.locations.review_url and the review_link variable.';
+  'True when p_url is an https review-page link of a known form (at most 500 printable ASCII characters): a Google '
+  'write-review, g.page, Maps short or Maps place link, a Yelp business, Facebook reviews, Tripadvisor review or '
+  'Trustpilot evaluate page. Redirectors and other paths on those hosts are refused. The rule for '
+  'app.locations.review_url and the review_link variable.';
 revoke all on function private.review_url_ok(text) from public, anon;
 grant execute on function private.review_url_ok(text) to authenticated, service_role;
 
@@ -147,6 +154,12 @@ begin
   if not l.review_request_enabled or l.review_url is null or new.anonymized_at is not null then
     return null;
   end if;
+  -- A guest who switched every alert off gets no review request either.
+  if exists (select 1 from app.alert_preferences p where p.visit_id = new.id and cardinality(p.triggers) = 0) then
+    return null;
+  end if;
+  -- Serialise per location so two visits of one guest served together can't both pass the check below.
+  perform pg_advisory_xact_lock(hashtextextended('review_request:' || new.location_id::text, 0));
   -- Once per guest per location in 30 days, whichever contact detail they came back with.
   if exists (select 1 from app.notifications n
              join app.visits pv on pv.id = n.visit_id
@@ -164,6 +177,9 @@ begin
   cross join lateral private.resolve_template(new.org_id, new.queue_id, 'review_request', rc.channel, new.locale) t
   left join app.queues q on q.id = new.queue_id
   where private.recipient_consented(rc.channel, rc.ref, new, t.category)
+    -- An email only typed at join consents to mail about the visit, not to a request after it ended:
+    -- a review request needs a recorded consent (or a push subscription).
+    and not (rc.channel = 'email' and rc.ref = new.id)
   order by array_position(q.channel_order, rc.channel::text) nulls last, rc.channel
   limit 1;
   if not found then
@@ -180,7 +196,8 @@ end $$;
 comment on function private.enqueue_review_request() is
   'AFTER UPDATE OF status on app.visits, to served: when the location asks for reviews, queues one review_request '
   'on the guest''s first consented channel (queue channel order) for review_delay_minutes later, unless this guest '
-  '(same visit, contact, phone or email) got one at this location in the last 30 days. Reads no rating or feedback.';
+  '(same visit, contact, phone or email) got one at this location in the last 30 days. Skips a guest who turned '
+  'every alert off and an email address only typed at join (it needs recorded consent). Reads no rating or feedback.';
 revoke all on function private.enqueue_review_request() from public, anon, authenticated;
 create trigger enqueue_review_request after update of status on app.visits
   for each row when (new.status = 'served' and old.status is distinct from 'served')
@@ -214,6 +231,8 @@ begin
       when n.template_key = 'help' or n.template_key like 'reply\_%' then true
       -- A review request stands while the visit is still served and the location still asks for reviews.
       when n.template_key = 'review_request' then v.status = 'served' and v.anonymized_at is null
+        and private.review_url_ok(n.vars ->> 'review_link')
+        and not exists (select 1 from app.alert_preferences p where p.visit_id = v.id and cardinality(p.triggers) = 0)
         and coalesce((select lo.review_request_enabled and lo.review_url is not null
                       from app.locations lo where lo.id = v.location_id), false)
       -- The guest turned this alert off after it was queued.

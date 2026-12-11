@@ -175,7 +175,7 @@
       "enabled": "Ask for a review after the visit",
       "enabledHint": "Every guest who was served gets the same message with your review link, by text or email if they agreed to messages. At most once a month per guest. Nobody is filtered by rating: review sites forbid that.",
       "url": "Review link",
-      "urlHint": "An https link to your page on Google, Yelp, Facebook, Tripadvisor or Trustpilot.",
+      "urlHint": "The link to write a review: Google (use the Place ID below, or a g.page or Maps link), Yelp business page, Facebook reviews page, Tripadvisor review page or Trustpilot evaluate page.",
       "placeId": "Google Place ID",
       "placeIdHint": "Find it with Google's Place ID Finder, then use it to fill in the review link.",
       "useGoogle": "Use Google review link",
@@ -192,7 +192,7 @@
     "keyword_taken": "Another queue already uses that text-to-join word.",
     "keyword_invalid": "That text-to-join word is reserved or not allowed.",
     "status_labels_invalid": "A word under \"What guests see\" was refused. Labels can't contain links, phone numbers, email addresses or promotional words.",
-    "invalid_url": "Use an https link to your page on Google, Yelp, Facebook, Tripadvisor or Trustpilot."
+    "invalid_url": "Use the write-a-review link from Google, Yelp, Facebook, Tripadvisor or Trustpilot. Redirect and short links from other sites are not accepted."
   },
   "queues": {
     "title": "Queues",

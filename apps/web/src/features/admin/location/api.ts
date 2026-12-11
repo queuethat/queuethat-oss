@@ -104,7 +104,11 @@ export function saveErrorCode(error: unknown): string {
   if (code === '23514' && typeof message === 'string' && message.includes('status_labels'))
     return 'status_labels_invalid';
   // A review link the database refuses breaks a check constraint named for it (#276).
-  if (code === '23514' && typeof message === 'string' && message.includes('review'))
+  if (
+    code === '23514' &&
+    typeof message === 'string' &&
+    (message.includes('review_url') || message.includes('needs_url'))
+  )
     return 'invalid_url';
   return errorCode(error);
 }

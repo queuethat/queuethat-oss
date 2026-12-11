@@ -1,17 +1,29 @@
 -- #276: an ungated review request after the visit.
 begin;
 \ir ../helpers/_setup.psql
-select plan(17);
+select plan(22);
 delete from vault.secrets where name in ('dispatcher_url', 'dispatcher_key');
 select tests.create_world();
 select tests.new_visit('first', 'queue_a');
 select tests.new_visit('again', 'queue_a');
 select tests.new_visit('missed', 'queue_a');
 select tests.new_visit('off', 'queue_a');
+select tests.new_visit('typed', 'queue_a');
+select tests.new_visit('muted', 'queue_a');
 select private.set_actor('system', null);
 update app.visits set contact_id = tests.id('contact_a') where id in (tests.id('first'), tests.id('again'), tests.id('off'));
 -- A verified number with SMS consent (the fixture contact).
 update app.guest_contacts set verified_at = now() where id = tests.id('contact_a');
+-- Another verified, consented guest who switched every alert off.
+insert into app.guest_contacts (id, org_id, guest_id, channel, value, created_source, verified_at)
+values (tests.new_id('contact_m'), tests.id('org_a'), tests.id('guest_a'), 'phone', '+14155550188', 'online', now());
+insert into app.consents (org_id, contact_id, channel, purpose, status, source, consent_text_version, consent_text_hash)
+values (tests.id('org_a'), tests.id('contact_m'), 'sms', 'transactional', 'granted', 'online', 'v1', 'hash');
+update app.visits set contact_id = tests.id('contact_m') where id = tests.id('muted');
+insert into app.alert_preferences (org_id, visit_id, triggers) values (tests.id('org_a'), tests.id('muted'), '{}');
+-- An email only typed at join, no contact.
+update app.visits set guest_email = 'typed.guest@example.com', guest_phone_e164 = null, contact_id = null
+where id = tests.id('typed');
 
 create function tests.finish(p_name text, p_status text) returns void language plpgsql as $$
 declare vid uuid := tests.id(p_name);
@@ -45,6 +57,18 @@ select throws_ok($$ update app.locations set review_url = 'https://evil.example/
   '23514', null, 'AC5: an unknown host is refused');
 select throws_ok($$ update app.locations set review_url = 'https://user@search.google.com/x' where id = tests.id('loc_a') $$,
   '23514', null, 'AC5: credentials in the link are refused');
+select ok(not (private.review_url_ok('https://www.google.com/url?q=https://evil.example')
+             or private.review_url_ok('https://www.google.com/amp/s/evil.example/login')
+             or private.review_url_ok('https://www.facebook.com/l.php?u=https://evil.example')
+             or private.review_url_ok('https://www.trustpilot.com/review/evil.example')
+             or private.review_url_ok('https://search.google.com/local/writereview?placeid=ab&next=x')
+             or private.review_url_ok(E'https://www.yelp.com/biz/cafe\u202Egnp.exe')),
+  'AC5: redirectors, other paths and hidden characters on review hosts are refused');
+select ok(private.review_url_ok('https://www.yelp.com/biz/joes-barber-toronto')
+          and private.review_url_ok('https://g.page/r/CQx1y2z3abcdEAE/review')
+          and private.review_url_ok('https://www.google.com/maps/place/Joe%27s+Barber/@43.65,-79.38,17z')
+          and private.review_url_ok('https://www.facebook.com/joesbarber/reviews'),
+  'review page links of the known forms are accepted');
 select throws_ok($$ update app.locations set review_request_enabled = true where id = tests.id('loc_a') $$,
   '23514', null, 'turning it on needs a link');
 
@@ -87,6 +111,20 @@ select is(tests.reviews('missed'), 0::bigint, 'AC2: a no-show gets none');
 -- AC3: the same guest served again within 30 days gets no second one.
 select tests.finish('again', 'served');
 select is(tests.reviews('again'), 0::bigint, 'AC3: one request per guest per location in 30 days');
+
+-- A guest who turned every alert off, and an email only typed at join, get none.
+select tests.finish('muted', 'served');
+select is(tests.reviews('muted'), 0::bigint, 'a guest who switched alerts off gets no review request');
+select tests.finish('typed', 'served');
+select is(tests.reviews('typed'), 0::bigint, 'an email only typed at join needs recorded consent first');
+
+-- A queued link that no longer passes the rule is not sent.
+update app.notifications set vars = vars || '{"review_link": "https://www.google.com/url?q=https://evil.example"}'
+where visit_id = tests.id('first') and template_key = 'review_request';
+select ok(not api.outbox_still_relevant((select id from app.notifications where visit_id = tests.id('first')
+                                         and template_key = 'review_request')), 'a queued link that fails the rule is dropped');
+update app.notifications set vars = vars || '{"review_link": "https://search.google.com/local/writereview?placeid=ChIJN1t_tDeuEmsRUsoyG83frY4"}'
+where visit_id = tests.id('first') and template_key = 'review_request';
 
 -- Turning it off stops a queued request.
 update app.locations set review_request_enabled = false where id = tests.id('loc_a');
