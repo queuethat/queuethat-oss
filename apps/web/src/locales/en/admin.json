@@ -178,7 +178,8 @@
     "invalid_input": "Check the details: a staff resource needs a member of this location, and a table needs seats.",
     "display_names_locked": "Names can't be shown on screens for this business. Waiting guests appear by ticket number only.",
     "keyword_taken": "Another queue already uses that text-to-join word.",
-    "keyword_invalid": "That text-to-join word is reserved or not allowed."
+    "keyword_invalid": "That text-to-join word is reserved or not allowed.",
+    "status_labels_invalid": "A word under \"What guests see\" was refused. Labels can't contain links, phone numbers, email addresses or promotional words."
   },
   "queues": {
     "title": "Queues",

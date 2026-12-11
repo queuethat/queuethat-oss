@@ -29,6 +29,8 @@ test("a guest sees the location's own word for their state, in their language", 
     body: JSON.stringify({ status_labels: { waiting: { en: '{{ticket}}' } } }),
   });
   expect(rejected.ok).toBe(false);
+  // The admin editor maps this error to its own message by the constraint name.
+  expect(await rejected.text()).toContain('locations_status_labels_check');
 
   // A new business has no line yet: give it one with the service role.
   const env = supabaseEnv();
