@@ -24,6 +24,7 @@
     "service": "De quoi avez-vous besoin ?",
     "name": "Prénom",
     "nameMissing": "Saisissez votre prénom pour que le personnel puisse vous appeler.",
+    "numberOnly": "Pas besoin de nom. Vous serez appelé par votre numéro de ticket.",
     "party": "Combien de personnes ?",
     "phone": "Numéro de mobile (facultatif)",
     "phoneHint": "Pour un SMS lorsque ce sera votre tour.",

@@ -25,6 +25,7 @@
     "serviceMissing": "Choisissez ce dont vous avez besoin pour estimer votre attente.",
     "name": "Prénom",
     "nameMissing": "Saisissez votre prénom pour que le personnel puisse vous appeler.",
+    "numberOnly": "Pas besoin de nom. Vous serez appelé par votre numéro de ticket.",
     "addPerson": "Ajouter une autre personne",
     "addPersonHint": "Elle rejoint la file avec le même numéro de téléphone et la même adresse e-mail.",
     "otherName": "Nom de la personne {{number}}",

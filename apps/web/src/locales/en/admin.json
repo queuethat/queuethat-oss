@@ -318,6 +318,8 @@
     "joinLater": "Let guests join for later today",
     "joinLaterHint": "Guests pick an arrival time. They get a ticket now and enter the line at that time.",
     "joinLaterMaxHours": "How many hours ahead",
+    "anonymousTickets": "Number-only tickets",
+    "anonymousTicketsHint": "Guests are called by ticket number. The kiosk, join page and desk ask no name, and names are never stored. Phone stays optional for alerts. Applies to new tickets.",
     "smsKeyword": "Text-to-join word",
     "smsKeywordHint": "Optional. Guests text this word to your business number to join. 2 to 20 letters or digits.",
     "smsKeywordProblem": {

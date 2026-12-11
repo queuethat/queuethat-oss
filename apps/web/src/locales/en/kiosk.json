@@ -24,6 +24,7 @@
     "service": "What do you need?",
     "name": "First name",
     "nameMissing": "Enter your first name so staff can call you.",
+    "numberOnly": "No name needed. You will be called by your ticket number.",
     "party": "How many people?",
     "phone": "Mobile number (optional)",
     "phoneHint": "For a text when it is your turn.",

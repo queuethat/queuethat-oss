@@ -211,7 +211,8 @@ export function JoinPage({ slug, widget = false }: { slug: string; widget?: bool
           slug,
           queueId: run.input.queueId ?? null,
           serviceId: run.input.serviceId ?? null,
-          name: run.input.name,
+          // A number-only join has no name: keep the one saved from an earlier join.
+          name: run.input.name || (previous?.name ?? ''),
           at: new Date().toISOString(),
         });
       }
@@ -276,6 +277,7 @@ export function JoinPage({ slug, widget = false }: { slug: string; widget?: bool
   }, [
     run,
     joining,
+    previous?.name,
     joinMutate,
     captchaReady,
     captcha,
@@ -322,6 +324,10 @@ export function JoinPage({ slug, widget = false }: { slug: string; widget?: bool
   const service = pickedService(services, serviceId);
   const accepting = routed ? queues.some((q) => q.accepting === true) : queue?.accepting === true;
   const bounds = routed ? undefined : wait.data?.find((w) => w.queue_id === queue?.id);
+  // A number-only queue (#278) asks no names: the guest is called by ticket number, and the
+  // database drops any name it is sent. A routed join can't know its queue, so it still asks.
+  const anonymous = !routed && queue?.anonymous_tickets === true;
+  const people = anonymous ? [] : others;
   const fields = form.data ?? [];
   const joinLaterHours = bounds?.join_later_max_hours ?? null;
   const partyMin = bounds?.party_size_min ?? null;
@@ -333,12 +339,12 @@ export function JoinPage({ slug, widget = false }: { slug: string; widget?: bool
   function submit(event: FormEvent) {
     event.preventDefault();
     if (!(routed ? locationId : queue?.id) || submitted.current) return;
-    const missing = name.trim() === '';
+    const missing = !anonymous && name.trim() === '';
     // With a choice of services none is pre-picked (G-1), so the guest must pick one.
     const noService = services.length > 1 && !service;
     const badPhone = phoneState === 'invalid';
     const needPhone = textConsent && !phone && texting;
-    const blankOther = others.some((n) => n.trim() === '');
+    const blankOther = people.some((n) => n.trim() === '');
     if (missing || noService || badPhone || needPhone || blankOther) {
       setNameMissing(missing);
       setServiceMissing(noService);
@@ -352,8 +358,8 @@ export function JoinPage({ slug, widget = false }: { slug: string; widget?: bool
     const scope = routed ? `loc:${locationId}` : queue!.id!;
     setRun({
       queueId: scope,
-      names: [name.trim(), ...others.map((n) => n.trim())],
-      groupKey: others.length > 0 ? groupKeyFor(scope) : null,
+      names: anonymous ? [''] : [name.trim(), ...people.map((n) => n.trim())],
+      groupKey: people.length > 0 ? groupKeyFor(scope) : null,
       members: [],
       consent:
         textConsent && phone && texting && location.data
@@ -366,7 +372,7 @@ export function JoinPage({ slug, widget = false }: { slug: string; widget?: bool
         queueId: routed ? null : queue!.id!,
         locationId: routed ? locationId! : undefined,
         serviceId: service?.id ?? null,
-        name: name.trim(),
+        name: anonymous ? '' : name.trim(),
         phoneE164: phone,
         email: email.trim() || null,
         locale: i18n.language,
@@ -524,18 +530,22 @@ export function JoinPage({ slug, widget = false }: { slug: string; widget?: bool
                 </Suspense>
               </QuietBoundary>
             ) : null}
-            <Input
-              label={t('join.name')}
-              autoComplete="given-name"
-              maxLength={50}
-              required
-              value={name}
-              error={nameMissing ? t('join.nameMissing') : undefined}
-              onChange={(e) => {
-                setName(e.target.value);
-                setNameMissing(false);
-              }}
-            />
+            {anonymous ? (
+              <p className="text-muted">{t('join.numberOnly')}</p>
+            ) : (
+              <Input
+                label={t('join.name')}
+                autoComplete="given-name"
+                maxLength={50}
+                required
+                value={name}
+                error={nameMissing ? t('join.nameMissing') : undefined}
+                onChange={(e) => {
+                  setName(e.target.value);
+                  setNameMissing(false);
+                }}
+              />
+            )}
             {partyMin !== null && partyMax !== null ? (
               <Suspense fallback={null}>
                 <PartyStepper
@@ -604,7 +614,7 @@ export function JoinPage({ slug, widget = false }: { slug: string; widget?: bool
               </QuietBoundary>
             ) : null}
 
-            {others.map((other, i) => (
+            {people.map((other, i) => (
               <div key={i} className="flex items-end gap-2">
                 <div className="min-w-0 flex-1">
                   <Input
@@ -633,12 +643,14 @@ export function JoinPage({ slug, widget = false }: { slug: string; widget?: bool
                 </Button>
               </div>
             ))}
-            <div className="flex flex-col items-start gap-1">
-              <Button variant="secondary" onClick={() => setOthers([...others, ''])}>
-                {t('join.addPerson')}
-              </Button>
-              <p className="text-sm text-muted">{t('join.addPersonHint')}</p>
-            </div>
+            {anonymous ? null : (
+              <div className="flex flex-col items-start gap-1">
+                <Button variant="secondary" onClick={() => setOthers([...others, ''])}>
+                  {t('join.addPerson')}
+                </Button>
+                <p className="text-sm text-muted">{t('join.addPersonHint')}</p>
+              </div>
+            )}
             <details className="text-sm text-muted">
               <summary className="min-h-target cursor-pointer py-3 font-medium text-fg">
                 {t('join.privacy.summary')}

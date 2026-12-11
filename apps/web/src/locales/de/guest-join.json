@@ -25,6 +25,7 @@
     "serviceMissing": "Wählen Sie, was Sie brauchen, damit wir Ihre Wartezeit schätzen können.",
     "name": "Vorname",
     "nameMissing": "Geben Sie Ihren Vornamen ein, damit das Personal Sie aufrufen kann.",
+    "numberOnly": "Kein Name nötig. Sie werden mit Ihrer Ticketnummer aufgerufen.",
     "addPerson": "Weitere Person hinzufügen",
     "addPersonHint": "Die Person tritt mit derselben Telefonnummer und E-Mail-Adresse bei.",
     "otherName": "Name von Person {{number}}",
