@@ -25,6 +25,7 @@
     "serviceMissing": "Elige lo que necesitas para calcular tu espera.",
     "name": "Nombre",
     "nameMissing": "Escribe tu nombre para que el personal pueda llamarte.",
+    "numberOnly": "No hace falta tu nombre. Te llamaremos por tu número de turno.",
     "addPerson": "Añadir a otra persona",
     "addPersonHint": "Se unen juntas con el mismo teléfono y correo.",
     "otherName": "Nombre de la persona {{number}}",

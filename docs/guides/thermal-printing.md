@@ -1,7 +1,12 @@
 # Thermal ticket printing
 
-Staff and kiosks print paper tickets through the browser's print dialog. No driver of ours is
-involved (direct ESC/POS is a later phase).
+Staff and kiosks print paper tickets through the browser's print dialog. A kiosk on Chrome or Edge
+can also print directly: "Connect printer" in its device settings sends ESC/POS over WebUSB. What
+has been tested on real hardware is in [Supported hardware](supported-hardware.md); to test a
+printer, follow the [printer test checklist](printer-test-checklist.md).
+
+A queue with **Number-only tickets** (Admin > Queues > Policies) asks guests no name: they are
+called by ticket number on the console, TV board and announcements. Slips never carry a name.
 
 ## Settings
 

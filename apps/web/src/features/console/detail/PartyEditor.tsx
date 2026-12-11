@@ -1,8 +1,10 @@
 import { errorCode } from '@qm/domain';
 import { Button, Input } from '@qm/ui';
+import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from '../../../lib/translation.tsx';
-import { useCompanions, useSetCompanions, type NotesTarget } from '../api.ts';
+import { useCurrentLocation } from '../../auth/current.ts';
+import { useCompanions, useSetCompanions, type ConsoleQueue, type NotesTarget } from '../api.ts';
 
 export const COMPANIONS_MAX = 9;
 export const COMPANION_NAME_MAX = 40;
@@ -12,6 +14,18 @@ export const COMPANION_NAME_MAX = 40;
  * them as a whole. The database re-sizes the party and rejects a tenth name.
  */
 export function PartyEditor({ visit }: { visit: NotesTarget }) {
+  // A number-only line (#278) keeps no names, companions' included: the database refuses them.
+  // The console's queue list is already cached; this only reads it.
+  const { location } = useCurrentLocation();
+  const queues = useQuery<ConsoleQueue[]>({
+    queryKey: ['console', 'queues', location?.id],
+    enabled: false,
+  });
+  const numberOnly = queues.data?.find((q) => q.id === visit.queueId)?.anonymousTickets === true;
+  return numberOnly ? null : <Editor visit={visit} />;
+}
+
+function Editor({ visit }: { visit: NotesTarget }) {
   const { t } = useTranslation('staff');
   const stored = useCompanions(visit.id);
   const save = useSetCompanions();
