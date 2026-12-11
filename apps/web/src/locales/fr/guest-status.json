@@ -20,6 +20,7 @@
     },
     "joinAgain": "Rejoindre de nouveau",
     "leaveReview": "Laissez-nous un avis",
+    "joinVideo": "Rejoindre l’appel vidéo",
     "alert": {
       "soundHint": "Envie d'un son lorsque ce sera votre tour ? Votre téléphone a d'abord besoin d'un appui.",
       "enableSound": "Activer les alertes sonores",

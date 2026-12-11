@@ -19,6 +19,8 @@ export interface ServiceSettings {
   resourceIds: string[];
   /** The queues that offer it (app.queue_services). A service belongs to the location. */
   queueIds: string[];
+  /** Meeting link sent to its guests when called (#277); empty for none. The database checks the host. */
+  videoLink: string;
 }
 
 export interface ServiceRow extends ServiceSettings {
@@ -41,6 +43,7 @@ export const NEW_SERVICE: ServiceSettings = {
   ticketPrefix: '',
   resourceIds: [],
   queueIds: [],
+  videoLink: '',
 };
 
 const SERVICES_KEY = ['admin', 'services'];
@@ -69,7 +72,7 @@ async function fetchLocationServices(locationId: string) {
     app
       .from('services')
       .select(
-        'id, name, description, expected_minutes, target_wait_minutes, color, active, sort_order, ticket_prefix, service_resources(counter_id), queue_services(queue_id)',
+        'id, name, description, expected_minutes, target_wait_minutes, color, active, sort_order, ticket_prefix, video_link, service_resources(counter_id), queue_services(queue_id)',
       )
       .eq('location_id', locationId)
       .is('merged_into_id', null),
@@ -95,6 +98,7 @@ async function fetchLocationServices(locationId: string) {
       ticketPrefix: s.ticket_prefix ?? '',
       resourceIds: s.service_resources.map((r) => r.counter_id),
       queueIds: s.queue_services.map((l) => l.queue_id),
+      videoLink: s.video_link ?? '',
     }));
   const queueList: ServiceQueue[] = queues.data.map((q) => ({
     id: q.id,
@@ -135,6 +139,7 @@ const columns = (s: ServiceSettings) => ({
   color: s.color,
   active: s.active,
   ticket_prefix: s.ticketPrefix.trim().toUpperCase() || null,
+  video_link: s.videoLink.trim() || null,
 });
 
 type Change =

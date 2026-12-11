@@ -138,6 +138,7 @@ export function AppointmentPage({ token }: { token: string }) {
         </BookingStatusPill>
         <p className="text-xl font-semibold">{a.service_name}</p>
         {a.provider_name ? <p>{t('appointment.with', { name: a.provider_name })}</p> : null}
+        {a.video ? <p data-testid="appointment-video">{t('appointment.video')}</p> : null}
         <p data-testid="appointment-when">{formatWhen(a.starts_at, tz, i18n.language)}</p>
         <p className="text-sm text-muted">{zoneName(a.starts_at, tz, i18n.language)}</p>
       </Card>

@@ -84,6 +84,7 @@ export const ERROR_CODES = [
   'plan_limit_reached',
   'feature_not_in_plan',
   'slug_taken',
+  'video_link_invalid',
 ] as const;
 
 export type ErrorCode = (typeof ERROR_CODES)[number] | 'unknown';

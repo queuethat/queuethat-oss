@@ -35,6 +35,8 @@ export interface AppointmentStatus {
   provider_name?: string | null;
   /** The business's own support contact (a phone number or an address), when it set one. */
   contact?: string | null;
+  /** The service has a meeting link (#277): a video appointment. The link comes when called. */
+  video?: boolean | null;
 }
 
 /** The location's name, timezone and services (every queue's, once each) by its poster slug. */

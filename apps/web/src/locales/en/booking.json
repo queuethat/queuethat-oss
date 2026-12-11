@@ -121,7 +121,8 @@
       "homeScreen": "On iPhone, reminders need this page on your Home Screen: tap Share, then Add to Home Screen, and open it from there.",
       "keepOpen": "This browser can't show reminders. Add the appointment to your calendar instead."
     },
-    "with": "With {{name}}"
+    "with": "With {{name}}",
+    "video": "Video appointment: you'll get the link when it's your turn."
   },
   "events": {
     "loading": "Loading events…",

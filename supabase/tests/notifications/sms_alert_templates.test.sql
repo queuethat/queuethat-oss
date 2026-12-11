@@ -25,7 +25,7 @@ select is((select count(*)::int from app.notification_templates
              and length(body) > 160), 0, 'each fits one SMS segment before names are filled in');
 
 select is((select body from private.resolve_template(tests.id('org_a'), null, 'called', 'sms', 'en')),
-  'It''s your turn: {ticket}. [Please go to {counter}.]',
+  'It''s your turn: {ticket}. [Please go to {counter}.] [Join the video call: {video_link}]',
   'resolve_template now offers the sms channel for called');
 select isnt_empty($$ select 1 from private.resolve_template(tests.id('org_a'), null, 'almost_up', 'sms', 'es') $$,
   'a Spanish guest falls back to the English almost_up text');
@@ -49,7 +49,7 @@ insert into app.notifications (org_id, visit_id, channel, recipient_ref, templat
   (tests.id('org_a'), tests.id('visit_a'), 'sms', tests.id('contact_a'), 'help', 1, 'transactional', 'f2');
 create temp table claimed as select * from api.claim_outbox(200, 60);
 select is((select body from claimed where template_key = 'called' and id = (select id from app.notifications where dedupe_key = 'f1')),
-  '{location_name}: It''s your turn: {ticket}. [Please go to {counter}.] Reply STOP to opt out, HELP for help.', 'the claimed text is framed');
+  '{location_name}: It''s your turn: {ticket}. [Please go to {counter}.] [Join the video call: {video_link}] Reply STOP to opt out, HELP for help.', 'the claimed text is framed');
 select is((select count(*)::int from claimed where template_key = 'help' and body like '{location_name}:%'), 0, 'the HELP reply keeps its own text');
 
 -- Recipients: a number typed online is only the guest's word until the code is entered.
