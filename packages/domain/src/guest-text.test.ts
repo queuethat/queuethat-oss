@@ -28,6 +28,10 @@ describe('checkGuestText (AC3)', () => {
       names: ['guest_name'],
     });
   });
+  it('rejects markup and placeholder forms the check does not count', () => {
+    expect(checkGuestText('Hi', '<b>Hi</b>')).toEqual({ kind: 'markup' });
+    expect(checkGuestText('Hi {{name}}', 'Hi {{name}} {{phone, x}}')).toEqual({ kind: 'markup' });
+  });
   it('rejects blank and over-long text', () => {
     expect(checkGuestText('Hi', '   ')).toEqual({ kind: 'empty' });
     expect(checkGuestText('Hi', 'a'.repeat(301))).toEqual({ kind: 'too_long' });
@@ -42,6 +46,10 @@ describe('guestTextFor', () => {
     );
     expect(map['guest-join']?.['join.title']).toBe('Hola');
     expect(Object.keys(map)).toEqual(['guest-join']);
+  });
+  it('keeps only guest namespaces', () => {
+    const map = guestTextFor({ en: { 'staff:title': 'x', 'kiosk:title': 'y' } }, 'en');
+    expect(Object.keys(map)).toEqual(['kiosk']);
   });
   it('drops malformed entries and never touches Object.prototype', () => {
     const map = guestTextFor(

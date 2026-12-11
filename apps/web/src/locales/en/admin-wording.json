@@ -28,7 +28,8 @@
     "empty": "Type some text or clear the field.",
     "too_long": "Keep it to 300 characters.",
     "missing": "Keep {{names}} in the text: guests need it.",
-    "unknown": "{{names}} can't be used here."
+    "unknown": "{{names}} can't be used here.",
+    "markup": "Use plain text: no < > and braces only around the placeholders shown."
   },
   "save": "Save wording",
   "saving": "Saving",

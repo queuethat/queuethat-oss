@@ -32,6 +32,7 @@ export function placeholders(text: string): string[] {
 export type GuestTextProblem =
   | { kind: 'empty' }
   | { kind: 'too_long' }
+  | { kind: 'markup' }
   | { kind: 'missing'; names: string[] }
   | { kind: 'unknown'; names: string[] };
 
@@ -43,6 +44,9 @@ export type GuestTextProblem =
 export function checkGuestText(base: string, text: string): GuestTextProblem | null {
   if (!text.trim()) return { kind: 'empty' };
   if (text.length > GUEST_TEXT_MAX) return { kind: 'too_long' };
+  // Plain text: no markup, and braces only as the placeholders counted below (the renderer fills
+  // any {{name, format}}, so a stray form must not slip a value past the placeholder count).
+  if (/[<>]/.test(text) || /[{}]/.test(text.replace(PLACEHOLDER, ''))) return { kind: 'markup' };
   const want = placeholders(base);
   const have = placeholders(text);
   const missing = want.filter((n) => !have.includes(n));
@@ -64,6 +68,8 @@ export function guestTextFor(text: GuestText | null | undefined, language: strin
     const colon = full.indexOf(':');
     if (colon <= 0 || typeof value !== 'string') continue;
     const ns = full.slice(0, colon);
+    // Only guest namespaces: a payload can never reword staff or admin text.
+    if (!(GUEST_TEXT_NAMESPACES as readonly string[]).includes(ns)) continue;
     (out[ns] ??= Object.create(null) as Record<string, string>)[full.slice(colon + 1)] = value;
   }
   return out;

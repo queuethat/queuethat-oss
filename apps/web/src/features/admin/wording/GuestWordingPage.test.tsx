@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { loadNamespaces } from '../../../lib/i18n.ts';
+import { MACHINE_TRANSLATED } from '../../../lib/locale.ts';
 import { cleanWording, wordingErrorCode } from './api.ts';
 import { flatten, loadWordingCatalog } from './catalog.ts';
 import { GuestWordingPage } from './GuestWordingPage.tsx';
@@ -117,7 +118,9 @@ describe('GuestWordingPage', () => {
     const languages = screen.getByRole('group', { name: 'Languages guests can pick' });
     expect((within(languages).getByLabelText('Español') as HTMLInputElement).checked).toBe(true);
     expect((within(languages).getByLabelText('Deutsch') as HTMLInputElement).checked).toBe(false);
-    expect(within(languages).getAllByText('machine-translated')).toHaveLength(2);
+    expect(within(languages).getAllByText('machine-translated')).toHaveLength(
+      MACHINE_TRANSLATED.length,
+    );
     expect(await screen.findByText(/All locations: Welcome to Gil/)).toBeTruthy();
     await userEvent.click(within(languages).getByLabelText('Español'));
     await userEvent.click(screen.getByRole('button', { name: 'Save wording' }));
