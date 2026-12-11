@@ -1,7 +1,7 @@
 -- #273: per-location status labels (display only; the state machine is untouched).
 begin;
 \ir ../helpers/_setup.psql
-select plan(17);
+select plan(19);
 select tests.create_world();
 
 create function tests.error_of(p_sql text) returns text
@@ -67,6 +67,12 @@ select is((select private.status_label(l.status_labels, 'called', v.locale)
   'Su coche está listo', 'a message to a Spanish guest uses the Spanish override');
 
 select ok('status_label' = any (private.template_variables('called')), '{{status_label}} is an allowed template variable');
+
+-- A label must not spell a link next to template text.
+select throws_ok($$ select private.sms_guard(tests.id('org_a'), 'en', 'called', 'Your car is {{status_label}}.com/deal') $$,
+  'P0001', 'template_guard', 'a label next to ".com" is refused in a text template');
+select lives_ok($$ select private.sms_guard(tests.id('org_a'), 'en', 'called', 'Status: {{status_label}}. See {{status_link}}') $$,
+  'a label on its own is fine');
 
 select * from finish();
 rollback;

@@ -211,4 +211,40 @@ language sql immutable set search_path = '' as $$
   end
 $$;
 
+-- A label is tenant text too: it must not spell a link next to template text ("{{status_label}}.com").
+-- redefines private.sms_guard from 20261108005646_sms_safe_names.sql
+create or replace function private.sms_guard(p_org_id uuid, p_locale text, p_trigger text, p_body text) returns void
+language plpgsql stable set search_path = '' as $$
+declare
+  v_plain text := private.sms_fold(p_body);
+  v_problem text;
+  v_name text;
+  v_n int;
+begin
+  if length(coalesce(p_body, '')) > 1000 then
+    raise exception 'template_guard' using detail = 'length';
+  end if;
+  -- {status_link} is the one link a text may carry; any other address or link variable is refused.
+  v_plain := regexp_replace(v_plain, '\{\{\s*status_link\s*\}\}|\{status_link\}', '', 'g');
+  v_problem := private.sms_text_problem(v_plain);
+  if v_problem is not null then
+    raise exception 'template_guard' using detail = v_problem;
+  end if;
+  if v_plain ~ '\{\{?\s*unsubscribe_url' then
+    raise exception 'template_guard' using detail = 'unsubscribe_url';
+  end if;
+  -- A name must stand alone: next to a letter, digit, dot or another placeholder it could spell a link
+  -- ("{{location_name}}.com/deal"). A sentence-ending dot is fine.
+  foreach v_name in array array['guest_first_name', 'location_name', 'queue_name', 'counter', 'service', 'event_title', 'business_name', 'status_label'] loop
+    if v_plain ~ ('([a-z0-9.}]\{\{?' || v_name || '|' || v_name || '\}\}?([a-z0-9{]|\.[a-z0-9]))') then
+      raise exception 'template_guard' using detail = v_name;
+    end if;
+  end loop;
+
+  select c.segments into v_n from private.sms_compose(p_org_id, p_locale, p_trigger, p_body, '{}') c;
+  if v_n > 3 then
+    raise exception 'template_guard' using detail = v_n || ' segments';
+  end if;
+end $$;
+
 notify pgrst, 'reload schema';
