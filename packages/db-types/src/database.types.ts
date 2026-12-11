@@ -1433,7 +1433,7 @@ export type Database = {
                            }
           }
           Enums: {
-            "eta_state": "hidden"|"paused"|"unstaffed"|"next"|"over_hour"|"ok"|"uncertain"|"override","guest_action": "leave"|"on_my_way"|"need_more_time"|"check_in"|"undo_leave","queue_state": "open"|"paused"|"closed","visit_action": "call"|"recall"|"start"|"requeue"|"complete"|"no_show"|"cancel"|"remove"|"reinstate"|"expire"|"check_in","visit_state": "expected"|"waiting"|"called"|"serving"|"served"|"no_show"|"cancelled"|"removed"|"expired"
+            "eta_state": "hidden"|"paused"|"unstaffed"|"next"|"over_hour"|"ok"|"uncertain"|"override","guest_action": "leave"|"on_my_way"|"need_more_time"|"check_in"|"undo_leave","queue_state": "open"|"paused"|"closed","visit_action": "call"|"recall"|"start"|"requeue"|"complete"|"no_show"|"cancel"|"remove"|"reinstate"|"expire"|"check_in"|"work"|"ready"|"reopen"|"pickup","visit_state": "expected"|"waiting"|"called"|"serving"|"served"|"no_show"|"cancelled"|"removed"|"expired"|"dropped_off"|"in_progress"|"ready"
           }
           CompositeTypes: {
             "alert_prefs": {
@@ -4588,7 +4588,7 @@ export type CompositeTypes<
 export const Constants = {
   "api": {
           Enums: {
-            "eta_state": ["hidden", "paused", "unstaffed", "next", "over_hour", "ok", "uncertain", "override"],"guest_action": ["leave", "on_my_way", "need_more_time", "check_in", "undo_leave"],"queue_state": ["open", "paused", "closed"],"visit_action": ["call", "recall", "start", "requeue", "complete", "no_show", "cancel", "remove", "reinstate", "expire", "check_in"],"visit_state": ["expected", "waiting", "called", "serving", "served", "no_show", "cancelled", "removed", "expired"]
+            "eta_state": ["hidden", "paused", "unstaffed", "next", "over_hour", "ok", "uncertain", "override"],"guest_action": ["leave", "on_my_way", "need_more_time", "check_in", "undo_leave"],"queue_state": ["open", "paused", "closed"],"visit_action": ["call", "recall", "start", "requeue", "complete", "no_show", "cancel", "remove", "reinstate", "expire", "check_in", "work", "ready", "reopen", "pickup"],"visit_state": ["expected", "waiting", "called", "serving", "served", "no_show", "cancelled", "removed", "expired", "dropped_off", "in_progress", "ready"]
           }
         },"app": {
           Enums: {

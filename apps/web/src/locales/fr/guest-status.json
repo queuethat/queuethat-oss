@@ -99,7 +99,10 @@
       "cancelled": "A quitté la file",
       "removed": "Retiré",
       "expired": "Expiré",
-      "scheduled": "Planifié"
+      "scheduled": "Planifié",
+      "dropped_off": "Déposé",
+      "in_progress": "En cours",
+      "ready": "Prêt"
     },
     "checkIn": {
       "button": "Je suis là, m'enregistrer",
