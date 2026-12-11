@@ -36,7 +36,10 @@ export function AgendaPage() {
   const org = useCurrentOrg();
   const toast = useToast();
   const tz = location?.tz ?? 'UTC';
-  const [day, setDay] = useState(() => localDate(new Date(), tz));
+  // Until someone picks a day, show today in the location's zone: the location loads after the first
+  // render, so a day fixed then would be today in UTC.
+  const [picked, setDay] = useState<string | null>(null);
+  const day = picked ?? localDate(new Date(), tz);
   const [serviceId, setServiceId] = useState('');
   const [booking, setBooking] = useState(false);
   const [highlightId, setHighlightId] = useState<string | null>(null);
