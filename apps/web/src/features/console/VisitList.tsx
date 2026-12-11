@@ -514,6 +514,12 @@ function Row({
   const { i18n } = useTranslation('staff');
   const arrival = state === 'expected' ? arrivalState(visit, now) : null;
   const queueName = queues.find((q) => q.id === visit.journeyNextQueueId)?.name ?? '';
+  // A number-only line (#278) never has a name: say so instead of "No name given".
+  const nameless = t(
+    queues.find((q) => q.id === visit.queueId)?.anonymousTickets
+      ? 'console.numberOnly'
+      : 'console.noName',
+  );
   const call = (action: VisitAction) => () => void onAction?.(visit, action);
   // A phone row is calm: ticket, name, one line and the wait (slice 2). Its next step moves into
   // the menu (first item), a right swipe and Call next; called and serving guests keep buttons.
@@ -849,12 +855,12 @@ function Row({
                 if (!paneOpen) setDialog('detail');
               }}
             >
-              {visit.name ?? t('console.noName')}
+              {visit.name ?? nameless}
               {visit.partySize > 1 ? ` · ${t('console.party', { count: visit.partySize })}` : ''}
             </Button>
           ) : (
             <span className="truncate text-lg font-medium">
-              {visit.name ?? t('console.noName')}
+              {visit.name ?? nameless}
               {visit.partySize > 1 ? ` · ${t('console.party', { count: visit.partySize })}` : ''}
             </span>
           )}
