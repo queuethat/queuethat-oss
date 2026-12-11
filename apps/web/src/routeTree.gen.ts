@@ -58,6 +58,7 @@ import { Route as AdminTeamRouteImport } from './routes/admin/team'
 import { Route as AdminUsageRouteImport } from './routes/admin/usage'
 import { Route as AdminWhatsappRouteImport } from './routes/admin/whatsapp'
 import { Route as AdminWidgetRouteImport } from './routes/admin/widget'
+import { Route as AdminWordingRouteImport } from './routes/admin/wording'
 import { Route as AuthIndexRouteImport } from './routes/auth/index'
 import { Route as AuthAcceptInviteRouteImport } from './routes/auth/accept-invite'
 import { Route as AuthCallbackRouteImport } from './routes/auth/callback'
@@ -344,6 +345,11 @@ const AdminWidgetRoute = AdminWidgetRouteImport.update({
   path: '/widget',
   getParentRoute: () => AdminRouteRoute,
 } as any)
+const AdminWordingRoute = AdminWordingRouteImport.update({
+  id: '/wording',
+  path: '/wording',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
 const AuthIndexRoute = AuthIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -598,6 +604,7 @@ export interface FileRoutesByFullPath {
   '/admin/usage': typeof AdminUsageRoute
   '/admin/whatsapp': typeof AdminWhatsappRoute
   '/admin/widget': typeof AdminWidgetRoute
+  '/admin/wording': typeof AdminWordingRoute
   '/auth/accept-invite': typeof AuthAcceptInviteRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/auth/change-password': typeof AuthChangePasswordRoute
@@ -685,6 +692,7 @@ export interface FileRoutesByTo {
   '/admin/usage': typeof AdminUsageRoute
   '/admin/whatsapp': typeof AdminWhatsappRoute
   '/admin/widget': typeof AdminWidgetRoute
+  '/admin/wording': typeof AdminWordingRoute
   '/auth/accept-invite': typeof AuthAcceptInviteRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/auth/change-password': typeof AuthChangePasswordRoute
@@ -777,6 +785,7 @@ export interface FileRoutesById {
   '/admin/usage': typeof AdminUsageRoute
   '/admin/whatsapp': typeof AdminWhatsappRoute
   '/admin/widget': typeof AdminWidgetRoute
+  '/admin/wording': typeof AdminWordingRoute
   '/auth/accept-invite': typeof AuthAcceptInviteRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/auth/change-password': typeof AuthChangePasswordRoute
@@ -870,6 +879,7 @@ export interface FileRouteTypes {
     | '/admin/usage'
     | '/admin/whatsapp'
     | '/admin/widget'
+    | '/admin/wording'
     | '/auth/accept-invite'
     | '/auth/callback'
     | '/auth/change-password'
@@ -957,6 +967,7 @@ export interface FileRouteTypes {
     | '/admin/usage'
     | '/admin/whatsapp'
     | '/admin/widget'
+    | '/admin/wording'
     | '/auth/accept-invite'
     | '/auth/callback'
     | '/auth/change-password'
@@ -1048,6 +1059,7 @@ export interface FileRouteTypes {
     | '/admin/usage'
     | '/admin/whatsapp'
     | '/admin/widget'
+    | '/admin/wording'
     | '/auth/accept-invite'
     | '/auth/callback'
     | '/auth/change-password'
@@ -1459,6 +1471,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminWidgetRouteImport
       parentRoute: typeof AdminRouteRoute
     }
+    '/admin/wording': {
+      id: '/admin/wording'
+      path: '/wording'
+      fullPath: '/admin/wording'
+      preLoaderRoute: typeof AdminWordingRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
     '/auth/': {
       id: '/auth/'
       path: '/'
@@ -1784,6 +1803,7 @@ interface AdminRouteRouteChildren {
   AdminUsageRoute: typeof AdminUsageRoute
   AdminWhatsappRoute: typeof AdminWhatsappRoute
   AdminWidgetRoute: typeof AdminWidgetRoute
+  AdminWordingRoute: typeof AdminWordingRoute
   AdminIndexRoute: typeof AdminIndexRoute
   AdminAccountCalendarRoute: typeof AdminAccountCalendarRoute
   AdminAccountSecurityRoute: typeof AdminAccountSecurityRoute
@@ -1837,6 +1857,7 @@ const AdminRouteRouteChildren: AdminRouteRouteChildren = {
   AdminUsageRoute: AdminUsageRoute,
   AdminWhatsappRoute: AdminWhatsappRoute,
   AdminWidgetRoute: AdminWidgetRoute,
+  AdminWordingRoute: AdminWordingRoute,
   AdminIndexRoute: AdminIndexRoute,
   AdminAccountCalendarRoute: AdminAccountCalendarRoute,
   AdminAccountSecurityRoute: AdminAccountSecurityRoute,

@@ -10,6 +10,9 @@ export const LOCALE_NAMES: Record<GuestLocale, string> = {
   fr: 'Français',
 };
 
+/** Languages whose guest strings are machine-translated and not yet reviewed by a native speaker. */
+export const MACHINE_TRANSLATED: readonly GuestLocale[] = ['de', 'fr'];
+
 const STORAGE_KEY = 'qm.locale';
 
 const asLocale = (

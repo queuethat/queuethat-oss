@@ -47,6 +47,7 @@ const PREVIOUS = [
   '/admin/poster',
   '/admin/widget',
   '/admin/branding',
+  '/admin/wording',
   '/admin/signage',
   '/admin/account/calendar',
   '/admin/help',
