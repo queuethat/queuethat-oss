@@ -2,7 +2,7 @@
 -- in_progress -> ready -> served, and no waiting-visit rule (position, call_next, capacity) sees a job.
 begin;
 \ir ../helpers/_setup.psql
-select plan(32);
+select plan(36);
 select tests.create_world();
 delete from app.business_hours where location_id in (tests.id('loc_a'), tests.id('loc_b'));
 delete from app.hours_exceptions where location_id in (tests.id('loc_a'), tests.id('loc_b'));
@@ -86,6 +86,12 @@ select private.rollover(now() + interval '3 days');
 select is((select status::text from app.visits where id = tests.id('w1')), 'expired', 'the rollover still closes walk-ins');
 select is((select status::text from app.visits where id = (select id from t_ids where name = 'j2')), 'in_progress',
   'an open job survives the service-day rollover');
+
+-- A job nobody collects expires after the line's hold.
+select is(private.expire_stale_jobs(now() + interval '3 days'), 0, 'a job inside its hold is kept');
+select is(private.expire_stale_jobs(now() + interval '15 days'), 2, 'jobs idle past the hold expire, in every tenant''s line');
+select is((select status::text from app.visits where id = (select id from t_ids where name = 'j2')), 'expired', 'and is marked expired');
+select is(private.expire_stale_jobs(now() + interval '15 days'), 0, 'running it again changes nothing');
 
 -- Review findings: no moves in or out of a jobs line, no bookings into one, kind lock counts bookings.
 select throws_ok($$ select private.set_actor('staff', null, 'transferred'); update app.visits set queue_id = tests.id('jobs_a') where id = tests.id('w1') $$,
