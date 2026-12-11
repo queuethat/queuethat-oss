@@ -28,7 +28,12 @@ import {
 import { useTranslation } from '../../lib/translation.tsx';
 import { useCapabilities } from '../../lib/capabilities.tsx';
 import { useConnectionState } from '../../lib/live.ts';
-import { detectLocale, setGuestLocale } from '../../lib/locale.ts';
+import {
+  detectLocale,
+  offeredLocales,
+  setGuestLocale,
+  type GuestLocale,
+} from '../../lib/locale.ts';
 import { useSession } from '../auth/api.ts';
 import { useWakeLock } from '../display/useWakeLock.ts';
 import {
@@ -51,6 +56,7 @@ import { usePrintSettings } from '../printing/api.ts';
 import { statusUrl } from '../printing/slipUrl.ts';
 import { QrSvg } from './QrSvg.tsx';
 import { useIdleReset } from './useIdleReset.ts';
+import { useGuestWording } from '../i18n/useGuestWording.ts';
 
 // libphonenumber metadata loads after the page renders, as on the join page.
 const PhoneInput = lazy(() => import('@qm/ui/phone').then((m) => ({ default: m.PhoneInput })));
@@ -83,6 +89,8 @@ export function KioskApp() {
   const locationId = session?.user.app_metadata?.location_id as string | undefined;
   const slug = useLocationSlug(locationId);
   const location = useKioskLocation(locationId, slug.data);
+  // A string, so startOver stays stable while the location's languages are unchanged.
+  const offered = useGuestWording(location.data, { persist: false }).join(',');
   const connection = useConnectionState();
   const [round, setRound] = useState(0);
   const [accessible, setAccessible] = useAccessibilityMode();
@@ -95,12 +103,16 @@ export function KioskApp() {
   const startOver = useCallback(() => {
     queryClient.getMutationCache().clear();
     // The next guest starts in the device's language, not the last guest's pick.
-    void setGuestLocale(i18n, detectLocale(null, navigator.languages ?? []), false);
+    void setGuestLocale(
+      i18n,
+      detectLocale(null, navigator.languages ?? [], offered.split(',') as GuestLocale[]),
+      false,
+    );
     // The mode belongs to the guest who chose it (D-9).
     setAccessible(false);
     setAudio(false);
     setRound((r) => r + 1);
-  }, [queryClient, i18n, setAccessible, setAudio]);
+  }, [queryClient, i18n, setAccessible, setAudio, offered]);
 
   if (location.isError || slug.isError) {
     return <EmptyState title={t('error.unknown')} />;
@@ -297,7 +309,7 @@ function Guest({
         <KioskSteps current={0} />
         <p className="text-3xl">{t('welcome.title')}</p>
         <Suspense fallback={null}>
-          <LanguagePicker persist={false} />
+          <LanguagePicker persist={false} locales={offeredLocales(location.guest_locales)} />
         </Suspense>
         <BigButton className="text-2xl" onClick={() => setScreen('form')}>
           {t('welcome.start')}

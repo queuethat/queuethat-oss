@@ -33,6 +33,7 @@ import {
 } from './api.ts';
 import { joinProvider } from './captcha/publicJoin.ts';
 import { CalledTakeover, SoundGate } from './CalledAlert.tsx';
+import { useGuestWording } from '../i18n/useGuestWording.ts';
 
 // Group tabs (only when several joined together), alert choices and push opt-in: loaded after the
 // first paint, so they stay off the 150 KB route budget.
@@ -68,6 +69,7 @@ const Snooze = lazy(() => import('./Snooze.tsx').then((m) => ({ default: m.Snooz
 export function StatusPage({ token }: { token: string }) {
   const { t, i18n } = useTranslation('guest');
   const visit = useVisitStatus(token);
+  const locales = useGuestWording(visit.data);
   const info = useVisitInfo(token);
   const connection = useConnectionState();
   const now = useNow(15_000);
@@ -294,7 +296,7 @@ export function StatusPage({ token }: { token: string }) {
 
       <QuietBoundary>
         <Suspense fallback={null}>
-          <LanguagePicker />
+          <LanguagePicker locales={locales} />
         </Suspense>
       </QuietBoundary>
     </div>

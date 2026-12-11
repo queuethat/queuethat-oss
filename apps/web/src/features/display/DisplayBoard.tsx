@@ -9,6 +9,7 @@ import { SlidePanel } from './signage/SlidePanel.tsx';
 import { useDisplaySignage } from './signage/api.ts';
 import { OnsiteCodePanel } from './OnsiteCodePanel.tsx';
 import { useWakeLock } from './useWakeLock.ts';
+import { useGuestWording } from '../i18n/useGuestWording.ts';
 
 /**
  * The waiting-room TV for the paired device's location: per queue, who is being served at which
@@ -20,6 +21,8 @@ export function DisplayBoard() {
   const { data: session } = useSession();
   const locationId = session?.user.app_metadata?.location_id as string | undefined;
   const snapshot = useDisplaySnapshot(locationId);
+  // The board stays in its own language; only the business's wording applies.
+  useGuestWording(snapshot.data ? { guest_text: snapshot.data.guest_text } : null);
   const timeZone = useLocationTimeZone(locationId);
   const onsite = useOnsiteCode(locationId);
   const announce = useAnnounceSettings(locationId);
