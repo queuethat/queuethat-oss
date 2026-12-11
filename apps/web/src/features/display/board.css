@@ -46,7 +46,7 @@
   font-size: calc(24 * var(--px));
 }
 .qb-clock {
-  margin-left: auto;
+  margin-inline-start: auto;
   font-size: calc(44 * var(--px));
   font-weight: 300;
   font-variant-numeric: tabular-nums;
@@ -130,8 +130,8 @@
   min-width: 0;
 }
 .qb-q + .qb-q {
-  border-left: 1px solid var(--color-border);
-  padding-left: calc(56 * var(--px));
+  border-inline-start: 1px solid var(--color-border);
+  padding-inline-start: calc(56 * var(--px));
 }
 .qb-qname {
   margin-bottom: calc(28 * var(--px));
@@ -225,7 +225,7 @@
   align-content: start;
 }
 .qb-body[data-arrange='columns'] > .qb-q:not(:last-child) {
-  padding-right: calc(56 * var(--px));
+  padding-inline-end: calc(56 * var(--px));
 }
 .qb-body[data-arrange='columns'] .qb-qname {
   grid-row: 1;
@@ -260,7 +260,7 @@
   align-self: center;
   margin: 0;
   padding: 0 0 0 calc(56 * var(--px));
-  border-left: 1px solid var(--color-border);
+  border-inline-start: 1px solid var(--color-border);
 }
 .qb-body[data-arrange='solo'] .qb-next .qb-primary {
   font-size: calc(50 * var(--px));
@@ -275,8 +275,8 @@
   flex-direction: column;
   justify-content: center;
   gap: calc(30 * var(--px));
-  padding-left: calc(56 * var(--px));
-  border-left: 1px solid var(--color-border);
+  padding-inline-start: calc(56 * var(--px));
+  border-inline-start: 1px solid var(--color-border);
 }
 
 /* Spotlight during a call: the call centred, a strip per queue along the bottom. */
@@ -364,7 +364,7 @@
 .qb-body[data-arrange='rows'] .qb-call[data-highlight='true'] {
   background: var(--color-state-called-soft);
   box-shadow: inset calc(8 * var(--px)) 0 0 var(--color-state-called-edge);
-  padding-left: calc(24 * var(--px));
+  padding-inline-start: calc(24 * var(--px));
 }
 .qb-body[data-arrange='rows'] .qb-call > .qb-fresh-tag {
   display: none;
@@ -393,7 +393,7 @@
     grid-template-rows: auto;
   }
   .qb-body[data-arrange='columns'] > .qb-q:not(:last-child) {
-    padding-right: 0;
+    padding-inline-end: 0;
     padding-bottom: calc(56 * var(--px));
   }
   .qb-body[data-arrange='columns'] .qb-qname,
@@ -402,8 +402,8 @@
     grid-row: auto;
   }
   .qb-body[data-arrange='columns'] .qb-q + .qb-q {
-    border-left: 0;
-    padding-left: 0;
+    border-inline-start: 0;
+    padding-inline-start: 0;
     border-top: 1px solid var(--color-border);
     padding-top: calc(40 * var(--px));
   }
@@ -413,8 +413,8 @@
   }
   .qb-body[data-arrange='solo'] .qb-next,
   .qb-body[data-arrange='focus-call'] .qb-rail {
-    border-left: 0;
-    padding-left: 0;
+    border-inline-start: 0;
+    padding-inline-start: 0;
   }
   .qb-body[data-arrange='spotlight-call'] .qb-rail {
     grid-auto-flow: row;

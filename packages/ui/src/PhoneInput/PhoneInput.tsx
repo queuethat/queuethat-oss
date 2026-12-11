@@ -160,7 +160,7 @@ export function PhoneInput({
           <span
             aria-hidden="true"
             data-testid="phone-country-code"
-            className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2"
+            className="pointer-events-none absolute top-1/2 start-3 -translate-y-1/2"
           >
             {`${country} +${getCountryCallingCode(country)}`}
           </span>

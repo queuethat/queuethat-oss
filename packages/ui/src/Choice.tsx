@@ -38,8 +38,8 @@ export function Switch({ label, hint, error, className, ...rest }: SwitchProps) 
           className={cx(
             'relative inline-block h-7 w-12 shrink-0 rounded-full border border-border-control bg-secondary',
             'transition-colors duration-(--duration-fast)',
-            'after:absolute after:top-0.5 after:left-0.5 after:size-5 after:rounded-full after:bg-fg after:transition-transform after:duration-(--duration-fast) after:content-[""]',
-            'peer-checked:border-accent peer-checked:bg-accent peer-checked:after:translate-x-5 peer-checked:after:bg-on-accent',
+            'after:absolute after:top-0.5 after:start-0.5 after:size-5 after:rounded-full after:bg-fg after:transition-transform after:duration-(--duration-fast) after:content-[""]',
+            'peer-checked:border-accent peer-checked:bg-accent peer-checked:after:translate-x-5 rtl:peer-checked:after:-translate-x-5 peer-checked:after:bg-on-accent',
             'peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus',
             'peer-disabled:opacity-60',
           )}

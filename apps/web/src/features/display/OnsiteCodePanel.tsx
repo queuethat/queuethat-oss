@@ -18,7 +18,7 @@ export function OnsiteCodePanel({ onsite }: { onsite: OnsiteCode }) {
   return (
     <aside
       data-testid="onsite-code"
-      className="fixed bottom-6 right-6 flex items-center gap-6 rounded-card border border-border bg-surface px-8 py-5 shadow-lg"
+      className="fixed bottom-6 end-6 flex items-center gap-6 rounded-card border border-border bg-surface px-8 py-5 shadow-lg"
     >
       <div>
         <p className="text-2xl font-semibold text-muted">{t('onsite.label')}</p>

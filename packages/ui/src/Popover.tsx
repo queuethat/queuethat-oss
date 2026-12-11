@@ -52,7 +52,7 @@ export function Popover({
           id={id}
           className={cx(
             'absolute z-20 mt-1 min-w-56 rounded-card border border-border bg-surface p-3 text-fg shadow-lg',
-            align === 'end' ? 'right-0' : 'left-0',
+            align === 'end' ? 'end-0' : 'start-0',
             className,
           )}
         >

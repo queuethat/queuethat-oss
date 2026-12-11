@@ -224,7 +224,7 @@ function ServiceTiles({
             key={s.id}
             variant={s.id === value ? 'primary' : 'secondary'}
             aria-pressed={s.id === value}
-            className="min-h-26! justify-start px-5 text-left text-2xl"
+            className="min-h-26! justify-start px-5 text-start text-2xl"
             onClick={() => onChange(s.id ?? '')}
           >
             {s.name}

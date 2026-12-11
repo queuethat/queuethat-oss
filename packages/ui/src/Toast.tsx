@@ -141,7 +141,7 @@ function Toast({
   return (
     <div
       className={cx(
-        'pointer-events-auto flex w-full max-w-md items-center gap-3 rounded-card py-2 pr-2 pl-4',
+        'pointer-events-auto flex w-full max-w-md items-center gap-3 rounded-card py-2 pe-2 ps-4',
         'shadow-lg',
         tones[tone],
       )}

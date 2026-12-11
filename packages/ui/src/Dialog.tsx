@@ -64,7 +64,7 @@ export function Dialog({
         sheet &&
           'max-sm:mb-0 max-sm:max-h-[85dvh] max-sm:w-full max-sm:max-w-none max-sm:rounded-b-none',
         side &&
-          'sm:mr-0 sm:h-dvh sm:max-h-none sm:w-[min(30rem,90vw)] sm:rounded-none sm:rounded-l-card',
+          'sm:me-0 sm:h-dvh sm:max-h-none sm:w-[min(30rem,90vw)] sm:rounded-none sm:rounded-s-card',
         className,
       )}
     >
