@@ -6,6 +6,7 @@ import { useState, type FormEvent } from 'react';
 import { useTranslation } from '../../../lib/translation.tsx';
 import { useCurrentLocation, useCurrentOrg } from '../../auth/current.ts';
 import { AnnounceSettings } from './AnnounceSettings.tsx';
+import { StatusLabelsSettings } from './StatusLabelsSettings.tsx';
 import { PositionFields } from './PositionFields.tsx';
 import { ApplyTemplate } from '../../onboarding/ApplyTemplate.tsx';
 import { timeZones } from '../../onboarding/api.ts';
@@ -73,6 +74,7 @@ function LocationSettingsForm({
       | 'announceLocales'
       | 'announceVoicePrefs'
       | 'announceRepeat'
+      | 'statusLabels'
       | 'geofenceM'
     >,
   ) => ({
@@ -264,6 +266,14 @@ function LocationSettingsForm({
                 {...fields.printFooter}
               />
               <AnnounceSettings
+                value={settings}
+                readOnly={readOnly}
+                onChange={(next) => {
+                  save.reset();
+                  setSettings((s) => ({ ...s, ...next }));
+                }}
+              />
+              <StatusLabelsSettings
                 value={settings}
                 readOnly={readOnly}
                 onChange={(next) => {
