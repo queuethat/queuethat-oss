@@ -6,6 +6,7 @@ import { useState, type FormEvent } from 'react';
 import { useTranslation } from '../../../lib/translation.tsx';
 import { useCurrentLocation, useCurrentOrg } from '../../auth/current.ts';
 import { AnnounceSettings } from './AnnounceSettings.tsx';
+import { StatusLabelsSettings } from './StatusLabelsSettings.tsx';
 import { PositionFields } from './PositionFields.tsx';
 import { ApplyTemplate } from '../../onboarding/ApplyTemplate.tsx';
 import { timeZones } from '../../onboarding/api.ts';
@@ -22,7 +23,12 @@ const SECTIONS = ['basics', 'display', 'advanced'] as const;
 type Section = (typeof SECTIONS)[number];
 const PANEL_ID = 'location-settings-panel';
 
-const KNOWN_ERRORS = ['invalid_timezone', 'permission_denied', 'display_names_locked'];
+const KNOWN_ERRORS = [
+  'invalid_timezone',
+  'permission_denied',
+  'display_names_locked',
+  'status_labels_invalid',
+];
 
 /** Settings for the current location (A4, #44). Staff and managers see them read-only. */
 export function LocationSettingsPage() {
@@ -73,6 +79,7 @@ function LocationSettingsForm({
       | 'announceLocales'
       | 'announceVoicePrefs'
       | 'announceRepeat'
+      | 'statusLabels'
       | 'geofenceM'
     >,
   ) => ({
@@ -264,6 +271,14 @@ function LocationSettingsForm({
                 {...fields.printFooter}
               />
               <AnnounceSettings
+                value={settings}
+                readOnly={readOnly}
+                onChange={(next) => {
+                  save.reset();
+                  setSettings((s) => ({ ...s, ...next }));
+                }}
+              />
+              <StatusLabelsSettings
                 value={settings}
                 readOnly={readOnly}
                 onChange={(next) => {

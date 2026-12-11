@@ -26,6 +26,7 @@ const TEMPLATES = new Set([
   'appointment_reminder',
   'appointment_confirmed',
   'no_show_warning',
+  'ready',
 ]);
 
 /**

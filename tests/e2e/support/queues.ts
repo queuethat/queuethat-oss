@@ -14,7 +14,7 @@ const created: string[] = [];
  * A queue of its own in the demo location, so parallel specs never call each other's guests.
  * It sorts after the seeded queues, which other specs expect to be selected first.
  */
-export async function freshQueue() {
+export async function freshQueue(options: { kind?: 'jobs' } = {}) {
   const name = `E2E ${randomUUID().slice(0, 8)}`;
   const prefix = Array.from({ length: 3 }, () => String.fromCharCode(65 + Math.random() * 26)).join(
     '',
@@ -28,6 +28,7 @@ export async function freshQueue() {
       name,
       ticket_prefix: prefix,
       sort_order: 1000,
+      ...(options.kind ? { kind: options.kind } : {}),
     })
     .select('id')
     .single();

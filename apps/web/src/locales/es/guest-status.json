@@ -99,7 +99,10 @@
       "cancelled": "Salió de la fila",
       "removed": "Retirado",
       "expired": "Caducado",
-      "scheduled": "Programado"
+      "scheduled": "Programado",
+      "dropped_off": "Entregado",
+      "in_progress": "En curso",
+      "ready": "Listo"
     },
     "checkIn": {
       "button": "Ya llegué, registrarme",
@@ -134,7 +137,8 @@
         "removed": "Me retiran de la fila",
         "served": "Termina mi visita",
         "joined": "Me uno a la fila",
-        "no_show_warning": "Mi lugar está a punto de cederse"
+        "no_show_warning": "Mi lugar está a punto de cederse",
+        "ready": "Mi pedido está listo"
       }
     },
     "telegram": {
