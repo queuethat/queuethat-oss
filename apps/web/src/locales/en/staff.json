@@ -931,6 +931,7 @@
       "appointment_reminder": "Appointment reminder",
       "appointment_confirmed": "Appointment confirmed",
       "no_show_warning": "Missed turn warning",
+      "ready": "Ready for pickup",
       "other": "Other message"
     }
   },

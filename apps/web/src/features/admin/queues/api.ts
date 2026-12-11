@@ -65,6 +65,7 @@ export const ALERT_TRIGGERS = [
   'no_show_warning',
   'removed',
   'served',
+  'ready',
 ] as const;
 export type AlertTrigger = (typeof ALERT_TRIGGERS)[number];
 
