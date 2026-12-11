@@ -74,6 +74,8 @@ export const TEMPLATE_VARIABLES: Record<string, readonly string[]> = Object.from
       'unsubscribe_url',
       'position',
       'status_label',
+      // The meeting link of a video service or staff member (#277); only the called message has it.
+      ...(trigger === 'called' ? ['video_link'] : []),
     ],
   ]),
 );
@@ -92,6 +94,7 @@ export const SAMPLE_TEMPLATE_VARS: Record<string, string> = {
   unsubscribe_url: 'https://example.test/u/abc',
   position: '3',
   status_label: 'Called',
+  video_link: 'https://meet.google.com/abc-defg-hij',
   position_up: '3',
   eta_sooner: '10 min',
 };

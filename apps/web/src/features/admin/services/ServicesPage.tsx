@@ -20,7 +20,7 @@ import {
   type ServiceSettings,
 } from './api.ts';
 
-const KNOWN_ERRORS = ['permission_denied'];
+const KNOWN_ERRORS = ['permission_denied', 'video_link_invalid'];
 
 type Scope = { orgId: string; locationId: string };
 
@@ -385,6 +385,16 @@ function ServiceForm({
           autoCapitalize="characters"
           value={s.ticketPrefix}
           onChange={(event) => setS((v) => ({ ...v, ticketPrefix: event.target.value }))}
+        />
+        <Input
+          label={t('services.videoLink')}
+          hint={t('services.videoLinkHint')}
+          type="url"
+          inputMode="url"
+          maxLength={500}
+          pattern="https://.*"
+          value={s.videoLink}
+          onChange={(event) => setS((v) => ({ ...v, videoLink: event.target.value }))}
         />
         <Input
           label={t('services.color')}

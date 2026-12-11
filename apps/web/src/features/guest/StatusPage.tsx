@@ -203,6 +203,17 @@ export function StatusPage({ token }: { token: string }) {
         counter={v.counter_label}
         sound={sound}
       >
+        {v.video_link && (status === 'called' || status === 'serving') ? (
+          // The database sends the link only while called or serving (#277).
+          <LinkButton
+            href={v.video_link}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="w-full max-w-sm text-lg"
+          >
+            {t('status.joinVideo')}
+          </LinkButton>
+        ) : null}
         {waiting || status === 'called' ? (
           <QuietBoundary>
             <Suspense fallback={null}>
