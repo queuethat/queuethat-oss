@@ -1,0 +1,169 @@
+{
+  "join": {
+    "title": "Entrar na fila",
+    "loading": "Carregando",
+    "notFound": {
+      "title": "Não encontramos esta fila",
+      "body": "Confira o link ou escaneie o código novamente."
+    },
+    "loadFailed": {
+      "title": "Não foi possível carregar a fila",
+      "body": "Verifique sua conexão e recarregue a página."
+    },
+    "queue": "Fila",
+    "wait": {
+      "waiting_one": "{{count}} aguardando",
+      "waiting_other": "{{count}} aguardando",
+      "opensToday": "Abre às {{time}}",
+      "opensLater": "Abre {{day}} às {{time}}",
+      "asOf": "Atualizado às {{time}}"
+    },
+    "queueOption_one": "{{name}} ({{count}} aguardando)",
+    "queueOption_other": "{{name}} ({{count}} aguardando)",
+    "service": "Do que você precisa?",
+    "servicePlaceholder": "Escolha uma opção",
+    "serviceMissing": "Escolha o que você precisa para estimarmos sua espera.",
+    "name": "Primeiro nome",
+    "nameMissing": "Digite seu primeiro nome para que a equipe possa chamar você.",
+    "addPerson": "Adicionar outra pessoa",
+    "addPersonHint": "Elas entram juntas, com o mesmo telefone e e-mail.",
+    "otherName": "Nome da pessoa {{number}}",
+    "otherNameMissing": "Digite um nome para a pessoa {{number}} ou remova-a.",
+    "removePerson": "Remover a pessoa {{number}}",
+    "phone": "Número de celular (opcional)",
+    "party": "Quantas pessoas?",
+    "partyFewer": "Uma pessoa a menos",
+    "partyMore": "Mais uma pessoa",
+    "partySize_one": "{{count}} pessoa",
+    "partySize_other": "{{count}} pessoas",
+    "phoneHint": "Usado apenas para avisar sobre seu lugar na fila.",
+    "phoneHintNoTexts": "Para que o estabelecimento possa ligar para você, se necessário. Este estabelecimento não envia mensagens de texto.",
+    "country": "Código do país",
+    "email": "E-mail (opcional)",
+    "emailHint": "Enviaremos um e-mail quando estiver quase na sua vez e quando você for chamado. Nada além disso.",
+    "intake": {
+      "missing": "Responda a esta pergunta.",
+      "invalid": "Confira esta resposta."
+    },
+    "privacy": {
+      "summary": "Como usamos seus dados",
+      "body": "Usamos seu primeiro nome, número e e-mail somente para gerenciar seu lugar nesta fila e avisar você sobre esta visita. A equipe deste local pode vê-los. As telas na área de espera podem mostrar seu primeiro nome e a primeira letra do sobrenome, como James W. Seu número e e-mail nunca são exibidos."
+    },
+    "notAccepting": {
+      "closed": "Esta fila está fechada no momento.",
+      "paused": "Esta fila está pausada. Volte a verificar em alguns minutos.",
+      "outside_hours": "Esta fila está fora do horário de funcionamento.",
+      "full": "Esta fila está cheia no momento. Volte a verificar em breve.",
+      "online_full": "Esta fila não está aceitando mais entradas online no momento. Faça o check-in na recepção.",
+      "org_suspended": "Esta fila não está atendendo no momento. Peça ajuda à equipe."
+    },
+    "error": {
+      "queue_not_accepting": "Esta fila parou de aceitar novas pessoas. Peça ajuda à equipe.",
+      "capacity_reached": "Esta fila acabou de ficar cheia. Volte a verificar em breve.",
+      "rate_limited": "Muitas pessoas estão entrando ao mesmo tempo. Aguarde um momento e tente novamente.",
+      "rate_limited_phone": "Você entrou na fila muitas vezes com este telefone. Peça à equipe para adicionar você.",
+      "rate_limited_network": "Há muitas entradas desta rede no momento. Peça à equipe para adicionar você.",
+      "rate_limited_total": "Esta fila não está aceitando mais entradas online no momento. Faça o check-in na recepção.",
+      "onsite_code_required": "Este local pede o código de entrada exibido na tela da área de espera. Digite-o abaixo.",
+      "onsite_code_invalid": "Este código não está correto. Confira a tela da área de espera e tente novamente. Ele muda a cada poucos minutos.",
+      "onsite_required": "Esta fila é para quem está no local. Compartilhe sua localização para verificarmos ou peça à equipe para adicionar você.",
+      "captcha_failed": "A verificação de robô não foi concluída. Aguarde o término e tente novamente, ou peça à equipe para adicionar você.",
+      "captcha_required": "Não conseguimos confirmar que você não é um robô. Aguarde o término da verificação acima e tente novamente, ou peça à equipe para adicionar você.",
+      "already_in_queue": "Você já está em uma fila. Abra sua senha ou peça ajuda à equipe.",
+      "no_route": "Não encontramos a fila certa para esse serviço. Pergunte no balcão.",
+      "too_many_active_visits": "Este número de pessoas é maior do que esta fila permite por telefone. Peça à equipe para adicionar as demais.",
+      "invalid_input": "Confira seu nome, número e e-mail e tente novamente.",
+      "invalid_answers": "Confira suas respostas e tente novamente.",
+      "not_found": "Esta fila não existe mais. Escaneie o código novamente.",
+      "unknown": "Não foi possível entrar na fila. Verifique sua conexão e tente novamente.",
+      "invalid_arrive_after": "Este horário não está disponível. Escolha outro ou entre na fila agora."
+    },
+    "alreadyJoined": "Você já está na fila com a senha {{ticket}}. Mostre este número à equipe se precisar de ajuda.",
+    "onsiteCode": "Código de entrada",
+    "onsiteCodeHint": "Exibido na tela da área de espera.",
+    "captcha": "Verificando se você não é um robô",
+    "retryIn_one": "Muitas tentativas desta rede. Tente novamente em {{count}} minuto.",
+    "retryIn_other": "Muitas tentativas desta rede. Tente novamente em {{count}} minutos.",
+    "pow": {
+      "working": "Verificando se você não é um robô… {{percent}}%",
+      "ready": "Verificação concluída.",
+      "failed": "Não foi possível executar a verificação que impede robôs. Recarregue a página ou peça à equipe para adicionar você."
+    },
+    "captchaProblem": {
+      "body": "Não foi possível executar a verificação que impede robôs. Recarregue a página ou peça à equipe para adicionar você.",
+      "reload": "Recarregar a página"
+    },
+    "joining": "Entrando",
+    "submit": "Entrar na fila",
+    "phoneInvalid": "Este não é um número de celular completo. Corrija-o ou apague-o para entrar sem mensagens de texto.",
+    "phoneForTexts": "Adicione seu celular para receber mensagens de texto ou desmarque a caixa para entrar sem elas.",
+    "already": {
+      "named": "Você já está aguardando em {{queue}}.",
+      "generic": "Este telefone, número ou e-mail já está aguardando em uma fila.",
+      "open": "Abrir minha senha",
+      "leave": "Sair dessa fila",
+      "leaveTitle": "Sair dessa fila?",
+      "leaveBody": "Você perderá seu lugar nela. Depois, poderá entrar nesta fila.",
+      "leaveConfirm": "Sair dessa fila",
+      "leaveCancel": "Ficar",
+      "ask": "Use o link que você recebeu ou peça ajuda à equipe."
+    },
+    "widget": {
+      "inLineTitle": "Você está na fila",
+      "inLineBody": "Abra seu lugar na fila para acompanhar sua vez. Ele abre em uma nova aba.",
+      "inLineLink": "Abrir meu lugar na fila"
+    },
+    "when": {
+      "label": "Quando",
+      "now": "Agora",
+      "later": "Mais tarde hoje",
+      "at": "Horário de chegada",
+      "hint": "Os horários estão em {{zone}}, o fuso do local. Você recebe uma senha agora e entra na fila neste horário."
+    },
+    "location": {
+      "title": "Você está aqui?",
+      "why": "Esta fila é apenas para quem está no local. Verificamos sua posição uma vez, para ver se você está perto, e não a guardamos.",
+      "share": "Compartilhar minha localização",
+      "asking": "Obtendo sua localização",
+      "shared": "Localização compartilhada. Toque em Entrar na fila novamente.",
+      "denied": "Não foi possível obter sua localização. Você pode permitir o acesso à localização nas configurações do navegador e tentar novamente, ou pedir à equipe para adicionar você."
+    },
+    "history": {
+      "welcome": "Bem-vindo de volta, {{name}}. Preenchemos seu nome com base na sua última visita.",
+      "forget": "Esquecer meu histórico"
+    },
+    "state": {
+      "open": "Aberta",
+      "paused": "Pausada",
+      "closed": "Fechada",
+      "full": "Cheia"
+    },
+    "consentLinks": {
+      "prefix": "Leia nossos",
+      "terms": "Termos de Serviço",
+      "and": "e",
+      "privacy": "Política de Privacidade"
+    },
+    "retention": {
+      "notice_one": "{{business}} guarda os dados da sua visita por {{count}} dia.",
+      "notice_other": "{{business}} guarda os dados da sua visita por {{count}} dias.",
+      "privacyLink": "Como seus dados são usados"
+    },
+    "privacyContact": {
+      "intro": "Dúvidas sobre sua privacidade? Fale com {{name}}:"
+    },
+    "lines": {
+      "title": "Com quem você gostaria de ser atendido?",
+      "anyone": "Qualquer pessoa disponível",
+      "anyoneHint": "A próxima pessoa livre atende você.",
+      "unavailable": "Não está atendendo no momento"
+    },
+    "closedNow": {
+      "opensToday": "Fechado agora. Abre hoje às {{time}}.",
+      "opensLater": "Fechado agora. Abre {{day}} às {{time}}.",
+      "noTime": "Fechado agora.",
+      "book": "Agendar um horário"
+    },
+    "numberOnly": "Não é preciso informar o nome. Você será chamado pelo número da sua senha."
+  }
+}

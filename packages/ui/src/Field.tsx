@@ -116,13 +116,13 @@ export function SelectControl({
   return (
     <span className={cx('relative block', wrapperClassName)}>
       <select
-        className={cx(control, 'w-full appearance-none overflow-hidden pr-10', className)}
+        className={cx(control, 'w-full appearance-none overflow-hidden pe-10', className)}
         {...rest}
       />
       <svg
         aria-hidden="true"
         viewBox="0 0 20 20"
-        className="pointer-events-none absolute top-1/2 right-3 size-5 -translate-y-1/2 text-muted"
+        className="pointer-events-none absolute top-1/2 end-3 size-5 -translate-y-1/2 text-muted"
       >
         <path
           d="M5 7.5l5 5 5-5"

@@ -185,7 +185,7 @@ export function Menu({
           onKeyDown={onMenuKeyDown}
           className={cx(
             'absolute z-20 mt-1 flex min-w-52 flex-col rounded-card border border-border bg-surface p-1 text-fg shadow-lg',
-            align === 'end' ? 'right-0' : 'left-0',
+            align === 'end' ? 'end-0' : 'start-0',
           )}
         >
           {items.map((item, i) => (
@@ -204,7 +204,7 @@ export function Menu({
                 disabled={item.disabled}
                 onClick={() => pick(item)}
                 className={cx(
-                  'flex min-h-target w-full items-center md:min-h-target-big gap-3 rounded-control px-3 text-left hover:bg-secondary-hover focus-visible:bg-secondary-hover disabled:opacity-60',
+                  'flex min-h-target w-full items-center md:min-h-target-big gap-3 rounded-control px-3 text-start hover:bg-secondary-hover focus-visible:bg-secondary-hover disabled:opacity-60',
                   item.confirm && 'text-danger',
                 )}
               >

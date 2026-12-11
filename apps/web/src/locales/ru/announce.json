@@ -1,0 +1,7 @@
+{
+  "call": "Талон {{ticket}}, {{counter}}",
+  "callTicket": "Талон {{ticket}}",
+  "callNamed": "Талон {{ticket}}, {{name}}, {{counter}}",
+  "callNamedTicket": "Талон {{ticket}}, {{name}}",
+  "test": "Талон А 1 2, окно 3"
+}

@@ -1,0 +1,170 @@
+{
+  "status": {
+    "title": "Seu lugar na fila",
+    "group": {
+      "label": "Pessoas do seu grupo",
+      "tab": "{{name}} · {{ticket}}"
+    },
+    "leave": {
+      "trigger": "Sair da fila",
+      "title": "Sair da fila?",
+      "body": "Você perderá seu lugar. Para voltar, será preciso entrar novamente no final da fila.",
+      "confirm": "Sim, sair",
+      "cancel": "Ficar na fila",
+      "failed": "Não foi possível sair da fila. Verifique sua conexão e tente novamente."
+    },
+    "undoLeave": {
+      "prompt": "Saiu por engano? Você ainda pode recuperar seu lugar.",
+      "action": "Recuperar meu lugar",
+      "failed": "Não foi possível colocar você de volta na fila. Se já se passaram alguns minutos, entre novamente."
+    },
+    "joinAgain": "Entrar novamente",
+    "alert": {
+      "soundHint": "Quer um som quando for a sua vez? Seu celular precisa de um toque antes.",
+      "enableSound": "Ativar alertas sonoros",
+      "soundOn": "Alertas sonoros ativados. Mantenha esta página aberta.",
+      "title": "É a sua vez",
+      "goTo": "Vá para {{counter}}",
+      "goToDesk": "Vá para a recepção",
+      "dismiss": "Entendi",
+      "readyTitle": "Seu pedido está pronto",
+      "readyBody": "Venha buscá-lo, por favor."
+    },
+    "loading": "Carregando seu lugar na fila",
+    "notFound": {
+      "title": "Este link expirou",
+      "body": "Os links deixam de funcionar 12 horas após o fim da visita. Pergunte à equipe se você acha que ainda está na fila."
+    },
+    "loadFailed": {
+      "title": "Não foi possível carregar seu lugar na fila",
+      "body": "Verifique sua conexão. Esta página continua tentando."
+    },
+    "ticket": "Sua senha",
+    "position_one": "Você é o número {{count}} da fila",
+    "position_other": "Você é o número {{count}} da fila",
+    "ahead_one": "{{count}} pessoa à sua frente",
+    "ahead_other": "{{count}} pessoas à sua frente",
+    "wait": "Espera estimada",
+    "asOf": "Última atualização às {{time}}. Reconectando…",
+    "keepOpen": "Mantenha esta página aberta. iPhones não avisam quando ela está fechada, então volte aqui para conferir.",
+    "textAlerts": {
+      "title": "Receba uma mensagem de texto quando for a sua vez",
+      "failed": "Você entrou na fila, mas os alertas por texto estão desativados. Marque a caixa e tente novamente.",
+      "turnOn": "Ativar alertas por texto",
+      "turningOn": "Ativando alertas por texto",
+      "error": "Não foi possível ativar os alertas por texto. Tente novamente."
+    },
+    "phoneVerify": {
+      "title": "Confirme seu número de telefone",
+      "hint": "Enviaremos um código de 6 dígitos por mensagem de texto para garantir que os alertas cheguem até você.",
+      "send": "Enviar código por texto",
+      "sending": "Enviando o código",
+      "resend": "Enviar um novo código",
+      "codeLabel": "Código de 6 dígitos",
+      "confirm": "Confirmar",
+      "confirming": "Verificando o código",
+      "sent": "Código enviado. Ele vale por 10 minutos.",
+      "invalid": "Este código não funcionou. Confira-o ou envie um novo.",
+      "verified": "Seu número de telefone foi confirmado.",
+      "waiting": "Preparando uma verificação de segurança. Um momento.",
+      "errors": {
+        "rate_limited": "Muitas tentativas. Aguarde um pouco e tente novamente.",
+        "captcha_failed": "A verificação de segurança falhou. Recarregue a página e tente novamente.",
+        "consent_required": "Ative primeiro os alertas por texto.",
+        "sms_unavailable": "Este estabelecimento não está enviando mensagens de texto no momento.",
+        "unknown": "Algo deu errado. Tente novamente."
+      }
+    },
+    "push": {
+      "enable": "Avisar quando for a minha vez",
+      "enabling": "Ativando alertas",
+      "on": "Alertas ativados. Avisaremos quando for a sua vez, mesmo com esta página fechada.",
+      "homeScreen": "No iPhone, os alertas exigem esta página na Tela de Início: toque em Compartilhar, depois em Adicionar à Tela de Início, abra-a por lá e toque em Avisar. Ou mantenha esta página aberta e volte aqui para conferir.",
+      "denied": "As notificações estão bloqueadas para este site. Mantenha esta página aberta ou permita notificações nas configurações do navegador.",
+      "failed": "Não foi possível ativar os alertas. Mantenha esta página aberta e volte aqui para conferir.",
+      "prompt": "Permita as notificações na janela do navegador.",
+      "slow": "Ainda configurando os alertas. Isso pode levar até um minuto.",
+      "timeout": "Os alertas demoraram demais para ativar. Toque em Avisar para tentar novamente ou mantenha esta página aberta e volte aqui para conferir."
+    },
+    "connection": {
+      "live": "Ao vivo",
+      "connecting": "Conectando",
+      "offline": "Offline"
+    },
+    "state": {
+      "expected": "Agendado",
+      "waiting": "Aguardando",
+      "called": "Chamado",
+      "serving": "Em atendimento",
+      "served": "Concluído",
+      "no_show": "Ausente",
+      "cancelled": "Saiu da fila",
+      "removed": "Removido",
+      "expired": "Expirado",
+      "scheduled": "Programado",
+      "dropped_off": "Deixado",
+      "in_progress": "Em andamento",
+      "ready": "Pronto"
+    },
+    "checkIn": {
+      "button": "Cheguei, fazer check-in",
+      "failed": "O check-in não foi concluído. Tente novamente ou avise a equipe que você chegou."
+    },
+    "message": {
+      "called": "É a sua vez. Vá para {{counter}}.",
+      "calledNoCounter": "É a sua vez. Vá para a recepção.",
+      "late": "Você passou do horário do seu agendamento. Ao fazer o check-in, você entrará no final da fila.",
+      "movedBack": "Você chegou depois do horário do agendamento, por isso foi colocado no final da fila. Obrigado pela paciência.",
+      "serving": "Você está sendo atendido.",
+      "served": "Obrigado por visitar {{location}}.",
+      "no_show": "Chamamos você, mas não encontramos. Pergunte à equipe se você ainda está aqui.",
+      "cancelled": "Você saiu da fila.",
+      "removed": "A equipe removeu você da fila. Pergunte a ela se foi um engano.",
+      "expired": "Esta visita terminou quando {{location}} fechou por hoje.",
+      "expected": "Você está agendado. Faça o check-in quando chegar.",
+      "later": "Você entrará na fila às {{time}}. Até lá, você pode sair por aqui.",
+      "dropped_off": "Já recebemos. Avisaremos quando estiver pronto.",
+      "in_progress": "Estamos trabalhando nele. Avisaremos quando estiver pronto.",
+      "ready": "Está pronto. Venha buscá-lo, por favor."
+    },
+    "alerts": {
+      "toggle": "Escolher seus alertas",
+      "title": "Alertas",
+      "intro": "Escolha sobre o que avisamos você. Nada além disso é enviado.",
+      "saveFailed": "Não foi possível salvar essa alteração. Seus alertas continuam como estavam.",
+      "calledOffWarning": "Sem este alerta, você não será avisado quando for a sua vez. Mantenha esta página aberta e fique atento à sua senha.",
+      "trigger": {
+        "called": "É a minha vez",
+        "almost_up": "Estou quase na vez",
+        "position_changed": "Meu lugar na fila muda",
+        "eta_changed": "A estimativa da minha espera muda",
+        "broadcast": "Avisos do local",
+        "removed": "Sou removido da fila",
+        "served": "Minha visita termina",
+        "joined": "Entro na fila",
+        "no_show_warning": "Meu lugar está prestes a ser cedido",
+        "ready": "Meu pedido está pronto"
+      }
+    },
+    "telegram": {
+      "enable": "Receber atualizações no Telegram",
+      "opening": "Abrindo o Telegram",
+      "opened": "O Telegram está aberto. Toque em Iniciar por lá e você receberá suas atualizações nesse chat. Envie /stop a qualquer momento para interrompê-las.",
+      "unavailable": "As atualizações pelo Telegram não estão disponíveis no momento. Mantenha esta página aberta e volte aqui para conferir.",
+      "failed": "Não foi possível abrir o Telegram. Tente novamente."
+    },
+    "nowIn": "Você agora está em {{queue}}.",
+    "pos": {
+      "paid": "Obrigado. Seu pagamento foi concluído."
+    },
+    "offline": {
+      "title": "Você está offline",
+      "body": "Sua última posição continua sendo exibida. Ela é atualizada quando você se reconectar."
+    },
+    "leaveReview": "Deixe uma avaliação para nós",
+    "joinVideo": "Entrar na chamada de vídeo",
+    "job": {
+      "progress": "Progresso"
+    }
+  }
+}

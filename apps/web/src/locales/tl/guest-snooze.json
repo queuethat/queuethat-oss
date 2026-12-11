@@ -1,0 +1,15 @@
+{
+  "onMyWay": "Papunta na ako",
+  "onMyWayDone": "Papunta na. Alam na ng staff.",
+  "needMoreTime": "Kailangan ko ng dagdag na oras",
+  "needMoreTimeLeft_one": "{{count}} extension na lang ang natitira",
+  "needMoreTimeLeft_other": "{{count}} extension na lang ang natitira",
+  "needMoreTimeNone": "Wala nang extension",
+  "needMoreTimeHint": "Uusog ka paatras nang ilang pwesto.",
+  "failed": "Hindi iyon natuloy. Subukan muli.",
+  "limit": "Nagamit mo na ang lahat ng extension mo.",
+  "arriveBy": "Pakidating bago ang {{time}}",
+  "warning_one": "Ibibigay sa iba ang pwesto mo sa loob ng {{count}} minuto kung hindi ka darating o hihingi ng dagdag na oras.",
+  "warning_other": "Ibibigay sa iba ang pwesto mo sa loob ng {{count}} minuto kung hindi ka darating o hihingi ng dagdag na oras.",
+  "warningNow": "Malapit nang ibigay sa iba ang pwesto mo. Pakidating na ngayon."
+}

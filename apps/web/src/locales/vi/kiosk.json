@@ -1,0 +1,112 @@
+{
+  "title": "Đăng ký",
+  "connection": {
+    "live": "Trực tiếp",
+    "connecting": "Đang kết nối lại",
+    "offline": "Ngoại tuyến"
+  },
+  "welcome": {
+    "title": "Xin chào",
+    "start": "Đăng ký",
+    "appointment": "Tôi có lịch hẹn"
+  },
+  "closed": {
+    "title": "Hiện chúng tôi không nhận đăng ký",
+    "org_suspended": "Địa điểm này hiện không khả dụng.",
+    "closed": "Chúng tôi đã đóng cửa. Vui lòng quay lại trong giờ mở cửa.",
+    "paused": "Đăng ký đang tạm dừng. Vui lòng hỏi nhân viên.",
+    "outside_hours": "Chúng tôi đã đóng cửa. Vui lòng quay lại trong giờ mở cửa.",
+    "full": "Hàng chờ đã đầy. Vui lòng hỏi nhân viên."
+  },
+  "form": {
+    "title": "Thông tin của bạn",
+    "queue": "Hàng nào?",
+    "service": "Bạn cần dịch vụ gì?",
+    "name": "Tên",
+    "nameMissing": "Hãy nhập tên của bạn để nhân viên có thể gọi bạn.",
+    "party": "Có bao nhiêu người?",
+    "phone": "Số điện thoại di động (không bắt buộc)",
+    "phoneHint": "Để nhận tin nhắn khi đến lượt bạn.",
+    "phoneHintNoTexts": "Để nhân viên có thể gọi bạn khi cần.",
+    "country": "Mã quốc gia",
+    "phoneInvalid": "Hãy kiểm tra số di động, hoặc để trống.",
+    "submit": "Lấy số của tôi",
+    "joining": "Đang đăng ký cho bạn",
+    "cancel": "Bắt đầu lại",
+    "numberOnly": "Không cần tên. Chúng tôi sẽ gọi bạn theo số vé."
+  },
+  "error": {
+    "queue_not_accepting": "Hàng này đã ngừng nhận đăng ký. Vui lòng hỏi nhân viên.",
+    "not_found": "Hàng này không có ở đây. Vui lòng hỏi nhân viên.",
+    "rate_limited": "Có quá nhiều người đăng ký cùng lúc. Hãy đợi một lát rồi thử lại.",
+    "invalid_input": "Hãy kiểm tra tên và số điện thoại của bạn rồi thử lại.",
+    "party_size_out_of_range": "Hàng này không nhận nhiều người cùng lúc như vậy. Vui lòng hỏi nhân viên.",
+    "too_many_active_visits": "Số người này vượt quá mức một điện thoại có thể đăng ký. Vui lòng hỏi nhân viên.",
+    "unknown": "Không đăng ký được cho bạn. Hãy thử lại, hoặc hỏi nhân viên."
+  },
+  "done": {
+    "title": "Bạn đã đăng ký xong",
+    "ticket": "Số của bạn",
+    "scan": "Quét để theo dõi vị trí của bạn trong hàng trên điện thoại.",
+    "qrAlt": "Mã QR chứa liên kết đến vị trí của bạn trong hàng",
+    "finish": "Xong",
+    "clears_other": "Màn hình này sẽ xóa sau {{count}} giây."
+  },
+  "idle": {
+    "title": "Bạn còn ở đó không?",
+    "body_other": "Màn hình này sẽ bắt đầu lại sau {{count}} giây, và những gì bạn đã nhập sẽ bị xóa.",
+    "more": "Tôi cần thêm thời gian"
+  },
+  "print": {
+    "setting": "In số",
+    "off": "Tắt",
+    "ask": "Hỏi khách",
+    "always": "Luôn in",
+    "button": "In số của tôi",
+    "slip": {
+      "ticket": "Số của bạn",
+      "joined": "Vào hàng lúc {{time}}",
+      "scan": "Quét để theo dõi vị trí của bạn trong hàng."
+    }
+  },
+  "settings": {
+    "summary": "Cài đặt thiết bị"
+  },
+  "a11y": {
+    "button": "Hỗ trợ tiếp cận",
+    "audio": "Hướng dẫn bằng âm thanh",
+    "screen": {
+      "welcome": "Xin chào. Nhấn Đăng ký để bắt đầu.",
+      "form": "Đăng ký. Hãy nhập tên của bạn, rồi nhấn Lấy số của tôi.",
+      "done": "Số của bạn là {{ticket}}. Vui lòng ngồi chờ.",
+      "appointment": "Đăng ký lịch hẹn. Hãy nhập tên của bạn và bốn chữ số cuối của số điện thoại, rồi nhấn Đăng ký cho tôi."
+    }
+  },
+  "printer": {
+    "connect": "Kết nối máy in",
+    "connected": "Máy in: {{name}}",
+    "none": "Chưa kết nối máy in. Số sẽ được in qua trình duyệt.",
+    "test": "In thử",
+    "testQueue": "Số thử"
+  },
+  "steps": {
+    "label": "Các bước đăng ký",
+    "start": "Bắt đầu",
+    "details": "Thông tin của bạn",
+    "ticket": "Số của bạn"
+  },
+  "appointment": {
+    "title": "Tìm lịch hẹn của bạn",
+    "name": "Tên",
+    "last4": "4 chữ số cuối của số điện thoại bạn đã dùng để đặt lịch",
+    "submit": "Đăng ký cho tôi",
+    "back": "Quay lại",
+    "error": {
+      "not_found": "Chúng tôi không tìm thấy lịch hẹn hôm nay với tên và số đó. Hãy kiểm tra rồi thử lại, hoặc hỏi nhân viên.",
+      "check_in_not_allowed": "Đăng ký mở trước giờ hẹn 30 phút. Vui lòng quay lại lúc đó.",
+      "rate_limited": "Có quá nhiều lần thử. Vui lòng hỏi nhân viên.",
+      "invalid_input": "Hãy nhập tên của bạn và đúng bốn chữ số.",
+      "unknown": "Không đăng ký được cho bạn. Hãy thử lại, hoặc hỏi nhân viên."
+    }
+  }
+}

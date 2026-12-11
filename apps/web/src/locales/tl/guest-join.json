@@ -1,0 +1,170 @@
+{
+  "join": {
+    "title": "Sumali sa pila",
+    "loading": "Naglo-load",
+    "notFound": {
+      "title": "Hindi namin mahanap ang pilang ito",
+      "body": "Suriin ang link o i-scan muli ang code."
+    },
+    "loadFailed": {
+      "title": "Hindi ma-load ang pila",
+      "body": "Suriin ang koneksyon mo at i-reload ang page."
+    },
+    "queue": "Pila",
+    "wait": {
+      "waiting_one": "{{count}} ang naghihintay",
+      "waiting_other": "{{count}} ang naghihintay",
+      "opensToday": "Bubukas sa {{time}}",
+      "opensLater": "Bubukas sa {{day}} nang {{time}}",
+      "asOf": "Noong {{time}}"
+    },
+    "queueOption_one": "{{name}} ({{count}} ang naghihintay)",
+    "queueOption_other": "{{name}} ({{count}} ang naghihintay)",
+    "service": "Ano ang kailangan mo?",
+    "servicePlaceholder": "Pumili ng isa",
+    "serviceMissing": "Piliin ang kailangan mo para matantya namin ang paghihintay mo.",
+    "name": "Pangalan",
+    "nameMissing": "Ilagay ang pangalan mo para matawag ka ng staff.",
+    "addPerson": "Magdagdag ng isa pang tao",
+    "addPersonHint": "Sabay silang sasali gamit ang parehong numero ng telepono at email.",
+    "otherName": "Pangalan ng tao {{number}}",
+    "otherNameMissing": "Maglagay ng pangalan para sa tao {{number}}, o alisin siya.",
+    "removePerson": "Alisin ang tao {{number}}",
+    "phone": "Numero ng mobile (opsyonal)",
+    "party": "Ilang tao?",
+    "partyFewer": "Bawasan ng isang tao",
+    "partyMore": "Dagdagan ng isang tao",
+    "partySize_one": "{{count}} tao",
+    "partySize_other": "{{count}} tao",
+    "phoneHint": "Gagamitin lang para ipaalam sa iyo ang pwesto mo sa pila.",
+    "phoneHintNoTexts": "Para matawagan ka ng negosyo kung kailangan. Hindi nagpapadala ng text ang negosyong ito.",
+    "country": "Country code",
+    "email": "Email (opsyonal)",
+    "emailHint": "Mag-e-email kami kapag malapit na ang turn mo at kapag tinawag ka. Wala nang iba.",
+    "intake": {
+      "missing": "Pakisagot ang tanong na ito.",
+      "invalid": "Pakisuri ang sagot na ito."
+    },
+    "privacy": {
+      "summary": "Paano namin ginagamit ang iyong detalye",
+      "body": "Ginagamit namin ang pangalan, numero at email mo para lang pamahalaan ang pwesto mo sa pilang ito at para ipaalam sa iyo ang tungkol sa pagbisitang ito. Makikita ito ng staff sa lokasyong ito. Maaaring ipakita ng mga screen sa waiting area ang pangalan mo at ang unang letra ng apelyido mo, tulad ng James W. Hindi kailanman ipinapakita ang numero at email mo."
+    },
+    "notAccepting": {
+      "closed": "Sarado ang pilang ito ngayon.",
+      "paused": "Naka-pause ang pilang ito. Pakibalikan sa loob ng ilang minuto.",
+      "outside_hours": "Wala sa oras ng pagbubukas ang pilang ito.",
+      "full": "Puno na ang pilang ito ngayon. Pakibalikan maya-maya.",
+      "online_full": "Hindi na tumatanggap ng online na sasali ang pilang ito ngayon. Mag-check in sa front desk.",
+      "org_suspended": "Hindi tumatanggap ng bisita ang pilang ito ngayon. Humingi ng tulong sa staff."
+    },
+    "error": {
+      "queue_not_accepting": "Hindi na tumatanggap ng bagong bisita ang pilang ito. Humingi ng tulong sa staff.",
+      "capacity_reached": "Napuno na ang pilang ito. Pakibalikan maya-maya.",
+      "rate_limited": "Masyadong maraming sumasali nang sabay-sabay. Maghintay sandali at subukan muli.",
+      "rate_limited_phone": "Masyado nang maraming beses kang sumali mula sa teleponong ito. Pakisabi sa staff na idagdag ka.",
+      "rate_limited_network": "Masyadong maraming sumali mula sa network na ito ngayon. Pakisabi sa staff na idagdag ka.",
+      "rate_limited_total": "Hindi na tumatanggap ng online na sasali ang pilang ito ngayon. Mag-check in sa front desk.",
+      "onsite_code_required": "Hinihingi ng lokasyong ito ang join code na nasa screen sa waiting area. Ilagay ito sa ibaba.",
+      "onsite_code_invalid": "Hindi tama ang code na iyon. Tingnan ang screen sa waiting area at subukan muli. Nagbabago ito tuwing ilang minuto.",
+      "onsite_required": "Para sa mga taong nandito ang pilang ito. I-share ang lokasyon mo para masuri namin, o pakisabi sa staff na idagdag ka.",
+      "captcha_failed": "Hindi pumasa ang robot check. Hintaying matapos ito, saka subukan muli, o pakisabi sa staff na idagdag ka.",
+      "captcha_required": "Hindi namin makumpirma na hindi ka robot. Hintaying matapos ang check sa itaas, saka subukan muli, o pakisabi sa staff na idagdag ka.",
+      "already_in_queue": "Nasa isang pila ka na. Buksan ang ticket mo o magtanong sa staff.",
+      "no_route": "Hindi namin mahanap ang tamang pila para sa serbisyong iyon. Pakitanong sa desk.",
+      "too_many_active_visits": "Mas marami iyan kaysa sa pinapayagang salihan ng isang telepono sa pilang ito. Pakisabi sa staff na idagdag ang iba.",
+      "invalid_input": "Suriin ang pangalan, numero at email mo at subukan muli.",
+      "invalid_answers": "Pakisuri ang mga sagot mo at subukan muli.",
+      "not_found": "Wala na ang pilang ito. I-scan muli ang code.",
+      "unknown": "Hindi ka nakasali. Suriin ang koneksyon mo at subukan muli.",
+      "invalid_arrive_after": "Hindi available ang oras na iyon. Pumili ng iba, o sumali na ngayon."
+    },
+    "alreadyJoined": "Nasa pila ka na bilang {{ticket}}. Ipakita ang ticket number na ito sa staff kung kailangan mo ng tulong.",
+    "onsiteCode": "Join code",
+    "onsiteCodeHint": "Makikita sa screen sa waiting area.",
+    "captcha": "Sinusuri kung hindi ka robot",
+    "retryIn_one": "Masyadong maraming subok mula sa network na ito. Subukan muli sa loob ng {{count}} minuto.",
+    "retryIn_other": "Masyadong maraming subok mula sa network na ito. Subukan muli sa loob ng {{count}} minuto.",
+    "pow": {
+      "working": "Sinusuri kung hindi ka robot… {{percent}}%",
+      "ready": "Tapos na ang check.",
+      "failed": "Hindi namin naisagawa ang check na pumipigil sa mga robot. I-reload ang page, o pakisabi sa staff na idagdag ka."
+    },
+    "captchaProblem": {
+      "body": "Hindi namin naisagawa ang check na pumipigil sa mga robot. I-reload ang page, o pakisabi sa staff na idagdag ka.",
+      "reload": "I-reload ang page"
+    },
+    "joining": "Sumasali",
+    "submit": "Sumali sa pila",
+    "phoneInvalid": "Hindi pa kumpleto ang numero ng mobile. Ayusin ito, o burahin para sumali nang walang text.",
+    "phoneForTexts": "Idagdag ang numero ng mobile mo para makatanggap ng text, o alisin ang check sa kahon para sumali nang wala nito.",
+    "already": {
+      "named": "Naghihintay ka na sa {{queue}}.",
+      "generic": "Ang teleponong ito, numerong ito o email na ito ay naghihintay na sa isang pila.",
+      "open": "Buksan ang ticket ko",
+      "leave": "Umalis sa pilang iyon",
+      "leaveTitle": "Aalis ka ba sa pilang iyon?",
+      "leaveBody": "Mawawala ang pwesto mo roon. Pagkatapos ay makakasali ka sa pilang ito.",
+      "leaveConfirm": "Umalis sa pilang iyon",
+      "leaveCancel": "Manatili",
+      "ask": "Gamitin ang link na ipinadala sa iyo, o humingi ng tulong sa staff."
+    },
+    "widget": {
+      "inLineTitle": "Nasa pila ka na",
+      "inLineBody": "Buksan ang pwesto mo sa pila para masubaybayan ang turn mo. Magbubukas ito sa bagong tab.",
+      "inLineLink": "Buksan ang pwesto ko sa pila"
+    },
+    "when": {
+      "label": "Kailan",
+      "now": "Ngayon",
+      "later": "Mamaya ngayong araw",
+      "at": "Oras ng pagdating",
+      "hint": "Ang oras ay nasa {{zone}}, ang oras ng lokasyon. Makakakuha ka ng ticket ngayon at sasali ka sa pila sa oras na ito."
+    },
+    "location": {
+      "title": "Nandito ka ba?",
+      "why": "Para lang sa mga nasa lokasyon ang pilang ito. Sinusuri namin ang posisyon mo nang isang beses para makita kung malapit ka, at hindi namin ito itinatago.",
+      "share": "I-share ang lokasyon ko",
+      "asking": "Hinahanap ang lokasyon mo",
+      "shared": "Naibahagi na ang lokasyon. I-tap muli ang Sumali sa pila.",
+      "denied": "Hindi namin makuha ang lokasyon mo. Maaari mong payagan ang access sa lokasyon sa mga setting ng browser mo at subukan muli, o pakisabi sa staff na idagdag ka."
+    },
+    "history": {
+      "welcome": "Welcome back, {{name}}. Inilagay na namin ang pangalan mo mula sa huli mong pagbisita.",
+      "forget": "Kalimutan ang history ko"
+    },
+    "state": {
+      "open": "Bukas",
+      "paused": "Naka-pause",
+      "closed": "Sarado",
+      "full": "Puno"
+    },
+    "consentLinks": {
+      "prefix": "Basahin ang aming",
+      "terms": "Mga Tuntunin ng Serbisyo",
+      "and": "at",
+      "privacy": "Patakaran sa Privacy"
+    },
+    "retention": {
+      "notice": "Itinatago ng {{business}} ang detalye ng pagbisita mo sa loob ng {{count}} araw.",
+      "notice_one": "Itinatago ng {{business}} ang detalye ng pagbisita mo sa loob ng {{count}} araw.",
+      "notice_other": "Itinatago ng {{business}} ang detalye ng pagbisita mo sa loob ng {{count}} araw.",
+      "privacyLink": "Paano ginagamit ang iyong detalye"
+    },
+    "privacyContact": {
+      "intro": "May tanong tungkol sa privacy mo? Makipag-ugnayan kay/sa {{name}}:"
+    },
+    "lines": {
+      "title": "Sino ang gusto mong makita?",
+      "anyone": "Sinumang available",
+      "anyoneHint": "Ang susunod na libreng tao ang tatanggap sa iyo.",
+      "unavailable": "Hindi tumatanggap ng bisita ngayon"
+    },
+    "closedNow": {
+      "opensToday": "Sarado ngayon. Bubukas ngayong araw sa {{time}}.",
+      "opensLater": "Sarado ngayon. Bubukas sa {{day}} nang {{time}}.",
+      "noTime": "Sarado ngayon.",
+      "book": "Mag-book ng oras"
+    },
+    "numberOnly": "Hindi kailangan ng pangalan. Tatawagin ka gamit ang numero ng iyong tiket."
+  }
+}

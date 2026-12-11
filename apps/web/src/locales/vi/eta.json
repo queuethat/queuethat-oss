@@ -1,0 +1,11 @@
+{
+  "eta": {
+    "paused": "Chỗ của bạn vẫn được giữ",
+    "unstaffed": "Đang chờ nhân viên bắt đầu",
+    "next": "Bạn là người tiếp theo",
+    "over_hour": "Hơn một giờ",
+    "uncertain": "Chưa rõ thời gian chờ",
+    "ok": "Khoảng {{low}}–{{high}} phút",
+    "under": "Dưới {{high}} phút"
+  }
+}

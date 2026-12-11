@@ -1,0 +1,25 @@
+{
+  "title": "Một vài câu hỏi",
+  "optional": "không bắt buộc",
+  "required": "bắt buộc",
+  "choose": "Chọn một mục",
+  "phoneHint": "Bao gồm mã quốc gia, ví dụ +1 555 0100.",
+  "checkboxYes": "Có",
+  "invalid": "Vui lòng kiểm tra lại câu trả lời này.",
+  "booked": {
+    "title": "Lịch hẹn của bạn đã được xác nhận",
+    "body": "Còn một bước nữa: cơ sở cần một vài câu trả lời trước khi bạn đến.",
+    "save": "Lưu câu trả lời",
+    "saving": "Đang lưu…",
+    "skip": "Tiếp tục mà không trả lời",
+    "failed": "Chúng tôi không lưu được câu trả lời của bạn. Hãy kiểm tra kết nối và thử lại."
+  },
+  "agreement": {
+    "accept": "Tôi đã đọc và đồng ý"
+  },
+  "signature": {
+    "hint": "Nhập họ tên đầy đủ của bạn.",
+    "guardian": "Tên cha mẹ hoặc người giám hộ",
+    "guardianHint": "Chỉ điền nếu bạn ký thay cho người khác hoặc dưới 18 tuổi."
+  }
+}

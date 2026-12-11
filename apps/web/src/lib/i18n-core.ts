@@ -8,7 +8,11 @@
  *  - `{{name}}` interpolates and `{{count, number}}` formats; a name with no value stays as written;
  *  - a missing key returns the key (or `defaultValue`); `returnObjects` returns arrays and objects.
  * Types are i18next's (type-only imports, erased at build) so typed keys keep working.
+ * On top of i18next it takes a business's own wording (`setGuestText`): an override shows for its
+ * language only, in place of a string the bundle has, when it keeps that string's placeholders.
  */
+import { checkGuestText, guestTextFor, type GuestText } from '@qm/domain';
+
 type Tree = Record<string, unknown>;
 type Options = {
   ns?: string | readonly string[];
@@ -88,12 +92,16 @@ export function createI18n(config: I18nConfig) {
       [...namespaces].flatMap((ns) => [...new Set(lngs)].map((lng) => fetchNs(lng, ns, force))),
     ).then(() => undefined);
 
+  // The business's wording for the active language: namespace -> key -> text (#281).
+  let guestText: GuestText = {};
+  let overrides = guestTextFor(guestText, language);
+
   const lookup = (
     lng: string,
     namespaces: readonly string[],
     key: string,
     count: number | null,
-  ) => {
+  ): { value: unknown; ns?: string } => {
     for (const code of new Set([lng, fallbackLanguage]))
       for (const ns of new Set([...namespaces, ...fallbackNS])) {
         const tree = data[`${code}|${ns}`];
@@ -106,9 +114,16 @@ export function createI18n(config: I18nConfig) {
           (plural && (typeof find(tree, key) === 'string' || Array.isArray(find(tree, key)))
             ? find(tree, key)
             : undefined);
-        if (value !== undefined) return value;
+        if (value !== undefined) {
+          // An override replaces a string of the reader's language (or its English fallback when
+          // that language lacks it), never a plural form, and only with the same placeholders.
+          const own = lng === language && count === null ? overrides[ns]?.[key] : undefined;
+          if (typeof own === 'string' && typeof value === 'string' && !checkGuestText(value, own))
+            return { value: own, ns };
+          return { value, ns };
+        }
       }
-    return undefined;
+    return { value: undefined };
   };
 
   const fill = (text: string, lng: string, options: Options) =>
@@ -145,7 +160,7 @@ export function createI18n(config: I18nConfig) {
       options.count !== undefined && typeof options.count !== 'string'
         ? Number(options.count)
         : null;
-    const value = lookup(lng, namespaces, path, count);
+    const { value } = lookup(lng, namespaces, path, count);
     if (value === undefined) return fill(options.defaultValue ?? path, lng, options);
     if (typeof value === 'object' && !options.returnObjects) return path;
     return render(value, lng, options);
@@ -168,7 +183,19 @@ export function createI18n(config: I18nConfig) {
     async changeLanguage(lng: string) {
       await fetchAll([lng], wanted);
       language = lng;
+      overrides = guestTextFor(guestText, language);
       emit('languageChanged');
+    },
+    /**
+     * Shows a business's own wording on guest pages: {language: {"namespace:key": text}}, as the
+     * guest payloads carry it. Replaces any wording set before; `{}` goes back to the built-in text.
+     */
+    setGuestText(text: GuestText | null | undefined) {
+      const next = text ?? {};
+      if (JSON.stringify(next) === JSON.stringify(guestText)) return;
+      guestText = next;
+      overrides = guestTextFor(guestText, language);
+      emit('added');
     },
     /** Loads namespaces for the active language and the fallback. */
     loadNamespaces(namespaces: string | readonly string[]) {

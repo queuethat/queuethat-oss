@@ -1,0 +1,7 @@
+{
+  "call": "{{ticket}}번 고객님, {{counter}}",
+  "callTicket": "{{ticket}}번 고객님",
+  "callNamed": "{{ticket}}번 {{name}} 고객님, {{counter}}",
+  "callNamedTicket": "{{ticket}}번 {{name}} 고객님",
+  "test": "A 1 2번 고객님, 3번 창구"
+}

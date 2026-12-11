@@ -1,3 +1,4 @@
+import type { GuestText } from '@qm/domain';
 import type { i18n as I18n } from 'i18next';
 import { extensions } from '../extensions/installed.ts';
 import { createI18n } from './i18n-core.ts';
@@ -100,6 +101,16 @@ if (typeof window !== 'undefined') {
     const locale = detectLocale(kiosk ? null : savedLocale(), navigator.languages ?? []);
     if (locale !== 'en') void setGuestLocale(i18next, locale, false);
   }
+}
+
+/**
+ * Shows a business's own wording on guest pages ({language: {"namespace:key": text}}, from the
+ * guest payloads); null or {} shows the built-in text.
+ */
+export function setGuestText(text: unknown) {
+  (i18next as unknown as ReturnType<typeof createI18n>).setGuestText(
+    text && typeof text === 'object' ? (text as GuestText) : {},
+  );
 }
 
 export default i18next;

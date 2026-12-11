@@ -1,0 +1,15 @@
+{
+  "onMyWay": "Estou a caminho",
+  "onMyWayDone": "A caminho. A equipe foi avisada.",
+  "needMoreTime": "Preciso de mais tempo",
+  "needMoreTimeLeft_one": "{{count}} prorrogação restante",
+  "needMoreTimeLeft_other": "{{count}} prorrogações restantes",
+  "needMoreTimeNone": "Sem mais prorrogações",
+  "needMoreTimeHint": "Você recua algumas posições.",
+  "failed": "Não foi possível concluir. Tente novamente.",
+  "limit": "Você usou todas as suas prorrogações.",
+  "arriveBy": "Chegue até {{time}}",
+  "warning_one": "Seu lugar será cedido em {{count}} minuto, a menos que você chegue ou peça mais tempo.",
+  "warning_other": "Seu lugar será cedido em {{count}} minutos, a menos que você chegue ou peça mais tempo.",
+  "warningNow": "Seu lugar está prestes a ser cedido. Chegue agora."
+}

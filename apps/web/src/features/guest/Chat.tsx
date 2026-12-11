@@ -32,7 +32,7 @@ export function Chat({ token, visit }: { token: string; visit: Visit }) {
           <ul aria-live="polite" className="flex max-h-64 flex-col gap-1 overflow-y-auto">
             {(messages.data ?? []).length === 0 ? <li>{t('empty')}</li> : null}
             {(messages.data ?? []).map((m) => (
-              <li key={m.id} className={m.sender === 'guest' ? 'text-right' : undefined}>
+              <li key={m.id} className={m.sender === 'guest' ? 'text-end' : undefined}>
                 <span className="font-medium">
                   {m.sender === 'guest' ? t('you') : t('staff')}:{' '}
                 </span>

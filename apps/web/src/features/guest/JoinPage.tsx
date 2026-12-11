@@ -34,6 +34,7 @@ import { PrivacyContactNotice, parsePrivacyContact } from './PrivacyContactNotic
 import { RetentionNotice } from './RetentionNotice.tsx';
 import { QuietBoundary } from '../../components/QuietBoundary.tsx';
 import { formAnswers, focusAnswer, type FormDraft } from './formFields.ts';
+import { useGuestWording } from '../i18n/useGuestWording.ts';
 
 const LanguagePicker = lazy(() =>
   import('../i18n/LanguagePicker.tsx').then((m) => ({ default: m.LanguagePicker })),
@@ -108,6 +109,7 @@ export function JoinPage({ slug, widget = false }: { slug: string; widget?: bool
   const firstOpen = lines.data?.find((l) => l.accepting)?.queue_id ?? null;
   const queueId = picked ?? linked ?? previousQueueId ?? firstOpen;
   const location = useLocationPublic(slug, queueId);
+  const locales = useGuestWording(location.data);
   const texting = useCapabilities(location.data).texting;
   const wait = useLocationWait(slug, location.dataUpdatedAt);
   const join = useJoinQueue();
@@ -412,7 +414,7 @@ export function JoinPage({ slug, widget = false }: { slug: string; widget?: bool
         <h1 className="mt-3 text-3xl font-bold">{t('join.title')}</h1>
         <QuietBoundary>
           <Suspense fallback={null}>
-            <LanguagePicker />
+            <LanguagePicker locales={locales} />
           </Suspense>
         </QuietBoundary>
       </header>

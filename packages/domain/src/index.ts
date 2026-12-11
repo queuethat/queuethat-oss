@@ -80,3 +80,12 @@ export {
   resolveStatusLabel,
   type StatusLabels,
 } from './status-labels.ts';
+export {
+  checkGuestText,
+  GUEST_TEXT_MAX,
+  GUEST_TEXT_NAMESPACES,
+  guestTextFor,
+  placeholders,
+  type GuestText,
+  type GuestTextProblem,
+} from './guest-text.ts';

@@ -1,0 +1,42 @@
+{
+  "title": "Guest wording",
+  "loading": "Loading wording",
+  "intro": "Change the words guests see on your join, status, kiosk and waiting-room screens. Leave a field blank to keep the built-in text.",
+  "scope": {
+    "label": "Applies to",
+    "org": "All locations",
+    "location": "This location only"
+  },
+  "scopeHint": {
+    "org": "Every location uses this wording unless it has its own.",
+    "location": "Wording here wins over the all-locations wording for {{location}}."
+  },
+  "languages": {
+    "title": "Languages guests can pick",
+    "hint": "The language picker on this location's guest pages lists only these.",
+    "machine": "machine-translated",
+    "atLeastOne": "Keep at least one language."
+  },
+  "language": "Language to edit",
+  "search": "Search wording",
+  "searchHint": "Matches the built-in text or yours.",
+  "shown": "Showing {{shown}} of {{total}}. Search to narrow the list.",
+  "none": "No wording matches.",
+  "preview": "Guests see: {{text}}",
+  "inherited": "All locations: {{text}}",
+  "problem": {
+    "empty": "Type some text or clear the field.",
+    "too_long": "Keep it to 300 characters.",
+    "missing": "Keep {{names}} in the text: guests need it.",
+    "unknown": "{{names}} can't be used here.",
+    "markup": "Use plain text: no < > and braces only around the placeholders shown."
+  },
+  "save": "Save wording",
+  "saving": "Saving",
+  "saved": "Saved. Guest pages show it within a minute.",
+  "error": {
+    "guest_text_invalid": "Some wording was refused: links, web addresses, phone numbers, email addresses and some promotional words aren't allowed on guest pages.",
+    "fix": "Fix the highlighted fields first.",
+    "other": "Couldn't save. Try again."
+  }
+}

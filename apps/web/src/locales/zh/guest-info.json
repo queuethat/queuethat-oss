@@ -1,0 +1,21 @@
+{
+  "info": {
+    "title": "关于本店",
+    "directions": "获取路线",
+    "call": "致电 {{phone}}",
+    "openUntil": "营业至 {{time}}",
+    "openUntilLater": "营业至{{day}} {{time}}",
+    "opensAt": "{{time}} 开始营业",
+    "opensAtLater": "{{day}} {{time}} 开始营业"
+  },
+  "qr": {
+    "title": "请在柜台出示",
+    "hint": "工作人员可扫描此码查找您的位置。此码不含您的私人链接。",
+    "label": "{{ticket}}号的二维码"
+  },
+  "calendar": {
+    "add": "添加到日历",
+    "summary": "到访{{place}}",
+    "note": "请通过发给您的链接查看您的排队位置。"
+  }
+}

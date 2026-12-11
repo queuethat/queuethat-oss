@@ -1,0 +1,7 @@
+{
+  "call": "{{ticket}}号，请到{{counter}}",
+  "callTicket": "{{ticket}}号",
+  "callNamed": "{{ticket}}号，{{name}}，请到{{counter}}",
+  "callNamedTicket": "{{ticket}}号，{{name}}",
+  "test": "A 1 2号，请到3号柜台"
+}

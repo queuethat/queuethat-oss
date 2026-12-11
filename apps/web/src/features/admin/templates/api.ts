@@ -1,5 +1,6 @@
 import { errorCode } from '@qm/domain';
 import { queryOptions } from '@tanstack/react-query';
+import { GUEST_LOCALES } from '../../../lib/locale.ts';
 import { supabase } from '../../../lib/supabase.ts';
 
 /** The triggers an owner can reword; the database refuses anything else (`invalid_trigger`). */
@@ -15,7 +16,7 @@ export type EditableTrigger = (typeof EDITABLE_TRIGGERS)[number];
 export type EditableChannel = (typeof EDITABLE_CHANNELS)[number];
 
 /** The languages a guest can pick; each has its own templates, falling back as the database resolves them. */
-export const TEMPLATE_LOCALES = ['en', 'es'] as const;
+export const TEMPLATE_LOCALES = GUEST_LOCALES;
 export type TemplateLocale = (typeof TEMPLATE_LOCALES)[number];
 
 export interface TemplateRow {

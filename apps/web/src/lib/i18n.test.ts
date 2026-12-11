@@ -101,3 +101,54 @@ describe('deepMerge (a deployment’s wording over a shipped namespace)', () => 
     expect(base.nested.c).toBe('three');
   });
 });
+
+describe('business wording (#281)', () => {
+  const make = () =>
+    createI18n({
+      language: 'en',
+      fallbackLanguage: 'en',
+      defaultNS: 'guest',
+      fallbackNS: ['guest-join'],
+      resources: {
+        guest: { status: { ahead: '{{count}} ahead', ahead_one: 'One ahead' } },
+        'guest-join': { join: { title: 'Join the queue' } },
+      },
+      load: async (lng, ns) =>
+        lng === 'es' && ns === 'guest-join' ? { join: { title: 'Únete a la fila' } } : undefined,
+    });
+
+  it('AC1: with no wording set, strings are unchanged', () => {
+    const i18n = make();
+    i18n.setGuestText({});
+    expect(i18n.t('join.title')).toBe('Join the queue');
+  });
+
+  it('AC2: a Spanish override shows for Spanish only', async () => {
+    const i18n = make();
+    i18n.setGuestText({ es: { 'guest-join:join.title': 'Bienvenido a Gil' } });
+    expect(i18n.t('join.title')).toBe('Join the queue');
+    await i18n.changeLanguage('es');
+    expect(i18n.t('join.title')).toBe('Bienvenido a Gil');
+    i18n.setGuestText({});
+    expect(i18n.t('join.title')).toBe('Únete a la fila');
+  });
+
+  it('AC3: an override that drops a placeholder is not shown', () => {
+    const i18n = make();
+    i18n.setGuestText({ en: { 'guest:status.ahead': 'People ahead of you' } });
+    expect(i18n.t('status.ahead', { count: 'x' })).toBe('x ahead');
+  });
+
+  it('never replaces a plural form, and a key the bundle lacks stays missing', () => {
+    const i18n = make();
+    i18n.setGuestText({ en: { 'guest:status.ahead': 'Wait: {{count}}', 'guest:nope': 'Hi' } });
+    expect(i18n.t('status.ahead', { count: 1 })).toBe('One ahead');
+    expect(i18n.t('nope')).toBe('nope');
+  });
+
+  it('an override keeping its placeholders is interpolated', () => {
+    const i18n = make();
+    i18n.setGuestText({ en: { 'guest:status.ahead': 'Wait for {{count}} people' } });
+    expect(i18n.t('status.ahead', { count: 'three' })).toBe('Wait for three people');
+  });
+});

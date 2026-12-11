@@ -1,0 +1,168 @@
+{
+  "status": {
+    "title": "您的排队位置",
+    "group": {
+      "label": "您组内的人员",
+      "tab": "{{name}} · {{ticket}}"
+    },
+    "leave": {
+      "trigger": "离开队列",
+      "title": "离开队列？",
+      "body": "您将失去当前位置。如需返回，您需要重新加入，并排在队尾。",
+      "confirm": "是，离开",
+      "cancel": "继续排队",
+      "failed": "无法离开队列。请检查网络连接后重试。"
+    },
+    "undoLeave": {
+      "prompt": "误点离开了？您仍可找回您的位置。",
+      "action": "找回我的位置",
+      "failed": "无法让您回到队列。如果已过去几分钟，请重新加入。"
+    },
+    "joinAgain": "重新加入",
+    "alert": {
+      "soundHint": "想在轮到您时听到提示音吗？您的手机需要先点按一下。",
+      "enableSound": "开启声音提醒",
+      "soundOn": "声音提醒已开启。请保持此页面打开。",
+      "title": "轮到您了",
+      "goTo": "请到{{counter}}",
+      "goToDesk": "请到前台",
+      "dismiss": "知道了",
+      "readyTitle": "您的物品已准备好",
+      "readyBody": "请前来领取。"
+    },
+    "loading": "正在加载您的排队位置",
+    "notFound": {
+      "title": "此链接已过期",
+      "body": "到访结束12小时后链接将失效。如果您认为自己仍在排队，请询问工作人员。"
+    },
+    "loadFailed": {
+      "title": "无法加载您的排队位置",
+      "body": "请检查网络连接。此页面会持续重试。"
+    },
+    "ticket": "您的号码牌",
+    "position_other": "您排在第{{count}}位",
+    "ahead_other": "您前面有{{count}}人",
+    "wait": "预计等候时间",
+    "asOf": "最后更新于 {{time}}。正在重新连接…",
+    "keepOpen": "请保持此页面打开。iPhone 在页面关闭后无法提醒您，请回到此处查看。",
+    "textAlerts": {
+      "title": "轮到您时收到短信",
+      "failed": "您已加入，但短信提醒未开启。请勾选方框后重试。",
+      "turnOn": "开启短信提醒",
+      "turningOn": "正在开启短信提醒",
+      "error": "无法开启短信提醒。请重试。"
+    },
+    "phoneVerify": {
+      "title": "确认您的手机号码",
+      "hint": "我们会发送一个6位数验证码，以确认提醒能送达您。",
+      "send": "给我发送验证码",
+      "sending": "正在发送验证码",
+      "resend": "重新发送验证码",
+      "codeLabel": "6位数验证码",
+      "confirm": "确认",
+      "confirming": "正在核对验证码",
+      "sent": "验证码已发送，10分钟内有效。",
+      "invalid": "验证码无效。请检查，或重新发送。",
+      "verified": "您的手机号码已确认。",
+      "waiting": "正在准备安全验证。请稍候。",
+      "errors": {
+        "rate_limited": "尝试次数过多。请稍等一段时间后再试。",
+        "captcha_failed": "安全验证失败。请刷新页面后重试。",
+        "consent_required": "请先开启短信提醒。",
+        "sms_unavailable": "本商家目前不发送短信。",
+        "unknown": "出了点问题。请重试。"
+      }
+    },
+    "push": {
+      "enable": "轮到我时提醒我",
+      "enabling": "正在开启提醒",
+      "on": "提醒已开启。即使关闭此页面，轮到您时我们也会通知您。",
+      "homeScreen": "在 iPhone 上，提醒需要将此页面添加到主屏幕：点按“分享”，然后选择“添加到主屏幕”，从主屏幕打开后点按“提醒我”。或者保持此页面打开并回到此处查看。",
+      "denied": "此网站的通知已被阻止。请保持此页面打开，或在浏览器设置中允许通知。",
+      "failed": "无法开启提醒。请保持此页面打开并回到此处查看。",
+      "prompt": "请在浏览器提示中允许通知。",
+      "slow": "提醒仍在设置中。这可能需要一分钟。",
+      "timeout": "开启提醒耗时过长。请点按“提醒我”重试，或保持此页面打开并回到此处查看。"
+    },
+    "connection": {
+      "live": "实时",
+      "connecting": "连接中",
+      "offline": "离线"
+    },
+    "state": {
+      "expected": "已预约",
+      "waiting": "等候中",
+      "called": "已叫号",
+      "serving": "服务中",
+      "served": "已完成",
+      "no_show": "已过号",
+      "cancelled": "已离开队列",
+      "removed": "已移除",
+      "expired": "已过期",
+      "scheduled": "已安排",
+      "dropped_off": "已送达",
+      "in_progress": "进行中",
+      "ready": "已就绪"
+    },
+    "checkIn": {
+      "button": "我到了，请为我登记",
+      "failed": "登记未成功。请重试，或告知工作人员您已到场。"
+    },
+    "message": {
+      "called": "轮到您了。请到{{counter}}。",
+      "calledNoCounter": "轮到您了。请到前台。",
+      "late": "您已超过预约时间。登记后，您将排在队尾。",
+      "movedBack": "您在预约时间之后才到达，因此已被排到队尾。感谢您的耐心等待。",
+      "serving": "正在为您服务。",
+      "served": "感谢您光临{{location}}。",
+      "no_show": "我们已叫号但未找到您。如果您仍在现场，请询问工作人员。",
+      "cancelled": "您已离开队列。",
+      "removed": "工作人员已将您从队列中移除。如有误，请询问工作人员。",
+      "expired": "{{location}}今天已打烊，本次到访已结束。",
+      "expected": "您已预约。到达后请登记。",
+      "later": "您将在 {{time}} 进入队列。在此之前，您可以从这里离开。",
+      "dropped_off": "我们已收到。准备好后会通知您。",
+      "in_progress": "我们正在处理。准备好后会通知您。",
+      "ready": "已准备好，请前来领取。"
+    },
+    "alerts": {
+      "toggle": "选择您的提醒",
+      "title": "提醒",
+      "intro": "选择我们通知您的内容。不会发送其他信息。",
+      "saveFailed": "无法保存该更改。您的提醒设置保持不变。",
+      "calledOffWarning": "如果关闭此项，轮到您时将不会收到通知。请保持此页面打开并留意您的号码。",
+      "trigger": {
+        "called": "轮到我时",
+        "almost_up": "快轮到我时",
+        "position_changed": "我的排队位置变化时",
+        "eta_changed": "我的预计等候时间变化时",
+        "broadcast": "场所发布的公告",
+        "removed": "我被移出队列时",
+        "served": "我的到访结束时",
+        "joined": "我加入队列时",
+        "no_show_warning": "我的位置即将被让给他人时",
+        "ready": "我的订单准备好时"
+      }
+    },
+    "telegram": {
+      "enable": "通过 Telegram 接收更新",
+      "opening": "正在打开 Telegram",
+      "opened": "Telegram 已打开。请在其中点按“开始”，您将在该聊天中收到更新。随时发送 /stop 即可停止。",
+      "unavailable": "Telegram 更新目前不可用。请保持此页面打开并回到此处查看。",
+      "failed": "无法打开 Telegram。请重试。"
+    },
+    "nowIn": "您现在在{{queue}}。",
+    "pos": {
+      "paid": "谢谢。您的付款已成功。"
+    },
+    "offline": {
+      "title": "您已离线",
+      "body": "仍显示您最近的位置。重新连接后会更新。"
+    },
+    "leaveReview": "给我们留下评价",
+    "joinVideo": "加入视频通话",
+    "job": {
+      "progress": "进度"
+    }
+  }
+}

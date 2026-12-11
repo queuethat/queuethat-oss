@@ -1,0 +1,11 @@
+{
+  "eta": {
+    "paused": "Nakalaan pa rin ang pwesto mo",
+    "unstaffed": "Hinihintay ang staff na magsimula",
+    "next": "Ikaw na ang susunod",
+    "over_hour": "Mahigit isang oras",
+    "uncertain": "Hindi tiyak ang oras ng paghihintay",
+    "ok": "Mga {{low}}–{{high}} min",
+    "under": "Wala pang {{high}} min"
+  }
+}

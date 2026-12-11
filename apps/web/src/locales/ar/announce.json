@@ -1,0 +1,7 @@
+{
+  "call": "التذكرة {{ticket}}، {{counter}}",
+  "callTicket": "التذكرة {{ticket}}",
+  "callNamed": "التذكرة {{ticket}}، {{name}}، {{counter}}",
+  "callNamedTicket": "التذكرة {{ticket}}، {{name}}",
+  "test": "التذكرة أ 1 2، الشباك 3"
+}

@@ -1,0 +1,28 @@
+{
+  "unsubscribe": {
+    "title": "Itigil ang mga email na ito",
+    "body": "Hindi ka na makakatanggap ng mga email mula sa negosyong ito tungkol sa mga pagbisita sa pila. Kung sasali kang muli sa isa sa mga pila nito, hindi ka na ie-email.",
+    "confirm": "Itigil ang mga email",
+    "done": {
+      "title": "Hindi ka na makakatanggap ng mga email na ito",
+      "body": "Maaari mo nang isara ang page na ito."
+    },
+    "invalid": {
+      "title": "Hindi gumagana ang link na ito",
+      "body": "Gamitin ang link mula sa pinakabagong email, o mag-reply dito at hilingin sa negosyo na itigil ito."
+    },
+    "failed": "May nagkamali. Pakisubukan muli."
+  },
+  "branding": {
+    "terms": "Mga Tuntunin",
+    "privacy": "Patakaran sa privacy",
+    "poweredBy": "Pinapagana ng {{name}}"
+  },
+  "guestNotFound": {
+    "title": "Hindi gumagana ang link na ito",
+    "body": "I-scan muli ang code, o humingi ng bagong link sa staff."
+  },
+  "language": {
+    "label": "Wika"
+  }
+}

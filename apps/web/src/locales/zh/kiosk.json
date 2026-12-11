@@ -1,0 +1,112 @@
+{
+  "title": "登记",
+  "connection": {
+    "live": "实时",
+    "connecting": "正在重新连接",
+    "offline": "离线"
+  },
+  "welcome": {
+    "title": "欢迎",
+    "start": "登记",
+    "appointment": "我有预约"
+  },
+  "closed": {
+    "title": "目前暂不接受登记",
+    "org_suspended": "此场所目前不可用。",
+    "closed": "我们已打烊。请在营业时间内再来。",
+    "paused": "登记已暂停。请询问工作人员。",
+    "outside_hours": "我们已打烊。请在营业时间内再来。",
+    "full": "队列已满。请询问工作人员。"
+  },
+  "form": {
+    "title": "您的信息",
+    "queue": "哪个队列？",
+    "service": "您需要什么服务？",
+    "name": "名字",
+    "nameMissing": "请输入您的名字，方便工作人员叫号。",
+    "party": "共几人？",
+    "phone": "手机号码（选填）",
+    "phoneHint": "轮到您时发送短信通知。",
+    "phoneHintNoTexts": "以便工作人员在需要时联系您。",
+    "country": "国家区号",
+    "phoneInvalid": "请检查手机号码，或留空。",
+    "submit": "领取号码牌",
+    "joining": "正在为您登记",
+    "cancel": "重新开始",
+    "numberOnly": "无需填写姓名。我们会按您的号码叫号。"
+  },
+  "error": {
+    "queue_not_accepting": "此队列已停止接受登记。请询问工作人员。",
+    "not_found": "此队列在此处不可用。请询问工作人员。",
+    "rate_limited": "同时登记的人太多。请稍等片刻后重试。",
+    "invalid_input": "请检查您的名字和号码后重试。",
+    "party_size_out_of_range": "此队列不接受一次这么多人。请询问工作人员。",
+    "too_many_active_visits": "人数超出一部手机可登记的上限。请询问工作人员。",
+    "unknown": "无法为您登记。请重试，或询问工作人员。"
+  },
+  "done": {
+    "title": "您已登记成功",
+    "ticket": "您的号码牌",
+    "scan": "扫码即可在手机上查看您的排队位置。",
+    "qrAlt": "含有您排队位置链接的二维码",
+    "finish": "完成",
+    "clears_other": "此屏幕将在{{count}}秒后清除。"
+  },
+  "idle": {
+    "title": "还在吗？",
+    "body_other": "此屏幕将在{{count}}秒后重新开始，您输入的内容将被清除。",
+    "more": "我需要更多时间"
+  },
+  "print": {
+    "setting": "打印号码牌",
+    "off": "关闭",
+    "ask": "询问访客",
+    "always": "始终打印",
+    "button": "打印我的号码牌",
+    "slip": {
+      "ticket": "您的号码牌",
+      "joined": "加入时间 {{time}}",
+      "scan": "扫码查看您的排队位置。"
+    }
+  },
+  "settings": {
+    "summary": "设备设置"
+  },
+  "a11y": {
+    "button": "无障碍",
+    "audio": "语音引导",
+    "screen": {
+      "welcome": "欢迎。请按“登记”开始。",
+      "form": "登记。请输入您的名字，然后按“领取号码牌”。",
+      "done": "您的号码是{{ticket}}。请就座。",
+      "appointment": "预约登记。请输入您的名字和手机号码后四位，然后按“为我登记”。"
+    }
+  },
+  "printer": {
+    "connect": "连接打印机",
+    "connected": "打印机：{{name}}",
+    "none": "未连接打印机。号码牌将通过浏览器打印。",
+    "test": "测试打印",
+    "testQueue": "测试号码牌"
+  },
+  "steps": {
+    "label": "登记步骤",
+    "start": "开始",
+    "details": "您的信息",
+    "ticket": "您的号码牌"
+  },
+  "appointment": {
+    "title": "查找您的预约",
+    "name": "名字",
+    "last4": "预约时所用手机号码的后4位",
+    "submit": "为我登记",
+    "back": "返回",
+    "error": {
+      "not_found": "我们没有找到今天与该名字和号码相符的预约。请检查后重试，或询问工作人员。",
+      "check_in_not_allowed": "预约开始前30分钟开放登记。请届时再来。",
+      "rate_limited": "尝试次数过多。请询问工作人员。",
+      "invalid_input": "请输入您的名字和正好四位数字。",
+      "unknown": "无法为您登记。请重试，或询问工作人员。"
+    }
+  }
+}

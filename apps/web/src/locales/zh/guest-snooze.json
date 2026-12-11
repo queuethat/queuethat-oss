@@ -1,0 +1,13 @@
+{
+  "onMyWay": "我正在赶来",
+  "onMyWayDone": "已知晓您正在赶来，工作人员已收到通知。",
+  "needMoreTime": "我需要更多时间",
+  "needMoreTimeLeft_other": "还可延后{{count}}次",
+  "needMoreTimeNone": "已无法再延后",
+  "needMoreTimeHint": "您的位置会往后移几位。",
+  "failed": "操作未成功。请重试。",
+  "limit": "您已用完所有延后次数。",
+  "arriveBy": "请在 {{time}} 前到达",
+  "warning_other": "如果您不到场或不申请更多时间，您的位置将在{{count}}分钟后被让给他人。",
+  "warningNow": "您的位置即将被让给他人。请立即到场。"
+}

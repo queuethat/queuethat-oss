@@ -1,0 +1,13 @@
+{
+  "onMyWay": "가는 중입니다",
+  "onMyWayDone": "오는 중이시군요. 직원에게 전달되었습니다.",
+  "needMoreTime": "시간이 더 필요합니다",
+  "needMoreTimeLeft_other": "연장 {{count}}회 남음",
+  "needMoreTimeNone": "남은 연장 횟수가 없습니다",
+  "needMoreTimeHint": "순서가 몇 번 뒤로 밀립니다.",
+  "failed": "처리되지 않았습니다. 다시 시도해 주세요.",
+  "limit": "연장 횟수를 모두 사용하셨습니다.",
+  "arriveBy": "{{time}}까지 도착해 주세요",
+  "warning_other": "{{count}}분 안에 도착하시거나 시간 연장을 요청하지 않으면 순서가 다른 분께 넘어갑니다.",
+  "warningNow": "곧 순서가 다른 분께 넘어갑니다. 지금 도착해 주세요."
+}

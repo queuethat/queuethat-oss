@@ -1,0 +1,165 @@
+{
+  "join": {
+    "title": "加入排队",
+    "loading": "加载中",
+    "notFound": {
+      "title": "找不到此队列",
+      "body": "请检查链接或重新扫描二维码。"
+    },
+    "loadFailed": {
+      "title": "无法加载队列",
+      "body": "请检查网络连接并刷新页面。"
+    },
+    "queue": "队列",
+    "wait": {
+      "waiting_other": "{{count}}人等候中",
+      "opensToday": "{{time}} 开始营业",
+      "opensLater": "{{day}} {{time}} 开始营业",
+      "asOf": "截至 {{time}}"
+    },
+    "queueOption_other": "{{name}}（{{count}}人等候中）",
+    "service": "您需要什么服务？",
+    "servicePlaceholder": "请选择一项",
+    "serviceMissing": "请选择您需要的服务，以便我们估算等候时间。",
+    "name": "名字",
+    "nameMissing": "请输入您的名字，方便工作人员叫号。",
+    "addPerson": "添加其他人",
+    "addPersonHint": "他们将使用相同的手机号码和邮箱一同加入。",
+    "otherName": "第{{number}}位的姓名",
+    "otherNameMissing": "请输入第{{number}}位的姓名，或将其移除。",
+    "removePerson": "移除第{{number}}位",
+    "phone": "手机号码（选填）",
+    "party": "共几人？",
+    "partyFewer": "减少一人",
+    "partyMore": "增加一人",
+    "partySize_other": "{{count}}人",
+    "phoneHint": "仅用于通知您的排队位置。",
+    "phoneHintNoTexts": "以便商家在需要时联系您。本商家不发送短信。",
+    "country": "国家区号",
+    "email": "邮箱（选填）",
+    "emailHint": "快轮到您以及叫到您时，我们会发邮件通知您。不会发送其他内容。",
+    "intake": {
+      "missing": "请回答此问题。",
+      "invalid": "请检查此答案。"
+    },
+    "privacy": {
+      "summary": "我们如何使用您的信息",
+      "body": "我们仅使用您的名字、号码和邮箱来管理您在此队列中的位置，并向您告知本次到访的相关信息。本场所的工作人员可以看到这些信息。候位区的屏幕可能会显示您的名字和姓氏的首字母，例如 James W.。您的号码和邮箱不会被显示。"
+    },
+    "notAccepting": {
+      "closed": "此队列目前已关闭。",
+      "paused": "此队列已暂停。请几分钟后再来查看。",
+      "outside_hours": "此队列目前不在营业时间内。",
+      "full": "此队列目前已满。请稍后再来查看。",
+      "online_full": "此队列目前不再接受在线加入。请到前台登记。",
+      "org_suspended": "此队列目前不接待访客。请向工作人员寻求帮助。"
+    },
+    "error": {
+      "queue_not_accepting": "此队列已停止接受新的访客。请向工作人员寻求帮助。",
+      "capacity_reached": "此队列刚刚已满。请稍后再来查看。",
+      "rate_limited": "同时加入的人太多。请稍等片刻后重试。",
+      "rate_limited_phone": "此手机加入的次数过多。请让工作人员帮您添加。",
+      "rate_limited_network": "此网络目前加入的次数过多。请让工作人员帮您添加。",
+      "rate_limited_total": "此队列目前不再接受在线加入。请到前台登记。",
+      "onsite_code_required": "此场所要求输入候位区屏幕上显示的加入码。请在下方输入。",
+      "onsite_code_invalid": "加入码不正确。请查看候位区的屏幕后重试。该码每隔几分钟会更换。",
+      "onsite_required": "此队列仅供现场人员使用。请共享您的位置以便我们核实，或请工作人员帮您添加。",
+      "captcha_failed": "人机验证未通过。请等待验证完成后重试，或请工作人员帮您添加。",
+      "captcha_required": "我们无法确认您不是机器人。请等待上方的验证完成后重试，或请工作人员帮您添加。",
+      "already_in_queue": "您已在一个队列中。请打开您的号码牌，或询问工作人员。",
+      "no_route": "我们找不到适合该服务的队列。请到柜台咨询。",
+      "too_many_active_visits": "人数超出此队列允许一部手机加入的上限。请让工作人员添加其余人员。",
+      "invalid_input": "请检查您的名字、号码和邮箱后重试。",
+      "invalid_answers": "请检查您的答案后重试。",
+      "not_found": "此队列已不存在。请重新扫描二维码。",
+      "unknown": "无法加入。请检查网络连接后重试。",
+      "invalid_arrive_after": "该时间不可选。请选择其他时间，或立即加入。"
+    },
+    "alreadyJoined": "您已在排队，号码为{{ticket}}。如需帮助，请向工作人员出示此号码。",
+    "onsiteCode": "加入码",
+    "onsiteCodeHint": "显示在候位区的屏幕上。",
+    "captcha": "正在验证您不是机器人",
+    "retryIn_other": "此网络尝试次数过多。请在{{count}}分钟后重试。",
+    "pow": {
+      "working": "正在验证您不是机器人… {{percent}}%",
+      "ready": "验证完成。",
+      "failed": "我们无法运行防止机器人的验证。请刷新页面，或请工作人员帮您添加。"
+    },
+    "captchaProblem": {
+      "body": "我们无法运行防止机器人的验证。请刷新页面，或请工作人员帮您添加。",
+      "reload": "刷新页面"
+    },
+    "joining": "正在加入",
+    "submit": "加入排队",
+    "phoneInvalid": "这不是完整的手机号码。请修改，或清空后不接收短信加入。",
+    "phoneForTexts": "请填写手机号码以接收短信，或取消勾选以不接收短信加入。",
+    "already": {
+      "named": "您已在{{queue}}排队。",
+      "generic": "此手机、号码或邮箱已在某个队列中排队。",
+      "open": "打开我的号码牌",
+      "leave": "离开该队列",
+      "leaveTitle": "离开该队列？",
+      "leaveBody": "您将失去在那里的位置。之后您可以加入此队列。",
+      "leaveConfirm": "离开该队列",
+      "leaveCancel": "留下",
+      "ask": "请使用发给您的链接，或向工作人员寻求帮助。"
+    },
+    "widget": {
+      "inLineTitle": "您已在排队",
+      "inLineBody": "打开您的排队位置以关注轮到您的进度。将在新标签页中打开。",
+      "inLineLink": "打开我的排队位置"
+    },
+    "when": {
+      "label": "时间",
+      "now": "现在",
+      "later": "今天稍后",
+      "at": "到达时间",
+      "hint": "时间为{{zone}}，即本场所当地时间。您现在获得号码牌，并在该时间进入队列。"
+    },
+    "location": {
+      "title": "您在现场吗？",
+      "why": "此队列仅供在场所现场的人使用。我们只会检查一次您的位置以确认您就在附近，不会保存。",
+      "share": "共享我的位置",
+      "asking": "正在获取您的位置",
+      "shared": "已共享位置。请再次点击“加入排队”。",
+      "denied": "我们无法获取您的位置。您可以在浏览器设置中允许位置访问后重试，或请工作人员帮您添加。"
+    },
+    "history": {
+      "welcome": "欢迎回来，{{name}}。我们已根据您上次到访填写了您的名字。",
+      "forget": "清除我的记录"
+    },
+    "state": {
+      "open": "开放",
+      "paused": "已暂停",
+      "closed": "已关闭",
+      "full": "已满"
+    },
+    "consentLinks": {
+      "prefix": "请阅读我们的",
+      "terms": "服务条款",
+      "and": "和",
+      "privacy": "隐私政策"
+    },
+    "retention": {
+      "notice": "{{business}}会保存您的到访信息{{count}}天。",
+      "notice_other": "{{business}}会保存您的到访信息{{count}}天。",
+      "privacyLink": "您的信息如何被使用"
+    },
+    "privacyContact": {
+      "intro": "对您的隐私有疑问？请联系{{name}}："
+    },
+    "lines": {
+      "title": "您想找哪位？",
+      "anyone": "任何空闲人员",
+      "anyoneHint": "由下一位空闲人员为您服务。",
+      "unavailable": "目前不接待访客"
+    },
+    "closedNow": {
+      "opensToday": "目前已打烊。今天 {{time}} 开始营业。",
+      "opensLater": "目前已打烊。{{day}} {{time}} 开始营业。",
+      "noTime": "目前已打烊。",
+      "book": "预约时间"
+    },
+    "numberOnly": "无需填写姓名。我们会按您的号码叫号。"
+  }
+}

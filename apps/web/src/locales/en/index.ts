@@ -12,6 +12,7 @@ import announce from './announce.json';
 import adminForms from './admin-forms.json';
 import adminGuests from './admin-guests.json';
 import adminHours from './admin-hours.json';
+import adminWording from './admin-wording.json';
 import adminPrivacy from './admin-privacy.json';
 import adminUsage from './admin-usage.json';
 import appointments from './appointments.json';
@@ -75,6 +76,7 @@ export const en = {
   'admin-forms': adminForms,
   'admin-guests': adminGuests,
   'admin-hours': adminHours,
+  'admin-wording': adminWording,
   'admin-privacy': adminPrivacy,
   'admin-usage': adminUsage,
   appointments,

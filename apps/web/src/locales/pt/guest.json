@@ -1,0 +1,28 @@
+{
+  "unsubscribe": {
+    "title": "Parar de receber estes e-mails",
+    "body": "Você não receberá mais e-mails deste estabelecimento sobre visitas às filas. Se entrar novamente em uma das filas dele, não receberá e-mails.",
+    "confirm": "Parar e-mails",
+    "done": {
+      "title": "Você não receberá mais estes e-mails",
+      "body": "Você pode fechar esta página."
+    },
+    "invalid": {
+      "title": "Este link não funciona",
+      "body": "Use o link do e-mail mais recente ou responda a ele pedindo ao estabelecimento para parar."
+    },
+    "failed": "Algo deu errado. Tente novamente."
+  },
+  "branding": {
+    "terms": "Termos",
+    "privacy": "Política de privacidade",
+    "poweredBy": "Desenvolvido por {{name}}"
+  },
+  "guestNotFound": {
+    "title": "Este link não funciona",
+    "body": "Escaneie o código novamente ou peça um novo link à equipe."
+  },
+  "language": {
+    "label": "Idioma"
+  }
+}

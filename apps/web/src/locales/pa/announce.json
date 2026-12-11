@@ -1,0 +1,7 @@
+{
+  "call": "ਟਿਕਟ {{ticket}}, {{counter}}",
+  "callTicket": "ਟਿਕਟ {{ticket}}",
+  "callNamed": "ਟਿਕਟ {{ticket}}, {{name}}, {{counter}}",
+  "callNamedTicket": "ਟਿਕਟ {{ticket}}, {{name}}",
+  "test": "ਟਿਕਟ A 1 2, ਕਾਊਂਟਰ 3"
+}

@@ -1,0 +1,170 @@
+{
+  "status": {
+    "title": "Ang pwesto mo sa pila",
+    "group": {
+      "label": "Mga tao sa grupo mo",
+      "tab": "{{name}} · {{ticket}}"
+    },
+    "leave": {
+      "trigger": "Umalis sa pila",
+      "title": "Aalis ka ba sa pila?",
+      "body": "Mawawala ang pwesto mo. Para bumalik, kailangan mong sumali muli sa dulo ng pila.",
+      "confirm": "Oo, aalis ako",
+      "cancel": "Manatili sa pila",
+      "failed": "Hindi ka nakaalis sa pila. Suriin ang koneksyon mo at subukan muli."
+    },
+    "undoLeave": {
+      "prompt": "Nagkamali ka ba ng alis? Maibabalik mo pa ang pwesto mo.",
+      "action": "Ibalik ang pwesto ko",
+      "failed": "Hindi ka naibalik sa pila. Kung lumipas na ang ilang minuto, sumali muli."
+    },
+    "joinAgain": "Sumali muli",
+    "alert": {
+      "soundHint": "Gusto mo ba ng tunog kapag turn mo na? Kailangan muna ng isang tap sa telepono mo.",
+      "enableSound": "I-on ang mga sound alert",
+      "soundOn": "Naka-on ang mga sound alert. Panatilihing bukas ang page na ito.",
+      "title": "Turn mo na",
+      "goTo": "Pumunta sa {{counter}}",
+      "goToDesk": "Pumunta sa front desk",
+      "dismiss": "Sige",
+      "readyTitle": "Handa na ang iyong order",
+      "readyBody": "Pakikuha na po ito."
+    },
+    "loading": "Nilo-load ang pwesto mo sa pila",
+    "notFound": {
+      "title": "Nag-expire na ang link na ito",
+      "body": "Humihinto ang mga link 12 oras matapos ang pagbisita. Magtanong sa staff kung sa tingin mo ay nasa pila ka pa."
+    },
+    "loadFailed": {
+      "title": "Hindi ma-load ang pwesto mo sa pila",
+      "body": "Suriin ang koneksyon mo. Patuloy na susubok ang page na ito."
+    },
+    "ticket": "Ang ticket mo",
+    "position_one": "Ikaw ang numero {{count}} sa pila",
+    "position_other": "Ikaw ang numero {{count}} sa pila",
+    "ahead_one": "{{count}} tao ang nasa harap mo",
+    "ahead_other": "{{count}} tao ang nasa harap mo",
+    "wait": "Tinatayang paghihintay",
+    "asOf": "Huling na-update noong {{time}}. Muling kumokonekta…",
+    "keepOpen": "Panatilihing bukas ang page na ito. Hindi nag-aalerto ang mga iPhone kapag nakasara ito, kaya bumalik dito para tingnan.",
+    "textAlerts": {
+      "title": "Makatanggap ng text kapag turn mo na",
+      "failed": "Nakasali ka, pero naka-off ang mga text alert. Lagyan ng check ang kahon at subukan muli.",
+      "turnOn": "I-on ang mga text alert",
+      "turningOn": "Ino-on ang mga text alert",
+      "error": "Hindi ma-on ang mga text alert. Subukan muli."
+    },
+    "phoneVerify": {
+      "title": "Kumpirmahin ang numero ng telepono mo",
+      "hint": "Magte-text kami sa iyo ng 6-digit na code para matiyak na aabot sa iyo ang mga alert.",
+      "send": "I-text sa akin ang code",
+      "sending": "Ipinapadala ang code",
+      "resend": "Magpadala ng bagong code",
+      "codeLabel": "6-digit na code",
+      "confirm": "Kumpirmahin",
+      "confirming": "Sinusuri ang code",
+      "sent": "Naipadala na ang code. Gagana ito sa loob ng 10 minuto.",
+      "invalid": "Hindi gumana ang code na iyon. Suriin ito, o magpadala ng bago.",
+      "verified": "Kumpirmado na ang numero ng telepono mo.",
+      "waiting": "Naghahanda ng security check. Sandali lang.",
+      "errors": {
+        "rate_limited": "Masyadong maraming subok. Maghintay muna nang ilang sandali at subukan muli.",
+        "captcha_failed": "Hindi pumasa ang security check. I-reload ang page at subukan muli.",
+        "consent_required": "I-on muna ang mga text alert.",
+        "sms_unavailable": "Hindi nagpapadala ng text ang negosyong ito ngayon.",
+        "unknown": "May nagkamali. Subukan muli."
+      }
+    },
+    "push": {
+      "enable": "Abisuhan ako kapag turn ko na",
+      "enabling": "Ino-on ang mga alert",
+      "on": "Naka-on ang mga alert. Aabisuhan ka namin kapag turn mo na, kahit nakasara ang page na ito.",
+      "homeScreen": "Sa iPhone, kailangang nasa Home Screen mo ang page na ito para sa mga alert: i-tap ang Share, pagkatapos ang Add to Home Screen, buksan ito mula roon at i-tap ang Abisuhan ako. O panatilihing bukas ang page na ito at bumalik dito para tingnan.",
+      "denied": "Naka-block ang mga notification para sa site na ito. Panatilihing bukas ang page na ito, o payagan ang mga notification sa mga setting ng browser mo.",
+      "failed": "Hindi ma-on ang mga alert. Panatilihing bukas ang page na ito at bumalik dito para tingnan.",
+      "prompt": "Payagan ang mga notification sa prompt ng browser.",
+      "slow": "Inihahanda pa ang mga alert. Maaari itong umabot nang isang minuto.",
+      "timeout": "Natagalan ang pag-on ng mga alert. I-tap ang Abisuhan ako para subukan muli, o panatilihing bukas ang page na ito at bumalik dito para tingnan."
+    },
+    "connection": {
+      "live": "Live",
+      "connecting": "Kumokonekta",
+      "offline": "Offline"
+    },
+    "state": {
+      "expected": "Naka-book",
+      "waiting": "Naghihintay",
+      "called": "Tinawag na",
+      "serving": "Inaasikaso",
+      "served": "Tapos na",
+      "no_show": "Hindi sumipot",
+      "cancelled": "Umalis sa pila",
+      "removed": "Inalis",
+      "expired": "Nag-expire",
+      "scheduled": "Nakaiskedyul",
+      "dropped_off": "Naihatid na",
+      "in_progress": "Isinasagawa",
+      "ready": "Handa na"
+    },
+    "checkIn": {
+      "button": "Nandito na ako, i-check in ako",
+      "failed": "Hindi natuloy ang check-in. Subukan muli, o sabihin sa staff na nandito ka na."
+    },
+    "message": {
+      "called": "Turn mo na. Pumunta sa {{counter}}.",
+      "calledNoCounter": "Turn mo na. Pumunta sa front desk.",
+      "late": "Lampas ka na sa oras ng appointment mo. Kapag nag-check in ka, sasali ka sa dulo ng pila.",
+      "movedBack": "Dumating ka pagkatapos ng oras ng appointment mo, kaya inilagay ka sa dulo ng pila. Salamat sa pasensya mo.",
+      "serving": "Inaasikaso ka na.",
+      "served": "Salamat sa pagbisita sa {{location}}.",
+      "no_show": "Tinawag ka namin pero hindi ka namin nakita. Magtanong sa staff kung nandito ka pa.",
+      "cancelled": "Umalis ka na sa pila.",
+      "removed": "Inalis ka ng staff sa pila. Magtanong sa kanila kung may pagkakamali.",
+      "expired": "Natapos ang pagbisitang ito nang magsara ang {{location}} para sa araw na ito.",
+      "expected": "Naka-book ka na. Mag-check in pagdating mo.",
+      "later": "Sasali ka sa pila sa {{time}}. Hanggang noon, maaari kang umalis mula rito.",
+      "dropped_off": "Natanggap na namin ito. Sasabihan ka namin kapag handa na.",
+      "in_progress": "Inaasikaso na namin ito. Sasabihan ka namin kapag handa na.",
+      "ready": "Handa na ito. Pakikuha na po."
+    },
+    "alerts": {
+      "toggle": "Piliin ang mga alert mo",
+      "title": "Mga alert",
+      "intro": "Piliin kung tungkol saan ka namin i-me-message. Wala nang ibang ipapadala.",
+      "saveFailed": "Hindi na-save ang pagbabagong iyon. Nananatili ang mga alert mo gaya ng dati.",
+      "calledOffWarning": "Kung wala ito, hindi ka namin masasabihan kapag turn mo na. Panatilihing bukas ang page na ito at bantayan ang ticket mo.",
+      "trigger": {
+        "called": "Turn ko na",
+        "almost_up": "Malapit na ang turn ko",
+        "position_changed": "Nagbabago ang pwesto ko sa pila",
+        "eta_changed": "Nagbabago ang tantya sa paghihintay ko",
+        "broadcast": "Mga anunsyo mula sa venue",
+        "removed": "Inalis ako sa pila",
+        "served": "Tapos na ang pagbisita ko",
+        "joined": "Sumali ako sa pila",
+        "no_show_warning": "Malapit nang ibigay sa iba ang pwesto ko",
+        "ready": "Handa na ang order ko"
+      }
+    },
+    "telegram": {
+      "enable": "Tumanggap ng updates sa Telegram",
+      "opening": "Binubuksan ang Telegram",
+      "opened": "Bukas na ang Telegram. I-tap ang Start doon at makukuha mo ang mga update sa chat na iyon. Ipadala ang /stop anumang oras para itigil ang mga ito.",
+      "unavailable": "Hindi available ang mga update sa Telegram ngayon. Panatilihing bukas ang page na ito at bumalik dito para tingnan.",
+      "failed": "Hindi mabuksan ang Telegram. Subukan muli."
+    },
+    "nowIn": "Nasa {{queue}} ka na ngayon.",
+    "pos": {
+      "paid": "Salamat. Natuloy ang bayad mo."
+    },
+    "offline": {
+      "title": "Offline ka",
+      "body": "Ipinapakita pa rin ang huli mong posisyon. Mag-a-update ito kapag muli kang nakakonekta."
+    },
+    "leaveReview": "Mag-iwan ng review para sa amin",
+    "joinVideo": "Sumali sa video call",
+    "job": {
+      "progress": "Progreso"
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "info": {
+    "title": "Tungkol sa lugar na ito",
+    "directions": "Kumuha ng direksyon",
+    "call": "Tawagan ang {{phone}}",
+    "openUntil": "Bukas hanggang {{time}}",
+    "openUntilLater": "Bukas hanggang {{day}} {{time}}",
+    "opensAt": "Bubukas sa {{time}}",
+    "opensAtLater": "Bubukas sa {{day}} nang {{time}}"
+  },
+  "qr": {
+    "title": "Ipakita sa counter",
+    "hint": "Maaaring i-scan ito ng staff para mahanap ang pwesto mo. Hindi nito taglay ang pribado mong link.",
+    "label": "QR code para sa ticket {{ticket}}"
+  },
+  "calendar": {
+    "add": "Idagdag sa kalendaryo",
+    "summary": "Pagbisita sa {{place}}",
+    "note": "Tingnan ang pwesto mo sa pila gamit ang link na ipinadala sa iyo."
+  }
+}
