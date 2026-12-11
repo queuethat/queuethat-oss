@@ -2,7 +2,7 @@
 -- in_progress -> ready -> served, and no waiting-visit rule (position, call_next, capacity) sees a job.
 begin;
 \ir ../helpers/_setup.psql
-select plan(25);
+select plan(28);
 select tests.create_world();
 delete from app.business_hours where location_id in (tests.id('loc_a'), tests.id('loc_b'));
 delete from app.hours_exceptions where location_id in (tests.id('loc_a'), tests.id('loc_b'));
@@ -86,6 +86,13 @@ select private.rollover(now() + interval '3 days');
 select is((select status::text from app.visits where id = tests.id('w1')), 'expired', 'the rollover still closes walk-ins');
 select is((select status::text from app.visits where id = (select id from t_ids where name = 'j2')), 'in_progress',
   'an open job survives the service-day rollover');
+
+-- Labels (#273): built-in defaults, and a business can rename the job states.
+select is(private.status_label('{}', 'in_progress', 'de'), 'In Arbeit', 'a job state has a built-in label in each language');
+select lives_ok($$ update app.locations set status_labels = '{"ready": {"en": "Car ready"}}' where id = tests.id('loc_a') $$,
+  'a location can rename the ready state');
+select is(private.status_label((select status_labels from app.locations where id = tests.id('loc_a')), 'ready', 'en'), 'Car ready',
+  'and the rename is what guests see');
 
 -- Kind lock.
 select throws_ok($$ update app.queues set kind = 'general' where id = tests.id('jobs_a') $$, 'P0001', 'queue_kind_locked',

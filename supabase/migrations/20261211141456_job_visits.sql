@@ -156,3 +156,37 @@ begin
   new.version := old.version + 1;
   return new;
 end $$;
+
+------------------------------------------------------------------------------------------------
+-- Built-in labels for the job states (renamable per location, #273)
+------------------------------------------------------------------------------------------------
+
+-- redefines private.status_label from 20261211140146_status_labels.sql
+create or replace function private.status_label(p_labels jsonb, p_state text, p_lang text) returns text
+language sql stable set search_path = '' as $$
+  select coalesce(
+    nullif(btrim(p_labels -> p_state ->> lang.code), ''),
+    (select d.label
+     from (values
+       ('expected', 'en', 'Booked'), ('waiting', 'en', 'Waiting'), ('called', 'en', 'Called'),
+       ('serving', 'en', 'Being served'), ('served', 'en', 'Done'), ('no_show', 'en', 'Missed'),
+       ('cancelled', 'en', 'Left the line'), ('removed', 'en', 'Removed'), ('expired', 'en', 'Expired'), ('dropped_off', 'en', 'Dropped off'), ('in_progress', 'en', 'In progress'), ('ready', 'en', 'Ready'),
+       ('expected', 'es', 'Reservado'), ('waiting', 'es', 'En espera'), ('called', 'es', 'Llamado'),
+       ('serving', 'es', 'Siendo atendido'), ('served', 'es', 'Listo'), ('no_show', 'es', 'Ausente'),
+       ('cancelled', 'es', 'Salió de la fila'), ('removed', 'es', 'Retirado'), ('expired', 'es', 'Caducado'), ('dropped_off', 'es', 'Entregado'), ('in_progress', 'es', 'En curso'), ('ready', 'es', 'Listo'),
+       ('expected', 'de', 'Gebucht'), ('waiting', 'de', 'Wartend'), ('called', 'de', 'Aufgerufen'),
+       ('serving', 'de', 'Wird bedient'), ('served', 'de', 'Erledigt'), ('no_show', 'de', 'Verpasst'),
+       ('cancelled', 'de', 'Warteschlange verlassen'), ('removed', 'de', 'Entfernt'), ('expired', 'de', 'Abgelaufen'), ('dropped_off', 'de', 'Abgegeben'), ('in_progress', 'de', 'In Arbeit'), ('ready', 'de', 'Fertig'),
+       ('expected', 'fr', 'Réservé'), ('waiting', 'fr', 'En attente'), ('called', 'fr', 'Appelé'),
+       ('serving', 'fr', 'Pris en charge'), ('served', 'fr', 'Terminé'), ('no_show', 'fr', 'Manqué'),
+       ('cancelled', 'fr', 'A quitté la file'), ('removed', 'fr', 'Retiré'), ('expired', 'fr', 'Expiré'), ('dropped_off', 'fr', 'Déposé'), ('in_progress', 'fr', 'En cours'), ('ready', 'fr', 'Prêt')
+     ) d (state, lang, label)
+     where d.state = p_state and d.lang = lang.code),
+    (select d.label from (values ('called', 'Called'), ('waiting', 'Waiting'), ('serving', 'Being served'),
+       ('served', 'Done')) d (state, label) where d.state = p_state))
+  from (select case when p_lang in ('en', 'es', 'fr', 'de', 'pt') then p_lang else 'en' end as code) lang
+$$;
+comment on function private.status_label(jsonb, text, text) is
+  'The label of visit state p_state in language p_lang for a location whose status_labels are '
+  'p_labels: the override in that language, else the built-in default in that language (English for '
+  'a language without defaults), else null. Never errors. Mirrors resolveStatusLabel in packages/domain.';
