@@ -634,6 +634,14 @@ export type Database = {
         isOneToOne: false
         isSetofReturn: true
       } },
+"guest_recall":
+{ Args: { "p_visit_id": string }; Returns: Database["api"]['CompositeTypes']["guest_recall"][]
+                          SetofOptions: {
+        from: "*"
+        to: "guest_recall"
+        isOneToOne: false
+        isSetofReturn: true
+      } },
 "guest_register_appointment_push":
 { Args: { "p_auth": string,"p_endpoint": string,"p_p256dh": string,"p_token": string }; Returns: undefined
                            },
@@ -736,6 +744,14 @@ export type Database = {
         to: "join_result"
         isOneToOne: true
         isSetofReturn: false
+      } },
+"link_visit_guest":
+{ Args: { "p_visit_id": string }; Returns: Database["api"]['CompositeTypes']["guest_recall"][]
+                          SetofOptions: {
+        from: "*"
+        to: "guest_recall"
+        isOneToOne: false
+        isSetofReturn: true
       } },
 "list_appointments":
 { Args: { "p_from": string,"p_location_id": string,"p_to": string }; Returns: Database["api"]['CompositeTypes']["appointment_row"][]
@@ -1510,6 +1526,8 @@ export type Database = {
                         "id": string | null,"log_id": string | null,"subject": string | null,"body": string | null,"window_from": string | null,"window_to": string | null,"location_id": string | null,"status": string | null,"approved_at": string | null,"sent_at": string | null,"recipient_count": number | null,"updated_at": string | null
                       },"guest_profile": {
                         "guest_id": string | null,"name": string | null,"contacts": Json | null,"visits": Json | null,"appointments": Json | null,"visit_count": number | null,"first_visit_at": string | null,"last_visit_at": string | null
+                      },"guest_recall": {
+                        "match": string | null,"guest_id": string | null,"name": string | null,"past_visits": number | null,"last_visit_at": string | null,"last_service": string | null,"last_provider": string | null,"tags": (string)[] | null,"notes": (string)[] | null
                       },"guest_row": {
                         "id": string | null,"name": string | null,"contacts": Json | null,"tags": (string)[] | null,"visit_count": number | null,"last_visit_at": string | null
                       },"guest_summary": {
@@ -4166,14 +4184,14 @@ isOneToOne: false
                   ]
                 },"visit_messages": {
                   Row: {
-                    "body": string,"created_at": string,"id": number,"idempotency_key": string | null,"location_id": string,"org_id": string,"read_at": string | null,"sender": string,"staff_user_id": string | null,"visit_id": string
+                    "body": string,"channel": string,"created_at": string,"id": number,"idempotency_key": string | null,"location_id": string,"org_id": string,"read_at": string | null,"sender": string,"staff_user_id": string | null,"visit_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "body": string,"created_at"?: string,"id"?: never,"idempotency_key"?: string | null,"location_id": string,"org_id": string,"read_at"?: string | null,"sender": string,"staff_user_id"?: string | null,"visit_id": string
+                    "body": string,"channel"?: string,"created_at"?: string,"id"?: never,"idempotency_key"?: string | null,"location_id": string,"org_id": string,"read_at"?: string | null,"sender": string,"staff_user_id"?: string | null,"visit_id": string
                   }
                   Update: {
-                    "body"?: string,"created_at"?: string,"id"?: never,"idempotency_key"?: string | null,"location_id"?: string,"org_id"?: string,"read_at"?: string | null,"sender"?: string,"staff_user_id"?: string | null,"visit_id"?: string
+                    "body"?: string,"channel"?: string,"created_at"?: string,"id"?: never,"idempotency_key"?: string | null,"location_id"?: string,"org_id"?: string,"read_at"?: string | null,"sender"?: string,"staff_user_id"?: string | null,"visit_id"?: string
                   }
                   Relationships: [
                     {

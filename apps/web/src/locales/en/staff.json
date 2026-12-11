@@ -362,6 +362,26 @@
       "close": "Close",
       "profile": "Open profile"
     },
+    "recall": {
+      "title": "Returning guest: {{name}}",
+      "possibleTitle": "Possibly {{name}}?",
+      "possibleBody": "What they typed is on your guest list. Ask the guest their name and check it before you link this visit.",
+      "noName": "unnamed guest",
+      "noPast": "No finished visits yet.",
+      "past": "{{count}} past visit.",
+      "past_other": "{{count}} past visits.",
+      "last": "Last: {{date}}",
+      "service": "· {{service}}",
+      "provider": "· with {{provider}}",
+      "tags": "Guest tags",
+      "notes": "Guest notes",
+      "link": "Link to {{name}}",
+      "linkFailed": "Could not link this visit. Try again.",
+      "profile": "Open profile",
+      "onList": "On your guest list: {{name}}, {{count}} visit.",
+      "onList_other": "On your guest list: {{name}}, {{count}} visits.",
+      "useName": "Use name {{name}}"
+    },
     "contact": {
       "whatsapp": "WhatsApp",
       "whatsappText": "Hi, this is about your place in line, ticket {{ticket}}.",
@@ -731,6 +751,10 @@
       "unread_other": "{{count}} unread messages from the guest",
       "disabled": "Chat is turned off for this queue.",
       "failed": "Couldn't send. Try again.",
+      "byText": "By text",
+      "repliesByText": "The guest texted you, so your reply goes to them by text too.",
+      "optedOut": "Not sent: the guest replied STOP to texts.",
+      "textRefused": "This reply can't go by text. Remove links, phone numbers and email addresses, or shorten it.",
       "badge": "{{count}} new"
     },
     "journey": {
@@ -903,8 +927,6 @@
       "more": "More",
       "note": "Note",
       "texts": "Text updates",
-      "visits": "Visits",
-      "visitCount": "{{count}} visits",
       "forms": "Forms",
       "details": "Party and payment",
       "forward": {

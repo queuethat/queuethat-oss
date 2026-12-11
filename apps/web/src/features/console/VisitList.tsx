@@ -746,8 +746,6 @@ function Row({
     ),
     onLeave: (action) => setDialog(action),
     textState,
-    visitCount: badge?.visitCount,
-    guestId: visit.guestId,
   };
   // The touch layout draws the selected guest inline in the pane, from this row's own handlers.
   const inPane = selected && paneOpen && isPhone && !!paneTarget && !!onSaveNotes;

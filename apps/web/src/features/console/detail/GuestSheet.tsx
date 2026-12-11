@@ -12,7 +12,6 @@ import {
   iconPhone,
   type MenuItem,
 } from '@qm/ui';
-import { Link } from '@tanstack/react-router';
 import { useState, type ReactNode } from 'react';
 import { formatLocalTime } from '@qm/domain';
 import { useTranslation } from '../../../lib/translation.tsx';
@@ -21,6 +20,7 @@ import { useRevealPhone } from '../contact/api.ts';
 import { useVisitNotifications } from '../messages/api.ts';
 import { useVisitAnswers } from './answers/api.ts';
 import { ChatPanel } from '../chat/ChatPanel.tsx';
+import { GuestRecall } from '../recall/GuestRecall.tsx';
 import { MessagesSection } from '../messages/Messages.tsx';
 import type { ForwardAction } from '../swipe/swipe.ts';
 import type { TextState } from '../messages/api.ts';
@@ -41,9 +41,6 @@ export interface GuestSheetProps {
   leaving: ('no_show' | 'remove')[];
   onLeave: (action: 'no_show' | 'remove') => void;
   textState?: TextState;
-  /** Repeat-guest summary, when the guest has visited before. */
-  visitCount?: number;
-  guestId?: string | null;
   /** First words of the staff note, for the Note row. */
   noteSummary: string;
   /** The notes and tags editor with its own Save. */
@@ -97,6 +94,7 @@ export function GuestSheet(props: GuestSheetProps) {
           {props.statusLine}
         </p>
       </div>
+      <GuestRecall visitId={visit.id} />
       {forward ? (
         <Button className="min-h-target-big w-full" loading={props.busy} onClick={props.onForward}>
           {t(`console.guestSheet.forward.${forward}`, { who })}
@@ -148,19 +146,6 @@ export function GuestSheet(props: GuestSheetProps) {
         >
           {panel === 'texts' ? <MessagesSection visitId={visit.id} /> : null}
         </Row>
-        {props.visitCount && props.visitCount > 1 && props.guestId ? (
-          <div className="flex min-h-target items-center justify-between gap-3 px-4">
-            <span>{t('console.guestSheet.visits')}</span>
-            <LinkButton
-              variant="quiet"
-              render={(p) => (
-                <Link to="/admin/guests/$guestId" params={{ guestId: props.guestId! }} {...p} />
-              )}
-            >
-              {t('console.guestSheet.visitCount', { count: props.visitCount })}
-            </LinkButton>
-          </div>
-        ) : null}
         <Row
           label={t('console.guestSheet.forms')}
           value={fields?.length ? t('console.guestSheet.formCount', { count: fields.length }) : ''}
