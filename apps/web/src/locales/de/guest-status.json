@@ -137,7 +137,8 @@
         "removed": "Ich werde aus der Warteschlange entfernt",
         "served": "Mein Besuch ist beendet",
         "joined": "Ich trete der Warteschlange bei",
-        "no_show_warning": "Mein Platz wird gleich vergeben"
+        "no_show_warning": "Mein Platz wird gleich vergeben",
+        "ready": "Meine Abholung ist bereit"
       }
     },
     "telegram": {

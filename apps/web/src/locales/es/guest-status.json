@@ -137,7 +137,8 @@
         "removed": "Me retiran de la fila",
         "served": "Termina mi visita",
         "joined": "Me uno a la fila",
-        "no_show_warning": "Mi lugar está a punto de cederse"
+        "no_show_warning": "Mi lugar está a punto de cederse",
+        "ready": "Mi pedido está listo"
       }
     },
     "telegram": {

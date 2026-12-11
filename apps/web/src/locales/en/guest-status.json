@@ -137,7 +137,8 @@
         "removed": "I'm removed from the line",
         "served": "My visit is finished",
         "joined": "I join the line",
-        "no_show_warning": "My place is about to be given away"
+        "no_show_warning": "My place is about to be given away",
+        "ready": "My order is ready"
       }
     },
     "telegram": {

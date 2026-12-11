@@ -273,7 +273,8 @@
         "eta_changed": "Wait changed",
         "no_show_warning": "Place about to be given away",
         "removed": "Removed from the line",
-        "served": "Visit finished"
+        "served": "Visit finished",
+        "ready": "Job is ready"
       }
     },
     "messages": "Messages and look",

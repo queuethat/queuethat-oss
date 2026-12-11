@@ -32,6 +32,9 @@
     "visit_expired": "Visit expired",
     "visit_reinstated": "Guest reinstated",
     "visit_checked_in": "Appointment checked in",
+    "visit_in_progress": "Job in progress",
+    "visit_ready": "Job ready",
+    "visit_picked_up": "Job picked up",
     "queue_state_changed": "Queue opened, paused or closed",
     "queue_long": "Queue getting long",
     "delivery_dead": "A delivery gave up"
