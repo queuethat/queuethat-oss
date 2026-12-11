@@ -494,6 +494,8 @@ private.apply_inbound_chat
 private.guard_queue_kind
 private.guard_booking_not_jobs
 
+# #276 review request after the visit (trigger, not anon)
+private.enqueue_review_request
 # #279 returning guests
 api.guest_recall
 api.link_visit_guest

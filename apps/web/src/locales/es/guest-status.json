@@ -19,6 +19,7 @@
       "failed": "No pudimos devolverte a la fila. Si pasaron unos minutos, únete de nuevo."
     },
     "joinAgain": "Unirme de nuevo",
+    "leaveReview": "Déjanos una reseña",
     "alert": {
       "soundHint": "¿Quieres un sonido cuando sea tu turno? Tu teléfono necesita un toque antes.",
       "enableSound": "Activar alertas de sonido",
