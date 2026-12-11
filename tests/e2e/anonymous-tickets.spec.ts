@@ -56,6 +56,8 @@ test('the join page skips the name and the console shows the line as number only
   await guest.getByRole('button', { name: 'Join the queue' }).click();
   await expect(guest).toHaveURL(/\/v\/[\w-]+$/);
   await expect(guest.getByTestId('ticket')).toHaveText(/^[A-Z]{3}\d+$/);
+  // No companion names either: the party form is not offered.
+  await expect(guest.getByRole('button', { name: 'Add people with you' })).toHaveCount(0);
 
   await staff.goto(`/staff?queue=${queue.id}`);
   const row = staff.getByTestId('section-waiting').getByTestId('visit');

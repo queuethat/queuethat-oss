@@ -211,7 +211,8 @@ export function JoinPage({ slug, widget = false }: { slug: string; widget?: bool
           slug,
           queueId: run.input.queueId ?? null,
           serviceId: run.input.serviceId ?? null,
-          name: run.input.name,
+          // A number-only join has no name: keep the one saved from an earlier join.
+          name: run.input.name || (previous?.name ?? ''),
           at: new Date().toISOString(),
         });
       }
@@ -276,6 +277,7 @@ export function JoinPage({ slug, widget = false }: { slug: string; widget?: bool
   }, [
     run,
     joining,
+    previous?.name,
     joinMutate,
     captchaReady,
     captcha,

@@ -249,7 +249,8 @@ export interface ConsoleVisit {
 }
 
 /** What the notes and tags sheet needs of a visit. */
-export type NotesTarget = Pick<ConsoleVisit, 'id' | 'ticket' | 'notes' | 'tags' | 'version'>;
+export type NotesTarget = Pick<ConsoleVisit, 'id' | 'ticket' | 'notes' | 'tags' | 'version'> &
+  Partial<Pick<ConsoleVisit, 'queueId'>>;
 
 export type VisitAction = Database['api']['Enums']['visit_action'];
 /** What every staff visit function returns, including `last_event_id` for undo. */
