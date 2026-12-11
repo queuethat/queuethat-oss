@@ -1,7 +1,7 @@
 -- #273: per-location status labels (display only; the state machine is untouched).
 begin;
 \ir ../helpers/_setup.psql
-select plan(23);
+select plan(26);
 select tests.create_world();
 
 create function tests.error_of(p_sql text) returns text
@@ -84,6 +84,20 @@ select is(tests.error_of($$ update app.locations set status_labels = '{"called":
   '23514', 'a label with a blocklisted term is rejected');
 select lives_ok($$ update app.locations set status_labels = '{"called": {"en": "Your car is ready"}}' where id = tests.id('loc_a') $$,
   'a plain label still saves');
+
+-- The label check runs on EVERY update of a location, whoever writes it: each writing role must be
+-- able to run what the check calls (a missing grant once broke every location update).
+select tests.as_postgres();
+set local role service_role;
+select lives_ok($$ update app.locations set announce_repeat = 2 where id = tests.id('loc_a') $$,
+  'service_role can update a location (the label check can run its helpers)');
+select tests.as_postgres();
+select tests.act_as('admin');
+select lives_ok($$ update app.locations set announce_repeat = 3 where id = tests.id('loc_a') $$,
+  'an admin can update an unrelated column of a location');
+select tests.as_postgres();
+select lives_ok($$ update app.locations set announce_repeat = 1 where id = tests.id('loc_a') $$,
+  'the table owner can update a location');
 
 select * from finish();
 rollback;
