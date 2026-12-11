@@ -81,7 +81,7 @@ test.describe('as an owner', () => {
     ]);
 
     // Spanish guests get the English override until there is a Spanish one, and the editor says so.
-    await staff.getByRole('tab', { name: 'Spanish' }).click();
+    await staff.getByRole('tab', { name: 'Español' }).click();
     await staff.getByRole('button', { name: "Edit It's your turn, SMS" }).click();
     await expect(staff.getByTestId('other-locale')).toBeVisible();
     await expect(staff.getByTestId('frame-footer')).toHaveText(
