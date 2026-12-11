@@ -2,7 +2,7 @@
 -- never for other steps, never when the guest switched it off or staff took it back.
 begin;
 \ir ../helpers/_setup.psql
-select plan(12);
+select plan(15);
 delete from vault.secrets where name in ('dispatcher_url', 'dispatcher_key');
 select tests.create_world();
 delete from app.business_hours;
@@ -29,6 +29,10 @@ insert into t_ids select tests.drop_off('Dana', 'k1');
 select tests.as_postgres();
 insert into app.push_subscriptions (org_id, visit_id, endpoint, p256dh, auth)
 select v.org_id, v.id, 'https://push.example/dana', 'k', 'a' from app.visits v where v.id = (select id from t_ids);
+select tests.as_postgres();
+insert into app.queues (id, org_id, location_id, name, ticket_prefix) values (tests.new_id('later_jobs'), tests.id('org_a'), tests.id('loc_a'), 'Later', 'L');
+update app.queues set kind = 'jobs' where id = tests.id('later_jobs');
+select is((select notify_triggers::text from app.queues where id = tests.id('later_jobs')), '{ready,removed}', 'a line switched to jobs before any visit gets the same defaults');
 select tests.act_as('staff');
 
 select api.transition_visit((select id from t_ids), 'work', 0, tests.id('k2'));
@@ -46,6 +50,10 @@ select ok(not api.outbox_still_relevant((select id from app.notifications where 
 select tests.act_as('staff');
 select api.transition_visit((select id from t_ids), 'ready', 3, tests.id('k5'));
 select is((select count(*)::int from app.notifications where template_key = 'ready' and channel = 'push'), 2, 'ready again messages again');
+select tests.as_postgres();
+select ok(not api.outbox_still_relevant((select id from app.notifications where template_key = 'ready' order by id limit 1)), 'an older ready message is dropped once a later ready exists');
+select ok(api.outbox_still_relevant((select id from app.notifications where template_key = 'ready' order by id desc limit 1)), 'the latest one stands');
+select tests.act_as('staff');
 select api.transition_visit((select id from t_ids), 'pickup', 4, tests.id('k6'));
 select is((select count(*)::int from app.notifications where template_key = 'ready'), 2, 'pickup sends no further ready');
 

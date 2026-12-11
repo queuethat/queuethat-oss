@@ -16,7 +16,7 @@ alter table app.queues add constraint queues_notify_triggers_check
   check (notify_triggers <@ array['joined', 'called', 'almost_up', 'position_changed', 'eta_changed',
                                   'no_show_warning', 'removed', 'served', 'ready']);
 
--- A new jobs line that kept the walk-in default offers the job alerts instead.
+-- A jobs line (new, or switched before its first visit) that kept the walk-in default offers the job alerts.
 create function private.jobs_line_alerts() returns trigger
 language plpgsql set search_path = '' as $$
 begin
@@ -26,7 +26,7 @@ begin
   return new;
 end $$;
 revoke all on function private.jobs_line_alerts() from public, anon, authenticated;
-create trigger jobs_line_alerts before insert on app.queues
+create trigger jobs_line_alerts before insert or update of kind on app.queues
   for each row execute function private.jobs_line_alerts();
 
 alter table app.alert_preferences drop constraint alert_preferences_triggers_check;
@@ -183,6 +183,8 @@ begin
       when n.template_key = 'served' then v.status = 'served' and e.undone_by_event_id is null
       -- A job's ready message stands while it is ready, unless staff undid or reopened it.
       when n.template_key = 'ready' then v.status = 'ready' and e.undone_by_event_id is null
+        and not exists (select 1 from app.visit_events l2
+                        where l2.visit_id = v.id and l2.id > n.event_id and l2.type = 'ready')
       when n.template_key in ('almost_up', 'position_changed', 'eta_changed') then v.status = 'waiting'
       else v.status in ('expected', 'waiting', 'called', 'serving')
     end)
