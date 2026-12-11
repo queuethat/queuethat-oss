@@ -729,6 +729,14 @@ export type Database = {
 "issue_join_pass":
 { Args: { "p_hostname": string }; Returns: string
                            },
+"job_stats":
+{ Args: { "p_from": string,"p_location_id": string,"p_to": string }; Returns: Database["api"]['CompositeTypes']["job_summary"]
+                          SetofOptions: {
+        from: "*"
+        to: "job_summary"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "join_queue":
 { Args: { "p_answers"?: Json,"p_arrive_after"?: string,"p_device_key"?: string,"p_email": string,"p_group_key"?: string,"p_idempotency_key": string,"p_join_pass"?: string,"p_locale": string,"p_location_id"?: string,"p_name": string,"p_onsite_code"?: string,"p_party_size": number,"p_phone_e164": string,"p_queue_id": string,"p_service_id": string }; Returns: Database["api"]['CompositeTypes']["join_result"]
                           SetofOptions: {
@@ -1553,6 +1561,8 @@ export type Database = {
                         "id": string | null,"org_id": string | null,"channel": string | null,"provider": string | null,"kind": string | null,"config": Json | null,"secrets": Json | null,"attempts": number | null,"visit": Json | null,"contact": Json | null
                       },"invitation_row": {
                         "id": string | null,"org_id": string | null,"email": string | null,"role": string | null,"location_ids": (string)[] | null,"display_name": string | null,"expires_at": string | null,"accepted_at": string | null,"revoked_at": string | null,"token": string | null
+                      },"job_summary": {
+                        "dropped_off": number | null,"made_ready": number | null,"picked_up": number | null,"avg_hours_to_ready": number | null,"avg_hours_ready_to_pickup": number | null
                       },"join_result": {
                         "token": string | null,"display_ticket": string | null,"status": Database["api"]['Enums']["visit_state"] | null
                       },"link_code": {
