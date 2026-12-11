@@ -1,7 +1,7 @@
 import { useSession } from '../auth/api.ts';
 import { useDisplayConfig, useDisplaySnapshot, useLocationTimeZone, useOnsiteCode } from './api.ts';
 import { BoardView } from './BoardView.tsx';
-import { useAnnounceSettings } from './announce/api.ts';
+import { useAnnounceSettings, useStatusLabels } from './announce/api.ts';
 import { useAnnouncements } from './announce/useAnnouncements.ts';
 import { SoundGate } from './announce/SoundGate.tsx';
 import { SlidePanel } from './signage/SlidePanel.tsx';
@@ -22,6 +22,7 @@ export function DisplayBoard() {
   const timeZone = useLocationTimeZone(locationId);
   const onsite = useOnsiteCode(locationId);
   const announce = useAnnounceSettings(locationId);
+  const statusLabels = useStatusLabels(locationId);
   const signage = useDisplaySignage(locationId);
   const config = useDisplayConfig(!!locationId);
   const mode = config.data?.sound ?? 'off';
@@ -34,6 +35,7 @@ export function DisplayBoard() {
         failed={snapshot.isError}
         timeZone={timeZone.data}
         config={config.data}
+        statusLabels={statusLabels}
         panel={(calling) => <SlidePanel slides={signage.data ?? []} calling={calling} />}
       />
       {mode !== 'off' && !sound.unlocked ? <SoundGate onUnlock={sound.unlock} /> : null}

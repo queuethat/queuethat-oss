@@ -73,6 +73,7 @@ export const TEMPLATE_VARIABLES: Record<string, readonly string[]> = Object.from
       'business_phone',
       'unsubscribe_url',
       'position',
+      'status_label',
     ],
   ]),
 );
@@ -90,6 +91,7 @@ export const SAMPLE_TEMPLATE_VARS: Record<string, string> = {
   business_phone: '+1 415 555 0100',
   unsubscribe_url: 'https://example.test/u/abc',
   position: '3',
+  status_label: 'Called',
   position_up: '3',
   eta_sooner: '10 min',
 };
