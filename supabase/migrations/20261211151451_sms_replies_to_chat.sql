@@ -25,18 +25,17 @@ alter table app.inbound_messages add constraint inbound_messages_handled_as_chec
 alter table app.notification_templates drop constraint notification_templates_trigger_check;
 alter table app.notification_templates add constraint notification_templates_trigger_check
   check (trigger in ('called', 'almost_up', 'position_changed', 'eta_changed', 'broadcast', 'removed',
-                     'served', 'help', 'support.break_glass', 'org.ownership_transferred',
-                     'appointment_reminder', 'appointment_confirmed', 'joined', 'no_show_warning', 'event_cancelled',
-                     'slot_offer', 'reply_confirmed', 'reply_left', 'reply_commands', 'reply_multiple',
-                     'reply_join', 'reply_join_closed', 'usage_alert', 'broadcast_marketing', 'report_summary',
-                     'credit_low', 'receipt', 'reply_verify', 'payment_failed', 'payment_grace_ending',
-                     'support_request', 'support_confirmation', 'appointment_expired', 'reply_confirm_number',
-                     'sms_paused', 'sms_paused_operator', 'sms_warning_operator', 'sms_digest_operator',
-                     'incident_notice', 'incident_reported_operator', 'guest_incident_notice',
-                     'waiver_records_expiring', 'member_verify', 'webhook_disabled', 'price_change',
-                     'staff_joined', 'staff_arrived', 'staff_replied', 'reply_staff'));
+    'served', 'help', 'support.break_glass', 'org.ownership_transferred', 'appointment_reminder',
+    'appointment_confirmed', 'joined', 'no_show_warning', 'event_cancelled', 'slot_offer', 'reply_confirmed',
+    'reply_left', 'reply_commands', 'reply_multiple', 'reply_join', 'reply_join_closed', 'usage_alert',
+    'broadcast_marketing', 'report_summary', 'credit_low', 'receipt', 'reply_verify', 'payment_failed',
+    'payment_grace_ending', 'support_request', 'support_confirmation', 'appointment_expired',
+    'reply_confirm_number', 'sms_paused', 'sms_paused_operator', 'sms_warning_operator', 'sms_digest_operator',
+    'incident_notice', 'incident_reported_operator', 'guest_incident_notice', 'waiver_records_expiring',
+    'member_verify', 'webhook_disabled', 'price_change', 'staff_joined', 'staff_arrived', 'staff_replied',
+    'ready', 'reply_staff'));
 
--- redefines private.template_variables from 20261101225212_phone_verification.sql
+-- redefines private.template_variables from 20261211142706_job_alerts.sql
 create or replace function private.template_variables(p_trigger text) returns text[]
 language sql immutable set search_path = '' as $$
   select case
@@ -47,9 +46,9 @@ language sql immutable set search_path = '' as $$
     when p_trigger = 'reply_staff' then array['reply']
     when p_trigger like 'reply\_%' then array[]::text[]
     when p_trigger in ('called', 'almost_up', 'position_changed', 'eta_changed', 'removed', 'served',
-                       'joined', 'no_show_warning') then
+                       'joined', 'no_show_warning', 'ready') then
       array['guest_first_name', 'ticket', 'queue_name', 'location_name', 'counter', 'eta_range',
-            'status_link', 'appointment_time', 'business_phone', 'unsubscribe_url', 'position']
+            'status_link', 'appointment_time', 'business_phone', 'unsubscribe_url', 'position', 'status_label']
   end
 $$;
 

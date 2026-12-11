@@ -1,5 +1,6 @@
 import { errorCode } from '@qm/domain';
 import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
+import { cleanLabels } from './StatusLabelsSettings.tsx';
 import { supabase } from '../../../lib/supabase.ts';
 
 /** The settings an admin edits on the location page (A4, #44). The slug is read-only. */
@@ -27,6 +28,8 @@ export interface LocationSettings {
   announceVoicePrefs: Record<string, { voice?: string; rate?: number }>;
   /** Times the whole call is spoken, 1-3. */
   announceRepeat: number;
+  /** The location's own words for visit states, state -> language -> label (#273). */
+  statusLabels: Record<string, Record<string, string>>;
   /** Premises position for geofenced queues (2B-Q10), as typed: both blank for none. */
   lat: string;
   lng: string;
@@ -56,7 +59,7 @@ export const locationSettingsQuery = (locationId: string) =>
         .schema('app')
         .from('locations')
         .select(
-          'slug, name, address, contact, tz, day_boundary, display_names_enabled, country_code, onsite_code_required, onsite_code_rotate_minutes, print_paper_mm, print_footer, announce_locales, announce_voice_prefs, announce_repeat, lat, lng, geofence_m',
+          'slug, name, address, contact, tz, day_boundary, display_names_enabled, country_code, onsite_code_required, onsite_code_rotate_minutes, print_paper_mm, print_footer, announce_locales, announce_voice_prefs, announce_repeat, status_labels, lat, lng, geofence_m',
         )
         .eq('id', locationId)
         .single();
@@ -77,6 +80,7 @@ export const locationSettingsQuery = (locationId: string) =>
         announceLocales: data.announce_locales,
         announceVoicePrefs: data.announce_voice_prefs as LocationSettings['announceVoicePrefs'],
         announceRepeat: data.announce_repeat,
+        statusLabels: data.status_labels as LocationSettings['statusLabels'],
         lat: data.lat === null ? '' : String(data.lat),
         lng: data.lng === null ? '' : String(data.lng),
         geofenceM: data.geofence_m,
@@ -84,6 +88,14 @@ export const locationSettingsQuery = (locationId: string) =>
       return { slug: data.slug, settings };
     },
   });
+
+/** The error code of a failed location save: a rejected status label gets its own, the rest map as usual. */
+export function saveErrorCode(error: unknown): string {
+  const { code, message } = (error ?? {}) as { code?: string; message?: string };
+  if (code === '23514' && typeof message === 'string' && message.includes('status_labels'))
+    return 'status_labels_invalid';
+  return errorCode(error);
+}
 
 /**
  * Saves a location's settings. RLS lets only admins and owners update (`locations_update`), and
@@ -112,13 +124,14 @@ export function useSaveLocationSettings(locationId: string) {
           announce_locales: settings.announceLocales,
           announce_voice_prefs: settings.announceVoicePrefs,
           announce_repeat: settings.announceRepeat,
+          status_labels: cleanLabels(settings.statusLabels),
           lat: parsePosition(settings.lat, settings.lng)?.lat ?? null,
           lng: parsePosition(settings.lat, settings.lng)?.lng ?? null,
           geofence_m: settings.geofenceM,
         })
         .eq('id', locationId)
         .select('id');
-      if (error) throw new Error(errorCode(error));
+      if (error) throw new Error(saveErrorCode(error));
       if (data.length === 0) throw new Error('permission_denied');
     },
     onSuccess: async () => {

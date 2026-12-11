@@ -32,7 +32,7 @@ export interface ConsoleQueue {
   /** Active services, in display order, for the add-guest dialog. */
   services: { id: string; name: string }[];
   /** M4: `provider` is one person's line, `pool` the shared "Anyone available" line. */
-  kind: 'general' | 'provider' | 'pool';
+  kind: 'general' | 'provider' | 'pool' | 'jobs';
   /** For a provider line, the pool Call next falls back to once the line is empty. */
   pullsFrom: string | null;
 }

@@ -39,6 +39,20 @@ function barber(): Record<string, unknown> {
   };
 }
 
+describe('lintTemplate status_labels', () => {
+  it('accepts default labels and rejects bad ones', () => {
+    const t = barber();
+    t.status_labels = { called: L('Your car is ready', 'Su coche está listo') };
+    expect(lintTemplate(t, 'barber')).toEqual([]);
+    t.status_labels = { flying: L('x') };
+    expect(lintTemplate(t)).toEqual(['status_labels.flying: not a visit state']);
+    t.status_labels = { called: L('{{ticket}}') };
+    expect(lintTemplate(t).join()).toContain('status_labels.called.en');
+    t.status_labels = { called: { en: 'Ready' } };
+    expect(lintTemplate(t).join()).toContain('status_labels.called');
+  });
+});
+
 describe('lintTemplate', () => {
   it('passes a complete template', () => {
     expect(lintTemplate(barber(), 'barber')).toEqual([]);

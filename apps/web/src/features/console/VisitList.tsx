@@ -1,4 +1,4 @@
-import { formatLocalTime } from '@qm/domain';
+import { formatLocalTime, resolveStatusLabel } from '@qm/domain';
 import {
   Badge,
   Button,
@@ -155,6 +155,7 @@ const SECTIONS = SECTION_ORDER.flatMap((state): Section[] =>
  * action is in flight.
  */
 export function VisitList({
+  statusLabels,
   visits,
   onAction,
   onMove,
@@ -183,6 +184,8 @@ export function VisitList({
   confirmRequest,
   onConfirmRequest,
 }: {
+  /** The location's own words for visit states (#273); defaults when absent. */
+  statusLabels?: unknown;
   /** Opens the confirmation for a row's no-show or remove (keyboard shortcuts); cleared by `onConfirmRequest`. */
   confirmRequest?: ConfirmRequest | null;
   onConfirmRequest?: () => void;
@@ -317,6 +320,7 @@ export function VisitList({
                       >
                         {(sort) => (
                           <Row
+                            statusLabels={statusLabels}
                             visit={v}
                             selected={selectedId === v.id}
                             onSelect={onSelect}
@@ -370,6 +374,7 @@ export function VisitList({
                     {rows.map((v) => (
                       <li key={v.id} data-testid="visit">
                         <Row
+                          statusLabels={statusLabels}
                           visit={v}
                           selected={selectedId === v.id}
                           onSelect={onSelect}
@@ -447,7 +452,10 @@ function Row({
   onConfirmRequest,
   sort,
   move,
+  statusLabels,
 }: {
+  /** The location's own words for visit states (#273). */
+  statusLabels?: unknown;
   confirmRequest?: ConfirmRequest | null;
   onConfirmRequest?: () => void;
   selected?: boolean;
@@ -512,6 +520,12 @@ function Row({
   const main = mainAction(primary, journeyStep);
   const minutes = minutesSince(visit.since, now);
   const { i18n } = useTranslation('staff');
+  const calledLabel = resolveStatusLabel(
+    statusLabels,
+    'called',
+    i18n.language,
+    t('console.status.called'),
+  );
   const arrival = state === 'expected' ? arrivalState(visit, now) : null;
   const queueName = queues.find((q) => q.id === visit.journeyNextQueueId)?.name ?? '';
   const call = (action: VisitAction) => () => void onAction?.(visit, action);
@@ -833,7 +847,7 @@ function Row({
           </Badge>
         ) : null}
         {visit.status === 'called' && !nowCard ? (
-          <StatusPill status="called">{t('console.status.called')}</StatusPill>
+          <StatusPill status="called">{calledLabel}</StatusPill>
         ) : null}
         <div
           className={`flex min-w-32 flex-1 flex-col${isPhone ? ` touch-app:min-w-0 touch-app:*:whitespace-nowrap${nowCard ? ' touch-app:order-1' : ''}` : ' touch-app:-order-1 touch-app:basis-full'}`}
