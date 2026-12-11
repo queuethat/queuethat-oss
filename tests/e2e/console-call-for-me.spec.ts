@@ -11,7 +11,7 @@ import {
 } from './fixtures.ts';
 
 // #280: "Call next for me" picks across every line, only among guests the person can serve.
-test.skip(process.env.E2E_PILOT === '1', 'needs the service role to set up lines and skills');
+test.skip(process.env.E2E_PILOT === '1', 'needs the service role to set up lines and skills'); // #32
 test.use({ staffUser: null });
 
 const env = supabaseEnv();
