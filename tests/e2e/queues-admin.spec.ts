@@ -119,3 +119,27 @@ test.describe('as an owner', () => {
     expect(response.status).toBe(403);
   });
 });
+
+test.describe('a jobs line (#274)', () => {
+  test.use({ staffUser: null });
+
+  test('an owner creates a drop-off and pickup line, with its hold days', async ({ devices }) => {
+    const { staff } = devices;
+    const { email } = await ownerOfNewBusiness();
+    await signInTo(staff, email, '/admin/queues');
+    await staff.getByRole('button', { name: 'Add a queue' }).click();
+    await staff.getByLabel('Queue name').fill('Repairs');
+    await staff.getByLabel('Ticket letters').fill('r');
+    await staff.getByLabel('Drop-off and pickup line').check();
+    await staff.getByLabel('Keep jobs for (days)').fill('30');
+    await expectNoSeriousA11yViolations(staff);
+    await staff.getByRole('button', { name: 'Save queue' }).click();
+    await expect(staff.getByTestId('queue')).toContainText('Repairs');
+
+    // The kind is fixed after creation: the edit form says so and offers no checkbox.
+    await staff.getByRole('button', { name: 'Edit' }).click();
+    await expect(staff.getByText('This is a drop-off and pickup line.')).toBeVisible();
+    await expect(staff.getByLabel('Drop-off and pickup line')).toHaveCount(0);
+    await expect(staff.getByLabel('Keep jobs for (days)')).toHaveValue('30');
+  });
+});
