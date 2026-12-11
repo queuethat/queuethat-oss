@@ -9,18 +9,20 @@ test('a job goes from dropped off to picked up, with a confirm on the last step'
 }) => {
   const { staff } = devices;
   const queue = await freshQueue({ kind: 'jobs' });
+  // A name of this run's own: the location's Recent list shows jobs other projects picked up.
+  const name = `Repair ${queue.id.slice(0, 6)}`;
   await staff.goto(`/staff?queue=${queue.id}`);
   await expect(staff.getByRole('button', { name: 'Add guest' })).toBeVisible();
   await expect(staff.getByRole('button', { name: /^Call next/ })).toHaveCount(0);
 
   await staff.getByRole('button', { name: 'Add guest' }).click();
   const dialog = staff.getByRole('dialog', { name: `Add a guest to ${queue.name}` });
-  await dialog.getByLabel('Name (optional)').fill('Repair Rae');
+  await dialog.getByLabel('Name (optional)').fill(name);
   await dialog.getByRole('button', { name: 'Add to the line' }).click();
   await expect(dialog).toHaveCount(0);
 
   await expect(staff.getByRole('heading', { name: 'Dropped off (1)' })).toBeVisible();
-  const row = staff.getByRole('listitem').filter({ hasText: 'Repair Rae' });
+  const row = staff.getByRole('listitem').filter({ hasText: name });
   await expect(row).toBeVisible();
   await expectNoSeriousA11yViolations(staff);
 
