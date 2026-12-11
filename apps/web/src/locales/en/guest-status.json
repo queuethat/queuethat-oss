@@ -99,7 +99,10 @@
       "cancelled": "Left the line",
       "removed": "Removed",
       "expired": "Expired",
-      "scheduled": "Scheduled"
+      "scheduled": "Scheduled",
+      "dropped_off": "Dropped off",
+      "in_progress": "In progress",
+      "ready": "Ready"
     },
     "checkIn": {
       "button": "I'm here, check me in",
@@ -134,7 +137,8 @@
         "removed": "I'm removed from the line",
         "served": "My visit is finished",
         "joined": "I join the line",
-        "no_show_warning": "My place is about to be given away"
+        "no_show_warning": "My place is about to be given away",
+        "ready": "My order is ready"
       }
     },
     "telegram": {

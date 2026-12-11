@@ -1,6 +1,6 @@
 {
   "key": "auto_repair",
-  "version": 1,
+  "version": 2,
   "tier": 1,
   "mode": "both",
   "health_tagged": false,
@@ -157,5 +157,19 @@
     "buffer_after_minutes": 15,
     "min_notice_minutes": 120,
     "max_days_ahead": 30
+  },
+  "status_labels": {
+    "called": {
+      "en": "Your car is ready",
+      "es": "Su coche está listo"
+    },
+    "serving": {
+      "en": "Being worked on",
+      "es": "En servicio"
+    },
+    "served": {
+      "en": "Picked up",
+      "es": "Entregado"
+    }
   }
 }

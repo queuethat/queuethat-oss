@@ -136,8 +136,8 @@ begin
     raise exception 'not_found';
   end if;
   if v.guest_id is null then
-    -- Confirmed in person, so only a guest who is here now.
-    if v.status not in ('expected', 'waiting', 'called', 'serving') then
+    -- Confirmed in person, so only a visit that has not finished (a job's drop-off and pickup count).
+    if v.status in ('served', 'no_show', 'cancelled', 'removed', 'expired') then
       raise exception 'invalid_input';
     end if;
     v_guest := private.visit_guest_match(v);
@@ -156,7 +156,7 @@ end $$;
 comment on function api.link_visit_guest(uuid) is
   'Staff confirm that the guest on an unlinked visit is the guest-list guest api.guest_recall offered '
   'as possible: the visit joins that guest''s history. The guest is re-derived from the visit''s typed '
-  'contact, never taken from the caller. Only a visit still in line (expected to serving). A visit '
+  'contact, never taken from the caller. Only a visit that has not finished. A visit '
   'already linked is a no-op. Returns the linked summary. Raises not_found without access to the '
   'visit''s line, invalid_input when nothing matches or the visit has finished. #279.';
 

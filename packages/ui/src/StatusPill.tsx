@@ -50,6 +50,10 @@ const lookOf: Record<VisitStatus, QueueState> = {
   cancelled: 'cancelled',
   removed: 'no-show',
   expired: 'cancelled',
+  // Jobs (drop-off and pickup): dropped off waits, in progress is under way, ready is the bell.
+  dropped_off: 'waiting',
+  in_progress: 'serving',
+  ready: 'called',
 };
 
 export interface StatusPillProps {
