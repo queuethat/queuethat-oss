@@ -758,7 +758,47 @@
     },
     "moreActions": "More actions for {{ticket}}",
     "status": {
-      "called": "Called"
+      "called": "Called",
+      "dropped_off": "Dropped off",
+      "in_progress": "In progress",
+      "ready": "Ready"
+    },
+    "jobs": {
+      "empty": "No open jobs. Use Add guest to drop one off.",
+      "age": {
+        "minutes_one": "{{count}} minute",
+        "minutes_other": "{{count}} minutes",
+        "hours_one": "{{count}} hour",
+        "hours_other": "{{count}} hours",
+        "days_one": "{{count}} day",
+        "days_other": "{{count}} days"
+      },
+      "action": {
+        "work": "Start work",
+        "ready": "Mark ready",
+        "reopen": "Back to work",
+        "pickup": "Picked up",
+        "cancel": "Cancel job"
+      },
+      "actionLabel": {
+        "work": "Start work, {{ticket}}",
+        "ready": "Mark ready, {{ticket}}",
+        "reopen": "Back to work, {{ticket}}",
+        "pickup": "Picked up, {{ticket}}",
+        "cancel": "Cancel job, {{ticket}}"
+      },
+      "confirm": {
+        "pickup": {
+          "title": "Hand over {{ticket}}?",
+          "body": "This finishes the job. It cannot be undone.",
+          "confirm": "Picked up"
+        },
+        "cancel": {
+          "title": "Cancel {{ticket}}?",
+          "body": "The job is closed and the guest is not alerted. It cannot be undone.",
+          "confirm": "Cancel job"
+        }
+      }
     },
     "nudge": {
       "openTitle_one": "Time to open: {{count}} line is closed",
