@@ -41,7 +41,7 @@ select tests.as_postgres();
 select results_eq($$ select recipient, has_consent, is_suppressed, location_tz, body, subject, locale
                      from tests.jobs where id = tests.id('n_email') $$,
   $$ values ('{"kind": "address", "value": "guest@example.com"}'::jsonb, true, false, (select tz from app.locations where id = tests.id('loc_a')),
-             'It''s your turn: {ticket}. [Please go to {counter}.]' || E'\n\n' ||
+             'It''s your turn: {ticket}. [Please go to {counter}.] [Join the video call: {video_link}]' || E'\n\n' ||
              '[Not you, or no longer want these? Stop these emails: {unsubscribe_url}]', 'It''s your turn', 'en') $$,
   'an email job carries the address, consent, location zone and the resolved template');
 select is((select vars ->> 'location_name' from tests.jobs where id = tests.id('n_email')),
