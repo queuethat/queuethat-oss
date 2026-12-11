@@ -1,7 +1,7 @@
 -- #275: a guest's free-text reply goes into the visit chat; staff answers go back by the same channel.
 begin;
 \ir ../helpers/_setup.psql
-select plan(26);
+select plan(28);
 delete from vault.secrets where name in ('dispatcher_url', 'dispatcher_key');
 select tests.create_world();
 select tests.new_visit('late', 'queue_a');
@@ -87,6 +87,23 @@ select throws_ok($$ select api.staff_send_message(tests.id('late'), 'See https:/
   'P0001', 'template_guard', 'a link cannot go by SMS');
 select throws_ok($$ select api.staff_send_message(tests.id('late'), repeat('word ', 100), gen_random_uuid()) $$,
   'P0001', 'template_guard', 'over 3 segments cannot go by SMS');
+
+-- At most 10 text answers per visit per 5 minutes.
+select tests.as_postgres();
+insert into app.visit_messages (org_id, location_id, visit_id, sender, body, channel)
+select org_id, location_id, id, 'staff', 'earlier', 'sms' from app.visits, generate_series(1, 9) where id = tests.id('late');
+select tests.act_as('staff');
+select throws_ok($$ select api.staff_send_message(tests.id('late'), 'one more', gen_random_uuid()) $$,
+  'P0001', 'rate_limited', 'the 11th text answer in 5 minutes is refused');
+
+-- The same rules for a WhatsApp answer.
+select tests.as_postgres();
+delete from app.visit_messages where visit_id = tests.id('late');
+select tests.as_service();
+select tests.inbound('org_a', '+14155550177', 'on WhatsApp', 'w2', 'whatsapp');
+select tests.act_as('staff');
+select throws_ok($$ select api.staff_send_message(tests.id('late'), 'call 415 555 0100', gen_random_uuid()) $$,
+  'P0001', 'template_guard', 'a phone number cannot go by WhatsApp either');
 
 -- A guest who never texted: the queue's chat setting still rules.
 select throws_ok($$ select api.staff_send_message(tests.id('webby'), 'hi', gen_random_uuid()) $$,

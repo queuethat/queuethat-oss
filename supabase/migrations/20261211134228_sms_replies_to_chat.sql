@@ -151,8 +151,9 @@ begin
   end if;
 end $$;
 comment on function private.whatsapp_decision(uuid, uuid, app.message_category, uuid, text, text) is
-  'How a WhatsApp message may go out: session (the contact''s 24 h window is open and it answers what the guest wrote, '
-  'or consent and transactional), template (consent and an approved template), else null with the reason.';
+  'How a WhatsApp message may go out: session (the contact''s 24 h window is open and the message answers what the '
+  'guest wrote: reply_join, reply_join_closed, reply_staff; or consent and transactional), template (consent and an '
+  'approved template), else null with the reason. Mode only: api.claim_outbox still decides consent for every row.';
 
 /** A free-text message from a number with exactly one active visit at the org goes into that visit's chat. */
 create function private.apply_inbound_chat(p_inbound_id bigint) returns text
@@ -178,8 +179,9 @@ begin
   select x.* into v from app.visits x
   where x.org_id = m.org_id and x.status in ('expected', 'waiting', 'called', 'serving') and x.anonymized_at is null
     and (x.contact_id = m.matched_contact_id or (x.contact_id is null and x.guest_phone_e164 = m.from_value_e164))
-    and (m.matched_contact_id is not null or x.contact_id is null);
-  -- The web chat's limits: 10 per visit per 5 minutes, 120 per location per minute.
+    and (m.matched_contact_id is not null or x.contact_id is null)
+  for update;
+  -- The web chat's limits (counted under the visit lock, so parallel deliveries cannot pass them together): 10 per visit per 5 minutes, 120 per location per minute.
   if (select count(*) from app.visit_messages
       where visit_id = v.id and sender = 'guest' and created_at > now() - interval '5 minutes') >= 10
      or (select count(*) from app.visit_messages
@@ -298,17 +300,28 @@ begin
   select gm.channel into v_text from app.visit_messages gm
   where gm.visit_id = v.id and gm.sender = 'guest' order by gm.id desc limit 1;
   v_text := case when v_text in ('sms', 'whatsapp') then v_text end;
+  if v_text is not null then
+    select * into t from private.resolve_template(v.org_id, v.queue_id, 'reply_staff', v_text::app.notification_channel, v.locale);
+    if not found then
+      v_text := null; -- no way to send it: an ordinary chat message, never one that claims to go by text
+    end if;
+  end if;
   if v_text is null and not (select q.chat_enabled from app.queues q where q.id = v.queue_id) then
     raise exception 'chat_disabled';
   end if;
   select * into m from app.visit_messages
   where visit_id = v.id and sender = 'staff' and idempotency_key = p_idempotency_key;
   if not found then
-    -- Over SMS the answer is tenant text on a (possibly shared) sender: the template rules apply.
-    if v_text = 'sms' and (private.sms_text_problem(v_body) is not null
-        or (select c.segments from private.sms_compose(v.org_id, v.locale, 'reply_staff', v_body, '{}') c) > 3) then
+    -- By text the answer is tenant text on a (possibly shared) sender: the template rules apply, and
+    -- at most 10 text answers per visit per 5 minutes (each one is a paid message that skips quiet hours).
+    if v_text is not null and (private.sms_text_problem(v_body) is not null
+        or (v_text = 'sms' and (select c.segments from private.sms_compose(v.org_id, v.locale, 'reply_staff', v_body, '{}') c) > 3)) then
       raise exception 'template_guard'
         using detail = coalesce(private.sms_text_problem(v_body), 'segments');
+    end if;
+    if v_text is not null and (select count(*) from app.visit_messages
+        where visit_id = v.id and sender = 'staff' and channel <> 'web' and created_at > now() - interval '5 minutes') >= 10 then
+      raise exception 'rate_limited';
     end if;
     insert into app.visit_messages (org_id, location_id, visit_id, sender, staff_user_id, body, idempotency_key, channel)
     values (v.org_id, v.location_id, v.id, 'staff', (select auth.uid()), v_body, p_idempotency_key, coalesce(v_text, 'web'))
@@ -316,14 +329,11 @@ begin
     if v_text is not null then
       -- To the visit's own contact, the number the guest texted from; the claim checks consent,
       -- suppression and the WhatsApp window.
-      select * into t from private.resolve_template(v.org_id, v.queue_id, 'reply_staff', v_text::app.notification_channel, v.locale);
-      if found then
-        insert into app.notifications (org_id, visit_id, channel, recipient_ref, template_key, template_version,
-                                       category, dedupe_key, vars)
-        values (v.org_id, v.id, v_text::app.notification_channel, coalesce(v.contact_id, v.id), 'reply_staff', t.version,
-                t.category, 'reply_staff:' || m.id, jsonb_build_object('reply', v_body))
-        on conflict (dedupe_key) do nothing;
-      end if;
+      insert into app.notifications (org_id, visit_id, channel, recipient_ref, template_key, template_version,
+                                     category, dedupe_key, vars)
+      values (v.org_id, v.id, v_text::app.notification_channel, coalesce(v.contact_id, v.id), 'reply_staff', t.version,
+              t.category, 'reply_staff:' || m.id, jsonb_build_object('reply', v_body))
+      on conflict (dedupe_key) do nothing;
     end if;
     perform private.bump_queue_version(v.queue_id);
   end if;
@@ -335,7 +345,8 @@ comment on function api.staff_send_message(uuid, text, uuid) is
   'than 2 hours ago. When the guest''s latest message came by SMS or WhatsApp the answer is also queued to them by '
   'that channel (reply_staff), even if the queue''s web chat is off. A repeated key returns the first message. Raises '
   'not_found (unknown or foreign visit), invalid_input, chat_disabled, illegal_transition (chat window over), '
-  'template_guard (an SMS answer with a link, contact detail or blocked term, or over 3 segments; DETAIL says which). '
+  'template_guard (a text answer with a link, contact detail or blocked term, or an SMS over 3 segments; DETAIL says '
+  'which), rate_limited (over 10 text answers per visit per 5 minutes). '
   'Implemented in 2B-G3 (#249), text answers in #275.';
 
 notify pgrst, 'reload schema';
