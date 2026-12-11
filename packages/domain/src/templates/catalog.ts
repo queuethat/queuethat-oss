@@ -20,6 +20,9 @@ const STATUS_STATES = [
   'cancelled',
   'removed',
   'expired',
+  'dropped_off',
+  'in_progress',
+  'ready',
 ];
 
 /** A string in every language the guest pages promise. */
@@ -33,12 +36,16 @@ export interface CatalogService {
   /** Expected minutes; drives the ETA, so it is mandatory. */
   minutes: number;
   prefix?: string;
+  /** `false` keeps guests from booking the service (a jobs line's drop-off is staff-only). */
+  bookable?: boolean;
 }
 
 export interface CatalogQueue {
   name: Localized;
   prefix: string;
   show_eta: boolean;
+  /** `jobs` makes a drop-off and pickup line (#274): no place in line, staff add each job. */
+  kind?: 'jobs';
   party_min?: number;
   party_max?: number;
   /**

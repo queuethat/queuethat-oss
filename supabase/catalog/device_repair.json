@@ -1,6 +1,6 @@
 {
   "key": "device_repair",
-  "version": 1,
+  "version": 2,
   "tier": 1,
   "mode": "both",
   "health_tagged": false,
@@ -73,6 +73,25 @@
             "es": "Recoger un equipo reparado"
           },
           "minutes": 5
+        }
+      ]
+    },
+    {
+      "name": {
+        "en": "Repairs in progress",
+        "es": "Reparaciones en curso"
+      },
+      "prefix": "J",
+      "show_eta": false,
+      "kind": "jobs",
+      "services": [
+        {
+          "name": {
+            "en": "Drop-off",
+            "es": "Entrega"
+          },
+          "minutes": 10,
+          "bookable": false
         }
       ]
     }

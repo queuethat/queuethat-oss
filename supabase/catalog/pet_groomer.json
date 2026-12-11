@@ -1,6 +1,6 @@
 {
   "key": "pet_groomer",
-  "version": 1,
+  "version": 2,
   "tier": 1,
   "mode": "both",
   "health_tagged": false,
@@ -80,6 +80,25 @@
             "es": "Arreglo de gato"
           },
           "minutes": 90
+        }
+      ]
+    },
+    {
+      "name": {
+        "en": "Grooming drop-offs",
+        "es": "Mascotas dejadas para el aseo"
+      },
+      "prefix": "J",
+      "show_eta": false,
+      "kind": "jobs",
+      "services": [
+        {
+          "name": {
+            "en": "Drop-off",
+            "es": "Entrega"
+          },
+          "minutes": 10,
+          "bookable": false
         }
       ]
     }

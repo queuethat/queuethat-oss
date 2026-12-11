@@ -1,6 +1,6 @@
 {
   "key": "auto_repair",
-  "version": 2,
+  "version": 3,
   "tier": 1,
   "mode": "both",
   "health_tagged": false,
@@ -81,6 +81,25 @@
             "es": "Revisión o cambio de batería"
           },
           "minutes": 20
+        }
+      ]
+    },
+    {
+      "name": {
+        "en": "Vehicles in service",
+        "es": "Vehículos en servicio"
+      },
+      "prefix": "J",
+      "show_eta": false,
+      "kind": "jobs",
+      "services": [
+        {
+          "name": {
+            "en": "Drop-off",
+            "es": "Entrega"
+          },
+          "minutes": 10,
+          "bookable": false
         }
       ]
     }
