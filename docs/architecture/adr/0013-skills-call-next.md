@@ -1,6 +1,6 @@
 # ADR 0013: Skills and "Call next for me"
 
-Status: proposed (option A built; maintainer choice pending, 2026-12-11)
+Status: accepted (maintainer chose option A on 2026-12-11)
 Ticket: #280. Stages: database (this record), then console, admin and reports.
 
 ## Context
