@@ -502,3 +502,4 @@ api.guest_recall
 api.link_visit_guest
 # #277 video link host check (reads the operator host list; not anon)
 private.video_link_ok
+api.job_stats

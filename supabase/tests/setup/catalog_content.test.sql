@@ -77,8 +77,10 @@ select ok((select payload -> 'waiver_banner' ->> 'en' from app.template_catalog 
 
 -- Batch 3 (T7): practices are health-tagged with a personal line per provider plus the optional pool;
 -- the pharmacy asks nothing a guest could answer with a medicine name.
-select is((select array_agg(key order by key) from app.template_catalog
-           where key in ('family_practice', 'dental', 'physio_chiro', 'pharmacy') and health_tagged),
+select is((select array_agg(key order by key) from (
+             select distinct on (key) key, health_tagged from app.template_catalog
+             where key in ('family_practice', 'dental', 'physio_chiro', 'pharmacy') order by key, version desc) c
+           where health_tagged),
   array['dental', 'family_practice', 'pharmacy', 'physio_chiro'], 'every T7 template is health-tagged');
 select is((select array_agg(key order by key) from app.template_catalog
            where key in ('family_practice', 'dental', 'physio_chiro') and (payload -> 'providers' ->> 'pool')::boolean),

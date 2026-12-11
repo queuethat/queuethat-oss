@@ -49,6 +49,10 @@ export interface QueueSettings {
   smsKeyword: string | null;
   /** Number-only tickets (#278): no entry point asks for or keeps a name. */
   anonymousTickets: boolean;
+  /** 'jobs' is a drop-off and pickup line (#274). Chosen when the line is created; the database locks it once the line has visits. */
+  kind: 'general' | 'jobs';
+  /** Days a job may sit before it expires (jobs lines only). */
+  jobHoldDays: number;
 }
 
 export const JOIN_RESTRICTIONS = ['none', 'onsite_code', 'geofence'] as const;
@@ -104,6 +108,8 @@ export const NEW_QUEUE: QueueSettings = {
   joinLaterMaxHours: 4,
   smsKeyword: null,
   anonymousTickets: false,
+  kind: 'general',
+  jobHoldDays: 14,
 };
 
 const queuesKey = (locationId: string) => ['admin', 'queues', locationId];
@@ -117,7 +123,7 @@ export const queuesQuery = (locationId: string) =>
         .schema('app')
         .from('queues')
         .select(
-          'id, name, ticket_prefix, capacity, servers_on_duty, show_eta, early_checkin_minutes, late_tolerance_minutes, no_show_after_minutes, max_walkin_delay_minutes, join_rate_per_min, online_joins_per_hour, party_size_enabled, party_size_min, party_size_max, auto_no_show_enabled, grace_minutes, no_show_warning_seconds, serving_reminder_minutes, notify_triggers, almost_up_threshold, assignment_strategy, join_later_enabled, join_later_max_hours, join_restriction, sms_keyword, anonymous_tickets, origin_template, origin_version',
+          'id, name, ticket_prefix, capacity, servers_on_duty, show_eta, early_checkin_minutes, late_tolerance_minutes, no_show_after_minutes, max_walkin_delay_minutes, join_rate_per_min, online_joins_per_hour, party_size_enabled, party_size_min, party_size_max, auto_no_show_enabled, grace_minutes, no_show_warning_seconds, serving_reminder_minutes, notify_triggers, almost_up_threshold, assignment_strategy, join_later_enabled, join_later_max_hours, join_restriction, sms_keyword, anonymous_tickets, kind, job_hold_days, origin_template, origin_version',
         )
         .eq('location_id', locationId)
         .is('archived_at', null)
@@ -152,6 +158,8 @@ export const queuesQuery = (locationId: string) =>
         joinLaterMaxHours: q.join_later_max_hours,
         smsKeyword: q.sms_keyword,
         anonymousTickets: q.anonymous_tickets,
+        kind: q.kind === 'jobs' ? 'jobs' : 'general',
+        jobHoldDays: q.job_hold_days,
         origin:
           q.origin_template && q.origin_version
             ? { template: q.origin_template, version: q.origin_version }
@@ -186,6 +194,7 @@ const columns = (q: QueueSettings) => ({
   join_later_enabled: q.joinLaterEnabled,
   sms_keyword: q.smsKeyword?.trim() || null,
   anonymous_tickets: q.anonymousTickets,
+  job_hold_days: q.jobHoldDays,
   join_later_max_hours: q.joinLaterMaxHours,
 });
 
@@ -204,6 +213,7 @@ export function policyProblem(
   | 'joinLater'
   | 'appointmentWindows'
   | 'lateVsNoShow'
+  | 'jobHold'
   | null {
   if (
     q.partySizeEnabled &&
@@ -224,6 +234,11 @@ export function policyProblem(
   ];
   if (!windows.every((m) => Number.isInteger(m) && m >= 0 && m <= 240)) return 'appointmentWindows';
   if (q.lateToleranceMinutes > q.noShowAfterMinutes) return 'lateVsNoShow';
+  if (
+    q.kind === 'jobs' &&
+    !(Number.isInteger(q.jobHoldDays) && q.jobHoldDays >= 1 && q.jobHoldDays <= 365)
+  )
+    return 'jobHold';
   return null;
 }
 
@@ -249,6 +264,7 @@ export function useChangeQueue(org: { orgId: string; locationId: string }) {
                 org_id: org.orgId,
                 location_id: org.locationId,
                 ...columns(change.settings),
+                kind: change.settings.kind,
               })
               .select('id')
           : await queues

@@ -19,6 +19,7 @@ import { ScreenEmpty } from '../../../components/ScreenEmpty.tsx';
 import { useSession } from '../../auth/api.ts';
 import { ExtensionSlot } from '../../../extensions/ExtensionSlot.tsx';
 import { isLimitReached, limitOf } from '../limits.ts';
+import { MemberVideoLink } from './video/MemberVideoLink.tsx';
 import { useCurrentLocation, useCurrentOrg } from '../../auth/current.ts';
 import {
   customRolesQuery,
@@ -234,6 +235,9 @@ function Members({ orgId, role }: { orgId: string; role: string }) {
               </div>
               {manageable ? (
                 <div className="flex flex-wrap gap-2">
+                  {role === 'owner' ? (
+                    <MemberVideoLink orgId={orgId} membershipId={m.id} name={name} />
+                  ) : null}
                   <EditMember
                     orgId={orgId}
                     actorRole={role}
