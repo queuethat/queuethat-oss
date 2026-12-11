@@ -40,3 +40,24 @@ test('AC1, AC2: charts and the table agree, the CSV matches, and axe is clean', 
   await expect(staff.getByTestId('heatmap')).toBeVisible();
   await expectNoSeriousA11yViolations(staff);
 });
+
+// #274: drop-off and pickup jobs are reported on their own card, not in the wait figures.
+test('a jobs line shows on the Jobs card with its counts', async ({ devices }) => {
+  const { staff } = devices;
+  const queue = await freshQueue({ kind: 'jobs' });
+  await staff.goto(`/staff?queue=${queue.id}`);
+  await staff.getByRole('button', { name: 'Add guest' }).click();
+  const dialog = staff.getByRole('dialog', { name: `Add a guest to ${queue.name}` });
+  await dialog.getByLabel('Name (optional)').fill('Report Rae');
+  await dialog.getByRole('button', { name: 'Add to the line' }).click();
+  await expect(staff.getByRole('heading', { name: 'Dropped off (1)' })).toBeVisible();
+
+  await staff.goto('/admin/analytics');
+  const card = staff.getByTestId('job-stats');
+  await expect(card).toBeVisible();
+  await expect(card.getByRole('heading', { name: 'Drop-off and pickup jobs' })).toBeVisible();
+  await expect(card.getByText('Dropped off').locator('xpath=following-sibling::dd')).not.toHaveText(
+    '0',
+  );
+  await expectNoSeriousA11yViolations(staff);
+});
