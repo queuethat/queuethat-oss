@@ -19,6 +19,7 @@
       "failed": "Couldn't put you back in line. If it's been a few minutes, join again."
     },
     "joinAgain": "Join again",
+    "leaveReview": "Leave us a review",
     "alert": {
       "soundHint": "Want a sound when it's your turn? Your phone needs one tap first.",
       "enableSound": "Turn on sound alerts",

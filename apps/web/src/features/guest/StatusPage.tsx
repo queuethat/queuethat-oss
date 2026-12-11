@@ -265,6 +265,16 @@ export function StatusPage({ token }: { token: string }) {
           </Suspense>
         </QuietBoundary>
       ) : null}
+      {status === 'served' && v.review_url ? (
+        // Shown to every served guest, whatever they rated: review sites forbid gating (#276).
+        <LinkButton
+          render={(p) => (
+            <a href={v.review_url!} target="_blank" rel="noopener noreferrer" {...p} />
+          )}
+        >
+          {t('status.leaveReview')}
+        </LinkButton>
+      ) : null}
       {ended || !info.data ? null : (
         <QuietBoundary>
           <Suspense fallback={null}>
