@@ -488,11 +488,8 @@ api.get_call_order
 api.get_day_hours
 
 
-<<<<<<< HEAD
 # #275 two-way SMS: free text into the visit chat (service role only)
 private.apply_inbound_chat
-=======
 # #274 job lines (not anon)
 private.guard_queue_kind
 private.guard_booking_not_jobs
->>>>>>> origin/development
