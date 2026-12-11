@@ -269,7 +269,9 @@ export function StatusPage({ token }: { token: string }) {
         // Shown to every served guest, whatever they rated: review sites forbid gating (#276).
         <LinkButton
           render={(p) => (
-            <a href={v.review_url!} target="_blank" rel="noopener noreferrer" {...p} />
+            <a href={v.review_url!} target="_blank" rel="noopener noreferrer" {...p}>
+              {p.children}
+            </a>
           )}
         >
           {t('status.leaveReview')}
