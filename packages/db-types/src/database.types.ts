@@ -4166,14 +4166,14 @@ isOneToOne: false
                   ]
                 },"visit_messages": {
                   Row: {
-                    "body": string,"created_at": string,"id": number,"idempotency_key": string | null,"location_id": string,"org_id": string,"read_at": string | null,"sender": string,"staff_user_id": string | null,"visit_id": string
+                    "body": string,"channel": string,"created_at": string,"id": number,"idempotency_key": string | null,"location_id": string,"org_id": string,"read_at": string | null,"sender": string,"staff_user_id": string | null,"visit_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "body": string,"created_at"?: string,"id"?: never,"idempotency_key"?: string | null,"location_id": string,"org_id": string,"read_at"?: string | null,"sender": string,"staff_user_id"?: string | null,"visit_id": string
+                    "body": string,"channel"?: string,"created_at"?: string,"id"?: never,"idempotency_key"?: string | null,"location_id": string,"org_id": string,"read_at"?: string | null,"sender": string,"staff_user_id"?: string | null,"visit_id": string
                   }
                   Update: {
-                    "body"?: string,"created_at"?: string,"id"?: never,"idempotency_key"?: string | null,"location_id"?: string,"org_id"?: string,"read_at"?: string | null,"sender"?: string,"staff_user_id"?: string | null,"visit_id"?: string
+                    "body"?: string,"channel"?: string,"created_at"?: string,"id"?: never,"idempotency_key"?: string | null,"location_id"?: string,"org_id"?: string,"read_at"?: string | null,"sender"?: string,"staff_user_id"?: string | null,"visit_id"?: string
                   }
                   Relationships: [
                     {

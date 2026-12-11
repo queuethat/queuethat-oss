@@ -28,7 +28,10 @@ export function ChatPanel({
   const markRead = useMarkChatRead(visitId);
   const [draft, setDraft] = useState('');
   const lines = messages.data ?? [];
-  const lastGuest = [...lines].reverse().find((m) => m.sender === 'guest')?.id;
+  const lastGuestLine = [...lines].reverse().find((m) => m.sender === 'guest');
+  const lastGuest = lastGuestLine?.id;
+  // The database answers a texting guest by text; say so before staff type.
+  const byText = lastGuestLine !== undefined && lastGuestLine.via !== 'web';
   const { mutate: mark } = markRead;
   // A tick when a guest message arrives while the chat is open, not for the ones already there.
   const seen = useRef<number | string | undefined | null>(null);
@@ -79,16 +82,23 @@ export function ChatPanel({
             >
               <span className="sr-only">{t(`console.chat.from.${m.sender}`)}: </span>
               {m.body}
+              {m.via !== 'web' ? (
+                <span className="block text-sm opacity-80">{t('console.chat.byText')}</span>
+              ) : null}
             </li>
           ) : (
             <li key={m.id} className={m.sender === 'staff' ? 'text-right' : undefined}>
               <span className="font-medium">{t(`console.chat.from.${m.sender}`)}: </span>
               {m.body}
+              {m.via !== 'web' ? (
+                <span className="text-sm text-muted"> ({t('console.chat.byText')})</span>
+              ) : null}
             </li>
           ),
         )}
         <li ref={end} aria-hidden="true" className="h-0" />
       </ul>
+      {byText ? <p className="shrink-0 text-sm">{t('console.chat.repliesByText')}</p> : null}
       <div className="flex shrink-0 flex-wrap gap-2">
         {QUICK.map((key) => (
           <Button
@@ -129,7 +139,9 @@ export function ChatPanel({
         <p role="alert">
           {send.error.message === 'chat_disabled'
             ? t('console.chat.disabled')
-            : t('console.chat.failed')}
+            : send.error.message === 'template_guard'
+              ? t('console.chat.textRefused')
+              : t('console.chat.failed')}
         </p>
       ) : null}
     </section>

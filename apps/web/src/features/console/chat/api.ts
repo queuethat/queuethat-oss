@@ -8,6 +8,8 @@ export interface ChatLine {
   sender: 'guest' | 'staff';
   body: string;
   createdAt: string;
+  /** `web`, or `sms` / `whatsapp` for a guest's text and a staff answer sent back by text. */
+  via: 'web' | 'sms' | 'whatsapp';
 }
 
 /**
@@ -88,7 +90,7 @@ export function useChatMessages(visitId: string, unread: number) {
       const { data, error } = await supabase
         .schema('app')
         .from('visit_messages')
-        .select('id, sender, body, created_at')
+        .select('id, sender, body, created_at, via:channel')
         .eq('visit_id', visitId)
         .order('id');
       if (error) throw error;
@@ -97,13 +99,18 @@ export function useChatMessages(visitId: string, unread: number) {
         sender: m.sender as ChatLine['sender'],
         body: m.body,
         createdAt: m.created_at,
+        via: m.via as ChatLine['via'],
       }));
     },
     refetchInterval: 30_000,
   });
 }
 
-/** `staff_send_message`. Errors: `chat_disabled`, `illegal_transition` (chat window over). */
+/**
+ * `staff_send_message`. When the guest's latest message was a text the database also sends the answer
+ * by that channel. Errors: `chat_disabled`, `illegal_transition` (chat window over), `template_guard`
+ * (an answer by SMS with a link, contact detail or blocked word, or too long).
+ */
 export function useSendStaffMessage(visitId: string) {
   const queryClient = useQueryClient();
   return useMutation({
