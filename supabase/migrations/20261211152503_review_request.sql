@@ -23,7 +23,7 @@ comment on function private.review_url_ok(text) is
   'True when p_url is an https link (at most 500 characters, no credentials or port) on a known review host: Google, '
   'Yelp, Facebook, Tripadvisor or Trustpilot. The rule for app.locations.review_url and the review_link variable.';
 revoke all on function private.review_url_ok(text) from public, anon;
-grant execute on function private.review_url_ok(text) to authenticated;
+grant execute on function private.review_url_ok(text) to authenticated, service_role;
 
 alter table app.locations
   add column review_request_enabled boolean not null default false,
@@ -67,7 +67,8 @@ $$;
 
 insert into app.notification_templates (trigger, channel, locale, subject, body) values
   ('review_request', 'sms', 'en', null, 'Thanks for visiting {{location_name}}! If you have a minute, please leave us a review: {review_link}'),
-  ('review_request', 'sms', 'es', null, 'Gracias por visitar {{location_name}}. Si tienes un minuto, déjanos una reseña: {review_link}'),
+  -- SMS defaults stay plain ASCII (GSM-7), like the other Spanish texts.
+  ('review_request', 'sms', 'es', null, 'Gracias por visitar {{location_name}}. Si tienes un minuto, dejanos una resena: {review_link}'),
   ('review_request', 'email', 'en', 'How was your visit?',
    E'Thanks for visiting {{location_name}}! If you have a minute, please leave us a review: {review_link}\n\n[Not you, or no longer want these? Stop these emails: {unsubscribe_url}]'),
   ('review_request', 'email', 'es', '¿Qué tal tu visita?',
