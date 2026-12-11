@@ -1,8 +1,10 @@
 import { errorCode } from '@qm/domain';
 import { BigButton, ConfirmDestructive, Input } from '@qm/ui';
+import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from '../../lib/translation.tsx';
 import { useCompanions, type useVisitStatus } from './api.ts';
+import { guestRpc } from './client.ts';
 
 type Visit = NonNullable<ReturnType<typeof useVisitStatus>['data']>;
 type Companion = { id: string; first_name: string };
@@ -13,6 +15,21 @@ type Companion = { id: string; first_name: string };
  * Folded behind "Add people with you" until someone is added (#86): most guests come alone.
  */
 export function Party({ token, visit }: { token: string; visit: Visit }) {
+  // A number-only line (#278) takes no names, companions' included (the database refuses them),
+  // so the form is not offered. Unknown until the location answers: nothing shows meanwhile.
+  const slug = visit.location_slug ?? '';
+  const location = useQuery({
+    queryKey: ['guest', 'location-static', slug],
+    queryFn: () => guestRpc('get_location_public', { p_location_slug: slug }),
+    enabled: slug !== '',
+    staleTime: 5 * 60_000,
+  });
+  const queue = location.data?.queues?.find((q) => q.pulse_id === visit.queue_pulse_id);
+  if (slug !== '' && (location.isPending || queue?.anonymous_tickets)) return null;
+  return <PartyForm token={token} visit={visit} />;
+}
+
+function PartyForm({ token, visit }: { token: string; visit: Visit }) {
   const { t } = useTranslation('guest-party');
   const { add, remove } = useCompanions(token);
   const [draft, setDraft] = useState('');

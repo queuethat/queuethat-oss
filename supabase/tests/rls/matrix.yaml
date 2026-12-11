@@ -228,6 +228,16 @@ tables:
       update: [owner, admin, manager]
       delete: [owner, admin, manager]
 
+  app.resource_skills: # #280 the services a counter or staff resource serves
+    where: counter_id = tests.id('counter_skill') and service_id = tests.id('service_a')
+    update: created_at = created_at
+    insert: (org_id, location_id, counter_id, service_id) values (tests.id('org_a'), tests.id('loc_a'), tests.id('counter_pair'), tests.id('service_a'))
+    allow:
+      select: [owner, admin, manager, staff, display, kiosk]
+      insert: [owner, admin, manager]
+      update: [owner, admin, manager]
+      delete: [owner, admin, manager]
+
   app.intake_fields:
     where: id = tests.id('intake_a')
     update: label = label

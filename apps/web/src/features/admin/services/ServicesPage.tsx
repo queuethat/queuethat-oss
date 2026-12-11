@@ -376,6 +376,21 @@ function ServiceForm({
           onChange={(event) => setS((v) => ({ ...v, expectedMinutes: Number(event.target.value) }))}
         />
         <Input
+          label={t('services.targetWait')}
+          hint={t('services.targetWaitHint')}
+          type="number"
+          inputMode="numeric"
+          min={1}
+          max={1440}
+          value={s.targetWaitMinutes == null ? '' : String(s.targetWaitMinutes)}
+          onChange={(event) =>
+            setS((v) => ({
+              ...v,
+              targetWaitMinutes: event.target.value === '' ? null : Number(event.target.value),
+            }))
+          }
+        />
+        <Input
           label={t('services.ticketPrefix')}
           hint={t('services.ticketPrefixHint', {
             example: `${s.ticketPrefix.trim().toUpperCase() || defaultPrefix}001`,

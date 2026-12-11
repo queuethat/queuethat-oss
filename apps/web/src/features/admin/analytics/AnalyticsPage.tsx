@@ -6,11 +6,12 @@ import { ScreenEmpty } from '../../../components/ScreenEmpty.tsx';
 import { useNoVisitsYet } from '../dashboard/setup/api.ts';
 import { useCurrentLocation } from '../../auth/current.ts';
 import { queuesQuery } from '../queues/api.ts';
-import { queueServicesQuery } from '../services/api.ts';
-import { analyticsQuery, type AnalyticsRow, type Bucket } from './api.ts';
+import { locationServicesQuery, queueServicesQuery } from '../services/api.ts';
+import { analyticsQuery, targetStatsQuery, type AnalyticsRow, type Bucket } from './api.ts';
 import { isoDay, joinsByHour, toCsv } from './csv.ts';
 
 const COLS = ['bucket', 'joined', 'served', 'wait50', 'wait90', 'abandon', 'noShow'] as const;
+const TARGET_COLS = ['service', 'target', 'called', 'within'] as const;
 const PRESETS = ['7', '30', '90', 'custom'] as const;
 const percent = (v: number | null) => (v === null ? '–' : `${Math.round(v * 100)}%`);
 const dash = (v: number | null) => (v === null ? '–' : String(v));
@@ -156,6 +157,7 @@ export function AnalyticsPage() {
           <div id={panelId} role="tabpanel">
             {view === 'chart' ? <Charts rows={rows} bucket={bucket} /> : <DataTable rows={rows} />}
           </div>
+          <TargetTable locationId={locationId} from={range.from} to={range.to} />
         </>
       )}
     </div>
@@ -250,5 +252,44 @@ function DataTable({ rows }: { rows: AnalyticsRow[] }) {
         </tbody>
       </table>
     </ScrollRegion>
+  );
+}
+
+/** Share of guests called within each service's target wait (#280); hidden when no service has one. */
+function TargetTable({ locationId, from, to }: { locationId: string; from: string; to: string }) {
+  const { t } = useTranslation('admin');
+  const stats = useQuery(targetStatsQuery(locationId, from, to));
+  const services = useQuery(locationServicesQuery(locationId));
+  if (!stats.data?.length) return null;
+  const name = (id: string) => services.data?.services.find((s) => s.id === id)?.name ?? '';
+  return (
+    <section data-testid="target-stats">
+      <h2 className="font-medium">{t('analytics.target.title')}</h2>
+      <ScrollRegion label={t('analytics.target.title')}>
+        <table className="w-full text-left">
+          <thead>
+            <tr>
+              {TARGET_COLS.map((c) => (
+                <th key={c} scope="col" className="p-2">
+                  {t(`analytics.target.${c}`)}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {stats.data.map((r) => (
+              <tr key={r.serviceId} className="border-t border-border">
+                <th scope="row" className="p-2 font-normal">
+                  {name(r.serviceId)}
+                </th>
+                <td className="p-2">{t('analytics.target.minutes', { count: r.targetMinutes })}</td>
+                <td className="p-2">{r.called}</td>
+                <td className="p-2">{percent(r.rate)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </ScrollRegion>
+    </section>
   );
 }

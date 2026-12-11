@@ -2,6 +2,7 @@ import {
   Badge,
   Button,
   Card,
+  Checkbox,
   ConfirmDestructive,
   Input,
   PageHeader,
@@ -14,6 +15,7 @@ import { useTranslation } from '../../../lib/translation.tsx';
 import { ScreenEmpty } from '../../../components/ScreenEmpty.tsx';
 import { useCurrentLocation, useCurrentOrg } from '../../auth/current.ts';
 import { canManageQueues } from '../queues/api.ts';
+import { locationServicesQuery } from '../services/api.ts';
 import { membersQuery } from '../team/api.ts';
 import {
   countersQuery,
@@ -176,7 +178,13 @@ function ResourceForm({
     kind: initial.kind,
     seats: initial.seats,
     memberUserId: initial.memberUserId,
+    skillIds: initial.skillIds,
   });
+  const services = useQuery({
+    ...locationServicesQuery(location?.id ?? ''),
+    enabled: !!location,
+  });
+  const active = (services.data?.services ?? []).filter((s) => s.active);
   const members = useQuery({
     ...membersQuery(org?.id ?? ''),
     enabled: !!org && r.kind === 'staff',
@@ -242,6 +250,27 @@ function ResourceForm({
               </option>
             ))}
           </Select>
+        ) : null}
+        {active.length > 1 ? (
+          <fieldset className="flex flex-col gap-2" data-testid="resource-skills">
+            <legend className="font-medium">{t('counters.skills')}</legend>
+            <p className="text-sm text-muted">{t('counters.skillsHint')}</p>
+            {active.map((s) => (
+              <Checkbox
+                key={s.id}
+                label={s.name}
+                checked={r.skillIds.includes(s.id)}
+                onChange={(event) =>
+                  setR((v) => ({
+                    ...v,
+                    skillIds: event.target.checked
+                      ? [...v.skillIds, s.id]
+                      : v.skillIds.filter((id) => id !== s.id),
+                  }))
+                }
+              />
+            ))}
+          </fieldset>
         ) : null}
         <div className="flex justify-end gap-2">
           <Button variant="secondary" onClick={onCancel} disabled={pending}>

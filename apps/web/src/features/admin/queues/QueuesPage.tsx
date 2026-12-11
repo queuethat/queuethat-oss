@@ -426,6 +426,12 @@ function QueueForm({
               />
             ) : null}
             <Checkbox
+              label={t('queues.anonymousTickets')}
+              hint={t('queues.anonymousTicketsHint')}
+              checked={q.anonymousTickets}
+              onChange={(event) => setQ((s) => ({ ...s, anonymousTickets: event.target.checked }))}
+            />
+            <Checkbox
               label={t('queues.partySize')}
               hint={t('queues.partySizeHint')}
               checked={q.partySizeEnabled}

@@ -11,7 +11,11 @@ const ADMIN_DATABASE_URL =
   'postgresql://supabase_admin:postgres@127.0.0.1:55322/postgres';
 
 /** A guest joins `queueId` the way the join page does (anon `join_queue`, its own device key). */
-export async function guestJoins(name: string, queueId: string): Promise<{ token: string }> {
+export async function guestJoins(
+  name: string,
+  queueId: string,
+  serviceId: string | null = null,
+): Promise<{ token: string }> {
   const { url, anonKey } = supabaseEnv();
   const response = await fetch(`${url}/rest/v1/rpc/join_queue`, {
     method: 'POST',
@@ -23,7 +27,7 @@ export async function guestJoins(name: string, queueId: string): Promise<{ token
     },
     body: JSON.stringify({
       p_queue_id: queueId,
-      p_service_id: null,
+      p_service_id: serviceId,
       p_name: name,
       p_phone_e164: null,
       p_email: null,

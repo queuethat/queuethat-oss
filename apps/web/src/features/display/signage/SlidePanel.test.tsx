@@ -67,6 +67,7 @@ const snapshot = (called: string[]) => ({
   location_name: 'Main Street',
   names_enabled: false,
   as_of: '2026-10-25T10:00:00Z',
+  guest_text: {},
   queues: [
     {
       id: 'q1',

@@ -102,9 +102,11 @@ export function callNext(
   queueId: string,
   counterId: string,
   key: string,
+  mode: 'queue' | 'for_me' = 'queue',
 ) {
   return asStaff(sql, userId, async (tx) => {
-    const [row] = await tx`select (api.call_next(${queueId}, ${counterId}, ${key})).id as id`;
+    const [row] =
+      await tx`select (api.call_next(${queueId}, ${counterId}, ${key}, ${mode})).id as id`;
     return (row?.id ?? null) as string | null;
   });
 }

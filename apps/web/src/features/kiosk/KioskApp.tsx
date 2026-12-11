@@ -452,13 +452,15 @@ function CheckInForm({
   const queue = queues.find((q) => q.id === queueId) ?? queues[0]!;
   const services = queue.services ?? [];
   const service = services.find((s) => s.id === serviceId) ?? services[0];
+  const anonymous = queue.anonymous_tickets === true;
   const failure = join.isError ? errorCode(join.error) : null;
   const errorKey = (ERRORS as readonly string[]).includes(failure ?? '') ? failure : 'unknown';
 
   function submit(event: FormEvent) {
     event.preventDefault();
     if (join.isPending || join.isSuccess) return;
-    if (name.trim() === '' || phoneState === 'invalid') {
+    // A number-only queue (#278) asks no name; the database would drop one anyway.
+    if ((!anonymous && name.trim() === '') || phoneState === 'invalid') {
       setShowMissing(true);
       return;
     }
@@ -466,7 +468,7 @@ function CheckInForm({
       {
         queueId: queue.id!,
         serviceId: service?.id ?? null,
-        name: name.trim(),
+        name: anonymous ? '' : name.trim(),
         phoneE164: phone,
         partySize: Math.min(Math.max(Number.parseInt(party, 10) || 1, 1), 20),
         locale: i18n.language,
@@ -504,15 +506,19 @@ function CheckInForm({
           onChange={setServiceId}
         />
       ) : null}
-      <Input
-        label={t('form.name')}
-        autoComplete="off"
-        maxLength={50}
-        required
-        value={name}
-        error={showMissing && name.trim() === '' ? t('form.nameMissing') : undefined}
-        onChange={(e) => setName(e.target.value)}
-      />
+      {anonymous ? (
+        <p className="text-xl text-muted">{t('form.numberOnly')}</p>
+      ) : (
+        <Input
+          label={t('form.name')}
+          autoComplete="off"
+          maxLength={50}
+          required
+          value={name}
+          error={showMissing && name.trim() === '' ? t('form.nameMissing') : undefined}
+          onChange={(e) => setName(e.target.value)}
+        />
+      )}
       <Input
         label={t('form.party')}
         type="number"

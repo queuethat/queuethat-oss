@@ -245,9 +245,11 @@ export function ConsolePage({
   const callOrder = useCallOrder(location?.id, currentQueue()?.id, myCounter);
   // A provider line also reaches its pool (M4), so either having someone enables Call next.
   const nobodyToCall = (q: ConsoleQueue) => callableCount(q, visits.data ?? []) === 0;
-  const callNextOn = (id: string) =>
+  // Lines Call next for me can reach: every line of the location but drop-off/pickup boards.
+  const callableLines = (queues.data ?? []).filter((q) => q.kind !== 'jobs').length;
+  const callNextOn = (id: string, mode: 'queue' | 'for_me' = 'queue') =>
     callNext.mutate(
-      { queueId: id, counterId: myCounter },
+      { queueId: id, counterId: myCounter, mode },
       { onSuccess: (row) => announce('call', row), onError: failed },
     );
   // Every action answers with what happened and an Undo for 10 s (S-6); the database decides
@@ -877,6 +879,19 @@ export function ConsolePage({
                       priorityClasses={priorityClasses.data}
                     />
                   </div>
+                  {/* #280: with more than one line, the database picks across all the lines this
+                  person and counter can serve. */}
+                  {mayCall && callableLines > 1 ? (
+                    <Button
+                      variant="secondary"
+                      className="mb-3 w-full"
+                      data-testid="call-next-for-me"
+                      disabled={!online || onBreak || callNext.isPending}
+                      onClick={() => callNextOn(queue.id, 'for_me')}
+                    >
+                      {t('console.callNextForMe')}
+                    </Button>
+                  ) : null}
                   {pool && waitingIn(queue.id) === 0 && !nobodyToCall(queue) ? (
                     <p className="mb-3 text-sm">
                       {t('console.lines.fromPool', { pool: pool.name })}

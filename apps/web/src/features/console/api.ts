@@ -35,6 +35,8 @@ export interface ConsoleQueue {
   kind: 'general' | 'provider' | 'pool' | 'jobs';
   /** For a provider line, the pool Call next falls back to once the line is empty. */
   pullsFrom: string | null;
+  /** Number-only tickets (#278): guests are called by ticket number and the database keeps no name. */
+  anonymousTickets: boolean;
 }
 
 /**
@@ -50,7 +52,7 @@ export function useConsoleQueues(locationId: string | undefined) {
         .schema('app')
         .from('queues')
         .select(
-          'id, name, manual_state, version, online_joins_paused_until, wait_override_minutes, wait_override_until, serving_reminder_minutes, kind, pulls_from, queue_services(sort_order, services(id, name, active, sort_order))',
+          'id, name, manual_state, version, online_joins_paused_until, wait_override_minutes, wait_override_until, serving_reminder_minutes, kind, pulls_from, anonymous_tickets, queue_services(sort_order, services(id, name, active, sort_order))',
         )
         .eq('location_id', locationId!)
         .is('archived_at', null)
@@ -76,6 +78,7 @@ export function useConsoleQueues(locationId: string | undefined) {
           .map(({ id, name }) => ({ id, name })),
         kind: q.kind as ConsoleQueue['kind'],
         pullsFrom: q.pulls_from,
+        anonymousTickets: q.anonymous_tickets,
       }));
     },
     // Staff see changes at once; jitter only spreads guest load.
@@ -206,6 +209,8 @@ export interface ConsoleVisit {
   groupKey: string | null;
   /** The service's expected minutes, the basis of the serving-too-long reminder (#144). */
   expectedMinutes: number | null;
+  /** The service's optional target wait (#280); the console marks waiting guests past it. */
+  targetWaitMinutes?: number | null;
   /** The guest said they are on the way for this call (from the database, never worked out here). */
   onTheWay: boolean;
   /** The queue the visit's journey sends it to next; null when there is none (from the database). */
@@ -246,7 +251,8 @@ export interface ConsoleVisit {
 }
 
 /** What the notes and tags sheet needs of a visit. */
-export type NotesTarget = Pick<ConsoleVisit, 'id' | 'ticket' | 'notes' | 'tags' | 'version'>;
+export type NotesTarget = Pick<ConsoleVisit, 'id' | 'ticket' | 'notes' | 'tags' | 'version'> &
+  Partial<Pick<ConsoleVisit, 'queueId'>>;
 
 export type VisitAction = Database['api']['Enums']['visit_action'];
 /** What every staff visit function returns, including `last_event_id` for undo. */
@@ -266,7 +272,7 @@ export function useConsoleVisits(locationId: string | undefined) {
         .schema('app')
         .from('staff_visits')
         .select(
-          'id, queue_id, display_ticket, status, source, scheduled_at, arrival_early_until, arrival_late_after, guest_name, guest_id, party_size, group_key, on_the_way, journey_next_queue_id, assigned_staff_id, assigned_counter_id, priority_class_id, arrive_after, notes, tags, joined_at, called_at, serving_at, finished_at, version, allowed_actions, services(name, expected_minutes), counters!visits_org_id_location_id_counter_id_fkey(label)',
+          'id, queue_id, display_ticket, status, source, scheduled_at, arrival_early_until, arrival_late_after, guest_name, guest_id, party_size, group_key, on_the_way, journey_next_queue_id, assigned_staff_id, assigned_counter_id, priority_class_id, arrive_after, notes, tags, joined_at, called_at, serving_at, finished_at, version, allowed_actions, services(name, expected_minutes, target_wait_minutes), counters!visits_org_id_location_id_counter_id_fkey(label)',
         )
         .eq('location_id', locationId!)
         .or(
@@ -289,6 +295,7 @@ export function useConsoleVisits(locationId: string | undefined) {
         guestId: v.guest_id,
         service: v.services?.name ?? null,
         expectedMinutes: v.services?.expected_minutes ?? null,
+        targetWaitMinutes: v.services?.target_wait_minutes ?? null,
         counter: v.counters?.label ?? null,
         source: v.source,
         scheduledAt: v.scheduled_at,
@@ -367,16 +374,27 @@ export function useMyPermissions(orgId: string | undefined, locationId: string |
  * Calls the first waiting guest of a queue to `counterId` (S-2). Each tap gets its own
  * idempotency key, so two tablets tapping together call two different guests. Resolves to the
  * called visit's row (with `last_event_id` for undo), or null when nobody was waiting.
+ * `mode: 'for_me'` (#280) lets the database pick across every line of the location the caller
+ * can serve; the queue only names the location.
  */
 export function useCallNext() {
   const refresh = useRefreshVisits();
   return useMutation({
-    mutationFn: async ({ queueId, counterId }: { queueId: string; counterId: string | null }) => {
+    mutationFn: async ({
+      queueId,
+      counterId,
+      mode = 'queue',
+    }: {
+      queueId: string;
+      counterId: string | null;
+      mode?: 'queue' | 'for_me';
+    }) => {
       const { data, error } = await supabase.rpc('call_next', {
         p_queue_id: queueId,
         // The generated type says string, but the function takes null for "no counter".
         p_counter_id: counterId as string,
         p_idempotency_key: crypto.randomUUID(),
+        p_mode: mode,
       });
       if (error) throw error;
       return data?.id ? data : null;

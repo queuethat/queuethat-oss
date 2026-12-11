@@ -250,7 +250,7 @@ end $$;
 
 alter type api.visit_status add attribute video_link text;
 
--- redefines private.visit_status from 20261211170156_review_request.sql
+-- redefines private.visit_status from 20261211180002_guest_text.sql
 create or replace function private.visit_status(p_visit app.visits) returns api.visit_status
 language sql stable set search_path = '' as $$
   select p_visit.display_ticket, p_visit.status, pos.n, pos.n - 1,
@@ -304,6 +304,8 @@ language sql stable set search_path = '' as $$
          l.slug,
          l.status_labels,
          case when p_visit.status = 'served' and l.review_request_enabled then l.review_url end,
+         private.location_guest_text(l.id),
+         coalesce(l.guest_locales, private.guest_languages()),
          case when p_visit.status in ('called', 'serving') then private.visit_video_link(p_visit) end
   from app.queues q
   join app.locations l on l.id = q.location_id
@@ -314,11 +316,12 @@ language sql stable set search_path = '' as $$
 $$;
 
 comment on function private.visit_status(app.visits) is
-  'The api.visit_status a guest sees for p_visit: no guest name, contact or other guests. Same as before, plus '
-  'status_labels: the location''s state -> {language: label} overrides (a business''s own words for each state, '
-  'already public on its status pages); clients resolve the label for the guest''s language and fall back to their default text; '
-  'review_url: the location''s review link once the visit is served and the location asks for reviews (#276); '
-  'video_link: the meeting link (private.visit_video_link) only while the visit is called or serving (#277).';
+  'The api.visit_status a guest sees for p_visit: no guest name, contact or other guests. status_labels is the '
+  'location''s state -> {language: label} overrides; review_url the location''s review link once the visit is served and '
+  'the location asks for reviews (#276); guest_text the business''s own wording for guest pages '
+  '(private.location_guest_text) and guest_locales the languages the location offers; video_link the meeting link '
+  '(private.visit_video_link) only while the visit is called or serving (#277). Clients render the text for '
+  'the guest''s language and fall back to their default text.';
 
 alter type api.appointment_status add attribute video boolean;
 
