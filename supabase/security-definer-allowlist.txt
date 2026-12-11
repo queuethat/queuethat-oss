@@ -106,6 +106,7 @@ private.revoke_member_sessions
 api.add_guest_contact
 api.remove_guest_contact
 api.outcome_rates
+api.service_target_stats
 private.analytics_tz
 private.feedback_report_access
 
