@@ -7,6 +7,8 @@ export interface ServiceSettings {
   name: string;
   description: string;
   expectedMinutes: number;
+  /** Optional target wait in minutes (#280); null for none. Console and reports compare to it. */
+  targetWaitMinutes: number | null;
   /** `#rrggbb`, or null for no colour. */
   color: string | null;
   /** Inactive services stay on record but guests can't pick them. */
@@ -33,6 +35,7 @@ export const NEW_SERVICE: ServiceSettings = {
   name: '',
   description: '',
   expectedMinutes: 10,
+  targetWaitMinutes: null,
   color: null,
   active: true,
   ticketPrefix: '',
@@ -66,7 +69,7 @@ async function fetchLocationServices(locationId: string) {
     app
       .from('services')
       .select(
-        'id, name, description, expected_minutes, color, active, sort_order, ticket_prefix, service_resources(counter_id), queue_services(queue_id)',
+        'id, name, description, expected_minutes, target_wait_minutes, color, active, sort_order, ticket_prefix, service_resources(counter_id), queue_services(queue_id)',
       )
       .eq('location_id', locationId)
       .is('merged_into_id', null),
@@ -86,6 +89,7 @@ async function fetchLocationServices(locationId: string) {
       name: s.name,
       description: s.description ?? '',
       expectedMinutes: s.expected_minutes,
+      targetWaitMinutes: s.target_wait_minutes,
       color: s.color,
       active: s.active,
       ticketPrefix: s.ticket_prefix ?? '',
@@ -127,6 +131,7 @@ const columns = (s: ServiceSettings) => ({
   name: s.name.trim(),
   description: s.description.trim() || null,
   expected_minutes: s.expectedMinutes,
+  target_wait_minutes: s.targetWaitMinutes,
   color: s.color,
   active: s.active,
   ticket_prefix: s.ticketPrefix.trim().toUpperCase() || null,

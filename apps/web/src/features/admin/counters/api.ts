@@ -13,6 +13,8 @@ export interface ResourceSettings {
   seats: number | null;
   /** Staff only: the member this resource is. */
   memberUserId: string | null;
+  /** Services it serves (#280); empty means every service. */
+  skillIds: string[];
 }
 
 /** A place guests are sent when called: "A012 → Chair 2" (A7, #47). */
@@ -25,6 +27,7 @@ export const NEW_RESOURCE: ResourceSettings = {
   kind: 'counter',
   seats: null,
   memberUserId: null,
+  skillIds: [],
 };
 
 const countersKey = (locationId: string) => ['admin', 'counters', locationId];
@@ -37,7 +40,7 @@ export const countersQuery = (locationId: string) =>
       const { data, error } = await supabase
         .schema('app')
         .from('counters')
-        .select('id, label, kind, seats, member_user_id')
+        .select('id, label, kind, seats, member_user_id, resource_skills(service_id)')
         .eq('location_id', locationId)
         .is('archived_at', null)
         .order('sort_order')
@@ -51,6 +54,7 @@ export const countersQuery = (locationId: string) =>
         kind: c.kind,
         seats: c.seats,
         memberUserId: c.member_user_id,
+        skillIds: c.resource_skills.map((k) => k.service_id),
       }));
     },
   });
@@ -107,7 +111,37 @@ export function useChangeCounter(location: { orgId: string; locationId: string }
               .select('id');
       if (error) throw new Error(errorCode(error));
       if (data.length === 0) throw new Error('permission_denied');
+      if (change.kind !== 'archive')
+        await setSkills(location, data[0]!.id, change.settings.skillIds);
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: countersKey(location.locationId) }),
   });
+}
+
+/**
+ * Makes `skillIds` the services the resource serves (#280): drops the others and adds the missing
+ * ones (managers and up, `resource_skills_*` policies). Empty means every service.
+ */
+async function setSkills(
+  location: { orgId: string; locationId: string },
+  counterId: string,
+  skillIds: string[],
+) {
+  const table = supabase.schema('app').from('resource_skills');
+  const drop = table.delete().eq('counter_id', counterId);
+  const { error: dropError } = skillIds.length
+    ? await drop.not('service_id', 'in', `(${skillIds.join(',')})`)
+    : await drop;
+  if (dropError) throw new Error(errorCode(dropError));
+  if (skillIds.length === 0) return;
+  const { error } = await table.upsert(
+    skillIds.map((service_id) => ({
+      org_id: location.orgId,
+      location_id: location.locationId,
+      counter_id: counterId,
+      service_id,
+    })),
+    { onConflict: 'counter_id,service_id', ignoreDuplicates: true },
+  );
+  if (error) throw new Error(errorCode(error));
 }

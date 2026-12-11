@@ -68,3 +68,33 @@ export const analyticsQuery = (f: AnalyticsFilter) =>
       });
     },
   });
+
+/** One service's share of guests called within its target wait (#280). */
+export interface TargetRow {
+  serviceId: string;
+  targetMinutes: number;
+  called: number;
+  withinTarget: number;
+  rate: number | null;
+}
+
+/** Per service with a target: guests called and the share within it, from `api.service_target_stats`. */
+export const targetStatsQuery = (locationId: string, from: string, to: string) =>
+  queryOptions({
+    queryKey: ['admin', 'analytics', 'target', locationId, from, to],
+    queryFn: async (): Promise<TargetRow[]> => {
+      const { data, error } = await supabase.rpc('service_target_stats', {
+        p_location_id: locationId,
+        p_from: from,
+        p_to: to,
+      });
+      if (error) throw error;
+      return data.map((r) => ({
+        serviceId: r.service_id,
+        targetMinutes: r.target_wait_minutes,
+        called: r.called,
+        withinTarget: r.within_target,
+        rate: r.within_target_rate,
+      }));
+    },
+  });
