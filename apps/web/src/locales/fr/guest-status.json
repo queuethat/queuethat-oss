@@ -28,7 +28,9 @@
       "title": "C'est votre tour",
       "goTo": "Rendez-vous au {{counter}}",
       "goToDesk": "Rendez-vous à l'accueil",
-      "dismiss": "Compris"
+      "dismiss": "Compris",
+      "readyTitle": "Votre commande est prête",
+      "readyBody": "Venez la récupérer, s'il vous plaît."
     },
     "loading": "Chargement de votre place dans la file",
     "notFound": {
@@ -122,7 +124,10 @@
       "removed": "Le personnel vous a retiré de la file. Demandez-lui si c'est une erreur.",
       "expired": "Cette visite s'est terminée à la fermeture de {{location}} pour la journée.",
       "expected": "Votre réservation est faite. Enregistrez-vous à votre arrivée.",
-      "later": "Vous rejoindrez la file à {{time}}. D'ici là, vous pouvez la quitter depuis ici."
+      "later": "Vous rejoindrez la file à {{time}}. D'ici là, vous pouvez la quitter depuis ici.",
+      "dropped_off": "Nous l'avons. Nous vous préviendrons quand ce sera prêt.",
+      "in_progress": "Nous y travaillons. Nous vous préviendrons quand ce sera prêt.",
+      "ready": "C'est prêt. Venez le récupérer, s'il vous plaît."
     },
     "alerts": {
       "toggle": "Choisir vos alertes",
@@ -157,6 +162,9 @@
     "offline": {
       "title": "Vous êtes hors ligne",
       "body": "Votre dernière position reste affichée. Elle se met à jour dès que vous êtes reconnecté."
+    },
+    "job": {
+      "progress": "Progression"
     }
   }
 }

@@ -28,7 +28,9 @@
       "title": "Sie sind an der Reihe",
       "goTo": "Gehen Sie zu {{counter}}",
       "goToDesk": "Gehen Sie zum Empfang",
-      "dismiss": "Verstanden"
+      "dismiss": "Verstanden",
+      "readyTitle": "Ihre Bestellung ist fertig",
+      "readyBody": "Bitte holen Sie sie ab."
     },
     "loading": "Ihr Platz in der Warteschlange wird geladen",
     "notFound": {
@@ -122,7 +124,10 @@
       "removed": "Das Personal hat Sie aus der Warteschlange entfernt. Fragen Sie nach, falls das ein Irrtum ist.",
       "expired": "Dieser Besuch endete, als {{location}} für den Tag schloss.",
       "expected": "Sie sind gebucht. Checken Sie bei Ankunft ein.",
-      "later": "Sie treten um {{time}} der Warteschlange bei. Bis dahin können Sie von hier aus austreten."
+      "later": "Sie treten um {{time}} der Warteschlange bei. Bis dahin können Sie von hier aus austreten.",
+      "dropped_off": "Wir haben es. Wir sagen Ihnen Bescheid, wenn es fertig ist.",
+      "in_progress": "Wir arbeiten daran. Wir sagen Ihnen Bescheid, wenn es fertig ist.",
+      "ready": "Es ist fertig. Bitte holen Sie es ab."
     },
     "alerts": {
       "toggle": "Benachrichtigungen auswählen",
@@ -157,6 +162,9 @@
     "offline": {
       "title": "Sie sind offline",
       "body": "Ihre letzte Position wird weiter angezeigt. Sie wird aktualisiert, sobald Sie wieder verbunden sind."
+    },
+    "job": {
+      "progress": "Fortschritt"
     }
   }
 }
