@@ -98,3 +98,32 @@ export const targetStatsQuery = (locationId: string, from: string, to: string) =
       }));
     },
   });
+
+export interface JobFigures {
+  droppedOff: number;
+  madeReady: number;
+  pickedUp: number;
+  hoursToReady: number | null;
+  hoursReadyToPickup: number | null;
+}
+
+/** Drop-off and pickup jobs in a range (`api.job_stats`): reported apart from wait times (#274). */
+export const jobStatsQuery = (locationId: string, from: string, to: string) =>
+  queryOptions({
+    queryKey: ['admin', 'analytics', 'jobs', locationId, from, to],
+    queryFn: async (): Promise<JobFigures> => {
+      const { data, error } = await supabase.rpc('job_stats', {
+        p_location_id: locationId,
+        p_from: from,
+        p_to: to,
+      });
+      if (error) throw error;
+      return {
+        droppedOff: data.dropped_off ?? 0,
+        madeReady: data.made_ready ?? 0,
+        pickedUp: data.picked_up ?? 0,
+        hoursToReady: data.avg_hours_to_ready,
+        hoursReadyToPickup: data.avg_hours_ready_to_pickup,
+      };
+    },
+  });

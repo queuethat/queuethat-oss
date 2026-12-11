@@ -7,7 +7,13 @@ import { useNoVisitsYet } from '../dashboard/setup/api.ts';
 import { useCurrentLocation } from '../../auth/current.ts';
 import { queuesQuery } from '../queues/api.ts';
 import { locationServicesQuery, queueServicesQuery } from '../services/api.ts';
-import { analyticsQuery, targetStatsQuery, type AnalyticsRow, type Bucket } from './api.ts';
+import {
+  analyticsQuery,
+  jobStatsQuery,
+  targetStatsQuery,
+  type AnalyticsRow,
+  type Bucket,
+} from './api.ts';
 import { isoDay, joinsByHour, toCsv } from './csv.ts';
 
 const COLS = ['bucket', 'joined', 'served', 'wait50', 'wait90', 'abandon', 'noShow'] as const;
@@ -158,6 +164,7 @@ export function AnalyticsPage() {
             {view === 'chart' ? <Charts rows={rows} bucket={bucket} /> : <DataTable rows={rows} />}
           </div>
           <TargetTable locationId={locationId} from={range.from} to={range.to} />
+          <JobsCard locationId={locationId} from={range.from} to={range.to} />
         </>
       )}
     </div>
@@ -290,6 +297,43 @@ function TargetTable({ locationId, from, to }: { locationId: string; from: strin
           </tbody>
         </table>
       </ScrollRegion>
+    </section>
+  );
+}
+
+/** Drop-off and pickup jobs, apart from the wait figures above (#274); hidden when the range has none. */
+function JobsCard({ locationId, from, to }: { locationId: string; from: string; to: string }) {
+  const { t } = useTranslation('admin');
+  const jobs = useQuery(jobStatsQuery(locationId, from, to));
+  if (!jobs.data || jobs.data.droppedOff === 0) return null;
+  const { droppedOff, madeReady, pickedUp, hoursToReady, hoursReadyToPickup } = jobs.data;
+  const hours = (h: number | null) =>
+    h === null ? t('analytics.jobs.none') : t('analytics.jobs.hours', { count: h });
+  return (
+    <section data-testid="job-stats">
+      <h2 className="font-medium">{t('analytics.jobs.title')}</h2>
+      <dl className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+        <div>
+          <dt className="text-muted">{t('analytics.jobs.droppedOff')}</dt>
+          <dd className="text-xl font-semibold">{droppedOff}</dd>
+        </div>
+        <div>
+          <dt className="text-muted">{t('analytics.jobs.madeReady')}</dt>
+          <dd className="text-xl font-semibold">{madeReady}</dd>
+        </div>
+        <div>
+          <dt className="text-muted">{t('analytics.jobs.pickedUp')}</dt>
+          <dd className="text-xl font-semibold">{pickedUp}</dd>
+        </div>
+        <div>
+          <dt className="text-muted">{t('analytics.jobs.toReady')}</dt>
+          <dd className="text-xl font-semibold">{hours(hoursToReady)}</dd>
+        </div>
+        <div>
+          <dt className="text-muted">{t('analytics.jobs.toPickup')}</dt>
+          <dd className="text-xl font-semibold">{hours(hoursReadyToPickup)}</dd>
+        </div>
+      </dl>
     </section>
   );
 }

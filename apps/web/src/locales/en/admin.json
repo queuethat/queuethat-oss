@@ -668,6 +668,17 @@
     }
   },
   "analytics": {
+    "jobs": {
+      "title": "Drop-off and pickup jobs",
+      "droppedOff": "Dropped off",
+      "madeReady": "Made ready",
+      "pickedUp": "Picked up",
+      "toReady": "Drop-off to ready",
+      "toPickup": "Ready to pickup",
+      "hours_one": "{{count}} hour",
+      "hours_other": "{{count}} hours",
+      "none": "No data"
+    },
     "title": "Analytics",
     "loading": "Loading analytics",
     "error": "Couldn't load analytics. Try again.",
