@@ -99,7 +99,10 @@
       "cancelled": "Salió de la fila",
       "removed": "Retirado",
       "expired": "Caducado",
-      "scheduled": "Programado"
+      "scheduled": "Programado",
+      "dropped_off": "Entregado",
+      "in_progress": "En curso",
+      "ready": "Listo"
     },
     "checkIn": {
       "button": "Ya llegué, registrarme",

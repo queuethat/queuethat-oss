@@ -231,7 +231,11 @@
       "reinstate": "Reinstated {{ticket}}.",
       "no_show": "Marked {{ticket}} as a no-show.",
       "remove": "Removed {{ticket}}.",
-      "check_in": "Checked in {{ticket}}."
+      "check_in": "Checked in {{ticket}}.",
+      "work": "Started work on {{ticket}}.",
+      "ready": "{{ticket}} is ready.",
+      "reopen": "{{ticket}} is back in progress.",
+      "pickup": "{{ticket}} picked up."
     },
     "undone": "Undone: {{ticket}} is back where they were.",
     "undoTooLate": "Can't undo {{ticket}} any more: something changed since.",

@@ -99,7 +99,10 @@
       "cancelled": "Warteschlange verlassen",
       "removed": "Entfernt",
       "expired": "Abgelaufen",
-      "scheduled": "Geplant"
+      "scheduled": "Geplant",
+      "dropped_off": "Abgegeben",
+      "in_progress": "In Arbeit",
+      "ready": "Fertig"
     },
     "checkIn": {
       "button": "Ich bin da, jetzt anmelden",
