@@ -28,7 +28,9 @@
       "title": "Es tu turno",
       "goTo": "Ve a {{counter}}",
       "goToDesk": "Ve a la recepción",
-      "dismiss": "Entendido"
+      "dismiss": "Entendido",
+      "readyTitle": "Su pedido está listo",
+      "readyBody": "Pase a recogerlo, por favor."
     },
     "loading": "Cargando tu lugar en la fila",
     "notFound": {
@@ -122,7 +124,10 @@
       "removed": "El personal te retiró de la fila. Pregúntales si es un error.",
       "expired": "Esta visita terminó cuando {{location}} cerró por hoy.",
       "expected": "Tienes una reserva. Regístrate cuando llegues.",
-      "later": "Entrarás en la fila a las {{time}}. Mientras tanto puedes salir desde aquí."
+      "later": "Entrarás en la fila a las {{time}}. Mientras tanto puedes salir desde aquí.",
+      "dropped_off": "Lo tenemos. Le avisaremos cuando esté listo.",
+      "in_progress": "Estamos trabajando en ello. Le avisaremos cuando esté listo.",
+      "ready": "Está listo. Pase a recogerlo, por favor."
     },
     "alerts": {
       "toggle": "Elegir mis alertas",
@@ -157,6 +162,9 @@
     "offline": {
       "title": "Sin conexión",
       "body": "Se sigue mostrando tu última posición. Se actualiza al volver la conexión."
+    },
+    "job": {
+      "progress": "Progreso"
     }
   }
 }

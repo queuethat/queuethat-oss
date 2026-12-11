@@ -45,8 +45,11 @@ export function CalledTakeover({
   ticket,
   counter,
   sound,
+  ready = false,
   children,
 }: {
+  /** True when the takeover is for a job that is ready for pickup (#274), not a call. */
+  ready?: boolean;
   called: boolean;
   callCount: number;
   ticket: string;
@@ -81,13 +84,19 @@ export function CalledTakeover({
       className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-6 border-8 border-state-called-edge bg-state-called-soft p-6 text-center text-fg motion-safe:animate-fade-in"
       data-testid="called-takeover"
     >
-      <StatusPill status="called">{t('status.state.called')}</StatusPill>
+      <StatusPill status={ready ? 'ready' : 'called'}>
+        {t(ready ? 'status.state.ready' : 'status.state.called')}
+      </StatusPill>
       <h2 id="called-title" className="text-4xl font-bold">
-        {t('status.alert.title')}
+        {t(ready ? 'status.alert.readyTitle' : 'status.alert.title')}
       </h2>
       <TicketNumber ticket={ticket} size="tv" />
       <p id="called-counter" className="text-2xl font-semibold">
-        {counter ? t('status.alert.goTo', { counter }) : t('status.alert.goToDesk')}
+        {ready
+          ? t('status.alert.readyBody')
+          : counter
+            ? t('status.alert.goTo', { counter })
+            : t('status.alert.goToDesk')}
       </p>
       {children}
       <BigButton
