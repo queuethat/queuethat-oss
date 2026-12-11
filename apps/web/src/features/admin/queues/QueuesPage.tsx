@@ -327,6 +327,31 @@ function QueueForm({
           error={q.ticketPrefix && prefixInvalid ? t('queues.prefixInvalid') : undefined}
           {...fields.prefix}
         />
+        {initial === NEW_QUEUE ? (
+          <Checkbox
+            label={t('queues.jobsLine')}
+            hint={t('queues.jobsLineHint')}
+            checked={q.kind === 'jobs'}
+            onChange={(event) =>
+              setQ((s) => ({ ...s, kind: event.target.checked ? 'jobs' : 'general' }))
+            }
+          />
+        ) : q.kind === 'jobs' ? (
+          <p className="text-muted">{t('queues.jobsLineFixed')}</p>
+        ) : null}
+        {q.kind === 'jobs' ? (
+          <Input
+            label={t('queues.jobHoldDays')}
+            hint={t('queues.jobHoldDaysHint')}
+            type="number"
+            inputMode="numeric"
+            min={1}
+            max={365}
+            required
+            value={String(q.jobHoldDays)}
+            onChange={(event) => setQ((s) => ({ ...s, jobHoldDays: Number(event.target.value) }))}
+          />
+        ) : null}
         <Input label={t('queues.serversOnDuty')} min={0} max={99} {...fields.servers} />
         <Checkbox
           label={t('queues.showEta')}
