@@ -54,7 +54,7 @@ select is((select vars->>'business_name' || '|' || (vars->>'support_contact') fr
 
 -- Replays and plain text.
 select tests.as_service();
-select is(tests.inbound('org_a', '+14155550177', 'hello there', 'm7'), 'unhandled', 'plain text is unhandled');
+select is(tests.inbound('org_a', '+14155550177', 'hello there', 'm7'), 'chat', 'plain text from a guest in line goes to the visit chat (#275)');
 select is((select count(*) from app.inbound_messages where provider_message_id = 'm1'), 1::bigint, 'one stored row per message');
 
 select * from finish();
