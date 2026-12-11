@@ -1,7 +1,7 @@
 -- #277: a video meeting link for a service or staff member, given to the guest only while called or serving.
 begin;
 \ir ../helpers/_setup.psql
-select plan(19);
+select plan(22);
 delete from vault.secrets where name in ('dispatcher_url', 'dispatcher_key');
 select tests.create_world();
 select tests.new_visit('plain', 'queue_a');
@@ -9,7 +9,7 @@ select tests.new_visit('video', 'queue_a');
 select tests.new_visit('mine', 'queue_a');
 select private.set_actor('system', null);
 update app.visits set service_id = tests.id('service_a') where id in (tests.id('video'), tests.id('mine'));
-update app.visits set contact_id = tests.id('contact_a') where id = tests.id('video');
+update app.visits set contact_id = tests.id('contact_a') where id in (tests.id('video'), tests.id('plain'));
 update app.guest_contacts set verified_at = now() where id = tests.id('contact_a');
 
 create function tests.link(p_name text) returns text language sql as $$
@@ -35,6 +35,10 @@ select ok(not (private.video_link_ok('http://meet.google.com/abc')
             or private.video_link_ok('https://user@meet.google.com/abc')
             or private.video_link_ok('https://meet.google.com:8443/abc')
             or private.video_link_ok('https://meet.google.com/a"><script>')
+            or private.video_link_ok('https://meet.google.com/linkredirect?dest=https%3A%2F%2Fevil.example')
+            or private.video_link_ok('https://docs.zoom.us/doc/phish')
+            or private.video_link_ok('https://us02web.zoom.us/j/1?u=https://evil.example')
+            or private.video_link_ok('https://acme.webex.com/community/page')
             or private.video_link_ok(E'https://meet.google.com/a‮b')), 'AC4: anything else is refused');
 select throws_ok($$ update app.services set video_link = 'http://meet.google.com/abc' where id = tests.id('service_a') $$,
   '23514', 'video_link_invalid', 'AC4: the database refuses a non-https service link');
@@ -52,8 +56,10 @@ select tests.call('plain');
 select is(tests.link('plain'), null, 'AC1: without a link the status page has none');
 select is((select body from app.notification_templates where org_id is null and trigger = 'called' and channel = 'sms' and locale = 'en'),
   'It''s your turn: {ticket}. [Please go to {counter}.] [Join the video call: {video_link}]', 'the called text names the link in an optional segment');
-select is((select vars ? 'video_link' from app.notifications where visit_id = tests.id('plain') and template_key = 'called' limit 1),
-  null::boolean, 'AC1: no link, no video_link in any called message');
+select ok(exists (select 1 from app.notifications where visit_id = tests.id('plain') and template_key = 'called'),
+  'AC1: the called message is still sent');
+select is((select bool_or(vars ? 'video_link') from app.notifications where visit_id = tests.id('plain') and template_key = 'called'),
+  false, 'AC1: no link, no video_link in any called message');
 
 -- AC6: another org's owner cannot set this service's link.
 select is(tests.probe('other_owner', $$ with u as (update app.services set video_link = 'https://meet.google.com/abc-defg-hij'
@@ -61,6 +67,12 @@ select is(tests.probe('other_owner', $$ with u as (update app.services set video
 select tests.act_as('manager');
 update app.services set video_link = 'https://meet.google.com/abc-defg-hij' where id = tests.id('service_a');
 select tests.as_postgres();
+
+-- Only owners set a staff member's link: not the member themselves, not another org.
+select is(tests.probe('manager', $$ with u as (update app.memberships set video_link = 'https://whereby.com/me'
+  where user_id = tests.id('manager') returning 1) select count(*) from u $$), 'deny', 'a manager cannot set their own link');
+select is(tests.probe('other_owner', $$ with u as (update app.memberships set video_link = 'https://whereby.com/x'
+  where org_id = tests.id('org_a') returning 1) select count(*) from u $$), 'deny', 'AC6: another org cannot set a staff link');
 
 -- AC2: a waiting guest has no link; a called one does, in the message too.
 select is(tests.link('video'), null, 'AC2: a waiting guest''s payload has no link');

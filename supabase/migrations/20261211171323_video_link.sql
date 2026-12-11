@@ -14,25 +14,35 @@ alter table private.deployment_settings add column video_link_hosts text[] not n
 comment on column private.deployment_settings.video_link_hosts is
   'Extra meeting hosts a video link may use, for self-hosters (a host name, or *.example.com for its subdomains).';
 
-/** True for an https meeting link on an allowed host. */
+/** True for an https meeting link of a known form, or on a host the operator added. */
 create function private.video_link_ok(p_url text) returns boolean
 -- Definer only to read the operator's host list (private.deployment_settings is not readable by tenants).
 language sql stable security definer set search_path = '' as $$
+  -- Whole-link patterns for the built-in providers, not hosts: a known host with any path would let a
+  -- redirector or a user-hosted page ride on the shared sender (same rule as private.review_url_ok).
+  -- At most 300 characters, so a link adds a bounded number of SMS segments.
   with h as (select lower(substring(p_url from '^https://([A-Za-z0-9.-]+)(/|$)')) as host)
   select coalesce(
-    length(p_url) <= 500 and p_url ~ '^https://[A-Za-z0-9.-]+(/[!-~]*)?$' and p_url !~ '[<>"\\]'
-    and (h.host in ('meet.google.com', 'teams.microsoft.com', 'teams.live.com', 'whereby.com', 'zoom.us')
-         or h.host ~ '^[a-z0-9-]+(\.[a-z0-9-]+)*\.(zoom\.us|webex\.com)$'
+    length(p_url) <= 300 and p_url ~ '^https://[A-Za-z0-9.-]+(/[!-~]*)?$' and p_url !~ '[<>"\\]'
+    and substr(p_url, 9) !~ '://' and p_url !~* '%2f%2f'
+    and (p_url ~* '^https://meet\.google\.com/[a-z]{3}-[a-z]{4}-[a-z]{3}(\?[A-Za-z0-9=&_.-]{1,100})?$'
+         or p_url ~* '^https://([a-z0-9-]+\.)?zoom\.us/(j|my|w|s)/[A-Za-z0-9._-]{1,100}(\?[A-Za-z0-9=&._-]{1,150})?$'
+         or p_url ~* '^https://teams\.(microsoft|live)\.com/(l/meetup-join/[A-Za-z0-9%._~-]+(/[0-9]{1,5})?(\?context=[A-Za-z0-9%._~-]+)?|meet/[0-9]{6,20}(\?p=[A-Za-z0-9]{1,40})?)$'
+         or p_url ~* '^https://[a-z0-9-]+\.webex\.com/(meet/[A-Za-z0-9._-]{1,100}|join/[A-Za-z0-9._-]{1,100}|[a-z0-9-]+/j\.php\?MTID=[A-Za-z0-9]{1,100})$'
+         or p_url ~* '^https://whereby\.com/[a-z0-9-]{1,100}$'
+         -- The operator's own hosts are trusted whole: an exact host, or *.example.com for its subdomains.
          or exists (select 1 from private.deployment_settings d, unnest(d.video_link_hosts) x
                     where h.host = lower(x)
-                       or (x like '*.%' and h.host like '%.' || lower(substr(x, 3)) and h.host ~ '^[a-z0-9.-]+$'))),
+                       or (left(x, 2) = '*.' and length(h.host) > length(x) - 1
+                           and right(h.host, length(x) - 1) = lower(substr(x, 2))))),
     false)
   from h
 $$;
 comment on function private.video_link_ok(text) is
-  'True when p_url is an https link (at most 500 printable characters, no credentials or port) on a meeting host: '
-  'meet.google.com, zoom.us and its subdomains, teams.microsoft.com, teams.live.com, Webex subdomains, whereby.com, '
-  'or a host in private.deployment_settings.video_link_hosts. The rule for every stored and sent video link.';
+  'True when p_url (at most 300 printable characters, no credentials, port or nested URL) is a meeting link of a '
+  'known form: Google Meet room, Zoom j/my/w/s link, Teams meetup-join or meet link, Webex meet/join/j.php link, '
+  'Whereby room; or any https link on a host in private.deployment_settings.video_link_hosts. The rule for every '
+  'stored and sent video link.';
 revoke all on function private.video_link_ok(text) from public, anon;
 grant execute on function private.video_link_ok(text) to authenticated, service_role;
 
@@ -106,9 +116,9 @@ $$;
 
 -- The called message names the link only when there is one: the [segment] drops without it.
 update app.notification_templates set body = body || ' [Join the video call: {video_link}]'
-where org_id is null and trigger = 'called' and locale = 'en' and channel <> 'whatsapp';
+where org_id is null and trigger = 'called' and locale = 'en' and channel in ('sms', 'email', 'push', 'telegram');
 update app.notification_templates set body = body || ' [Entra a la videollamada: {video_link}]'
-where org_id is null and trigger = 'called' and locale = 'es' and channel <> 'whatsapp';
+where org_id is null and trigger = 'called' and locale = 'es' and channel in ('sms', 'email', 'push', 'telegram');
 
 -- redefines private.sms_safe_vars from 20261211170156_review_request.sql
 create or replace function private.sms_safe_vars(p_vars jsonb, p_locale text, p_org_name text) returns jsonb

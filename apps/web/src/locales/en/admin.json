@@ -193,7 +193,7 @@
     "keyword_invalid": "That text-to-join word is reserved or not allowed.",
     "status_labels_invalid": "A word under \"What guests see\" was refused. Labels can't contain links, phone numbers, email addresses or promotional words.",
     "invalid_url": "Use the write-a-review link from Google, Yelp, Facebook, Tripadvisor or Trustpilot. Redirect and short links from other sites are not accepted.",
-    "video_link_invalid": "Use an https meeting link from Google Meet, Zoom, Teams, Webex or Whereby."
+    "video_link_invalid": "Use the meeting link itself from Google Meet, Zoom, Teams, Webex or Whereby (for example https://meet.google.com/abc-defg-hij)."
   },
   "queues": {
     "title": "Queues",
@@ -479,7 +479,7 @@
     "servedByLabel": "Can be served by",
     "servedByHint": "Which chairs, rooms or people can do this? Leave all unticked and anyone can.",
     "videoLink": "Video link",
-    "videoLinkHint": "Optional. A Google Meet, Zoom, Teams, Webex or Whereby link. Guests get it when they are called, by message and on their status page."
+    "videoLinkHint": "Optional. A Google Meet, Zoom, Teams, Webex or Whereby meeting link. Guests get it when they are called, by message and on their status page. The same room is reused, so turn on the waiting room or lobby and a passcode."
   },
   "intake": {
     "loading": "Loading questions",
