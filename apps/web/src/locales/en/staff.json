@@ -356,6 +356,26 @@
       "close": "Close",
       "profile": "Open profile"
     },
+    "recall": {
+      "title": "Returning guest: {{name}}",
+      "possibleTitle": "Possibly {{name}}?",
+      "possibleBody": "The number or email they typed is on your guest list. Check with them before you link this visit.",
+      "noName": "unnamed guest",
+      "noPast": "No finished visits yet.",
+      "past": "{{count}} past visit.",
+      "past_other": "{{count}} past visits.",
+      "last": "Last: {{date}}",
+      "service": "· {{service}}",
+      "provider": "· with {{provider}}",
+      "tags": "Guest tags",
+      "notes": "Guest notes",
+      "link": "Yes, it's {{name}}",
+      "linkFailed": "Could not link this visit. Try again.",
+      "profile": "Open profile",
+      "onList": "On your guest list: {{name}}, {{count}} visit.",
+      "onList_other": "On your guest list: {{name}}, {{count}} visits.",
+      "useName": "Use name {{name}}"
+    },
     "contact": {
       "whatsapp": "WhatsApp",
       "whatsappText": "Hi, this is about your place in line, ticket {{ticket}}.",
@@ -857,8 +877,6 @@
       "more": "More",
       "note": "Note",
       "texts": "Text updates",
-      "visits": "Visits",
-      "visitCount": "{{count}} visits",
       "forms": "Forms",
       "details": "Party and payment",
       "forward": {
