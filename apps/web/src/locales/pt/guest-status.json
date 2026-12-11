@@ -26,7 +26,9 @@
       "title": "É a sua vez",
       "goTo": "Vá para {{counter}}",
       "goToDesk": "Vá para a recepção",
-      "dismiss": "Entendi"
+      "dismiss": "Entendi",
+      "readyTitle": "Seu pedido está pronto",
+      "readyBody": "Venha buscá-lo, por favor."
     },
     "loading": "Carregando seu lugar na fila",
     "notFound": {
@@ -120,7 +122,10 @@
       "removed": "A equipe removeu você da fila. Pergunte a ela se foi um engano.",
       "expired": "Esta visita terminou quando {{location}} fechou por hoje.",
       "expected": "Você está agendado. Faça o check-in quando chegar.",
-      "later": "Você entrará na fila às {{time}}. Até lá, você pode sair por aqui."
+      "later": "Você entrará na fila às {{time}}. Até lá, você pode sair por aqui.",
+      "dropped_off": "Já recebemos. Avisaremos quando estiver pronto.",
+      "in_progress": "Estamos trabalhando nele. Avisaremos quando estiver pronto.",
+      "ready": "Está pronto. Venha buscá-lo, por favor."
     },
     "alerts": {
       "toggle": "Escolher seus alertas",
@@ -157,6 +162,9 @@
       "body": "Sua última posição continua sendo exibida. Ela é atualizada quando você se reconectar."
     },
     "leaveReview": "Deixe uma avaliação para nós",
-    "joinVideo": "Entrar na chamada de vídeo"
+    "joinVideo": "Entrar na chamada de vídeo",
+    "job": {
+      "progress": "Progresso"
+    }
   }
 }

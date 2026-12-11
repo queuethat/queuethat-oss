@@ -26,7 +26,9 @@
       "title": "Turn mo na",
       "goTo": "Pumunta sa {{counter}}",
       "goToDesk": "Pumunta sa front desk",
-      "dismiss": "Sige"
+      "dismiss": "Sige",
+      "readyTitle": "Handa na ang iyong order",
+      "readyBody": "Pakikuha na po ito."
     },
     "loading": "Nilo-load ang pwesto mo sa pila",
     "notFound": {
@@ -120,7 +122,10 @@
       "removed": "Inalis ka ng staff sa pila. Magtanong sa kanila kung may pagkakamali.",
       "expired": "Natapos ang pagbisitang ito nang magsara ang {{location}} para sa araw na ito.",
       "expected": "Naka-book ka na. Mag-check in pagdating mo.",
-      "later": "Sasali ka sa pila sa {{time}}. Hanggang noon, maaari kang umalis mula rito."
+      "later": "Sasali ka sa pila sa {{time}}. Hanggang noon, maaari kang umalis mula rito.",
+      "dropped_off": "Natanggap na namin ito. Sasabihan ka namin kapag handa na.",
+      "in_progress": "Inaasikaso na namin ito. Sasabihan ka namin kapag handa na.",
+      "ready": "Handa na ito. Pakikuha na po."
     },
     "alerts": {
       "toggle": "Piliin ang mga alert mo",
@@ -157,6 +162,9 @@
       "body": "Ipinapakita pa rin ang huli mong posisyon. Mag-a-update ito kapag muli kang nakakonekta."
     },
     "leaveReview": "Mag-iwan ng review para sa amin",
-    "joinVideo": "Sumali sa video call"
+    "joinVideo": "Sumali sa video call",
+    "job": {
+      "progress": "Progreso"
+    }
   }
 }

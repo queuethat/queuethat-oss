@@ -26,7 +26,9 @@
       "title": "Đến lượt bạn",
       "goTo": "Vui lòng đến {{counter}}",
       "goToDesk": "Vui lòng đến quầy lễ tân",
-      "dismiss": "Đã hiểu"
+      "dismiss": "Đã hiểu",
+      "readyTitle": "Đơn của bạn đã sẵn sàng",
+      "readyBody": "Vui lòng đến lấy."
     },
     "loading": "Đang tải vị trí của bạn trong hàng",
     "notFound": {
@@ -118,7 +120,10 @@
       "removed": "Nhân viên đã xóa bạn khỏi hàng. Hãy hỏi nhân viên nếu đây là nhầm lẫn.",
       "expired": "Lượt đến này đã kết thúc khi {{location}} đóng cửa trong ngày.",
       "expected": "Bạn đã đặt lịch. Hãy đăng ký khi bạn đến.",
-      "later": "Bạn sẽ vào hàng lúc {{time}}. Cho đến lúc đó bạn có thể rời đi từ đây."
+      "later": "Bạn sẽ vào hàng lúc {{time}}. Cho đến lúc đó bạn có thể rời đi từ đây.",
+      "dropped_off": "Chúng tôi đã nhận. Chúng tôi sẽ báo khi xong.",
+      "in_progress": "Chúng tôi đang xử lý. Chúng tôi sẽ báo khi xong.",
+      "ready": "Đã xong. Vui lòng đến lấy."
     },
     "alerts": {
       "toggle": "Chọn cảnh báo của bạn",
@@ -155,6 +160,9 @@
       "body": "Vị trí gần nhất của bạn vẫn được hiển thị. Vị trí sẽ cập nhật khi bạn kết nối lại."
     },
     "leaveReview": "Để lại đánh giá cho chúng tôi",
-    "joinVideo": "Tham gia cuộc gọi video"
+    "joinVideo": "Tham gia cuộc gọi video",
+    "job": {
+      "progress": "Tiến độ"
+    }
   }
 }
