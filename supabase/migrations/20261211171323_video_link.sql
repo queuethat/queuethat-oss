@@ -115,10 +115,14 @@ language sql immutable set search_path = '' as $$
 $$;
 
 -- The called message names the link only when there is one: the [segment] drops without it.
-update app.notification_templates set body = body || ' [Join the video call: {video_link}]'
-where org_id is null and trigger = 'called' and locale = 'en' and channel in ('sms', 'email', 'push', 'telegram');
-update app.notification_templates set body = body || ' [Entra a la videollamada: {video_link}]'
-where org_id is null and trigger = 'called' and locale = 'es' and channel in ('sms', 'email', 'push', 'telegram');
+-- In an email it goes before the closing stop line, which stays last.
+update app.notification_templates
+set body = case when position(E'\n\n' in body) > 0
+                then overlay(body placing v.seg || E'\n\n' from position(E'\n\n' in body) for 2)
+                else body || v.seg end
+from (values ('en', ' [Join the video call: {video_link}]'), ('es', ' [Entra a la videollamada: {video_link}]')) v (locale, seg)
+where org_id is null and trigger = 'called' and notification_templates.locale = v.locale
+  and channel in ('sms', 'email', 'push', 'telegram');
 
 -- redefines private.sms_safe_vars from 20261211170156_review_request.sql
 create or replace function private.sms_safe_vars(p_vars jsonb, p_locale text, p_org_name text) returns jsonb

@@ -108,7 +108,7 @@ select tests.call('foreign');
 select is(tests.link('foreign'), null, 'AC6: another org''s guest never gets this org''s link');
 
 -- AC5 (I-5): only the guest's own status, the called message and the booking page read the link.
-select is((select array_agg(p.oid::regprocedure::text order by 1) from pg_proc p
+select is((select array_agg(p.oid::regprocedure::text order by p.oid::regprocedure::text) from pg_proc p
            where p.pronamespace in ('api'::regnamespace, 'private'::regnamespace)
              and p.prosrc ~ 'video_link\M' and p.proname not in ('video_link_ok', 'check_video_link')),
   array['private.appointment_status_of(app.appointments)', 'private.enqueue_for_event()', 'private.sms_safe_vars(jsonb,text,text)', 'private.template_variables(text)',
