@@ -40,6 +40,7 @@ const snapshot = (over: Over = {}) => ({
   location_name: 'Main Street',
   names_enabled: over.names ?? false,
   as_of: '2026-10-25T10:00:00Z',
+  guest_text: {},
   queues: [
     queue('q1', 'Walk-ins', 'A', over),
     ...(over.queues === 2 ? [queue('q2', 'Colour', 'B', over)] : []),
