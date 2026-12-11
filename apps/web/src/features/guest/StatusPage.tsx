@@ -1,5 +1,6 @@
 import { GuestPlace } from '../branding/GuestPlace.tsx';
 import { CheckIn } from './CheckIn.tsx';
+import { JobSteps } from './JobSteps.tsx';
 import { appConfig } from '../../lib/config.ts';
 import { errorCode, formatEta, resolveStatusLabel, type Translate } from '@qm/domain';
 import {
@@ -75,6 +76,8 @@ export function StatusPage({ token }: { token: string }) {
   const now = useNow(15_000);
   const status = visit.data?.status ?? null;
   const waiting = status === 'waiting';
+  // A job (#274): dropped off, in progress or ready. No place in line, no wait estimate.
+  const job = status === 'dropped_off' || status === 'in_progress' || status === 'ready';
   useWakeLock(waiting);
   const sound = useAlertSound();
   const ended = visitEnded(status ?? '');
@@ -152,6 +155,7 @@ export function StatusPage({ token }: { token: string }) {
             )}
           </StatusPill>
         ) : null}
+        {job ? <JobSteps status={status} labels={v.status_labels} /> : null}
         <div aria-live="polite" className="flex flex-col gap-1">
           {waiting && v.position != null ? (
             <>
@@ -199,8 +203,9 @@ export function StatusPage({ token }: { token: string }) {
       <CheckIn token={token} visit={v} />
 
       <CalledTakeover
-        called={status === 'called'}
-        callCount={v.call_count ?? 1}
+        called={status === 'called' || status === 'ready'}
+        ready={status === 'ready'}
+        callCount={status === 'ready' ? (v.version ?? 1) : (v.call_count ?? 1)}
         ticket={v.display_ticket ?? ''}
         counter={v.counter_label}
         sound={sound}
@@ -230,7 +235,7 @@ export function StatusPage({ token }: { token: string }) {
       {ended ? null : (
         <Card className="flex flex-col gap-3" data-testid="alerts-card">
           <h2 className="text-lg font-semibold">{t('status.alerts.title')}</h2>
-          {waiting || status === 'called' ? <SoundGate sound={sound} bare /> : null}
+          {waiting || status === 'called' || job ? <SoundGate sound={sound} bare /> : null}
           <QuietBoundary>
             <Suspense fallback={null}>
               <AlertPrefs token={token} />
@@ -384,6 +389,10 @@ function statusMessage(
         : t('status.message.calledNoCounter');
     case 'serving':
       return t('status.message.serving');
+    case 'dropped_off':
+    case 'in_progress':
+    case 'ready':
+      return t(`status.message.${v.status}`);
     case 'served':
       return t('status.message.served', { location });
     case 'expired':
