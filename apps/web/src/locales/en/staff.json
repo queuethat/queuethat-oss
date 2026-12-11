@@ -727,6 +727,7 @@
       "failed": "Couldn't send. Try again.",
       "byText": "By text",
       "repliesByText": "The guest texted you, so your reply goes to them by text too.",
+      "optedOut": "Not sent: the guest replied STOP to texts.",
       "textRefused": "This reply can't go by text. Remove links, phone numbers and email addresses, or shorten it.",
       "badge": "{{count}} new"
     },

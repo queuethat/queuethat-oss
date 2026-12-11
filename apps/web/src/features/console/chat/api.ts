@@ -109,7 +109,8 @@ export function useChatMessages(visitId: string, unread: number) {
 /**
  * `staff_send_message`. When the guest's latest message was a text the database also sends the answer
  * by that channel. Errors: `chat_disabled`, `illegal_transition` (chat window over), `template_guard`
- * (an answer by SMS with a link, contact detail or blocked word, or too long).
+ * (an answer by text with a link, contact detail or blocked word, or too long), `suppressed` (the
+ * guest's number opted out), `rate_limited`.
  */
 export function useSendStaffMessage(visitId: string) {
   const queryClient = useQueryClient();

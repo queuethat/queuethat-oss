@@ -141,7 +141,9 @@ export function ChatPanel({
             ? t('console.chat.disabled')
             : send.error.message === 'template_guard'
               ? t('console.chat.textRefused')
-              : t('console.chat.failed')}
+              : send.error.message === 'suppressed'
+                ? t('console.chat.optedOut')
+                : t('console.chat.failed')}
         </p>
       ) : null}
     </section>

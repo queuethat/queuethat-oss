@@ -319,6 +319,14 @@ begin
       raise exception 'template_guard'
         using detail = coalesce(private.sms_text_problem(v_body), 'segments');
     end if;
+    -- A number that opted out (STOP, a manual block, or dead everywhere) gets nothing; staff are told.
+    if v_text is not null and exists (
+        select 1 from app.suppressions sp
+        where sp.channel::text = v_text
+          and sp.value = private.notification_address(v_text::app.notification_channel, v.id, coalesce(v.contact_id, v.id), v.org_id)
+          and (sp.org_id = v.org_id or sp.reason in ('bounce', 'complaint'))) then
+      raise exception 'suppressed';
+    end if;
     if v_text is not null and (select count(*) from app.visit_messages
         where visit_id = v.id and sender = 'staff' and channel <> 'web' and created_at > now() - interval '5 minutes') >= 10 then
       raise exception 'rate_limited';
@@ -346,7 +354,7 @@ comment on function api.staff_send_message(uuid, text, uuid) is
   'that channel (reply_staff), even if the queue''s web chat is off. A repeated key returns the first message. Raises '
   'not_found (unknown or foreign visit), invalid_input, chat_disabled, illegal_transition (chat window over), '
   'template_guard (a text answer with a link, contact detail or blocked term, or an SMS over 3 segments; DETAIL says '
-  'which), rate_limited (over 10 text answers per visit per 5 minutes). '
+  'which), suppressed (the guest''s number opted out), rate_limited (over 10 text answers per visit per 5 minutes). '
   'Implemented in 2B-G3 (#249), text answers in #275.';
 
 notify pgrst, 'reload schema';

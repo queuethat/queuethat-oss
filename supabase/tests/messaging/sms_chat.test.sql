@@ -1,7 +1,7 @@
 -- #275: a guest's free-text reply goes into the visit chat; staff answers go back by the same channel.
 begin;
 \ir ../helpers/_setup.psql
-select plan(28);
+select plan(31);
 delete from vault.secrets where name in ('dispatcher_url', 'dispatcher_key');
 select tests.create_world();
 select tests.new_visit('late', 'queue_a');
@@ -105,7 +105,25 @@ select tests.act_as('staff');
 select throws_ok($$ select api.staff_send_message(tests.id('late'), 'call 415 555 0100', gen_random_uuid()) $$,
   'P0001', 'template_guard', 'a phone number cannot go by WhatsApp either');
 
+-- AC4: a number that sent STOP gets nothing, and staff are told why.
+select tests.as_service();
+select tests.inbound('org_a', '+14155550177', 'still here', 'm9');
+select tests.inbound('org_a', '+14155550177', 'STOP', 'm10');
+select tests.act_as('staff');
+select throws_ok($$ select api.staff_send_message(tests.id('late'), 'ok', gen_random_uuid()) $$,
+  'P0001', 'suppressed', 'AC4: a STOPped number is not texted and staff see why');
+select tests.as_postgres();
+delete from app.suppressions;
+
+-- AC5: a replayed provider message id adds no second chat row.
+select tests.as_service();
+select is(tests.inbound('org_a', '+14155550177', 'still here', 'm9'), 'chat', 'AC5: a replay returns the first result');
+select tests.as_postgres();
+select is((select count(*) from app.visit_messages where visit_id = tests.id('late') and body = 'still here'), 1::bigint,
+  'AC5: and adds no second chat row');
+
 -- A guest who never texted: the queue's chat setting still rules.
+select tests.act_as('staff');
 select throws_ok($$ select api.staff_send_message(tests.id('webby'), 'hi', gen_random_uuid()) $$,
   'P0001', 'chat_disabled', 'no text and chat off: chat_disabled as before');
 
