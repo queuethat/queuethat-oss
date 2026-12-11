@@ -16,10 +16,16 @@ create function tests.inbound(p_org text, p_from text, p_body text, p_id text) r
 $$;
 grant execute on function tests.inbound(text, text, text, text) to service_role;
 
+-- Unknown text goes to the visit chat for staff (#275); the commands hint is only for text the chat
+-- does not take (over its rate limit), at most one per visit per 10 minutes.
 select tests.as_service();
--- Unknown text: one hint, rate limited.
-select is(tests.inbound('org_a', '+14155550177', 'what time?', 'c1'), 'unhandled', 'unknown text is left for staff');
-select is(tests.inbound('org_a', '+14155550177', 'hello?', 'c2'), 'unhandled', 'and again');
+select is(tests.inbound('org_a', '+14155550177', 'what time?', 'c1'), 'chat', 'unknown text is left for staff in the chat');
+select tests.as_postgres();
+insert into app.visit_messages (org_id, location_id, visit_id, sender, body)
+select org_id, location_id, id, 'guest', 'filler' from app.visits, generate_series(1, 10) where id = tests.id('typed');
+select tests.as_service();
+select is(tests.inbound('org_a', '+14155550177', 'hello?', 'c2') || tests.inbound('org_a', '+14155550177', 'hello??', 'c2b'),
+  'unhandledunhandled', 'over the chat''s limit it stays unhandled');
 select tests.as_postgres();
 select is((select count(*) from app.notifications where template_key = 'reply_commands' and visit_id = tests.id('typed')), 1::bigint,
   'one commands hint per visit per 10 minutes');
