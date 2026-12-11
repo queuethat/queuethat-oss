@@ -1,7 +1,8 @@
 import { useSession } from '../auth/api.ts';
 import { useDisplayConfig, useDisplaySnapshot, useLocationTimeZone, useOnsiteCode } from './api.ts';
 import { BoardView } from './BoardView.tsx';
-import { useAnnounceSettings, useStatusLabels } from './announce/api.ts';
+import { useAnnounceSettings } from './announce/api.ts';
+import { useStatusLabels } from '../../lib/statusLabels.ts';
 import { useAnnouncements } from './announce/useAnnouncements.ts';
 import { SoundGate } from './announce/SoundGate.tsx';
 import { SlidePanel } from './signage/SlidePanel.tsx';

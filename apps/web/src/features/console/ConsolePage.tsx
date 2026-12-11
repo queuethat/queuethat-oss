@@ -20,6 +20,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from '../../lib/translation.tsx';
 import { useConnectionState } from '../../lib/live.ts';
 import { useNow } from '../../lib/now.ts';
+import { useStatusLabels } from '../../lib/statusLabels.ts';
 import { membersQuery } from '../admin/team/api.ts';
 import { useSession } from '../auth/api.ts';
 import { useCurrentLocation, useCurrentOrg } from '../auth/current.ts';
@@ -139,6 +140,7 @@ export function ConsolePage({
   // Landscape tablets and wider keep the selected guest open beside the line.
   const wide = useIsWide();
   const { location } = useCurrentLocation();
+  const statusLabels = useStatusLabels(location?.id);
   const queues = useConsoleQueues(location?.id);
   const openState = useLocationOpenState(location?.id);
   const dayHours = useDayHours(location?.id);
@@ -865,6 +867,7 @@ export function ConsolePage({
                   the last list stays, because actions queue on the device (U4, #216). */}
               {visits.data && !(visits.isError && online) ? (
                 <VisitList
+                  statusLabels={statusLabels}
                   confirmRequest={confirmRequest}
                   onConfirmRequest={clearConfirmRequest}
                   selectedId={selectedId}

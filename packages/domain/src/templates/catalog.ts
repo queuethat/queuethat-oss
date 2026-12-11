@@ -7,6 +7,21 @@
  * is localized as `{ en, es }`: guest pages promise English and Spanish. Pure and dependency-free.
  */
 
+import { isValidStatusLabel } from '../status-labels.ts';
+
+/** Visit states a template may rename; the database accepts the same list. */
+const STATUS_STATES = [
+  'expected',
+  'waiting',
+  'called',
+  'serving',
+  'served',
+  'no_show',
+  'cancelled',
+  'removed',
+  'expired',
+];
+
 /** A string in every language the guest pages promise. */
 export interface Localized {
   en: string;
@@ -88,6 +103,8 @@ export interface CatalogTemplate {
   form?: CatalogForm;
   /** Required whenever the form has an agreement: the "not legal advice" banner. */
   waiver_banner?: Localized;
+  /** Default words for visit states at a location that uses this template (#273): state -> {en, es}. */
+  status_labels?: Record<string, Localized>;
   /** Booking settings; their shape belongs to the booking module, the lint only checks it is an object. */
   booking?: Record<string, unknown>;
 }
@@ -236,6 +253,21 @@ export function lintTemplate(tpl: Json, fileKey?: string): string[] {
       if (!isInt(pr.default_count, 1, 20)) err('providers.default_count', '1-20');
       if (typeof pr.pool !== 'boolean') err('providers.pool', 'true or false');
     }
+  }
+  if (t.status_labels !== undefined) {
+    if (!isObject(t.status_labels)) err('status_labels', 'must be an object of state -> {en, es}');
+    else
+      for (const [state, label] of Object.entries(t.status_labels)) {
+        if (!STATUS_STATES.includes(state)) err(`status_labels.${state}`, 'not a visit state');
+        else {
+          text(label, `status_labels.${state}`);
+          for (const lang of ['en', 'es'] as const) {
+            const word = isObject(label) ? label[lang] : undefined;
+            if (typeof word === 'string' && !isValidStatusLabel(word))
+              err(`status_labels.${state}.${lang}`, '1-40 characters without { } [ ] < >');
+          }
+        }
+      }
   }
   if (t.booking !== undefined && !isObject(t.booking)) err('booking', 'must be an object');
 
