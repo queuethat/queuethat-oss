@@ -9,6 +9,7 @@ import { ChatPanel } from '../chat/ChatPanel.tsx';
 import { WhatsAppButton } from '../contact/WhatsAppButton.tsx';
 import { PaymentsSection } from '../payments/PaymentsSection.tsx';
 import { PartyEditor } from './PartyEditor.tsx';
+import { GuestRecall } from '../recall/GuestRecall.tsx';
 import { VisitAnswers } from './answers/VisitAnswers.tsx';
 import { WaiverRecord } from './waiver/WaiverRecord.tsx';
 
@@ -146,6 +147,7 @@ export function VisitDetail({
   );
   const content = (
     <div className="flex flex-col gap-4">
+      {open ? <GuestRecall visitId={visit.id} /> : null}
       {open ? <VisitAnswers visit={visit} /> : null}
       {open ? <WaiverRecord visitId={visit.id} /> : null}
       <WhatsAppButton visitId={visit.id} ticket={visit.ticket} />

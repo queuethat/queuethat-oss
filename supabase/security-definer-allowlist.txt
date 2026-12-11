@@ -493,3 +493,7 @@ private.apply_inbound_chat
 # #274 job lines (not anon)
 private.guard_queue_kind
 private.guard_booking_not_jobs
+
+# #279 returning guests
+api.guest_recall
+api.link_visit_guest
