@@ -52,8 +52,8 @@ select tests.as_postgres();
 
 select results_eq($$ select channel::text, recipient_ref, template_version, category::text, status::text, vars
                      from tests.outbox where visit = 'n1' and template_key = 'called' order by channel $$,
-  $$ values ('email', tests.id('email_n1'), 3, 'transactional', 'queued', '{"ticket": "N001", "counter": "Chair 1"}'::jsonb),
-            ('push', tests.id('push_n1'), 1, 'transactional', 'queued', '{"ticket": "N001", "counter": "Chair 1"}'::jsonb) $$,
+  $$ values ('email', tests.id('email_n1'), 3, 'transactional', 'queued', '{"ticket": "N001", "counter": "Chair 1", "status_label": "Called"}'::jsonb),
+            ('push', tests.id('push_n1'), 1, 'transactional', 'queued', '{"ticket": "N001", "counter": "Chair 1", "status_label": "Called"}'::jsonb) $$,
   'a call queues one called row per recipient (push and email) with the snapshotted ticket and counter');
 select is((select array_agg(distinct event_id) from tests.outbox where visit = 'n1'),
   (select array_agg(id) from app.visit_events where visit_id = tests.id('n1') and type = 'call'),

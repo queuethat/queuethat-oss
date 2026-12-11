@@ -1,4 +1,5 @@
 import { Spinner } from '@qm/ui';
+import { resolveStatusLabel } from '@qm/domain';
 import type { Database } from '@qm/db-types';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from '../../lib/translation.tsx';
@@ -45,6 +46,7 @@ export function BoardView({
   timeZone,
   panel,
   config,
+  statusLabels,
   preview = false,
 }: {
   snapshot?: Snapshot | null;
@@ -53,6 +55,8 @@ export function BoardView({
   /** Rendered below the queues (the signage panel, 4-SIG2); `calling` while a call is fresh. */
   panel?: (calling: boolean) => ReactNode;
   config?: BoardConfig;
+  /** The location's own words for visit states (#273); the default words when absent. */
+  statusLabels?: unknown;
   /** A sample board in Screens: no connection banner, and the theme stays in its own frame. */
   preview?: boolean;
 }) {
@@ -84,6 +88,7 @@ export function BoardView({
       names={names}
       showName={showQueueNames}
       highlighted={highlighted}
+      statusLabels={statusLabels}
     />
   );
   const hero = !!fresh && settings.layout !== 'board' && queues.length > 1;
@@ -200,13 +205,16 @@ function QueueBlock({
   names,
   showName,
   highlighted,
+  statusLabels,
 }: {
+  statusLabels?: unknown;
   queue: Queue;
   names: boolean;
   showName: boolean;
   highlighted: ReadonlySet<string>;
 }) {
-  const { t } = useTranslation('display');
+  const { t, i18n } = useTranslation('display');
+  const calledLabel = resolveStatusLabel(statusLabels, 'called', i18n.language, t('board.called'));
   const headingId = `queue-${queue.id}`;
   const serving = queue.now_serving ?? [];
   const next = queue.next_up ?? [];
@@ -244,7 +252,7 @@ function QueueBlock({
                   </span>
                 ) : null}
                 {/* Amber alone is colour; the label says it in words. */}
-                {isNew ? <span className="qb-fresh-tag">{t('board.called')}</span> : null}
+                {isNew ? <span className="qb-fresh-tag">{calledLabel}</span> : null}
               </li>
             );
           })
