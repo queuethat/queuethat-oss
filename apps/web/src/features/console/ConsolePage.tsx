@@ -20,6 +20,8 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from '../../lib/translation.tsx';
 import { useConnectionState } from '../../lib/live.ts';
 import { useNow } from '../../lib/now.ts';
+import { JobsBoard } from './jobs/JobsBoard.tsx';
+import { useJobVisits } from './jobs/api.ts';
 import { useStatusLabels } from '../../lib/statusLabels.ts';
 import { membersQuery } from '../admin/team/api.ts';
 import { useSession } from '../auth/api.ts';
@@ -141,6 +143,7 @@ export function ConsolePage({
   const wide = useIsWide();
   const { location } = useCurrentLocation();
   const statusLabels = useStatusLabels(location?.id);
+  const jobs = useJobVisits(location?.id);
   const queues = useConsoleQueues(location?.id);
   const openState = useLocationOpenState(location?.id);
   const dayHours = useDayHours(location?.id);
@@ -820,126 +823,155 @@ export function ConsolePage({
                 queue={queue}
                 timeZone={location.tz}
               />
-              {/* On a phone the dock is pinned to the bottom edge and names who Call next takes
-                  (the database's ranking), so a tap is never blind. */}
-              <div
-                className={`mb-3 grid grid-cols-[2fr_1fr] gap-3 max-sm:fixed max-sm:inset-x-0 max-sm:bottom-[var(--tabbar-h,0px)] max-sm:z-10 max-sm:mb-0 max-sm:border-t max-sm:border-border max-sm:bg-bg max-sm:p-3 max-sm:pb-[max(0.75rem,env(safe-area-inset-bottom))]${
-                  phoneApp
-                    ? ` fixed bottom-[var(--tabbar-h,0px)] z-10 mb-0 border-t border-border bg-bg p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] ${sidebar ? 'left-60 right-[25rem]' : 'inset-x-0'}`
-                    : ''
-                }`}
-                data-testid="call-dock"
-              >
-                {mayCall ? (
-                  <BigButton
-                    disabled={nobodyToCall(queue) || !online || onBreak}
-                    loading={callNext.isPending}
-                    loadingLabel={t('console.calling')}
-                    onClick={() => callNextOn(queue.id)}
+              {queue.kind === 'jobs' ? (
+                <>
+                  <div
+                    className="mb-3 grid gap-3 max-sm:fixed max-sm:inset-x-0 max-sm:bottom-[var(--tabbar-h,0px)] max-sm:z-10 max-sm:mb-0 max-sm:border-t max-sm:border-border max-sm:bg-bg max-sm:p-3 max-sm:pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+                    data-testid="call-dock"
                   >
-                    {nextName
-                      ? t('console.callNextNamed', { name: nextName })
-                      : t('console.callNext')}
-                  </BigButton>
-                ) : null}
-                {onBreak && <p className="col-span-2 text-sm">{t('presence.callDisabled')}</p>}
-                <AddGuest
-                  queue={queue}
-                  country={(location.country_code as CountryCode | null) ?? 'US'}
-                  priorityClasses={priorityClasses.data}
-                />
-              </div>
-              {pool && waitingIn(queue.id) === 0 && !nobodyToCall(queue) ? (
-                <p className="mb-3 text-sm">{t('console.lines.fromPool', { pool: pool.name })}</p>
-              ) : null}
-              <ServingReminders
-                overdue={reminders.overdue}
-                visits={inQueue}
-                busy={visitAction.isPending ? visitAction.variables.visit.id : null}
-                onSnooze={reminders.snooze}
-                onComplete={(visit) =>
-                  void visitAction
-                    .mutateAsync({ visit, action: 'complete', counterId: myCounter })
-                    .then((row) => announce('complete', row), failed)
-                }
-              />
-              {/* A failed refresh hides the list while online, so nobody acts on stale guests; offline
-                  the last list stays, because actions queue on the device (U4, #216). */}
-              {visits.data && !(visits.isError && online) ? (
-                <VisitList
-                  statusLabels={statusLabels}
-                  confirmRequest={confirmRequest}
-                  onConfirmRequest={clearConfirmRequest}
-                  selectedId={selectedId}
-                  onSelect={setSelectedId}
-                  paneOpen={wide}
-                  paneTarget={paneEl}
-                  pendingIds={pendingIds}
-                  visits={applyFilters(inQueue, filters, { userId, counterId: myCounter })}
-                  nextId={nextId}
-                  timeZone={location.tz}
-                  busy={visitAction.isPending ? visitAction.variables.visit.id : null}
-                  badges={badges.data}
-                  deliveryWarnings={deliveryWarnings}
-                  textStates={textStates}
-                  guestTags={guestTags}
-                  onBlock={
-                    org && MANAGER_ROLES.includes(org.role)
-                      ? (visit, reason, days) =>
-                          blockVisit
-                            .mutateAsync({ visit, reason, days })
-                            .then(() =>
-                              visitAction.mutateAsync({
-                                visit,
-                                action: 'remove',
-                                counterId: myCounter,
-                                reason,
-                              }),
-                            )
-                            .then(
-                              (row) => announce('remove', row),
-                              (error: unknown) =>
-                                errorCode(error) === 'invalid_input'
-                                  ? toast.show({
-                                      message: t('console.block.nothing'),
-                                      tone: 'danger',
-                                    })
-                                  : failed(error),
-                            )
-                      : undefined
-                  }
-                  lineOf={lineOf}
-                  // Resolves either way, so a confirm dialog closes; failures show as a toast.
-                  // Optimistic order is not worth the risk: the list is live and the move is fast.
-                  // Off while pool guests are listed: a move only reorders within one line.
-                  onMove={
-                    mixed
-                      ? undefined
-                      : (visit, afterId) =>
-                          moveVisit.mutateAsync({ visit, afterId }).then((row) => {
-                            // A no-op (already there) has no event to undo.
-                            if (row?.last_event_id != null)
-                              announceMove(visit.ticket, row.last_event_id);
-                          }, failed)
-                  }
-                  onSaveNotes={saveNotes}
-                  onTransfer={transfer}
-                  onAdvance={advance}
-                  onAssign={assign}
-                  assignTargets={assignTargets}
-                  onPriority={onPriority}
-                  priorityClasses={priorityClasses.data}
-                  queues={queues.data}
-                  onAction={(visit, action, reason) =>
-                    visitAction
-                      .mutateAsync({ visit, action, counterId: myCounter, reason })
-                      .then((row) => announce(action, row), failed)
-                  }
-                />
-              ) : visits.isError ? (
-                <VisitListError onRetry={() => void visits.refetch()} />
+                    <AddGuest
+                      queue={queue}
+                      country={(location.country_code as CountryCode | null) ?? 'US'}
+                      priorityClasses={priorityClasses.data}
+                    />
+                  </div>
+                  {jobs.data ? (
+                    <JobsBoard
+                      statusLabels={statusLabels}
+                      jobs={jobs.data.filter((j) => j.queueId === queue.id)}
+                    />
+                  ) : jobs.isError ? (
+                    <VisitListError onRetry={() => void jobs.refetch()} />
+                  ) : (
+                    <Skeleton label={t('console.loadingList')} rows={4} />
+                  )}
+                </>
               ) : (
-                <Skeleton label={t('console.loadingList')} rows={4} />
+                <>
+                  {/* On a phone the dock is pinned to the bottom edge and names who Call next takes
+                  (the database's ranking), so a tap is never blind. */}
+                  <div
+                    className={`mb-3 grid grid-cols-[2fr_1fr] gap-3 max-sm:fixed max-sm:inset-x-0 max-sm:bottom-[var(--tabbar-h,0px)] max-sm:z-10 max-sm:mb-0 max-sm:border-t max-sm:border-border max-sm:bg-bg max-sm:p-3 max-sm:pb-[max(0.75rem,env(safe-area-inset-bottom))]${
+                      phoneApp
+                        ? ` fixed bottom-[var(--tabbar-h,0px)] z-10 mb-0 border-t border-border bg-bg p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] ${sidebar ? 'left-60 right-[25rem]' : 'inset-x-0'}`
+                        : ''
+                    }`}
+                    data-testid="call-dock"
+                  >
+                    {mayCall ? (
+                      <BigButton
+                        disabled={nobodyToCall(queue) || !online || onBreak}
+                        loading={callNext.isPending}
+                        loadingLabel={t('console.calling')}
+                        onClick={() => callNextOn(queue.id)}
+                      >
+                        {nextName
+                          ? t('console.callNextNamed', { name: nextName })
+                          : t('console.callNext')}
+                      </BigButton>
+                    ) : null}
+                    {onBreak && <p className="col-span-2 text-sm">{t('presence.callDisabled')}</p>}
+                    <AddGuest
+                      queue={queue}
+                      country={(location.country_code as CountryCode | null) ?? 'US'}
+                      priorityClasses={priorityClasses.data}
+                    />
+                  </div>
+                  {pool && waitingIn(queue.id) === 0 && !nobodyToCall(queue) ? (
+                    <p className="mb-3 text-sm">
+                      {t('console.lines.fromPool', { pool: pool.name })}
+                    </p>
+                  ) : null}
+                  <ServingReminders
+                    overdue={reminders.overdue}
+                    visits={inQueue}
+                    busy={visitAction.isPending ? visitAction.variables.visit.id : null}
+                    onSnooze={reminders.snooze}
+                    onComplete={(visit) =>
+                      void visitAction
+                        .mutateAsync({ visit, action: 'complete', counterId: myCounter })
+                        .then((row) => announce('complete', row), failed)
+                    }
+                  />
+                  {/* A failed refresh hides the list while online, so nobody acts on stale guests; offline
+                  the last list stays, because actions queue on the device (U4, #216). */}
+                  {visits.data && !(visits.isError && online) ? (
+                    <VisitList
+                      statusLabels={statusLabels}
+                      confirmRequest={confirmRequest}
+                      onConfirmRequest={clearConfirmRequest}
+                      selectedId={selectedId}
+                      onSelect={setSelectedId}
+                      paneOpen={wide}
+                      paneTarget={paneEl}
+                      pendingIds={pendingIds}
+                      visits={applyFilters(inQueue, filters, { userId, counterId: myCounter })}
+                      nextId={nextId}
+                      timeZone={location.tz}
+                      busy={visitAction.isPending ? visitAction.variables.visit.id : null}
+                      badges={badges.data}
+                      deliveryWarnings={deliveryWarnings}
+                      textStates={textStates}
+                      guestTags={guestTags}
+                      onBlock={
+                        org && MANAGER_ROLES.includes(org.role)
+                          ? (visit, reason, days) =>
+                              blockVisit
+                                .mutateAsync({ visit, reason, days })
+                                .then(() =>
+                                  visitAction.mutateAsync({
+                                    visit,
+                                    action: 'remove',
+                                    counterId: myCounter,
+                                    reason,
+                                  }),
+                                )
+                                .then(
+                                  (row) => announce('remove', row),
+                                  (error: unknown) =>
+                                    errorCode(error) === 'invalid_input'
+                                      ? toast.show({
+                                          message: t('console.block.nothing'),
+                                          tone: 'danger',
+                                        })
+                                      : failed(error),
+                                )
+                          : undefined
+                      }
+                      lineOf={lineOf}
+                      // Resolves either way, so a confirm dialog closes; failures show as a toast.
+                      // Optimistic order is not worth the risk: the list is live and the move is fast.
+                      // Off while pool guests are listed: a move only reorders within one line.
+                      onMove={
+                        mixed
+                          ? undefined
+                          : (visit, afterId) =>
+                              moveVisit.mutateAsync({ visit, afterId }).then((row) => {
+                                // A no-op (already there) has no event to undo.
+                                if (row?.last_event_id != null)
+                                  announceMove(visit.ticket, row.last_event_id);
+                              }, failed)
+                      }
+                      onSaveNotes={saveNotes}
+                      onTransfer={transfer}
+                      onAdvance={advance}
+                      onAssign={assign}
+                      assignTargets={assignTargets}
+                      onPriority={onPriority}
+                      priorityClasses={priorityClasses.data}
+                      queues={queues.data}
+                      onAction={(visit, action, reason) =>
+                        visitAction
+                          .mutateAsync({ visit, action, counterId: myCounter, reason })
+                          .then((row) => announce(action, row), failed)
+                      }
+                    />
+                  ) : visits.isError ? (
+                    <VisitListError onRetry={() => void visits.refetch()} />
+                  ) : (
+                    <Skeleton label={t('console.loadingList')} rows={4} />
+                  )}
+                </>
               )}
               {phoneApp ? null : search}
               {phoneApp ? null : <DoneToday visits={done.data ?? []} timeZone={location.tz} />}
