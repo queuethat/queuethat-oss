@@ -1,7 +1,7 @@
 import { GuestPlace } from '../branding/GuestPlace.tsx';
 import { CheckIn } from './CheckIn.tsx';
 import { appConfig } from '../../lib/config.ts';
-import { errorCode, formatEta, type Translate } from '@qm/domain';
+import { errorCode, formatEta, resolveStatusLabel, type Translate } from '@qm/domain';
 import {
   Card,
   ConfirmDestructive,
@@ -138,10 +138,15 @@ export function StatusPage({ token }: { token: string }) {
         />
         {status ? (
           <StatusPill status={status}>
-            {t(
-              v.arrive_after && status === 'expected'
-                ? 'status.state.scheduled'
-                : `status.state.${status}`,
+            {resolveStatusLabel(
+              v.status_labels,
+              status,
+              i18n.language,
+              t(
+                v.arrive_after && status === 'expected'
+                  ? 'status.state.scheduled'
+                  : `status.state.${status}`,
+              ),
             )}
           </StatusPill>
         ) : null}

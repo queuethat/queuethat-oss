@@ -143,7 +143,33 @@
     "geofenceM": "Radius in metres",
     "usePosition": "Use my current position",
     "positionDenied": "We couldn't get your position. Type the latitude and longitude instead.",
-    "positionInvalid": "Enter both a latitude (-90 to 90) and a longitude (-180 to 180), or clear both."
+    "positionInvalid": "Enter both a latitude (-90 to 90) and a longitude (-180 to 180), or clear both.",
+    "statusLabels": {
+      "title": "What guests see",
+      "hint": "Rename how each step of a visit is worded on status pages, the waiting-room screen and in messages ({{status_label}}). The steps themselves never change. Leave a field blank to keep the default.",
+      "language": "Language you are editing",
+      "invalid": "Use 1 to 40 characters, without braces, brackets or angle brackets.",
+      "lang": {
+        "en": "English",
+        "es": "Spanish",
+        "de": "German",
+        "fr": "French"
+      },
+      "state": {
+        "expected": "Booked",
+        "waiting": "Waiting",
+        "called": "Called",
+        "serving": "Being served",
+        "served": "Done",
+        "no_show": "Missed",
+        "cancelled": "Left the line",
+        "removed": "Removed",
+        "expired": "Expired",
+        "dropped_off": "Dropped off",
+        "in_progress": "In progress",
+        "ready": "Ready"
+      }
+    }
   },
   "errors": {
     "invalid_timezone": "Pick a time zone from the list.",

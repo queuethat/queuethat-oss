@@ -72,3 +72,10 @@ export {
   luminance,
   whiteTextPasses,
 } from './contrast.ts';
+export {
+  STATUS_LABEL_LANGUAGES,
+  STATUS_LABEL_MAX,
+  isValidStatusLabel,
+  resolveStatusLabel,
+  type StatusLabels,
+} from './status-labels.ts';
