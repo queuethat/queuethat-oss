@@ -1,7 +1,7 @@
 -- #273: per-location status labels (display only; the state machine is untouched).
 begin;
 \ir ../helpers/_setup.psql
-select plan(19);
+select plan(23);
 select tests.create_world();
 
 create function tests.error_of(p_sql text) returns text
@@ -73,6 +73,17 @@ select throws_ok($$ select private.sms_guard(tests.id('org_a'), 'en', 'called', 
   'P0001', 'template_guard', 'a label next to ".com" is refused in a text template');
 select lives_ok($$ select private.sms_guard(tests.id('org_a'), 'en', 'called', 'Status: {{status_label}}. See {{status_link}}') $$,
   'a label on its own is fine');
+
+-- SMS text rules apply to labels: they are dropped into texts from the shared sender.
+select tests.act_as('admin');
+select is(tests.error_of($$ update app.locations set status_labels = '{"called": {"en": "Pay at bit.ly/x"}}' where id = tests.id('loc_a') $$),
+  '23514', 'a label with a link is rejected');
+select is(tests.error_of($$ update app.locations set status_labels = '{"called": {"en": "Call 415 555 0100"}}' where id = tests.id('loc_a') $$),
+  '23514', 'a label with a phone number is rejected');
+select is(tests.error_of($$ update app.locations set status_labels = '{"called": {"en": "Big sale today"}}' where id = tests.id('loc_a') $$),
+  '23514', 'a label with a blocklisted term is rejected');
+select lives_ok($$ update app.locations set status_labels = '{"called": {"en": "Your car is ready"}}' where id = tests.id('loc_a') $$,
+  'a plain label still saves');
 
 select * from finish();
 rollback;
