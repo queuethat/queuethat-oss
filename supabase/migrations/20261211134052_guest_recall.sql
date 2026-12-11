@@ -5,8 +5,11 @@
 -- kiosk join is never linked here: anyone can type a regular's number, and a link would file the stranger's
 -- visit under the regular's history and greet them by it (the squatting rule in join_core). Instead the
 -- typed phone or email is matched at read time and shown to staff as a possible match, which they confirm
--- face to face with api.link_visit_guest. Linking sets guest_id only: messaging keeps using the visit's own
--- contact and consent, which link_visit_guest never touches.
+-- face to face with api.link_visit_guest. Until then staff see only the saved name and visit count, never
+-- the regular's notes, tags or last service. A match needs every contact typed on the visit to be that
+-- guest's: a linked visit's guest later gains contacts through consent and link codes, so a stranger
+-- typing a regular's email next to their own phone must not be offered. Linking sets guest_id only; the
+-- link event becomes the visit's latest, so the action before it can no longer be undone.
 --
 -- Two alternatives were weighed (CLAUDE.md interface rule 7):
 -- 1. Link every join at insert time (the ticket's first idea): one write, no confirm step, but it lets an
@@ -31,30 +34,45 @@ create type api.guest_recall as (
 );
 grant usage on type api.guest_recall to authenticated;
 
--- The live guest whose contact equals what was typed on an unlinked visit: phone first, then email.
--- Null when nothing matches or the visit is linked already.
+-- The live guest who owns every contact typed on an unlinked visit (phone, email or both). Null when the
+-- visit is linked, typed nothing, or any typed contact is unknown or someone else's.
 create function private.visit_guest_match(p_v app.visits) returns uuid
 language sql stable set search_path = '' as $$
-  select g.id
-  from app.guest_contacts c
-  join app.guests g on g.id = c.guest_id and g.anonymized_at is null and g.merged_into_id is null
-  where p_v.guest_id is null and c.org_id = p_v.org_id
-    and ((c.channel = 'phone' and c.value = p_v.guest_phone_e164)
-         or (c.channel = 'email' and c.value = lower(p_v.guest_email)))
-  order by (c.channel = 'phone') desc, c.created_at
-  limit 1
+  with typed as (
+    select 'phone'::app.contact_channel as channel, p_v.guest_phone_e164 as value
+    where p_v.guest_phone_e164 is not null
+    union all
+    select 'email', lower(p_v.guest_email) where p_v.guest_email is not null
+  ), owners as (
+    select t.channel, g.id
+    from typed t
+    left join app.guest_contacts c on c.org_id = p_v.org_id and c.channel = t.channel and c.value = t.value
+    left join app.guests g on g.id = c.guest_id and g.anonymized_at is null and g.merged_into_id is null
+  )
+  select case when p_v.guest_id is null and count(*) > 0 and count(o.id) = count(*)
+                   and count(distinct o.id) = 1
+              then min(o.id::text)::uuid end
+  from owners o
 $$;
 revoke all on function private.visit_guest_match(app.visits) from public, anon, authenticated;
 
 create function private.guest_recall_of(p_v app.visits, p_guest_id uuid, p_match text) returns api.guest_recall
 language sql stable set search_path = '' as $$
+  -- A possible match shows only the name and count: the rest waits until staff have confirmed.
   select row(
-    p_match, g.id, g.first_name, h.n, last.joined_at, last.service, last.provider,
-    (select coalesce(array_agg(t.name order by lower(t.name)), '{}')
-     from app.guest_tag_links l join app.guest_tags t on t.id = l.tag_id where l.guest_id = g.id),
-    (select coalesce(array_agg(x.body order by x.created_at desc), '{}')
-     from (select n.body, n.created_at from app.guest_notes n
-           where n.guest_id = g.id and n.deleted_at is null order by n.created_at desc limit 3) x)
+    p_match, g.id, g.first_name, h.n,
+    case when p_match = 'linked' then last.joined_at end,
+    case when p_match = 'linked' then last.service end,
+    case when p_match = 'linked' then last.provider end,
+    case when p_match = 'linked' then
+      (select coalesce(array_agg(t.name order by lower(t.name)), '{}')
+       from app.guest_tag_links l join app.guest_tags t on t.id = l.tag_id where l.guest_id = g.id)
+    else '{}' end,
+    case when p_match = 'linked' then
+      (select coalesce(array_agg(x.body order by x.created_at desc), '{}')
+       from (select n.body, n.created_at from app.guest_notes n
+             where n.guest_id = g.id and n.deleted_at is null order by n.created_at desc limit 3) x)
+    else '{}' end
   )::api.guest_recall
   from app.guests g
   cross join lateral (
@@ -69,7 +87,7 @@ language sql stable set search_path = '' as $$
     where h.guest_id = g.id and h.id <> p_v.id and h.status = 'served'
     order by h.joined_at desc limit 1
   ) last on true
-  where g.id = p_guest_id and g.org_id = p_v.org_id and g.anonymized_at is null
+  where g.id = p_guest_id and g.org_id = p_v.org_id and g.anonymized_at is null and g.merged_into_id is null
 $$;
 revoke all on function private.guest_recall_of(app.visits, uuid, text) from public, anon, authenticated;
 
@@ -95,9 +113,10 @@ end $$;
 comment on function api.guest_recall(uuid) is
   'What staff should know about the guest on a visit: their name, served visits before this one, the '
   'last one''s date, service and provider line, tags and the 3 newest notes. match is linked when the '
-  'visit belongs to that guest, possible when the visit is unlinked but its typed phone (else email) '
-  'equals a guest-list contact: staff confirm in person, then call link_visit_guest. No row when '
-  'nothing matches or the guest was erased. Staff with access to the visit''s line; others not_found. '
+  'visit belongs to that guest, possible when the visit is unlinked and every contact typed on it '
+  'belongs to that one guest: staff confirm in person, then call link_visit_guest. A possible match '
+  'carries only name and past_visits. No row when nothing matches or the guest was erased. Staff '
+  'with access to the visit''s line; others not_found. '
   'Staff-only: never sent to guests or displays (I-13). #279.';
 
 create function api.link_visit_guest(p_visit_id uuid) returns setof api.guest_recall
@@ -106,17 +125,30 @@ declare
   v app.visits;
   v_guest uuid;
 begin
+  -- Authorize on an unlocked read so a caller who guesses ids takes no lock, then again on the locked row
+  -- (a transfer may have moved the visit to a line the caller cannot see).
   select * into v from app.visits where id = p_visit_id;
   if v.id is null or not private.has_queue_access(v.org_id, v.queue_id, 'staff') then
     raise exception 'not_found';
   end if;
   select * into v from app.visits where id = p_visit_id for no key update;
+  if not private.has_queue_access(v.org_id, v.queue_id, 'staff') then
+    raise exception 'not_found';
+  end if;
   if v.guest_id is null then
-    v_guest := private.visit_guest_match(v);
-    if v_guest is null then
+    -- Confirmed in person, so only a guest who is here now.
+    if v.status not in ('expected', 'waiting', 'called', 'serving') then
       raise exception 'invalid_input';
     end if;
-    perform private.set_actor('staff', (select auth.uid()), null, 'guest_linked');
+    v_guest := private.visit_guest_match(v);
+    -- Hold the guest so an erase or merge cannot finish under the link.
+    if v_guest is null or not exists (
+      select 1 from app.guests g
+      where g.id = v_guest and g.anonymized_at is null and g.merged_into_id is null for share) then
+      raise exception 'invalid_input';
+    end if;
+    perform private.set_actor('staff', (select auth.uid()), null, 'guest_linked',
+                              jsonb_build_object('guest_id', v_guest));
     update app.visits set guest_id = v_guest where id = v.id returning * into v;
   end if;
   return query select r.* from private.guest_recall_of(v, v.guest_id, 'linked') r where r.guest_id is not null;
@@ -124,9 +156,9 @@ end $$;
 comment on function api.link_visit_guest(uuid) is
   'Staff confirm that the guest on an unlinked visit is the guest-list guest api.guest_recall offered '
   'as possible: the visit joins that guest''s history. The guest is re-derived from the visit''s typed '
-  'contact, never taken from the caller. A visit already linked is a no-op. Returns the linked summary. '
-  'Raises not_found without access to the visit''s line, invalid_input when nothing matches. Messaging '
-  'and consent are unchanged. #279.';
+  'contact, never taken from the caller. Only a visit still in line (expected to serving). A visit '
+  'already linked is a no-op. Returns the linked summary. Raises not_found without access to the '
+  'visit''s line, invalid_input when nothing matches or the visit has finished. #279.';
 
 revoke all on function api.guest_recall(uuid), api.link_visit_guest(uuid) from public, anon;
 grant execute on function api.guest_recall(uuid), api.link_visit_guest(uuid) to authenticated;

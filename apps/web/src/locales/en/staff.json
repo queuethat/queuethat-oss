@@ -359,7 +359,7 @@
     "recall": {
       "title": "Returning guest: {{name}}",
       "possibleTitle": "Possibly {{name}}?",
-      "possibleBody": "The number or email they typed is on your guest list. Check with them before you link this visit.",
+      "possibleBody": "What they typed is on your guest list. Ask the guest their name and check it before you link this visit.",
       "noName": "unnamed guest",
       "noPast": "No finished visits yet.",
       "past": "{{count}} past visit.",
@@ -369,7 +369,7 @@
       "provider": "· with {{provider}}",
       "tags": "Guest tags",
       "notes": "Guest notes",
-      "link": "Yes, it's {{name}}",
+      "link": "Link to {{name}}",
       "linkFailed": "Could not link this visit. Try again.",
       "profile": "Open profile",
       "onList": "On your guest list: {{name}}, {{count}} visit.",

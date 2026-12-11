@@ -1,7 +1,7 @@
 -- #279: returning guests at the desk (api.guest_recall, api.link_visit_guest).
 begin;
 \ir ../helpers/_setup.psql
-select plan(23);
+select plan(31);
 select tests.create_world();
 
 -- Gina (guest_a, +14155550123) was served twice before on a provider line, once with a service.
@@ -14,6 +14,8 @@ select tests.new_visit('today', 'queue_a', 'Gina');
 select tests.new_visit('typed', 'queue_a', 'G');
 select tests.new_visit('typed_email', 'queue_a', 'G');
 select tests.new_visit('stranger', 'queue_a', 'Nobody');
+select tests.new_visit('mixed', 'queue_a', 'M');
+select tests.new_visit('finished', 'queue_a', 'F');
 select private.set_actor('system', null);
 update app.visits set guest_id = tests.id('guest_a'), joined_at = now() - interval '20 days' where id = tests.id('old1');
 update app.visits set guest_id = tests.id('guest_a'), joined_at = now() - interval '5 days' where id = tests.id('old2');
@@ -32,6 +34,12 @@ update app.visits set guest_id = tests.id('guest_a') where id = tests.id('today'
 update app.visits set guest_phone_e164 = '+14155550123' where id = tests.id('typed');
 update app.visits set guest_email = 'gina@example.test' where id = tests.id('typed_email');
 update app.visits set guest_phone_e164 = '+14155550777' where id = tests.id('stranger');
+-- A regular's email next to a phone nobody has: not offered.
+update app.visits set guest_email = 'gina@example.test', guest_phone_e164 = '+14155550888' where id = tests.id('mixed');
+update app.visits set guest_phone_e164 = '+14155550123' where id = tests.id('finished');
+select private.set_actor('system', null, 'cancel');
+update app.visits set status = 'cancelled', finished_at = now() where id = tests.id('finished');
+select private.set_actor('system', null);
 insert into app.guest_contacts (org_id, guest_id, channel, value, created_source)
   values (tests.id('org_a'), tests.id('guest_a'), 'email', 'gina@example.test', 'staff');
 insert into app.guest_notes (org_id, guest_id, author_user_id, body, created_at)
@@ -55,6 +63,16 @@ select is((select match from api.guest_recall(tests.id('typed'))), 'possible',
 select is((select guest_id from app.visits where id = tests.id('typed')), null::uuid,
   'AC1: reading the match does not link the visit');
 select is((select match from api.guest_recall(tests.id('typed_email'))), 'possible', 'an email matches too');
+select is((select notes from api.guest_recall(tests.id('typed'))), '{}'::text[],
+  'a possible match shows no notes before staff confirm');
+select is((select tags from api.guest_recall(tests.id('typed'))), '{}'::text[], '... nor tags');
+select is((select last_service is null and last_provider is null and last_visit_at is null
+           from api.guest_recall(tests.id('typed'))), true, '... nor the last visit');
+select is((select past_visits from api.guest_recall(tests.id('typed'))), 2, 'the count is shown');
+select is((select count(*) from api.guest_recall(tests.id('mixed'))), 0::bigint,
+  'a regular''s email next to an unknown phone is not offered');
+select throws_ok($$ select * from api.link_visit_guest(tests.id('finished')) $$, 'P0001', 'invalid_input',
+  'a finished visit cannot be linked');
 select is((select count(*) from api.guest_recall(tests.id('stranger'))), 0::bigint, 'no match, no row');
 select throws_ok($$ select * from api.link_visit_guest(tests.id('stranger')) $$, 'P0001', 'invalid_input',
   'nothing to link without a match');
@@ -65,6 +83,10 @@ select is((select contact_id from app.visits where id = tests.id('typed')), null
   'linking leaves messaging and consent alone');
 select ok(exists (select 1 from app.visit_events e where e.visit_id = tests.id('typed') and e.reason = 'guest_linked'),
   'I-1: the link writes a visit event');
+select is((select e.payload ->> 'guest_id' from app.visit_events e
+           where e.visit_id = tests.id('typed') and e.reason = 'guest_linked'), tests.id('guest_a')::text,
+  'the event names the linked guest');
+select is((select tags from api.guest_recall(tests.id('typed'))), array['Regular'], 'once linked, the details show');
 select is((select match from api.link_visit_guest(tests.id('typed'))), 'linked', 'a repeat link is a no-op');
 
 -- Queue scope: a member limited to another line cannot read this one.

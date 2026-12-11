@@ -90,9 +90,9 @@ test('AC1-AC3: an online regular is offered as a possible match, staff link it, 
   await expect(card).toContainText(`Possibly ${name}?`);
   await expect(card).toContainText('1 past visit.');
   await expectNoSeriousA11yViolations(staff);
-  await card.getByRole('button', { name: `Yes, it's ${name}` }).click();
+  await card.getByRole('button', { name: `Link to ${name}` }).click();
   await expect(card).toContainText(`Returning guest: ${name}`);
-  await expect(card.getByRole('button', { name: /Yes, it's/ })).toHaveCount(0);
+  await expect(card.getByRole('button', { name: /^Link to / })).toHaveCount(0);
   await staff.keyboard.press('Escape');
 
   // Add guest: a whole number that is on the guest list offers the saved name.
