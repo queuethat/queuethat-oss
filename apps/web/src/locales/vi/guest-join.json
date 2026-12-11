@@ -159,6 +159,7 @@
       "opensLater": "Hiện đã đóng cửa. Mở cửa {{day}} lúc {{time}}.",
       "noTime": "Hiện đã đóng cửa.",
       "book": "Đặt lịch hẹn"
-    }
+    },
+    "numberOnly": "Không cần tên. Chúng tôi sẽ gọi bạn theo số vé."
   }
 }

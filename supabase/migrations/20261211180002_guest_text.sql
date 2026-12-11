@@ -192,7 +192,7 @@ alter type api.location_public add attribute guest_text jsonb, add attribute gue
 alter type api.visit_status add attribute guest_text jsonb, add attribute guest_locales text[];
 alter type api.display_snapshot add attribute guest_text jsonb;
 
--- redefines api.get_location_public from 20261129082024_drop_sms_enabled.sql (adds guest_text, guest_locales)
+-- redefines api.get_location_public from 20261211174037_anonymous_tickets.sql (adds guest_text, guest_locales)
 CREATE OR REPLACE FUNCTION api.get_location_public(p_location_slug text)
  RETURNS api.location_public
  LANGUAGE plpgsql
@@ -222,7 +222,8 @@ begin
                  from app.queue_services qs
                  join app.services s on s.id = qs.service_id
                  where qs.queue_id = q.id and s.active
-                 order by s.sort_order, s.name)
+                 order by s.sort_order, s.name),
+           q.anonymous_tickets
          )::api.public_queue order by q.sort_order, q.name) filter (where q.id is not null),
          '{}'),
          l.country_code,
@@ -252,8 +253,9 @@ end $function$;
 comment on function api.get_location_public(text) is
   'Public view of a location by its slug (or a redirected old slug; slug is always the current '
   'one): name, contact, country (null when not set), and each non-archived queue with its '
-  'accepting state and reason, waiting count, ETA for someone joining now, pulse topic and '
-  'active services. Reasons are those of queue_not_accepting_reason, then ''online_full'' when '
+  'accepting state and reason, waiting count, ETA for someone joining now, pulse topic, '
+  'active services and anonymous_tickets (true: the queue issues number-only tickets, so the join '
+  'form asks no name and any name sent is dropped). Reasons are those of queue_not_accepting_reason, then ''online_full'' when '
   'the queue reached its hourly online-join ceiling (join_queue would refuse it with '
   'rate_limited, DETAIL queue_total); staff can still add guests then. captcha_site_key is the '
   'Turnstile site key when online joins need a pass (api.issue_join_pass), else null. Contains '

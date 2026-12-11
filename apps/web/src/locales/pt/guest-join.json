@@ -163,6 +163,7 @@
       "opensLater": "Fechado agora. Abre {{day}} às {{time}}.",
       "noTime": "Fechado agora.",
       "book": "Agendar um horário"
-    }
+    },
+    "numberOnly": "Não é preciso informar o nome. Você será chamado pelo número da sua senha."
   }
 }

@@ -32,7 +32,8 @@
     "phoneInvalid": "휴대폰 번호를 확인하거나 비워 두세요.",
     "submit": "번호표 받기",
     "joining": "체크인 중",
-    "cancel": "처음부터 다시"
+    "cancel": "처음부터 다시",
+    "numberOnly": "이름은 필요하지 않습니다. 번호표 번호로 호출해 드립니다."
   },
   "error": {
     "queue_not_accepting": "이 대기열은 체크인을 중단했습니다. 직원에게 문의해 주세요.",

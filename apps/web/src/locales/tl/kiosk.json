@@ -32,7 +32,8 @@
     "phoneInvalid": "Suriin ang numero ng mobile, o iwanang walang laman.",
     "submit": "Kunin ang ticket ko",
     "joining": "Chine-check in ka",
-    "cancel": "Magsimulang muli"
+    "cancel": "Magsimulang muli",
+    "numberOnly": "Hindi kailangan ng pangalan. Tatawagin ka gamit ang numero ng iyong tiket."
   },
   "error": {
     "queue_not_accepting": "Hindi na tumatanggap ng check-in ang pilang ito. Magtanong sa staff.",

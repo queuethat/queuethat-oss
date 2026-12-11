@@ -164,6 +164,7 @@
       "opensLater": "Sarado ngayon. Bubukas sa {{day}} nang {{time}}.",
       "noTime": "Sarado ngayon.",
       "book": "Mag-book ng oras"
-    }
+    },
+    "numberOnly": "Hindi kailangan ng pangalan. Tatawagin ka gamit ang numero ng iyong tiket."
   }
 }

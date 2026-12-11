@@ -32,7 +32,8 @@
     "phoneInvalid": "Hãy kiểm tra số di động, hoặc để trống.",
     "submit": "Lấy số của tôi",
     "joining": "Đang đăng ký cho bạn",
-    "cancel": "Bắt đầu lại"
+    "cancel": "Bắt đầu lại",
+    "numberOnly": "Không cần tên. Chúng tôi sẽ gọi bạn theo số vé."
   },
   "error": {
     "queue_not_accepting": "Hàng này đã ngừng nhận đăng ký. Vui lòng hỏi nhân viên.",

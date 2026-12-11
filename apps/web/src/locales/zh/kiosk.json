@@ -32,7 +32,8 @@
     "phoneInvalid": "请检查手机号码，或留空。",
     "submit": "领取号码牌",
     "joining": "正在为您登记",
-    "cancel": "重新开始"
+    "cancel": "重新开始",
+    "numberOnly": "无需填写姓名。我们会按您的号码叫号。"
   },
   "error": {
     "queue_not_accepting": "此队列已停止接受登记。请询问工作人员。",

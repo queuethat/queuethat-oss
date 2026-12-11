@@ -32,7 +32,8 @@
     "phoneInvalid": "Confira o número de celular ou deixe em branco.",
     "submit": "Pegar minha senha",
     "joining": "Fazendo seu check-in",
-    "cancel": "Recomeçar"
+    "cancel": "Recomeçar",
+    "numberOnly": "Não é preciso informar o nome. Você será chamado pelo número da sua senha."
   },
   "error": {
     "queue_not_accepting": "Esta fila parou de aceitar check-ins. Fale com um atendente.",
