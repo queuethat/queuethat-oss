@@ -19,6 +19,9 @@ export const LABELLED_STATES = [
   'cancelled',
   'removed',
   'expired',
+  'dropped_off',
+  'in_progress',
+  'ready',
 ] as const satisfies readonly VisitStatus[];
 
 const LANGUAGES = ['en', 'es', 'de', 'fr'] as const;

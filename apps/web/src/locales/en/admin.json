@@ -164,7 +164,10 @@
         "no_show": "Missed",
         "cancelled": "Left the line",
         "removed": "Removed",
-        "expired": "Expired"
+        "expired": "Expired",
+        "dropped_off": "Dropped off",
+        "in_progress": "In progress",
+        "ready": "Ready"
       }
     }
   },
