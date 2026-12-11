@@ -159,6 +159,7 @@
     "ahead_one": "Перед вами {{count}} человек",
     "ahead_few": "Перед вами {{count}} человека",
     "ahead_many": "Перед вами {{count}} человек",
-    "ahead_other": "Перед вами {{count}} человек"
+    "ahead_other": "Перед вами {{count}} человек",
+    "leaveReview": "Оставьте нам отзыв"
   }
 }

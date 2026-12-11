@@ -9,6 +9,7 @@ export {
   templateParams,
 } from './templates.ts';
 export { waLink } from './wa-link.ts';
+export { googleReviewLink } from './review-link.ts';
 export { smsSegments, type SmsSegments } from './sms-segments.ts';
 export {
   classifyCommand,

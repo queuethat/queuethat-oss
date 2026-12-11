@@ -153,6 +153,7 @@
     "offline": {
       "title": "Bạn đang ngoại tuyến",
       "body": "Vị trí gần nhất của bạn vẫn được hiển thị. Vị trí sẽ cập nhật khi bạn kết nối lại."
-    }
+    },
+    "leaveReview": "Để lại đánh giá cho chúng tôi"
   }
 }

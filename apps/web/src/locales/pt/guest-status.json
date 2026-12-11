@@ -155,6 +155,7 @@
     "offline": {
       "title": "Você está offline",
       "body": "Sua última posição continua sendo exibida. Ela é atualizada quando você se reconectar."
-    }
+    },
+    "leaveReview": "Deixe uma avaliação para nós"
   }
 }

@@ -155,6 +155,7 @@
     "offline": {
       "title": "Offline ka",
       "body": "Ipinapakita pa rin ang huli mong posisyon. Mag-a-update ito kapag muli kang nakakonekta."
-    }
+    },
+    "leaveReview": "Mag-iwan ng review para sa amin"
   }
 }
