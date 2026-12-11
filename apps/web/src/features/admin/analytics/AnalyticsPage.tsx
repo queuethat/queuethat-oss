@@ -11,6 +11,7 @@ import { analyticsQuery, targetStatsQuery, type AnalyticsRow, type Bucket } from
 import { isoDay, joinsByHour, toCsv } from './csv.ts';
 
 const COLS = ['bucket', 'joined', 'served', 'wait50', 'wait90', 'abandon', 'noShow'] as const;
+const TARGET_COLS = ['service', 'target', 'called', 'within'] as const;
 const PRESETS = ['7', '30', '90', 'custom'] as const;
 const percent = (v: number | null) => (v === null ? '–' : `${Math.round(v * 100)}%`);
 const dash = (v: number | null) => (v === null ? '–' : String(v));
@@ -268,7 +269,7 @@ function TargetTable({ locationId, from, to }: { locationId: string; from: strin
         <table className="w-full text-left">
           <thead>
             <tr>
-              {(['service', 'target', 'called', 'within'] as const).map((c) => (
+              {TARGET_COLS.map((c) => (
                 <th key={c} scope="col" className="p-2">
                   {t(`analytics.target.${c}`)}
                 </th>

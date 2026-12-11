@@ -18,9 +18,10 @@ const env = supabaseEnv();
 const service = createClient(env.url, env.serviceRoleKey, {
   auth: { persistSession: false, autoRefreshToken: false },
 }).schema('app');
-const check = <T>(r: { data: T; error: unknown }) => {
+// Writes without .select() resolve to null data; reads below always select.
+const check = <T>(r: { data: T; error: unknown }): NonNullable<T> => {
   if (r.error) throw r.error;
-  return r.data;
+  return r.data as NonNullable<T>;
 };
 
 /** A pharmacy with a Prescriptions line and a Vaccines line; its staff member serves Prescriptions only. */
@@ -46,7 +47,7 @@ async function pharmacy() {
       ])
       .select('id, name'),
   );
-  const id = (rows: { id: string; name: string }[], name: string) =>
+  const id = (rows: { id: string; name: string }[], name: string): string =>
     rows.find((r) => r.name === name)!.id;
   const rx = { line: id(lines, 'Prescriptions'), service: id(services, 'Prescriptions') };
   const vax = { line: id(lines, 'Vaccines'), service: id(services, 'Vaccines') };
