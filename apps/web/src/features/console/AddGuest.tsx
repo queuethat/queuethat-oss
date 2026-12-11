@@ -19,6 +19,7 @@ import { useCurrentLocation } from '../auth/current.ts';
 import { usePrintSettings } from '../printing/api.ts';
 import { PrintSlip } from '../printing/PrintSlip.tsx';
 import { isQueued } from './offline/queue.ts';
+import { PhoneMatch } from './recall/PhoneMatch.tsx';
 import { useSetVisitPriority, type PriorityClass } from '../admin/priority/api.ts';
 import {
   useAddGuest,
@@ -265,6 +266,12 @@ export function AddGuest({
           }}
         />
       </Suspense>
+      <PhoneMatch
+        locationId={location?.id}
+        phone={phoneState === 'valid' ? phone : null}
+        name={name}
+        onUseName={setName}
+      />
       {phoneState === 'valid' && smsEnabled ? (
         <Checkbox
           label={t('console.addGuest.attest.v1')}
