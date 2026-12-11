@@ -1465,7 +1465,7 @@ export type Database = {
                       },"appointment_series_result": {
                         "series_id": string | null,"booked": (string)[] | null,"conflicts": Json | null
                       },"appointment_status": {
-                        "starts_at": string | null,"ends_at": string | null,"status": string | null,"service_name": string | null,"location_name": string | null,"location_slug": string | null,"can_reschedule": boolean | null,"can_cancel": boolean | null,"as_of": string | null,"provider_name": string | null,"contact": string | null
+                        "starts_at": string | null,"ends_at": string | null,"status": string | null,"service_name": string | null,"location_name": string | null,"location_slug": string | null,"can_reschedule": boolean | null,"can_cancel": boolean | null,"as_of": string | null,"provider_name": string | null,"contact": string | null,"video": boolean | null
                       },"available_slot": {
                         "slot_start": string | null,"slot_end": string | null,"remaining": number | null
                       },"booking_result": {
@@ -1631,7 +1631,7 @@ export type Database = {
                       },"visit_row": {
                         "id": string | null,"queue_id": string | null,"service_id": string | null,"service_name": string | null,"display_ticket": string | null,"status": Database["api"]['Enums']["visit_state"] | null,"sort_key": number | null,"position": number | null,"party_size": number | null,"guest_name": string | null,"source": string | null,"counter_id": string | null,"counter_label": string | null,"call_count": number | null,"joined_at": string | null,"called_at": string | null,"serving_at": string | null,"finished_at": string | null,"eta_quoted_low": number | null,"eta_quoted_high": number | null,"version": number | null,"allowed_actions": (Database["api"]['Enums']["visit_action"])[] | null,"last_event_id": number | null
                       },"visit_status": {
-                        "display_ticket": string | null,"status": Database["api"]['Enums']["visit_state"] | null,"position": number | null,"people_ahead": number | null,"eta_state": Database["api"]['Enums']["eta_state"] | null,"eta_low": number | null,"eta_high": number | null,"counter_label": string | null,"call_count": number | null,"called_at": string | null,"queue_name": string | null,"location_name": string | null,"queue_pulse_id": string | null,"guest_actions": (Database["api"]['Enums']["guest_action"])[] | null,"version": number | null,"as_of": string | null,"grace_until": string | null,"warn_at": string | null,"snoozes_left": number | null,"on_the_way": boolean | null,"companions": Json | null,"chat_version": number | null,"unread_staff_messages": number | null,"arrive_after": string | null,"text_consent": string | null,"late_state": string | null,"location_slug": string | null,"status_labels": Json | null,"review_url": string | null
+                        "display_ticket": string | null,"status": Database["api"]['Enums']["visit_state"] | null,"position": number | null,"people_ahead": number | null,"eta_state": Database["api"]['Enums']["eta_state"] | null,"eta_low": number | null,"eta_high": number | null,"counter_label": string | null,"call_count": number | null,"called_at": string | null,"queue_name": string | null,"location_name": string | null,"queue_pulse_id": string | null,"guest_actions": (Database["api"]['Enums']["guest_action"])[] | null,"version": number | null,"as_of": string | null,"grace_until": string | null,"warn_at": string | null,"snoozes_left": number | null,"on_the_way": boolean | null,"companions": Json | null,"chat_version": number | null,"unread_staff_messages": number | null,"arrive_after": string | null,"text_consent": string | null,"late_state": string | null,"location_slug": string | null,"status_labels": Json | null,"review_url": string | null,"video_link": string | null
                       },"waitlist_status": {
                         "status": string | null,"service_name": string | null,"location_name": string | null,"location_slug": string | null,"wanted_day": string | null,"slot_start": string | null,"slot_end": string | null,"offer_expires_at": string | null,"as_of": string | null
                       },"webhook_endpoint_created": {
@@ -2910,14 +2910,14 @@ isOneToOne: false
                   ]
                 },"memberships": {
                   Row: {
-                    "created_at": string,"custom_role_id": string | null,"display_name": string | null,"id": string,"location_ids": (string)[] | null,"notify_usage_alerts": boolean,"org_id": string,"pin_hash": string | null,"queue_ids": (string)[] | null,"removal_reason": string | null,"role": Database["app"]['Enums']["member_role"],"user_id": string
+                    "created_at": string,"custom_role_id": string | null,"display_name": string | null,"id": string,"location_ids": (string)[] | null,"notify_usage_alerts": boolean,"org_id": string,"pin_hash": string | null,"queue_ids": (string)[] | null,"removal_reason": string | null,"role": Database["app"]['Enums']["member_role"],"user_id": string,"video_link": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"custom_role_id"?: string | null,"display_name"?: string | null,"id"?: string,"location_ids"?: (string)[] | null,"notify_usage_alerts"?: boolean,"org_id": string,"pin_hash"?: string | null,"queue_ids"?: (string)[] | null,"removal_reason"?: string | null,"role": Database["app"]['Enums']["member_role"],"user_id": string
+                    "created_at"?: string,"custom_role_id"?: string | null,"display_name"?: string | null,"id"?: string,"location_ids"?: (string)[] | null,"notify_usage_alerts"?: boolean,"org_id": string,"pin_hash"?: string | null,"queue_ids"?: (string)[] | null,"removal_reason"?: string | null,"role": Database["app"]['Enums']["member_role"],"user_id": string,"video_link"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"custom_role_id"?: string | null,"display_name"?: string | null,"id"?: string,"location_ids"?: (string)[] | null,"notify_usage_alerts"?: boolean,"org_id"?: string,"pin_hash"?: string | null,"queue_ids"?: (string)[] | null,"removal_reason"?: string | null,"role"?: Database["app"]['Enums']["member_role"],"user_id"?: string
+                    "created_at"?: string,"custom_role_id"?: string | null,"display_name"?: string | null,"id"?: string,"location_ids"?: (string)[] | null,"notify_usage_alerts"?: boolean,"org_id"?: string,"pin_hash"?: string | null,"queue_ids"?: (string)[] | null,"removal_reason"?: string | null,"role"?: Database["app"]['Enums']["member_role"],"user_id"?: string,"video_link"?: string | null
                   }
                   Relationships: [
                     {
@@ -3646,14 +3646,14 @@ isOneToOne: false
                   ]
                 },"services": {
                   Row: {
-                    "active": boolean,"color": string | null,"created_at": string,"description": string | null,"expected_minutes": number,"id": string,"journey_id": string | null,"location_id": string,"merged_into_id": string | null,"name": string,"org_id": string,"sort_order": number,"ticket_prefix": string | null
+                    "active": boolean,"color": string | null,"created_at": string,"description": string | null,"expected_minutes": number,"id": string,"journey_id": string | null,"location_id": string,"merged_into_id": string | null,"name": string,"org_id": string,"sort_order": number,"ticket_prefix": string | null,"video_link": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "active"?: boolean,"color"?: string | null,"created_at"?: string,"description"?: string | null,"expected_minutes"?: number,"id"?: string,"journey_id"?: string | null,"location_id": string,"merged_into_id"?: string | null,"name": string,"org_id": string,"sort_order"?: number,"ticket_prefix"?: string | null
+                    "active"?: boolean,"color"?: string | null,"created_at"?: string,"description"?: string | null,"expected_minutes"?: number,"id"?: string,"journey_id"?: string | null,"location_id": string,"merged_into_id"?: string | null,"name": string,"org_id": string,"sort_order"?: number,"ticket_prefix"?: string | null,"video_link"?: string | null
                   }
                   Update: {
-                    "active"?: boolean,"color"?: string | null,"created_at"?: string,"description"?: string | null,"expected_minutes"?: number,"id"?: string,"journey_id"?: string | null,"location_id"?: string,"merged_into_id"?: string | null,"name"?: string,"org_id"?: string,"sort_order"?: number,"ticket_prefix"?: string | null
+                    "active"?: boolean,"color"?: string | null,"created_at"?: string,"description"?: string | null,"expected_minutes"?: number,"id"?: string,"journey_id"?: string | null,"location_id"?: string,"merged_into_id"?: string | null,"name"?: string,"org_id"?: string,"sort_order"?: number,"ticket_prefix"?: string | null,"video_link"?: string | null
                   }
                   Relationships: [
                     {

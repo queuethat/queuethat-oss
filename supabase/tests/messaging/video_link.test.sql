@@ -81,6 +81,7 @@ select is(tests.link('video'), null, 'and gone once served');
 
 -- AC3: the assigned staff member's link beats the service's.
 update app.memberships set video_link = 'https://us02web.zoom.us/j/555' where org_id = tests.id('org_a') and user_id = tests.id('staff');
+select private.set_actor('system', null);
 update app.visits set assigned_staff_id = tests.id('staff') where id = tests.id('mine');
 select tests.call('mine');
 select is(tests.link('mine'), 'https://us02web.zoom.us/j/555', 'AC3: staff link overrides the service link');
@@ -89,6 +90,7 @@ select is(tests.link('mine'), 'https://us02web.zoom.us/j/555', 'AC3: staff link 
 insert into app.queues (id, org_id, location_id, name, ticket_prefix)
 values (tests.new_id('queue_b'), tests.id('org_b'), tests.id('loc_b'), 'B line', 'B');
 select tests.new_visit('foreign', 'queue_b');
+select private.set_actor('system', null);
 update app.visits set assigned_staff_id = tests.id('staff') where id = tests.id('foreign');
 select tests.call('foreign');
 select is(tests.link('foreign'), null, 'AC6: another org''s guest never gets this org''s link');

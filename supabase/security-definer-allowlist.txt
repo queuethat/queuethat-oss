@@ -499,3 +499,5 @@ private.enqueue_review_request
 # #279 returning guests
 api.guest_recall
 api.link_visit_guest
+# #277 video link host check (reads the operator host list; not anon)
+private.video_link_ok

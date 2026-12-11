@@ -16,7 +16,8 @@ comment on column private.deployment_settings.video_link_hosts is
 
 /** True for an https meeting link on an allowed host. */
 create function private.video_link_ok(p_url text) returns boolean
-language sql stable set search_path = '' as $$
+-- Definer only to read the operator's host list (private.deployment_settings is not readable by tenants).
+language sql stable security definer set search_path = '' as $$
   with h as (select lower(substring(p_url from '^https://([A-Za-z0-9.-]+)(/|$)')) as host)
   select coalesce(
     length(p_url) <= 500 and p_url ~ '^https://[A-Za-z0-9.-]+(/[!-~]*)?$' and p_url !~ '[<>"\\]'
@@ -81,7 +82,7 @@ comment on function private.visit_video_link(app.visits) is
   'the guest may see it (called or serving).';
 revoke all on function private.visit_video_link(app.visits) from public, anon, authenticated;
 
--- redefines private.template_variables from 20261211152503_review_request.sql
+-- redefines private.template_variables from 20261211170156_review_request.sql
 create or replace function private.template_variables(p_trigger text) returns text[]
 language sql immutable set search_path = '' as $$
   select case
@@ -109,7 +110,7 @@ where org_id is null and trigger = 'called' and locale = 'en' and channel <> 'wh
 update app.notification_templates set body = body || ' [Entra a la videollamada: {video_link}]'
 where org_id is null and trigger = 'called' and locale = 'es' and channel <> 'whatsapp';
 
--- redefines private.sms_safe_vars from 20261211152503_review_request.sql
+-- redefines private.sms_safe_vars from 20261211170156_review_request.sql
 create or replace function private.sms_safe_vars(p_vars jsonb, p_locale text, p_org_name text) returns jsonb
 language plpgsql stable set search_path = '' as $$
 declare
@@ -235,7 +236,7 @@ end $$;
 
 alter type api.visit_status add attribute video_link text;
 
--- redefines private.visit_status from 20261211152503_review_request.sql
+-- redefines private.visit_status from 20261211170156_review_request.sql
 create or replace function private.visit_status(p_visit app.visits) returns api.visit_status
 language sql stable set search_path = '' as $$
   select p_visit.display_ticket, p_visit.status, pos.n, pos.n - 1,
