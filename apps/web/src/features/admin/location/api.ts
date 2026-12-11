@@ -35,6 +35,12 @@ export interface LocationSettings {
   lng: string;
   /** Radius in metres a geofenced queue accepts, 10-5000. */
   geofenceM: number;
+  /** Ask every served guest for a review (#276), ungated. */
+  reviewRequestEnabled: boolean;
+  /** The review page; empty for none. The database accepts only known review sites over https. */
+  reviewUrl: string;
+  /** Minutes after service the request goes out, 5-240. */
+  reviewDelayMinutes: number;
 }
 
 /** The position as the database stores it, or null for both blank; undefined when only one is filled or out of range. */
@@ -59,7 +65,7 @@ export const locationSettingsQuery = (locationId: string) =>
         .schema('app')
         .from('locations')
         .select(
-          'slug, name, address, contact, tz, day_boundary, display_names_enabled, country_code, onsite_code_required, onsite_code_rotate_minutes, print_paper_mm, print_footer, announce_locales, announce_voice_prefs, announce_repeat, status_labels, lat, lng, geofence_m',
+          'slug, name, address, contact, tz, day_boundary, display_names_enabled, country_code, onsite_code_required, onsite_code_rotate_minutes, print_paper_mm, print_footer, announce_locales, announce_voice_prefs, announce_repeat, status_labels, lat, lng, geofence_m, review_request_enabled, review_url, review_delay_minutes',
         )
         .eq('id', locationId)
         .single();
@@ -84,6 +90,9 @@ export const locationSettingsQuery = (locationId: string) =>
         lat: data.lat === null ? '' : String(data.lat),
         lng: data.lng === null ? '' : String(data.lng),
         geofenceM: data.geofence_m,
+        reviewRequestEnabled: data.review_request_enabled,
+        reviewUrl: data.review_url ?? '',
+        reviewDelayMinutes: data.review_delay_minutes,
       };
       return { slug: data.slug, settings };
     },
@@ -94,13 +103,20 @@ export function saveErrorCode(error: unknown): string {
   const { code, message } = (error ?? {}) as { code?: string; message?: string };
   if (code === '23514' && typeof message === 'string' && message.includes('status_labels'))
     return 'status_labels_invalid';
+  // A review link the database refuses breaks a check constraint named for it (#276).
+  if (
+    code === '23514' &&
+    typeof message === 'string' &&
+    (message.includes('review_url') || message.includes('needs_url'))
+  )
+    return 'invalid_url';
   return errorCode(error);
 }
 
 /**
  * Saves a location's settings. RLS lets only admins and owners update (`locations_update`), and
  * the audit trigger records the change. A row RLS hides comes back as `permission_denied`;
- * a zone Postgres doesn't know as `invalid_timezone`.
+ * a zone Postgres doesn't know as `invalid_timezone`; a review link it refuses as `invalid_url`.
  */
 export function useSaveLocationSettings(locationId: string) {
   const queryClient = useQueryClient();
@@ -128,6 +144,9 @@ export function useSaveLocationSettings(locationId: string) {
           lat: parsePosition(settings.lat, settings.lng)?.lat ?? null,
           lng: parsePosition(settings.lat, settings.lng)?.lng ?? null,
           geofence_m: settings.geofenceM,
+          review_request_enabled: settings.reviewRequestEnabled,
+          review_url: settings.reviewUrl.trim() || null,
+          review_delay_minutes: settings.reviewDelayMinutes,
         })
         .eq('id', locationId)
         .select('id');

@@ -19,6 +19,7 @@
       "failed": "Impossible de vous remettre dans la file. Si cela fait quelques minutes, rejoignez-la de nouveau."
     },
     "joinAgain": "Rejoindre de nouveau",
+    "leaveReview": "Laissez-nous un avis",
     "alert": {
       "soundHint": "Envie d'un son lorsque ce sera votre tour ? Votre téléphone a d'abord besoin d'un appui.",
       "enableSound": "Activer les alertes sonores",
