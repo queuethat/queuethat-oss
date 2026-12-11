@@ -23,7 +23,12 @@ const SECTIONS = ['basics', 'display', 'advanced'] as const;
 type Section = (typeof SECTIONS)[number];
 const PANEL_ID = 'location-settings-panel';
 
-const KNOWN_ERRORS = ['invalid_timezone', 'permission_denied', 'display_names_locked'];
+const KNOWN_ERRORS = [
+  'invalid_timezone',
+  'permission_denied',
+  'display_names_locked',
+  'status_labels_invalid',
+];
 
 /** Settings for the current location (A4, #44). Staff and managers see them read-only. */
 export function LocationSettingsPage() {

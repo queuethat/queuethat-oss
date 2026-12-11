@@ -89,6 +89,14 @@ export const locationSettingsQuery = (locationId: string) =>
     },
   });
 
+/** The error code of a failed location save: a rejected status label gets its own, the rest map as usual. */
+export function saveErrorCode(error: unknown): string {
+  const { code, message } = (error ?? {}) as { code?: string; message?: string };
+  if (code === '23514' && typeof message === 'string' && message.includes('status_labels'))
+    return 'status_labels_invalid';
+  return errorCode(error);
+}
+
 /**
  * Saves a location's settings. RLS lets only admins and owners update (`locations_update`), and
  * the audit trigger records the change. A row RLS hides comes back as `permission_denied`;
@@ -123,7 +131,7 @@ export function useSaveLocationSettings(locationId: string) {
         })
         .eq('id', locationId)
         .select('id');
-      if (error) throw new Error(errorCode(error));
+      if (error) throw new Error(saveErrorCode(error));
       if (data.length === 0) throw new Error('permission_denied');
     },
     onSuccess: async () => {
