@@ -487,3 +487,6 @@ api.set_my_name
 api.get_call_order
 api.get_day_hours
 
+
+# #275 two-way SMS: free text into the visit chat (service role only)
+private.apply_inbound_chat
