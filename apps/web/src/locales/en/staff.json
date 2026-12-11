@@ -41,6 +41,7 @@
       "later": "No one is joining later."
     },
     "noName": "No name given",
+    "numberOnly": "Number only",
     "group": "Group with {{tickets}}",
     "onTheWay": "On the way",
     "intake": {
@@ -185,6 +186,7 @@
       "title": "Add a guest to {{queue}}",
       "name": "Name (optional)",
       "nameHint": "First name is enough. Staff call them by it.",
+      "numberOnly": "Number-only line: the guest is called by ticket number, so no name is asked.",
       "service": "Service",
       "party": "Party size",
       "phone": "Mobile number (optional)",

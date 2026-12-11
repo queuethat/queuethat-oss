@@ -19,6 +19,7 @@
       "failed": "Sie konnten nicht wieder eingereiht werden. Wenn es schon einige Minuten her ist, treten Sie erneut bei."
     },
     "joinAgain": "Erneut beitreten",
+    "leaveReview": "Bewerte uns",
     "alert": {
       "soundHint": "Möchten Sie einen Ton, wenn Sie an der Reihe sind? Ihr Handy braucht dafür zuerst einen Tipp.",
       "enableSound": "Tonsignale einschalten",

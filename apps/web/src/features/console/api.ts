@@ -35,6 +35,8 @@ export interface ConsoleQueue {
   kind: 'general' | 'provider' | 'pool' | 'jobs';
   /** For a provider line, the pool Call next falls back to once the line is empty. */
   pullsFrom: string | null;
+  /** Number-only tickets (#278): guests are called by ticket number and the database keeps no name. */
+  anonymousTickets: boolean;
 }
 
 /**
@@ -50,7 +52,7 @@ export function useConsoleQueues(locationId: string | undefined) {
         .schema('app')
         .from('queues')
         .select(
-          'id, name, manual_state, version, online_joins_paused_until, wait_override_minutes, wait_override_until, serving_reminder_minutes, kind, pulls_from, queue_services(sort_order, services(id, name, active, sort_order))',
+          'id, name, manual_state, version, online_joins_paused_until, wait_override_minutes, wait_override_until, serving_reminder_minutes, kind, pulls_from, anonymous_tickets, queue_services(sort_order, services(id, name, active, sort_order))',
         )
         .eq('location_id', locationId!)
         .is('archived_at', null)
@@ -76,6 +78,7 @@ export function useConsoleQueues(locationId: string | undefined) {
           .map(({ id, name }) => ({ id, name })),
         kind: q.kind as ConsoleQueue['kind'],
         pullsFrom: q.pulls_from,
+        anonymousTickets: q.anonymous_tickets,
       }));
     },
     // Staff see changes at once; jitter only spreads guest load.
@@ -248,7 +251,8 @@ export interface ConsoleVisit {
 }
 
 /** What the notes and tags sheet needs of a visit. */
-export type NotesTarget = Pick<ConsoleVisit, 'id' | 'ticket' | 'notes' | 'tags' | 'version'>;
+export type NotesTarget = Pick<ConsoleVisit, 'id' | 'ticket' | 'notes' | 'tags' | 'version'> &
+  Partial<Pick<ConsoleVisit, 'queueId'>>;
 
 export type VisitAction = Database['api']['Enums']['visit_action'];
 /** What every staff visit function returns, including `last_event_id` for undo. */

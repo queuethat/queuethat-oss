@@ -75,6 +75,7 @@
     "section": {
       "basics": "Basics",
       "display": "Display",
+      "reviews": "Reviews",
       "advanced": "Advanced"
     },
     "readOnly": "Only admins and owners can change these settings.",
@@ -169,6 +170,17 @@
         "in_progress": "In progress",
         "ready": "Ready"
       }
+    },
+    "review": {
+      "enabled": "Ask for a review after the visit",
+      "enabledHint": "Every guest who was served gets the same message with your review link, by text or email if they agreed to messages. At most once a month per guest. Nobody is filtered by rating: review sites forbid that.",
+      "url": "Review link",
+      "urlHint": "The link to write a review: Google (use the Place ID below, or a g.page or Maps link), Yelp business page, Facebook reviews page, Tripadvisor review page or Trustpilot evaluate page.",
+      "placeId": "Google Place ID",
+      "placeIdHint": "Find it with Google's Place ID Finder, then use it to fill in the review link.",
+      "useGoogle": "Use Google review link",
+      "delay": "Minutes after the visit",
+      "delayHint": "Between 5 and 240. Quiet hours can delay it further."
     }
   },
   "errors": {
@@ -179,7 +191,8 @@
     "display_names_locked": "Names can't be shown on screens for this business. Waiting guests appear by ticket number only.",
     "keyword_taken": "Another queue already uses that text-to-join word.",
     "keyword_invalid": "That text-to-join word is reserved or not allowed.",
-    "status_labels_invalid": "A word under \"What guests see\" was refused. Labels can't contain links, phone numbers, email addresses or promotional words."
+    "status_labels_invalid": "A word under \"What guests see\" was refused. Labels can't contain links, phone numbers, email addresses or promotional words.",
+    "invalid_url": "Use the write-a-review link from Google, Yelp, Facebook, Tripadvisor or Trustpilot. Redirect and short links from other sites are not accepted."
   },
   "queues": {
     "title": "Queues",
@@ -305,6 +318,8 @@
     "joinLater": "Let guests join for later today",
     "joinLaterHint": "Guests pick an arrival time. They get a ticket now and enter the line at that time.",
     "joinLaterMaxHours": "How many hours ahead",
+    "anonymousTickets": "Number-only tickets",
+    "anonymousTicketsHint": "Guests are called by ticket number. The kiosk, join page and desk ask no name, and names are never stored. Phone stays optional for alerts. Applies to new tickets.",
     "smsKeyword": "Text-to-join word",
     "smsKeywordHint": "Optional. Guests text this word to your business number to join. 2 to 20 letters or digits.",
     "smsKeywordProblem": {

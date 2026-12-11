@@ -8,6 +8,7 @@ import { useCurrentLocation, useCurrentOrg } from '../../auth/current.ts';
 import { AnnounceSettings } from './AnnounceSettings.tsx';
 import { StatusLabelsSettings } from './StatusLabelsSettings.tsx';
 import { PositionFields } from './PositionFields.tsx';
+import { ReviewSettings } from './ReviewSettings.tsx';
 import { ApplyTemplate } from '../../onboarding/ApplyTemplate.tsx';
 import { timeZones } from '../../onboarding/api.ts';
 import { publicJoinUrl } from '../poster/url.ts';
@@ -19,7 +20,7 @@ import {
   type LocationSettings,
 } from './api.ts';
 
-const SECTIONS = ['basics', 'display', 'advanced'] as const;
+const SECTIONS = ['basics', 'display', 'reviews', 'advanced'] as const;
 type Section = (typeof SECTIONS)[number];
 const PANEL_ID = 'location-settings-panel';
 
@@ -28,6 +29,7 @@ const KNOWN_ERRORS = [
   'permission_denied',
   'display_names_locked',
   'status_labels_invalid',
+  'invalid_url',
 ];
 
 /** Settings for the current location (A4, #44). Staff and managers see them read-only. */
@@ -81,6 +83,9 @@ function LocationSettingsForm({
       | 'announceRepeat'
       | 'statusLabels'
       | 'geofenceM'
+      | 'reviewRequestEnabled'
+      | 'reviewUrl'
+      | 'reviewDelayMinutes'
     >,
   ) => ({
     value: settings[key],
@@ -287,6 +292,16 @@ function LocationSettingsForm({
                 }}
               />
             </>
+          ) : null}
+          {section === 'reviews' ? (
+            <ReviewSettings
+              value={settings}
+              readOnly={readOnly}
+              onChange={(next) => {
+                save.reset();
+                setSettings((s) => ({ ...s, ...next }));
+              }}
+            />
           ) : null}
           {section === 'advanced' ? (
             <>

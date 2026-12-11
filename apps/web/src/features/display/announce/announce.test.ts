@@ -41,6 +41,7 @@ const snapshot = (calls: Call[]) => ({
   location_name: 'Main',
   names_enabled: calls.some((c) => c[2]),
   as_of: '2026-10-30T10:00:00Z',
+  guest_text: {},
   queues: [
     {
       id: 'q',

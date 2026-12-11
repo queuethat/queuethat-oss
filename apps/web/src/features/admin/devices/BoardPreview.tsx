@@ -180,6 +180,7 @@ export function sampleSnapshot(input: SampleInput): Snapshot {
     location_name: input.locationName,
     names_enabled: input.namesEnabled,
     as_of: new Date().toISOString(),
+    guest_text: {},
     queues: queues.map((name, q) => {
       const letter = String.fromCharCode(65 + q);
       const ticket = (n: number) => `${letter}${String(n).padStart(3, '0')}`;
