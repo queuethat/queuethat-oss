@@ -14,8 +14,8 @@ select set_eq(
         'guest_submit_feedback', 'guest_send_message', 'guest_list_messages', 'guest_create_link_code',
         'guest_claim_offer', 'guest_leave_waitlist', 'book_event_seats', 'guest_join_waitlist',
         'get_location_events', 'guest_get_waitlist', 'guest_grant_consent', 'guest_verify_phone_code', 'get_join_form',
-        'set_booking_answers', 'get_location_lines', 'get_org_directory'],
-  'anon can execute exactly the thirty-four guest functions');
+        'set_booking_answers', 'get_location_lines', 'get_org_directory', 'get_org_live'],
+  'anon can execute exactly the thirty-five guest functions');
 
 select set_eq(
   $$ select p.proname::text from pg_proc p join pg_namespace n on n.oid = p.pronamespace
