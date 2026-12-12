@@ -593,3 +593,10 @@ verify_jwt = false
 entrypoint = "../ee/supabase/functions/calendar-push/index.ts"
 # Google and Microsoft call it without a JWT; each notification's channel token is checked by api.calendar_push.
 verify_jwt = false
+
+[functions.sso-oidc]
+# Source-available (ee/, QueueThat Commercial License). Remove this block in a build without ee/.
+entrypoint = "../ee/supabase/functions/sso-oidc/index.ts"
+# The browser arrives from the sign-in page and the identity provider without a session. The handler rate limits per
+# network, consumes a one-time state, verifies the ID token and lets api.sso_complete decide who may sign in.
+verify_jwt = false

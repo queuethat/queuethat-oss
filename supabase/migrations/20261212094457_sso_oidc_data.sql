@@ -382,11 +382,12 @@ begin
   if m.role = 'owner' then
     update app.sso_connections set tested_at = coalesce(tested_at, now()) where org_id = p_org_id;
   end if;
-  return jsonb_build_object('status', 'ok', 'user_id', v_user, 'role', m.role, 'created_membership', v_created);
+  return jsonb_build_object('status', 'ok', 'user_id', v_user, 'role', m.role, 'created_membership', v_created,
+                            'email', (select u.email from auth.users u where u.id = v_user));
 end $$;
 comment on function api.sso_complete(uuid, text, text, text, boolean, uuid) is
   'Service role only: decides a provider sign-in after the function verified the ID token. Returns {status: ok, user_id, '
-  'role, created_membership}, or {status: create_user} when no account has that address: the function then creates '
+  'email, role, created_membership}, or {status: create_user} when no account has that address: the function then creates '
   'it and calls again with p_new_user_id. The address must be on a verified domain of the org and email_verified must not be '
   'false; the identity is (issuer, subject) after the first sign-in; a missing membership is created with the connection''s '
   'default role when JIT is on. An owner''s success marks the connection tested. Raises sso_not_available, org_suspended, '
