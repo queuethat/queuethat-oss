@@ -48,6 +48,7 @@ export function useBranding(slug: string | null) {
   });
 }
 
-function storagePath(p: string | null | undefined): p is string {
+/** True for an image path under the API origin's storage, the only logo and cover paths guests load. */
+export function storagePath(p: string | null | undefined): p is string {
   return !!p && p.startsWith('/storage/');
 }
