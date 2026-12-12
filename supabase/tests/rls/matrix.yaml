@@ -565,6 +565,13 @@ tables:
     allow:
       select: [owner, admin, manager, staff]
 
+  app.payment_disputes:
+    where: org_id = tests.id('org_a')
+    update: status = status
+    insert: (org_id, location_id, payment_id, provider_dispute_id, amount_minor) values (tests.id('org_a'), tests.id('loc_a'), tests.id('payment_a'), 'dp_x', 1)
+    allow:
+      select: [owner, admin, manager] # written only by api.record_payment_dispute
+
   app.dev_inbox:
     where: org_id = tests.id('org_a')
     update: body = body

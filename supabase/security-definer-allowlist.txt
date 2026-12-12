@@ -329,6 +329,9 @@ ops.kick_reconcile_costs
 
 # 3-PAY4 (#365)
 api.apply_payment_event
+api.apply_connect_event
+api.disconnect_payment_account
+api.record_payment_dispute
 private.enqueue_usage_alert
 
 # 3-EM2 (#348)

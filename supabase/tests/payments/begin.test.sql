@@ -15,6 +15,7 @@ values (tests.new_id('appt_far'), tests.id('org_a'), tests.id('loc_a'), tests.id
         now() + interval '2 days', now() + interval '2 days 20 minutes', (now() + interval '2 days')::date,
         'Near', 'staff', gen_random_uuid(), private.token_hash('tok-pay-near-1'));
 delete from app.payment_jobs;
+delete from app.payment_disputes;
 delete from app.payments;
 
 select tests.as_service();
