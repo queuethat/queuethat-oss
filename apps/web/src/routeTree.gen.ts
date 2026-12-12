@@ -70,6 +70,7 @@ import { Route as AuthMfaRouteImport } from './routes/auth/mfa'
 import { Route as AuthResetPasswordRouteImport } from './routes/auth/reset-password'
 import { Route as AuthSignInRouteImport } from './routes/auth/sign-in'
 import { Route as AuthSignUpRouteImport } from './routes/auth/sign-up'
+import { Route as AuthSsoRouteImport } from './routes/auth/sso'
 import { Route as BLocationSlugRouteImport } from './routes/b/$locationSlug'
 import { Route as DevInboxRouteImport } from './routes/dev/inbox'
 import { Route as DevUiRouteImport } from './routes/dev/ui'
@@ -408,6 +409,11 @@ const AuthSignUpRoute = AuthSignUpRouteImport.update({
   path: '/sign-up',
   getParentRoute: () => AuthRouteRoute,
 } as any)
+const AuthSsoRoute = AuthSsoRouteImport.update({
+  id: '/sso',
+  path: '/sso',
+  getParentRoute: () => AuthRouteRoute,
+} as any)
 const BLocationSlugRoute = BLocationSlugRouteImport.update({
   id: '/$locationSlug',
   path: '/$locationSlug',
@@ -633,6 +639,7 @@ export interface FileRoutesByFullPath {
   '/auth/reset-password': typeof AuthResetPasswordRoute
   '/auth/sign-in': typeof AuthSignInRoute
   '/auth/sign-up': typeof AuthSignUpRoute
+  '/auth/sso': typeof AuthSsoRoute
   '/b/$locationSlug': typeof BLocationSlugRoute
   '/dev/inbox': typeof DevInboxRoute
   '/dev/ui': typeof DevUiRoute
@@ -724,6 +731,7 @@ export interface FileRoutesByTo {
   '/auth/reset-password': typeof AuthResetPasswordRoute
   '/auth/sign-in': typeof AuthSignInRoute
   '/auth/sign-up': typeof AuthSignUpRoute
+  '/auth/sso': typeof AuthSsoRoute
   '/b/$locationSlug': typeof BLocationSlugRoute
   '/dev/inbox': typeof DevInboxRoute
   '/dev/ui': typeof DevUiRoute
@@ -820,6 +828,7 @@ export interface FileRoutesById {
   '/auth/reset-password': typeof AuthResetPasswordRoute
   '/auth/sign-in': typeof AuthSignInRoute
   '/auth/sign-up': typeof AuthSignUpRoute
+  '/auth/sso': typeof AuthSsoRoute
   '/b/$locationSlug': typeof BLocationSlugRoute
   '/dev/inbox': typeof DevInboxRoute
   '/dev/ui': typeof DevUiRoute
@@ -917,6 +926,7 @@ export interface FileRouteTypes {
     | '/auth/reset-password'
     | '/auth/sign-in'
     | '/auth/sign-up'
+    | '/auth/sso'
     | '/b/$locationSlug'
     | '/dev/inbox'
     | '/dev/ui'
@@ -1008,6 +1018,7 @@ export interface FileRouteTypes {
     | '/auth/reset-password'
     | '/auth/sign-in'
     | '/auth/sign-up'
+    | '/auth/sso'
     | '/b/$locationSlug'
     | '/dev/inbox'
     | '/dev/ui'
@@ -1103,6 +1114,7 @@ export interface FileRouteTypes {
     | '/auth/reset-password'
     | '/auth/sign-in'
     | '/auth/sign-up'
+    | '/auth/sso'
     | '/b/$locationSlug'
     | '/dev/inbox'
     | '/dev/ui'
@@ -1592,6 +1604,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthSignUpRouteImport
       parentRoute: typeof AuthRouteRoute
     }
+    '/auth/sso': {
+      id: '/auth/sso'
+      path: '/sso'
+      fullPath: '/auth/sso'
+      preLoaderRoute: typeof AuthSsoRouteImport
+      parentRoute: typeof AuthRouteRoute
+    }
     '/b/$locationSlug': {
       id: '/b/$locationSlug'
       path: '/$locationSlug'
@@ -1953,6 +1972,7 @@ interface AuthRouteRouteChildren {
   AuthResetPasswordRoute: typeof AuthResetPasswordRoute
   AuthSignInRoute: typeof AuthSignInRoute
   AuthSignUpRoute: typeof AuthSignUpRoute
+  AuthSsoRoute: typeof AuthSsoRoute
   AuthIndexRoute: typeof AuthIndexRoute
 }
 
@@ -1965,6 +1985,7 @@ const AuthRouteRouteChildren: AuthRouteRouteChildren = {
   AuthResetPasswordRoute: AuthResetPasswordRoute,
   AuthSignInRoute: AuthSignInRoute,
   AuthSignUpRoute: AuthSignUpRoute,
+  AuthSsoRoute: AuthSsoRoute,
   AuthIndexRoute: AuthIndexRoute,
 }
 

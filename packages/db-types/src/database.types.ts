@@ -30,6 +30,9 @@ export type Database = {
 "add_guest_contact":
 { Args: { "p_channel": string,"p_guest_id": string,"p_idempotency_key": string,"p_value": string }; Returns: string
                            },
+"add_sso_domain":
+{ Args: { "p_domain": string,"p_org_id": string }; Returns: Json
+                           },
 "advance_journey":
 { Args: { "p_expected_version": number,"p_idempotency_key": string,"p_visit_id": string }; Returns: Database["api"]['CompositeTypes']["visit_row"]
                           SetofOptions: {
@@ -304,6 +307,9 @@ export type Database = {
         isOneToOne: true
         isSetofReturn: false
       } },
+"delete_sso_connection":
+{ Args: { "p_org_id": string }; Returns: Json
+                           },
 "delete_time_blocks":
 { Args: { "p_block_ids": (string)[],"p_idempotency_key": string }; Returns: number
                            },
@@ -1035,6 +1041,9 @@ export type Database = {
         isOneToOne: true
         isSetofReturn: false
       } },
+"remove_sso_domain":
+{ Args: { "p_domain": string,"p_org_id": string }; Returns: Json
+                           },
 "report_calendar_event":
 { Args: { "p_id": string,"p_result": Json }; Returns: undefined
                            },
@@ -1138,6 +1147,9 @@ export type Database = {
       } },
 "save_integration_tokens":
 { Args: { "p_channel": string,"p_config": Json,"p_org_id": string,"p_secrets": Json,"p_verified": boolean }; Returns: undefined
+                           },
+"save_sso_connection":
+{ Args: { "p_allow_unverified_email"?: boolean,"p_client_id": string,"p_client_secret": string,"p_default_role": string,"p_issuer": string,"p_jit_enabled": boolean,"p_org_id": string }; Returns: Json
                            },
 "search_appointments":
 { Args: { "p_after"?: string,"p_from": string,"p_limit"?: number,"p_location_id": string,"p_query": string,"p_statuses": (string)[],"p_to": string }; Returns: Database["api"]['CompositeTypes']["appointment_search_row"][]
@@ -1275,6 +1287,9 @@ export type Database = {
 "set_require_mfa":
 { Args: { "p_org_id": string,"p_required": boolean }; Returns: undefined
                            },
+"set_sso_enforced":
+{ Args: { "p_enforced": boolean,"p_org_id": string }; Returns: Json
+                           },
 "set_staff_alert_prefs":
 { Args: { "p_org_id": string,"p_scope": string,"p_types": (string)[] }; Returns: undefined
                            },
@@ -1312,6 +1327,28 @@ export type Database = {
 { Args: { "p_body"?: string,"p_locale": string,"p_org_id": string,"p_trigger": string }; Returns: {
               "body": string,"encoding": string,"footer": string,"prefix": string,"segments": number,"source": string
             }[]
+                           },
+"sso_begin":
+{ Args: { "p_binding": string,"p_org_id": string }; Returns: Json
+                           },
+"sso_complete":
+{ Args: { "p_email": string,"p_email_verified": boolean,"p_issuer": string,"p_new_user_id": string,"p_org_id": string,"p_subject": string }; Returns: Json
+                           },
+"sso_find":
+{ Args: { "p_domain": string,"p_org_id": string }; Returns: {
+              "client_id": string,"client_secret": string,"issuer": string,"org_id": string
+            }[]
+                           },
+"sso_settings":
+{ Args: { "p_org_id": string }; Returns: Json
+                           },
+"sso_take_state":
+{ Args: { "p_binding": string,"p_state": string }; Returns: {
+              "nonce": string,"org_id": string
+            }[]
+                           },
+"sso_verify_domain":
+{ Args: { "p_domain": string,"p_org_id": string,"p_txt_values": (string)[] }; Returns: boolean
                            },
 "staff_add_visit":
 { Args: { "p_idempotency_key": string,"p_name": string,"p_party_size": number,"p_phone_e164": string,"p_queue_id": string,"p_service_id": string }; Returns: Database["api"]['CompositeTypes']["visit_row"]
@@ -4070,6 +4107,100 @@ isOneToOne: false
                   }
                   Relationships: [
                     
+                  ]
+                },"sso_connections": {
+                  Row: {
+                    "allow_unverified_email": boolean,"client_id": string,"client_secret_id": string | null,"created_at": string,"default_role": Database["app"]['Enums']["member_role"],"enforced": boolean,"issuer": string,"jit_enabled": boolean,"org_id": string,"status": string,"tested_at": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "allow_unverified_email"?: boolean,"client_id": string,"client_secret_id"?: string | null,"created_at"?: string,"default_role"?: Database["app"]['Enums']["member_role"],"enforced"?: boolean,"issuer": string,"jit_enabled"?: boolean,"org_id": string,"status"?: string,"tested_at"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "allow_unverified_email"?: boolean,"client_id"?: string,"client_secret_id"?: string | null,"created_at"?: string,"default_role"?: Database["app"]['Enums']["member_role"],"enforced"?: boolean,"issuer"?: string,"jit_enabled"?: boolean,"org_id"?: string,"status"?: string,"tested_at"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "sso_connections_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: true
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"sso_domains": {
+                  Row: {
+                    "created_at": string,"domain": string,"id": string,"org_id": string,"verified_at": string | null,"verify_token": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"domain": string,"id"?: string,"org_id": string,"verified_at"?: string | null,"verify_token"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"domain"?: string,"id"?: string,"org_id"?: string,"verified_at"?: string | null,"verify_token"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "sso_domains_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"sso_identities": {
+                  Row: {
+                    "created_at": string,"issuer": string,"last_login_at": string,"org_id": string,"subject": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"issuer": string,"last_login_at"?: string,"org_id": string,"subject": string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"issuer"?: string,"last_login_at"?: string,"org_id"?: string,"subject"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "sso_identities_org_id_user_id_fkey"
+      columns: ["org_id","user_id"]
+isOneToOne: true
+      referencedRelation: "memberships"
+      referencedColumns: ["org_id","user_id"]
+    }
+                  ]
+                },"sso_sessions": {
+                  Row: {
+                    "expires_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "expires_at": string,"user_id": string
+                  }
+                  Update: {
+                    "expires_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"sso_states": {
+                  Row: {
+                    "binding_hash": string,"expires_at": string,"nonce": string,"org_id": string,"state_hash": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "binding_hash": string,"expires_at": string,"nonce": string,"org_id": string,"state_hash": string
+                  }
+                  Update: {
+                    "binding_hash"?: string,"expires_at"?: string,"nonce"?: string,"org_id"?: string,"state_hash"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "sso_states_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"staff_alert_prefs": {
                   Row: {

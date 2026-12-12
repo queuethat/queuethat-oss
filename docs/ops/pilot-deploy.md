@@ -105,6 +105,12 @@ sections below; this is the order and the pass/fail check.
     `config.toml` key for it, so the local stack never returns 429, whatever `[auth.rate_limit]`
     says. #509 has the evidence: the script fails on the CLI stack, passes against the same
     GoTrue behind an overwriting proxy, and fails behind a pass-through proxy.
+- [ ] **Single sign-on enforcement hook is on** (#327). Under Authentication, Hooks, enable "Customize
+      Access Token (JWT) Claims" with the Postgres function `private.sso_access_token_hook` (self-hosted:
+      `GOTRUE_HOOK_CUSTOM_ACCESS_TOKEN_ENABLED=true` and
+      `GOTRUE_HOOK_CUSTOM_ACCESS_TOKEN_URI=pg-functions://postgres/private/sso_access_token_hook`, as in
+      `config.toml`). Without it "Require single sign-on" has no effect. Prove it: enforce SSO for a test org, then
+      a password sign-in by a non-owner on its domain must return 403 `sso_required` (docs/guides/sso.md).
 - [ ] **Authenticator-app MFA is on, and wrong codes lock the account** (PLT11, #417). A business
       that requires MFA of its owners and admins treats them as managers until their session is aal2.
   - Under Authentication → Multi-Factor, enable TOTP (app authenticator) for enrolment and

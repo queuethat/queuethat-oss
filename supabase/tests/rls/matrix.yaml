@@ -25,6 +25,7 @@ global_tables:
   - app.consent_texts # published opt-in copy, identical for every tenant and append-only
   - app.sms_footers # opt-out wording per locale, identical for every tenant and written only by migrations
   - app.sms_guard_terms # the SMS blocklist, identical for every tenant and written only by migrations
+  - app.sso_sessions # per-user one-time marker (30 s), not tenant data; closed to every client role
   - app.template_catalog # setup templates, identical for every tenant, versions immutable and written only by migrations
 
 tables:
@@ -932,6 +933,36 @@ tables:
     where: org_id = tests.id('org_a')
     update: provider = provider
     insert: (state_hash, org_id, user_id, provider, expires_at) values ('\x01', tests.id('org_a'), tests.id('staff'), 'google', now())
+    allow: {}
+
+  app.sso_connections: # #324: read through api.sso_settings, written only by the sso RPCs
+    where: org_id = tests.id('org_a')
+    update: status = status
+    insert: (org_id, issuer, client_id) values (tests.id('org_a'), 'https://x.example.test', 'x')
+    allow: {}
+
+  app.sso_domains: # #324
+    where: id = tests.id('sso_domain_a')
+    update: domain = domain
+    insert: (org_id, domain) values (tests.id('org_a'), 'x.example.test')
+    allow: {}
+
+  app.sso_identities: # #324: written only by api.sso_complete
+    where: org_id = tests.id('org_a')
+    update: subject = subject
+    insert: (org_id, issuer, subject, user_id) values (tests.id('org_a'), 'https://x.example.test', 'x', tests.id('manager'))
+    allow: {}
+
+  app.sso_states: # #324: one-time sign-in state, service role only
+    where: org_id = tests.id('org_a')
+    update: nonce = nonce
+    insert: (state_hash, org_id, nonce, binding_hash, expires_at) values ('\x03', tests.id('org_a'), 'x', '\x05', now())
+    allow: {}
+
+  app.sso_sessions: # #327: one-time marker, written only by api.sso_complete
+    where: user_id = tests.id('staff')
+    update: expires_at = expires_at
+    insert: (user_id, expires_at) values (tests.id('manager'), now())
     allow: {}
 
   app.report_definitions:

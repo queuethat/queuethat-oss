@@ -139,6 +139,18 @@ export interface ExtensionSlotProps {
    * guest list (import, merging duplicates) links its pages here. `role` is the member's role.
    */
   'guests.actions': { role: string };
+  /**
+   * Inside the sign-in form, under the other ways to sign in: a way to continue with the organisation's
+   * identity provider. `getEmail` returns the typed address, or null (and shows the field's own
+   * validation message) when it is empty or malformed. Nothing renders when none is installed.
+   */
+  'auth.sso': { getEmail: () => string | null };
+  /**
+   * The whole content of `/auth/sso`, where a single sign-on function sends the browser back: a one-time
+   * token in the URL fragment on success, `?error=<code>` on failure. `next` is where to go once signed in.
+   * Without one the route sends people to the sign-in page.
+   */
+  'auth.sso.callback': { next: string };
   /** On a guest's profile, between the contacts and the visit history: tags, notes. */
   'guest.profile': { guestId: string };
   /**

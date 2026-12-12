@@ -1,6 +1,7 @@
 import { Button, Input } from '@qm/ui';
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { ExtensionSlot } from '../../extensions/ExtensionSlot.tsx';
 import { isEmbedded } from '../../lib/appShell.ts';
 import { useTranslation } from '../../lib/translation.tsx';
 import {
@@ -29,6 +30,7 @@ function SignInPage() {
   const sendLink = useSendSignInLink();
   const captcha = useAuthCaptcha();
   const resendConfirmation = useResendConfirmation();
+  const form = useRef<HTMLFormElement>(null);
   const [linkSentTo, setLinkSentTo] = useState<string | null>(null);
   const [confirmSentTo, setConfirmSentTo] = useState<string | null>(null);
 
@@ -73,6 +75,7 @@ function SignInPage() {
         </>
       ) : (
         <form
+          ref={form}
           className="flex flex-col gap-4"
           onSubmit={(event) => {
             sendLink.reset();
@@ -145,6 +148,16 @@ function SignInPage() {
           >
             {t(isEmbedded() ? 'signIn.sendCode' : 'signIn.sendLink')}
           </Button>
+          <ExtensionSlot
+            name="auth.sso"
+            props={{
+              getEmail: () => {
+                const input = form.current?.elements.namedItem('email');
+                if (!(input instanceof HTMLInputElement) || !input.reportValidity()) return null;
+                return input.value.trim();
+              },
+            }}
+          />
         </form>
       )}
     </AuthCard>

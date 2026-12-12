@@ -28,9 +28,10 @@ select set_eq(
         'apply_delivery_status', 'pending_price_reconciliation', 'apply_provider_price', 'suppress_by_message', 'guest_request_phone_code',
         'claim_integration_jobs', 'report_integration_result', 'consume_integration_state', 'save_integration_tokens', 'revoke_integration',
         'finish_calendar_connect', 'calendar_credentials', 'claim_calendar_work', 'report_calendar_sync', 'report_calendar_event',
-        'save_calendar_watch', 'calendar_push']
+        'save_calendar_watch', 'calendar_push',
+        'sso_find', 'sso_begin', 'sso_take_state', 'sso_verify_domain', 'sso_complete']
   || tests.extension_closed_api_functions(),
-  'only the dispatcher, health, pair-device, unsubscribe, join-pass, public-join, calendar-feed, purge-org, dev-simulator, link-code, webhook-delivery, provider-webhook, dispatcher-limit, payment-job, domain-check, delivery-status and calendar-sync functions are closed to signed-in users');
+  'only the dispatcher, health, pair-device, unsubscribe, join-pass, public-join, calendar-feed, purge-org, dev-simulator, link-code, webhook-delivery, provider-webhook, dispatcher-limit, payment-job, domain-check, delivery-status, calendar-sync and single-sign-on functions are closed to signed-in users');
 
 select is_empty(
   $$ select p.oid::regprocedure::text from pg_proc p join pg_namespace n on n.oid = p.pronamespace
