@@ -2,7 +2,7 @@
 -- Source: supabase/tests/rls/matrix.yaml
 begin;
 \ir ../helpers/_setup.psql
-select plan(3809);
+select plan(3841);
 
 select tests.create_world();
 
@@ -427,6 +427,38 @@ select is(tests.probe('staff', 'with x as (delete from app.slug_redirects where 
 select is(tests.probe('display', 'with x as (delete from app.slug_redirects where old_slug = ''old-location-a'' returning 1) select count(*) from x'), 'deny', 'app.slug_redirects delete as display: deny');
 select is(tests.probe('kiosk', 'with x as (delete from app.slug_redirects where old_slug = ''old-location-a'' returning 1) select count(*) from x'), 'deny', 'app.slug_redirects delete as kiosk: deny');
 select is(tests.probe('other_owner', 'with x as (delete from app.slug_redirects where old_slug = ''old-location-a'' returning 1) select count(*) from x'), 'deny', 'app.slug_redirects delete as other_owner: deny');
+select is(tests.probe('anon', 'select count(*) from app.org_slug_redirects where old_slug = ''old-org-a'''), 'deny', 'app.org_slug_redirects select as anon: deny');
+select is(tests.probe('owner', 'select count(*) from app.org_slug_redirects where old_slug = ''old-org-a'''), 'allow', 'app.org_slug_redirects select as owner: allow');
+select is(tests.probe('admin', 'select count(*) from app.org_slug_redirects where old_slug = ''old-org-a'''), 'allow', 'app.org_slug_redirects select as admin: allow');
+select is(tests.probe('manager', 'select count(*) from app.org_slug_redirects where old_slug = ''old-org-a'''), 'deny', 'app.org_slug_redirects select as manager: deny');
+select is(tests.probe('staff', 'select count(*) from app.org_slug_redirects where old_slug = ''old-org-a'''), 'deny', 'app.org_slug_redirects select as staff: deny');
+select is(tests.probe('display', 'select count(*) from app.org_slug_redirects where old_slug = ''old-org-a'''), 'deny', 'app.org_slug_redirects select as display: deny');
+select is(tests.probe('kiosk', 'select count(*) from app.org_slug_redirects where old_slug = ''old-org-a'''), 'deny', 'app.org_slug_redirects select as kiosk: deny');
+select is(tests.probe('other_owner', 'select count(*) from app.org_slug_redirects where old_slug = ''old-org-a'''), 'deny', 'app.org_slug_redirects select as other_owner: deny');
+select is(tests.probe('anon', 'with x as (insert into app.org_slug_redirects (old_slug, org_id) values (''another-old-org'', tests.id(''org_a'')) returning 1) select count(*) from x'), 'deny', 'app.org_slug_redirects insert as anon: deny');
+select is(tests.probe('owner', 'with x as (insert into app.org_slug_redirects (old_slug, org_id) values (''another-old-org'', tests.id(''org_a'')) returning 1) select count(*) from x'), 'deny', 'app.org_slug_redirects insert as owner: deny');
+select is(tests.probe('admin', 'with x as (insert into app.org_slug_redirects (old_slug, org_id) values (''another-old-org'', tests.id(''org_a'')) returning 1) select count(*) from x'), 'deny', 'app.org_slug_redirects insert as admin: deny');
+select is(tests.probe('manager', 'with x as (insert into app.org_slug_redirects (old_slug, org_id) values (''another-old-org'', tests.id(''org_a'')) returning 1) select count(*) from x'), 'deny', 'app.org_slug_redirects insert as manager: deny');
+select is(tests.probe('staff', 'with x as (insert into app.org_slug_redirects (old_slug, org_id) values (''another-old-org'', tests.id(''org_a'')) returning 1) select count(*) from x'), 'deny', 'app.org_slug_redirects insert as staff: deny');
+select is(tests.probe('display', 'with x as (insert into app.org_slug_redirects (old_slug, org_id) values (''another-old-org'', tests.id(''org_a'')) returning 1) select count(*) from x'), 'deny', 'app.org_slug_redirects insert as display: deny');
+select is(tests.probe('kiosk', 'with x as (insert into app.org_slug_redirects (old_slug, org_id) values (''another-old-org'', tests.id(''org_a'')) returning 1) select count(*) from x'), 'deny', 'app.org_slug_redirects insert as kiosk: deny');
+select is(tests.probe('other_owner', 'with x as (insert into app.org_slug_redirects (old_slug, org_id) values (''another-old-org'', tests.id(''org_a'')) returning 1) select count(*) from x'), 'deny', 'app.org_slug_redirects insert as other_owner: deny');
+select is(tests.probe('anon', 'with x as (update app.org_slug_redirects set old_slug = old_slug where old_slug = ''old-org-a'' returning 1) select count(*) from x'), 'deny', 'app.org_slug_redirects update as anon: deny');
+select is(tests.probe('owner', 'with x as (update app.org_slug_redirects set old_slug = old_slug where old_slug = ''old-org-a'' returning 1) select count(*) from x'), 'deny', 'app.org_slug_redirects update as owner: deny');
+select is(tests.probe('admin', 'with x as (update app.org_slug_redirects set old_slug = old_slug where old_slug = ''old-org-a'' returning 1) select count(*) from x'), 'deny', 'app.org_slug_redirects update as admin: deny');
+select is(tests.probe('manager', 'with x as (update app.org_slug_redirects set old_slug = old_slug where old_slug = ''old-org-a'' returning 1) select count(*) from x'), 'deny', 'app.org_slug_redirects update as manager: deny');
+select is(tests.probe('staff', 'with x as (update app.org_slug_redirects set old_slug = old_slug where old_slug = ''old-org-a'' returning 1) select count(*) from x'), 'deny', 'app.org_slug_redirects update as staff: deny');
+select is(tests.probe('display', 'with x as (update app.org_slug_redirects set old_slug = old_slug where old_slug = ''old-org-a'' returning 1) select count(*) from x'), 'deny', 'app.org_slug_redirects update as display: deny');
+select is(tests.probe('kiosk', 'with x as (update app.org_slug_redirects set old_slug = old_slug where old_slug = ''old-org-a'' returning 1) select count(*) from x'), 'deny', 'app.org_slug_redirects update as kiosk: deny');
+select is(tests.probe('other_owner', 'with x as (update app.org_slug_redirects set old_slug = old_slug where old_slug = ''old-org-a'' returning 1) select count(*) from x'), 'deny', 'app.org_slug_redirects update as other_owner: deny');
+select is(tests.probe('anon', 'with x as (delete from app.org_slug_redirects where old_slug = ''old-org-a'' returning 1) select count(*) from x'), 'deny', 'app.org_slug_redirects delete as anon: deny');
+select is(tests.probe('owner', 'with x as (delete from app.org_slug_redirects where old_slug = ''old-org-a'' returning 1) select count(*) from x'), 'deny', 'app.org_slug_redirects delete as owner: deny');
+select is(tests.probe('admin', 'with x as (delete from app.org_slug_redirects where old_slug = ''old-org-a'' returning 1) select count(*) from x'), 'deny', 'app.org_slug_redirects delete as admin: deny');
+select is(tests.probe('manager', 'with x as (delete from app.org_slug_redirects where old_slug = ''old-org-a'' returning 1) select count(*) from x'), 'deny', 'app.org_slug_redirects delete as manager: deny');
+select is(tests.probe('staff', 'with x as (delete from app.org_slug_redirects where old_slug = ''old-org-a'' returning 1) select count(*) from x'), 'deny', 'app.org_slug_redirects delete as staff: deny');
+select is(tests.probe('display', 'with x as (delete from app.org_slug_redirects where old_slug = ''old-org-a'' returning 1) select count(*) from x'), 'deny', 'app.org_slug_redirects delete as display: deny');
+select is(tests.probe('kiosk', 'with x as (delete from app.org_slug_redirects where old_slug = ''old-org-a'' returning 1) select count(*) from x'), 'deny', 'app.org_slug_redirects delete as kiosk: deny');
+select is(tests.probe('other_owner', 'with x as (delete from app.org_slug_redirects where old_slug = ''old-org-a'' returning 1) select count(*) from x'), 'deny', 'app.org_slug_redirects delete as other_owner: deny');
 select is(tests.probe('anon', 'select count(*) from app.queues where id = tests.id(''queue_a'')'), 'deny', 'app.queues select as anon: deny');
 select is(tests.probe('owner', 'select count(*) from app.queues where id = tests.id(''queue_a'')'), 'allow', 'app.queues select as owner: allow');
 select is(tests.probe('admin', 'select count(*) from app.queues where id = tests.id(''queue_a'')'), 'allow', 'app.queues select as admin: allow');

@@ -523,6 +523,14 @@ export type Database = {
 "get_org_deletion":
 { Args: { "p_org_id": string }; Returns: string
                            },
+"get_org_directory":
+{ Args: { "p_org_slug": string }; Returns: Database["api"]['CompositeTypes']["org_directory"]
+                          SetofOptions: {
+        from: "*"
+        to: "org_directory"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "get_telegram_bot":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
@@ -1535,6 +1543,8 @@ export type Database = {
                         "id": string | null,"org_id": string | null,"hostname": string | null,"default_location_id": string | null,"verification_token": string | null,"status": string | null,"verified_at": string | null,"last_checked_at": string | null
                       },"device_claim": {
                         "device_id": string | null,"org_id": string | null,"location_id": string | null,"kind": Database["app"]['Enums']["device_kind"] | null,"name": string | null,"scopes": (string)[] | null
+                      },"directory_location": {
+                        "id": string | null,"slug": string | null,"name": string | null,"address": string | null,"city": string | null,"region": string | null,"postal_code": string | null,"country_code": string | null,"lat": number | null,"lng": number | null,"tz": string | null,"hours": Json | null,"joinable": boolean | null,"bookable": boolean | null
                       },"display_queue": {
                         "id": string | null,"name": string | null,"state": Database["api"]['Enums']["queue_state"] | null,"now_serving": (Database["api"]['CompositeTypes']["display_ticket"])[] | null,"next_up": (Database["api"]['CompositeTypes']["display_ticket"])[] | null
                       },"display_snapshot": {
@@ -1617,6 +1627,8 @@ export type Database = {
                         "operator_token": string | null,"user_id": string | null,"display_name": string | null,"role": string | null,"expires_at": string | null
                       },"org_bootstrap": {
                         "org_id": string | null,"location_id": string | null
+                      },"org_directory": {
+                        "org_name": string | null,"public_slug": string | null,"logo_url": string | null,"brand_primary": string | null,"hide_product_branding": boolean | null,"locations": (Database["api"]['CompositeTypes']["directory_location"])[] | null
                       },"org_setup_state": {
                         "location_id": string | null,"has_hours": boolean | null,"has_queue": boolean | null,"has_visit": boolean | null,"members": number | null,"pending_invitations": number | null,"devices": number | null,"as_of": string | null
                       },"outbox_job": {
@@ -3001,14 +3013,14 @@ isOneToOne: false
                   ]
                 },"locations": {
                   Row: {
-                    "address": string | null,"announce_locales": (string)[],"announce_repeat": number,"announce_voice_prefs": NonNullable<Json>,"booking_rate_per_min": number,"contact": string | null,"country_code": string | null,"cover_path": string | null,"created_at": string,"day_boundary": string,"display_names_enabled": boolean,"geofence_m": number,"guest_locales": (string)[] | null,"guest_text": NonNullable<Json>,"id": string,"last_rollover_day": string | null,"lat": number | null,"lng": number | null,"name": string,"onsite_code_required": boolean,"onsite_code_rotate_minutes": number,"org_id": string,"print_footer": string | null,"print_paper_mm": number,"privacy_url": string | null,"reminder_offsets_minutes": (number)[],"review_delay_minutes": number,"review_request_enabled": boolean,"review_url": string | null,"send_window_end": string,"send_window_start": string,"slug": string,"status_labels": NonNullable<Json>,"terms_url": string | null,"tz": string,"updated_at": string,"waitlist_hold_minutes": number,"welcome_text": string | null
+                    "address": string | null,"announce_locales": (string)[],"announce_repeat": number,"announce_voice_prefs": NonNullable<Json>,"booking_rate_per_min": number,"city": string | null,"contact": string | null,"country_code": string | null,"cover_path": string | null,"created_at": string,"day_boundary": string,"display_names_enabled": boolean,"geofence_m": number,"guest_locales": (string)[] | null,"guest_text": NonNullable<Json>,"id": string,"last_rollover_day": string | null,"lat": number | null,"listed": boolean,"lng": number | null,"name": string,"onsite_code_required": boolean,"onsite_code_rotate_minutes": number,"org_id": string,"postal_code": string | null,"print_footer": string | null,"print_paper_mm": number,"privacy_url": string | null,"region": string | null,"reminder_offsets_minutes": (number)[],"review_delay_minutes": number,"review_request_enabled": boolean,"review_url": string | null,"send_window_end": string,"send_window_start": string,"slug": string,"status_labels": NonNullable<Json>,"terms_url": string | null,"tz": string,"updated_at": string,"waitlist_hold_minutes": number,"welcome_text": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "address"?: string | null,"announce_locales"?: (string)[],"announce_repeat"?: number,"announce_voice_prefs"?: NonNullable<Json>,"booking_rate_per_min"?: number,"contact"?: string | null,"country_code"?: string | null,"cover_path"?: string | null,"created_at"?: string,"day_boundary"?: string,"display_names_enabled"?: boolean,"geofence_m"?: number,"guest_locales"?: (string)[] | null,"guest_text"?: NonNullable<Json>,"id"?: string,"last_rollover_day"?: string | null,"lat"?: number | null,"lng"?: number | null,"name": string,"onsite_code_required"?: boolean,"onsite_code_rotate_minutes"?: number,"org_id": string,"print_footer"?: string | null,"print_paper_mm"?: number,"privacy_url"?: string | null,"reminder_offsets_minutes"?: (number)[],"review_delay_minutes"?: number,"review_request_enabled"?: boolean,"review_url"?: string | null,"send_window_end"?: string,"send_window_start"?: string,"slug": string,"status_labels"?: NonNullable<Json>,"terms_url"?: string | null,"tz": string,"updated_at"?: string,"waitlist_hold_minutes"?: number,"welcome_text"?: string | null
+                    "address"?: string | null,"announce_locales"?: (string)[],"announce_repeat"?: number,"announce_voice_prefs"?: NonNullable<Json>,"booking_rate_per_min"?: number,"city"?: string | null,"contact"?: string | null,"country_code"?: string | null,"cover_path"?: string | null,"created_at"?: string,"day_boundary"?: string,"display_names_enabled"?: boolean,"geofence_m"?: number,"guest_locales"?: (string)[] | null,"guest_text"?: NonNullable<Json>,"id"?: string,"last_rollover_day"?: string | null,"lat"?: number | null,"listed"?: boolean,"lng"?: number | null,"name": string,"onsite_code_required"?: boolean,"onsite_code_rotate_minutes"?: number,"org_id": string,"postal_code"?: string | null,"print_footer"?: string | null,"print_paper_mm"?: number,"privacy_url"?: string | null,"region"?: string | null,"reminder_offsets_minutes"?: (number)[],"review_delay_minutes"?: number,"review_request_enabled"?: boolean,"review_url"?: string | null,"send_window_end"?: string,"send_window_start"?: string,"slug": string,"status_labels"?: NonNullable<Json>,"terms_url"?: string | null,"tz": string,"updated_at"?: string,"waitlist_hold_minutes"?: number,"welcome_text"?: string | null
                   }
                   Update: {
-                    "address"?: string | null,"announce_locales"?: (string)[],"announce_repeat"?: number,"announce_voice_prefs"?: NonNullable<Json>,"booking_rate_per_min"?: number,"contact"?: string | null,"country_code"?: string | null,"cover_path"?: string | null,"created_at"?: string,"day_boundary"?: string,"display_names_enabled"?: boolean,"geofence_m"?: number,"guest_locales"?: (string)[] | null,"guest_text"?: NonNullable<Json>,"id"?: string,"last_rollover_day"?: string | null,"lat"?: number | null,"lng"?: number | null,"name"?: string,"onsite_code_required"?: boolean,"onsite_code_rotate_minutes"?: number,"org_id"?: string,"print_footer"?: string | null,"print_paper_mm"?: number,"privacy_url"?: string | null,"reminder_offsets_minutes"?: (number)[],"review_delay_minutes"?: number,"review_request_enabled"?: boolean,"review_url"?: string | null,"send_window_end"?: string,"send_window_start"?: string,"slug"?: string,"status_labels"?: NonNullable<Json>,"terms_url"?: string | null,"tz"?: string,"updated_at"?: string,"waitlist_hold_minutes"?: number,"welcome_text"?: string | null
+                    "address"?: string | null,"announce_locales"?: (string)[],"announce_repeat"?: number,"announce_voice_prefs"?: NonNullable<Json>,"booking_rate_per_min"?: number,"city"?: string | null,"contact"?: string | null,"country_code"?: string | null,"cover_path"?: string | null,"created_at"?: string,"day_boundary"?: string,"display_names_enabled"?: boolean,"geofence_m"?: number,"guest_locales"?: (string)[] | null,"guest_text"?: NonNullable<Json>,"id"?: string,"last_rollover_day"?: string | null,"lat"?: number | null,"listed"?: boolean,"lng"?: number | null,"name"?: string,"onsite_code_required"?: boolean,"onsite_code_rotate_minutes"?: number,"org_id"?: string,"postal_code"?: string | null,"print_footer"?: string | null,"print_paper_mm"?: number,"privacy_url"?: string | null,"region"?: string | null,"reminder_offsets_minutes"?: (number)[],"review_delay_minutes"?: number,"review_request_enabled"?: boolean,"review_url"?: string | null,"send_window_end"?: string,"send_window_start"?: string,"slug"?: string,"status_labels"?: NonNullable<Json>,"terms_url"?: string | null,"tz"?: string,"updated_at"?: string,"waitlist_hold_minutes"?: number,"welcome_text"?: string | null
                   }
                   Relationships: [
                     {
@@ -3241,16 +3253,36 @@ isOneToOne: true
       referencedColumns: ["id"]
     }
                   ]
-                },"organizations": {
+                },"org_slug_redirects": {
                   Row: {
-                    "brand_accent": string | null,"brand_primary": string | null,"created_at": string,"created_by": string | null,"default_locale": string,"deletion_requested_at": string | null,"deletion_scheduled_for": string | null,"email_footer_note": string | null,"external_purged_at": string | null,"feedback_ask_nps": boolean,"feedback_enabled": boolean,"feedback_include_no_show": boolean,"guest_text": NonNullable<Json>,"health_tagged": boolean,"hide_product_branding": boolean,"id": string,"legal_name": string | null,"logo_path": string | null,"name": string,"postal_address": string | null,"require_mfa_for_admins": boolean,"retention_days": number,"scope_staff_to_lines": boolean,"single_active_visit": Database["app"]['Enums']["single_active_scope"],"status": Database["app"]['Enums']["org_status"],"support_contact": string | null,"suspended_at": string | null,"suspended_by": string | null,"suspended_reason": string | null,"updated_at": string,"waiver_retention_days": number
+                    "created_at": string,"old_slug": string,"org_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "brand_accent"?: string | null,"brand_primary"?: string | null,"created_at"?: string,"created_by"?: string | null,"default_locale"?: string,"deletion_requested_at"?: string | null,"deletion_scheduled_for"?: string | null,"email_footer_note"?: string | null,"external_purged_at"?: string | null,"feedback_ask_nps"?: boolean,"feedback_enabled"?: boolean,"feedback_include_no_show"?: boolean,"guest_text"?: NonNullable<Json>,"health_tagged"?: boolean,"hide_product_branding"?: boolean,"id"?: string,"legal_name"?: string | null,"logo_path"?: string | null,"name": string,"postal_address"?: string | null,"require_mfa_for_admins"?: boolean,"retention_days"?: number,"scope_staff_to_lines"?: boolean,"single_active_visit"?: Database["app"]['Enums']["single_active_scope"],"status"?: Database["app"]['Enums']["org_status"],"support_contact"?: string | null,"suspended_at"?: string | null,"suspended_by"?: string | null,"suspended_reason"?: string | null,"updated_at"?: string,"waiver_retention_days"?: number
+                    "created_at"?: string,"old_slug": string,"org_id": string
                   }
                   Update: {
-                    "brand_accent"?: string | null,"brand_primary"?: string | null,"created_at"?: string,"created_by"?: string | null,"default_locale"?: string,"deletion_requested_at"?: string | null,"deletion_scheduled_for"?: string | null,"email_footer_note"?: string | null,"external_purged_at"?: string | null,"feedback_ask_nps"?: boolean,"feedback_enabled"?: boolean,"feedback_include_no_show"?: boolean,"guest_text"?: NonNullable<Json>,"health_tagged"?: boolean,"hide_product_branding"?: boolean,"id"?: string,"legal_name"?: string | null,"logo_path"?: string | null,"name"?: string,"postal_address"?: string | null,"require_mfa_for_admins"?: boolean,"retention_days"?: number,"scope_staff_to_lines"?: boolean,"single_active_visit"?: Database["app"]['Enums']["single_active_scope"],"status"?: Database["app"]['Enums']["org_status"],"support_contact"?: string | null,"suspended_at"?: string | null,"suspended_by"?: string | null,"suspended_reason"?: string | null,"updated_at"?: string,"waiver_retention_days"?: number
+                    "created_at"?: string,"old_slug"?: string,"org_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "org_slug_redirects_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"organizations": {
+                  Row: {
+                    "brand_accent": string | null,"brand_primary": string | null,"created_at": string,"created_by": string | null,"default_locale": string,"deletion_requested_at": string | null,"deletion_scheduled_for": string | null,"email_footer_note": string | null,"external_purged_at": string | null,"feedback_ask_nps": boolean,"feedback_enabled": boolean,"feedback_include_no_show": boolean,"guest_text": NonNullable<Json>,"health_tagged": boolean,"hide_product_branding": boolean,"id": string,"legal_name": string | null,"logo_path": string | null,"name": string,"postal_address": string | null,"public_slug": string | null,"require_mfa_for_admins": boolean,"retention_days": number,"scope_staff_to_lines": boolean,"single_active_visit": Database["app"]['Enums']["single_active_scope"],"status": Database["app"]['Enums']["org_status"],"support_contact": string | null,"suspended_at": string | null,"suspended_by": string | null,"suspended_reason": string | null,"updated_at": string,"waiver_retention_days": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "brand_accent"?: string | null,"brand_primary"?: string | null,"created_at"?: string,"created_by"?: string | null,"default_locale"?: string,"deletion_requested_at"?: string | null,"deletion_scheduled_for"?: string | null,"email_footer_note"?: string | null,"external_purged_at"?: string | null,"feedback_ask_nps"?: boolean,"feedback_enabled"?: boolean,"feedback_include_no_show"?: boolean,"guest_text"?: NonNullable<Json>,"health_tagged"?: boolean,"hide_product_branding"?: boolean,"id"?: string,"legal_name"?: string | null,"logo_path"?: string | null,"name": string,"postal_address"?: string | null,"public_slug"?: string | null,"require_mfa_for_admins"?: boolean,"retention_days"?: number,"scope_staff_to_lines"?: boolean,"single_active_visit"?: Database["app"]['Enums']["single_active_scope"],"status"?: Database["app"]['Enums']["org_status"],"support_contact"?: string | null,"suspended_at"?: string | null,"suspended_by"?: string | null,"suspended_reason"?: string | null,"updated_at"?: string,"waiver_retention_days"?: number
+                  }
+                  Update: {
+                    "brand_accent"?: string | null,"brand_primary"?: string | null,"created_at"?: string,"created_by"?: string | null,"default_locale"?: string,"deletion_requested_at"?: string | null,"deletion_scheduled_for"?: string | null,"email_footer_note"?: string | null,"external_purged_at"?: string | null,"feedback_ask_nps"?: boolean,"feedback_enabled"?: boolean,"feedback_include_no_show"?: boolean,"guest_text"?: NonNullable<Json>,"health_tagged"?: boolean,"hide_product_branding"?: boolean,"id"?: string,"legal_name"?: string | null,"logo_path"?: string | null,"name"?: string,"postal_address"?: string | null,"public_slug"?: string | null,"require_mfa_for_admins"?: boolean,"retention_days"?: number,"scope_staff_to_lines"?: boolean,"single_active_visit"?: Database["app"]['Enums']["single_active_scope"],"status"?: Database["app"]['Enums']["org_status"],"support_contact"?: string | null,"suspended_at"?: string | null,"suspended_by"?: string | null,"suspended_reason"?: string | null,"updated_at"?: string,"waiver_retention_days"?: number
                   }
                   Relationships: [
                     
