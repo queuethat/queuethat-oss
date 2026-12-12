@@ -18,7 +18,11 @@ const HOSTS = {
 const REFRESH_WINDOW_MS = 24 * 60 * 60 * 1000;
 const NOTE_MAX = 1000;
 const FETCH_TIMEOUT_MS = 10_000;
-/** Clover merchant ids are 13 alphanumerics; reject anything that could change the request path. */
+/** Clover merchant ids are short alphanumerics; reject anything that could change the request path. */
+
+/** What the filter may carry: Clover's filter grammar has its own operators, so refuse anything unusual. */
+const PHONE = /^\+[1-9]\d{6,14}$/;
+const EMAIL = /^[^\s@,%&=<>]+@[^\s@,%&=<>]+$/;
 const MERCHANT_ID = /^[A-Za-z0-9]{6,32}$/;
 
 const hosts = (config: Record<string, unknown>) =>
@@ -49,15 +53,20 @@ async function token(
   body: Record<string, string>,
   merchantId: string | undefined,
 ): Promise<RefreshedTokens | null> {
-  const res = await f(`${hosts(config).api}${path}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ client_id: config.application_id, ...body }),
-    redirect: 'manual',
-    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
-  });
-  if (!res.ok) return null;
-  const out = (await res.json()) as TokenResponse;
+  let out: TokenResponse;
+  try {
+    const res = await f(`${hosts(config).api}${path}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ client_id: config.application_id, ...body }),
+      redirect: 'manual',
+      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+    });
+    if (!res.ok) return null;
+    out = (await res.json()) as TokenResponse;
+  } catch {
+    return null;
+  }
   if (!out.access_token || !out.refresh_token) return null;
   return {
     secrets: { access_token: out.access_token, refresh_token: out.refresh_token },
@@ -138,21 +147,35 @@ export function cloverAdapter(opts: CloverOptions = {}): IntegrationAdapter {
         url: string,
         body?: unknown,
       ): Promise<{ status: number; json: unknown }> => {
-        const res = await f(url, {
-          method,
-          headers: { Authorization: `Bearer ${access}`, 'Content-Type': 'application/json' },
-          body: body === undefined ? undefined : JSON.stringify(body),
-          redirect: 'manual',
-          signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
-        });
-        return { status: res.status, json: res.ok ? await res.json() : null };
+        // A network error or unreadable body is status 0: the caller still returns any refreshed tokens, because
+        // Clover refresh tokens are single use and the spent one must not be what stays stored.
+        try {
+          const res = await f(url, {
+            method,
+            headers: { Authorization: `Bearer ${access}`, 'Content-Type': 'application/json' },
+            body: body === undefined ? undefined : JSON.stringify(body),
+            redirect: 'manual',
+            signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+          });
+          return { status: res.status, json: res.ok ? await res.json() : null };
+        } catch {
+          return { status: 0, json: null };
+        }
       };
       const fail = (status: number): SyncResult => ({
         status: 'failed',
-        error: status === 401 || status === 403 ? 'unauthorized' : `http_${status}`,
+        error:
+          status === 0
+            ? 'network'
+            : status === 401 || status === 403
+              ? 'unauthorized'
+              : `http_${status}`,
         retryable: !(status === 400 || status === 401 || status === 403 || status === 404),
         refreshed,
       });
+
+      if (!(job.contact.channel === 'phone' ? PHONE : EMAIL).test(job.contact.value))
+        return { status: 'failed', error: 'invalid_contact', retryable: false, refreshed };
 
       const key = job.contact.channel === 'phone' ? 'phoneNumber' : 'emailAddress';
       const q = new URLSearchParams({

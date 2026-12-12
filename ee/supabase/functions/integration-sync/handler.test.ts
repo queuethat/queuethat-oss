@@ -99,3 +99,24 @@ Deno.test('each job reaches the adapter with only its own org tokens (clover and
   await handler(call());
   assert.deepEqual(seen, [['clover', 'org-a', 'tok-a'], ['square', 'org-b', 'tok-b']]);
 });
+
+Deno.test('a later job in the batch gets the tokens an earlier job refreshed (single-use refresh tokens)', async () => {
+  const used: Array<string | undefined> = [];
+  const adapter: IntegrationAdapter = {
+    provider: 'clover',
+    async sync(j) {
+      used.push(j.secrets.refresh_token);
+      return j.id === 'j1'
+        ? { status: 'delivered', refreshed: { secrets: { access_token: 'n', refresh_token: 'r2' }, config: {} } }
+        : { status: 'delivered' };
+    },
+  };
+  const mk = (id: string, org: string) => job({ id, org_id: org, provider: 'clover', secrets: { access_token: 'o', refresh_token: 'r1' } });
+  const handler = createIntegrationSyncHandler({
+    adapters: { clover: adapter }, secret: KEY,
+    claim: async () => [mk('j1', 'org-a'), mk('j2', 'org-a'), mk('j3', 'org-b')],
+    report: async () => {}, saveTokens: async () => {},
+  });
+  await handler(call());
+  assert.deepEqual(used, ['r1', 'r2', 'r1']);
+});

@@ -183,6 +183,40 @@ describe('Clover adapter', () => {
     expect(cl.calls[1]!.body?.firstName).toBe('HYPERLINK("http://x") Gi na');
   });
 
+  it('a network error after a refresh still returns the new tokens (refresh tokens are single use)', async () => {
+    let n = 0;
+    const fetchFn = (async () => {
+      if (n++ === 0) return new Response(JSON.stringify(fx.tokenOk.body), { status: 200 });
+      throw new Error('socket hang up');
+    }) as unknown as typeof fetch;
+    const r = await cloverAdapter({
+      fetch: fetchFn,
+      now: () => Date.parse('2099-01-01T00:00:00Z') - 1000,
+    }).sync(job());
+    expect(r).toMatchObject({
+      status: 'failed',
+      error: 'network',
+      retryable: true,
+      refreshed: { secrets: { refresh_token: 'new-refresh' } },
+    });
+  });
+
+  it('refuses contact values that could change the Clover filter', async () => {
+    const cl = fakeClover();
+    for (const contact of [
+      { channel: 'email' as const, value: 'a@b.com,phoneNumber=1', name: null },
+      { channel: 'email' as const, value: 'a%@b.com', name: null },
+      { channel: 'phone' as const, value: '4155550123', name: null },
+    ]) {
+      expect(await cloverAdapter({ fetch: cl.fetchFn }).sync(job({ contact }))).toMatchObject({
+        status: 'failed',
+        error: 'invalid_contact',
+        retryable: false,
+      });
+    }
+    expect(cl.calls).toHaveLength(0);
+  });
+
   it('OAuth: the authorize URL carries the state; the exchange keeps the merchant id', async () => {
     const url = new URL(cloverAuthorizeUrl({ application_id: 'APPID1' }, 'st4te'));
     expect(url.origin + url.pathname).toBe('https://www.clover.com/oauth/v2/authorize');
