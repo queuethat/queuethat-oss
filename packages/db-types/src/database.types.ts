@@ -531,6 +531,14 @@ export type Database = {
         isOneToOne: true
         isSetofReturn: false
       } },
+"get_org_live":
+{ Args: { "p_location_ids": (string)[],"p_org_slug": string }; Returns: Database["api"]['CompositeTypes']["location_live"][]
+                          SetofOptions: {
+        from: "*"
+        to: "location_live"
+        isOneToOne: false
+        isSetofReturn: true
+      } },
 "get_telegram_bot":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
@@ -1611,6 +1619,8 @@ export type Database = {
                         "linked": boolean | null,"visit_id": string | null
                       },"location_branding": {
                         "org_name": string | null,"logo_url": string | null,"cover_url": string | null,"brand_primary": string | null,"brand_accent": string | null,"welcome_text": string | null,"terms_url": string | null,"privacy_url": string | null,"hide_product_branding": boolean | null
+                      },"location_live": {
+                        "location_id": string | null,"open_now": boolean | null,"next_change_at": string | null,"accepting": boolean | null,"not_accepting_reason": string | null,"waiting_count": number | null,"eta_state": Database["api"]['Enums']["eta_state"] | null,"eta_low": number | null,"eta_high": number | null,"next_slot_at": string | null,"as_of": string | null
                       },"location_metrics": {
                         "location_id": string | null,"location_name": string | null,"visits": number | null,"avg_wait_min": number | null,"avg_service_min": number | null,"no_show_pct": number | null,"within_eta_pct": number | null,"median_service_min": number | null,"abandonment_pct": number | null,"avg_rating": number | null
                       },"location_overview": {
