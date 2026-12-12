@@ -89,6 +89,18 @@ export function useDeleteSso(orgId: string) {
   });
 }
 
+/** Owners: require (or stop requiring) single sign-on for members on the verified domains. */
+export function useSetEnforced(orgId: string) {
+  return useSettingsMutation(orgId, async (enforced: boolean) => {
+    const { data, error } = await supabase.rpc('set_sso_enforced', {
+      p_org_id: orgId,
+      p_enforced: enforced,
+    });
+    if (error) throw new Error(errorCode(error));
+    return data as unknown as SsoSettings;
+  });
+}
+
 export function useAddDomain(orgId: string) {
   return useSettingsMutation(orgId, async (domain: string) => {
     const { data, error } = await supabase.rpc('add_sso_domain', {

@@ -2,7 +2,7 @@
 -- Source: supabase/tests/rls/matrix.yaml
 begin;
 \ir ../helpers/_setup.psql
-select plan(3969);
+select plan(4001);
 
 select tests.create_world();
 
@@ -3819,6 +3819,38 @@ select is(tests.probe('staff', 'with x as (delete from app.sso_states where org_
 select is(tests.probe('display', 'with x as (delete from app.sso_states where org_id = tests.id(''org_a'') returning 1) select count(*) from x'), 'deny', 'app.sso_states delete as display: deny');
 select is(tests.probe('kiosk', 'with x as (delete from app.sso_states where org_id = tests.id(''org_a'') returning 1) select count(*) from x'), 'deny', 'app.sso_states delete as kiosk: deny');
 select is(tests.probe('other_owner', 'with x as (delete from app.sso_states where org_id = tests.id(''org_a'') returning 1) select count(*) from x'), 'deny', 'app.sso_states delete as other_owner: deny');
+select is(tests.probe('anon', 'select count(*) from app.sso_sessions where user_id = tests.id(''staff'')'), 'deny', 'app.sso_sessions select as anon: deny');
+select is(tests.probe('owner', 'select count(*) from app.sso_sessions where user_id = tests.id(''staff'')'), 'deny', 'app.sso_sessions select as owner: deny');
+select is(tests.probe('admin', 'select count(*) from app.sso_sessions where user_id = tests.id(''staff'')'), 'deny', 'app.sso_sessions select as admin: deny');
+select is(tests.probe('manager', 'select count(*) from app.sso_sessions where user_id = tests.id(''staff'')'), 'deny', 'app.sso_sessions select as manager: deny');
+select is(tests.probe('staff', 'select count(*) from app.sso_sessions where user_id = tests.id(''staff'')'), 'deny', 'app.sso_sessions select as staff: deny');
+select is(tests.probe('display', 'select count(*) from app.sso_sessions where user_id = tests.id(''staff'')'), 'deny', 'app.sso_sessions select as display: deny');
+select is(tests.probe('kiosk', 'select count(*) from app.sso_sessions where user_id = tests.id(''staff'')'), 'deny', 'app.sso_sessions select as kiosk: deny');
+select is(tests.probe('other_owner', 'select count(*) from app.sso_sessions where user_id = tests.id(''staff'')'), 'deny', 'app.sso_sessions select as other_owner: deny');
+select is(tests.probe('anon', 'with x as (insert into app.sso_sessions (user_id, expires_at) values (tests.id(''manager''), now()) returning 1) select count(*) from x'), 'deny', 'app.sso_sessions insert as anon: deny');
+select is(tests.probe('owner', 'with x as (insert into app.sso_sessions (user_id, expires_at) values (tests.id(''manager''), now()) returning 1) select count(*) from x'), 'deny', 'app.sso_sessions insert as owner: deny');
+select is(tests.probe('admin', 'with x as (insert into app.sso_sessions (user_id, expires_at) values (tests.id(''manager''), now()) returning 1) select count(*) from x'), 'deny', 'app.sso_sessions insert as admin: deny');
+select is(tests.probe('manager', 'with x as (insert into app.sso_sessions (user_id, expires_at) values (tests.id(''manager''), now()) returning 1) select count(*) from x'), 'deny', 'app.sso_sessions insert as manager: deny');
+select is(tests.probe('staff', 'with x as (insert into app.sso_sessions (user_id, expires_at) values (tests.id(''manager''), now()) returning 1) select count(*) from x'), 'deny', 'app.sso_sessions insert as staff: deny');
+select is(tests.probe('display', 'with x as (insert into app.sso_sessions (user_id, expires_at) values (tests.id(''manager''), now()) returning 1) select count(*) from x'), 'deny', 'app.sso_sessions insert as display: deny');
+select is(tests.probe('kiosk', 'with x as (insert into app.sso_sessions (user_id, expires_at) values (tests.id(''manager''), now()) returning 1) select count(*) from x'), 'deny', 'app.sso_sessions insert as kiosk: deny');
+select is(tests.probe('other_owner', 'with x as (insert into app.sso_sessions (user_id, expires_at) values (tests.id(''manager''), now()) returning 1) select count(*) from x'), 'deny', 'app.sso_sessions insert as other_owner: deny');
+select is(tests.probe('anon', 'with x as (update app.sso_sessions set expires_at = expires_at where user_id = tests.id(''staff'') returning 1) select count(*) from x'), 'deny', 'app.sso_sessions update as anon: deny');
+select is(tests.probe('owner', 'with x as (update app.sso_sessions set expires_at = expires_at where user_id = tests.id(''staff'') returning 1) select count(*) from x'), 'deny', 'app.sso_sessions update as owner: deny');
+select is(tests.probe('admin', 'with x as (update app.sso_sessions set expires_at = expires_at where user_id = tests.id(''staff'') returning 1) select count(*) from x'), 'deny', 'app.sso_sessions update as admin: deny');
+select is(tests.probe('manager', 'with x as (update app.sso_sessions set expires_at = expires_at where user_id = tests.id(''staff'') returning 1) select count(*) from x'), 'deny', 'app.sso_sessions update as manager: deny');
+select is(tests.probe('staff', 'with x as (update app.sso_sessions set expires_at = expires_at where user_id = tests.id(''staff'') returning 1) select count(*) from x'), 'deny', 'app.sso_sessions update as staff: deny');
+select is(tests.probe('display', 'with x as (update app.sso_sessions set expires_at = expires_at where user_id = tests.id(''staff'') returning 1) select count(*) from x'), 'deny', 'app.sso_sessions update as display: deny');
+select is(tests.probe('kiosk', 'with x as (update app.sso_sessions set expires_at = expires_at where user_id = tests.id(''staff'') returning 1) select count(*) from x'), 'deny', 'app.sso_sessions update as kiosk: deny');
+select is(tests.probe('other_owner', 'with x as (update app.sso_sessions set expires_at = expires_at where user_id = tests.id(''staff'') returning 1) select count(*) from x'), 'deny', 'app.sso_sessions update as other_owner: deny');
+select is(tests.probe('anon', 'with x as (delete from app.sso_sessions where user_id = tests.id(''staff'') returning 1) select count(*) from x'), 'deny', 'app.sso_sessions delete as anon: deny');
+select is(tests.probe('owner', 'with x as (delete from app.sso_sessions where user_id = tests.id(''staff'') returning 1) select count(*) from x'), 'deny', 'app.sso_sessions delete as owner: deny');
+select is(tests.probe('admin', 'with x as (delete from app.sso_sessions where user_id = tests.id(''staff'') returning 1) select count(*) from x'), 'deny', 'app.sso_sessions delete as admin: deny');
+select is(tests.probe('manager', 'with x as (delete from app.sso_sessions where user_id = tests.id(''staff'') returning 1) select count(*) from x'), 'deny', 'app.sso_sessions delete as manager: deny');
+select is(tests.probe('staff', 'with x as (delete from app.sso_sessions where user_id = tests.id(''staff'') returning 1) select count(*) from x'), 'deny', 'app.sso_sessions delete as staff: deny');
+select is(tests.probe('display', 'with x as (delete from app.sso_sessions where user_id = tests.id(''staff'') returning 1) select count(*) from x'), 'deny', 'app.sso_sessions delete as display: deny');
+select is(tests.probe('kiosk', 'with x as (delete from app.sso_sessions where user_id = tests.id(''staff'') returning 1) select count(*) from x'), 'deny', 'app.sso_sessions delete as kiosk: deny');
+select is(tests.probe('other_owner', 'with x as (delete from app.sso_sessions where user_id = tests.id(''staff'') returning 1) select count(*) from x'), 'deny', 'app.sso_sessions delete as other_owner: deny');
 select is(tests.probe('anon', 'select count(*) from app.report_definitions where org_id = tests.id(''org_a'')'), 'deny', 'app.report_definitions select as anon: deny');
 select is(tests.probe('owner', 'select count(*) from app.report_definitions where org_id = tests.id(''org_a'')'), 'allow', 'app.report_definitions select as owner: allow');
 select is(tests.probe('admin', 'select count(*) from app.report_definitions where org_id = tests.id(''org_a'')'), 'allow', 'app.report_definitions select as admin: allow');

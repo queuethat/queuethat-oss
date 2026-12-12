@@ -540,3 +540,6 @@ api.sso_begin
 api.sso_take_state
 api.sso_verify_domain
 api.sso_complete
+private.sso_enforced_for
+private.sso_access_token_hook
+api.set_sso_enforced

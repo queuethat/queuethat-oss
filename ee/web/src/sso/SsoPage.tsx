@@ -19,6 +19,7 @@ import {
   useAddDomain,
   useDeleteSso,
   useRemoveDomain,
+  useSetEnforced,
   useSaveSso,
   useSsoSettings,
   useVerifyDomain,
@@ -34,6 +35,8 @@ const KNOWN = [
   'domain_taken',
   'plan_limit_reached',
   'not_verified_yet',
+  'not_tested',
+  'sso_not_available',
   'rate_limited',
   'failed',
 ];
@@ -52,6 +55,9 @@ export function SsoPage() {
       <PageHeader title={t('title')} description={owner ? t('intro') : t('readOnly')} />
       <Connection orgId={org.id} owner={owner} settings={settings.data} />
       <Domains orgId={org.id} owner={owner} settings={settings.data} />
+      {settings.data.connection ? (
+        <Enforcement orgId={org.id} owner={owner} settings={settings.data} />
+      ) : null}
     </div>
   );
 }
@@ -274,6 +280,41 @@ function Domains({
       <p role="alert" className="text-danger-strong font-medium empty:hidden">
         {failure ? t(failure) : null}
       </p>
+    </Card>
+  );
+}
+
+function Enforcement({
+  orgId,
+  owner,
+  settings,
+}: {
+  orgId: string;
+  owner: boolean;
+  settings: SsoSettings;
+}) {
+  const { t } = useTranslation('sso');
+  const set = useSetEnforced(orgId);
+  const c = settings.connection;
+  if (!c) return null;
+  const ready = Boolean(c.tested_at) && settings.domains.some((d) => d.verified);
+  const err = errorKey(set.error);
+  return (
+    <Card className="flex flex-col gap-4 p-5">
+      <h2 className="text-lg font-semibold">{t('enforce.title')}</h2>
+      <Switch
+        label={t('enforce.label')}
+        hint={ready || c.enforced ? t('enforce.hint') : t('enforce.notReady')}
+        checked={c.enforced}
+        onChange={(e) => set.mutate(e.target.checked)}
+        disabled={!owner || set.isPending || (!c.enforced && !ready)}
+      />
+      <p className="text-sm text-muted">{t('enforce.owners')}</p>
+      {err ? (
+        <p role="alert" className="text-sm text-danger">
+          {t(err)}
+        </p>
+      ) : null}
     </Card>
   );
 }

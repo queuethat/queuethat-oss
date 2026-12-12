@@ -325,9 +325,10 @@ max_frequency = "5s"
 enabled = true
 uri = "pg-functions://postgres/private/mfa_verification_attempt"
 
-# [auth.hook.custom_access_token]
-# enabled = true
-# uri = "pg-functions://<database>/<schema>/<hook_name>"
+# Single sign-on enforcement (ADR 0015): refuses a new session for members an org requires to use SSO.
+[auth.hook.custom_access_token]
+enabled = true
+uri = "pg-functions://postgres/private/sso_access_token_hook"
 
 # Configure one of the supported SMS providers: `twilio`, `twilio_verify`, `messagebird`, `textlocal`, `vonage`.
 [auth.sms.twilio]

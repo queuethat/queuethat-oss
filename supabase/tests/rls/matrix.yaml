@@ -958,6 +958,12 @@ tables:
     insert: (state_hash, org_id, nonce, binding_hash, expires_at) values ('\x03', tests.id('org_a'), 'x', '\x05', now())
     allow: {}
 
+  app.sso_sessions: # #327: one-time marker, written only by api.sso_complete
+    where: user_id = tests.id('staff')
+    update: expires_at = expires_at
+    insert: (user_id, expires_at) values (tests.id('manager'), now())
+    allow: {}
+
   app.report_definitions:
     where: org_id = tests.id('org_a')
     update: name = name

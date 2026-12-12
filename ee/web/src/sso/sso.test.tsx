@@ -84,12 +84,10 @@ beforeAll(() => {
   i18next.addResourceBundle('en', 'sso', sso, true, true);
 });
 beforeEach(() => {
-  rpc
-    .mockReset()
-    .mockImplementation(async (name: string) => ({
-      data: name === 'sso_settings' ? settings() : settings(),
-      error: null,
-    }));
+  rpc.mockReset().mockImplementation(async (name: string) => ({
+    data: name === 'sso_settings' ? settings() : settings(),
+    error: null,
+  }));
   invoke.mockReset();
   verifyOtp.mockReset().mockResolvedValue({ error: null });
   navigate.mockReset();
@@ -188,6 +186,24 @@ describe('setup page', () => {
       }),
     );
     expect(await screen.findByText(sso.errors.not_verified_yet)).toBeTruthy();
+  });
+  it('keeps enforcement off until a test sign-in and a verified domain exist', async () => {
+    wrap(<SsoPage />);
+    const toggle = await screen.findByLabelText(sso.enforce.label);
+    expect(toggle).toHaveProperty('disabled', true);
+    expect(screen.getByText(sso.enforce.notReady)).toBeTruthy();
+  });
+  it('lets an owner require single sign-on once it is tested', async () => {
+    const ready = settings({
+      domains: [{ domain: 'uni.test', verified: true, txt_name: 'x', txt_value: 'y' }],
+    });
+    (ready.connection as { tested_at: string | null }).tested_at = '2026-12-12T10:00:00Z';
+    rpc.mockImplementation(async () => ({ data: ready, error: null }));
+    wrap(<SsoPage />);
+    await userEvent.click(await screen.findByLabelText(sso.enforce.label));
+    await waitFor(() =>
+      expect(rpc).toHaveBeenCalledWith('set_sso_enforced', { p_org_id: 'org-1', p_enforced: true }),
+    );
   });
   it('is read-only for an admin', async () => {
     role = 'admin';

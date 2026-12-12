@@ -74,12 +74,21 @@
     "not_a_member": "No te han añadido a esta organización. Pide a un propietario que te invite.",
     "not_allowed": "Esta cuenta no puede iniciar sesión con inicio de sesión único.",
     "identity_mismatch": "Esta cuenta ya está vinculada a otra identidad. Pide a un propietario que te quite del equipo y te vuelva a añadir.",
-    "org_suspended": "Esta organización está suspendida."
+    "org_suspended": "Esta organización está suspendida.",
+    "not_tested": "Primero inicia sesión con tu proveedor como propietario.",
+    "sso_not_available": "El inicio de sesión único necesita una conexión activa y un dominio verificado."
   },
   "callback": {
     "title": "Iniciando tu sesión",
     "working": "Iniciando tu sesión",
     "failedTitle": "El inicio de sesión único no funcionó",
     "back": "Volver a iniciar sesión"
+  },
+  "enforce": {
+    "title": "Exigir inicio de sesión único",
+    "label": "Exigir el inicio de sesión único a las personas de tus dominios verificados",
+    "hint": "El personal y los gerentes de esos dominios ya no pueden entrar con un código por correo ni con contraseña. Quien ya tiene la sesión abierta la mantiene hasta que termine.",
+    "notReady": "Verifica un dominio e inicia sesión una vez con tu proveedor como propietario. Así compruebas que funciona antes de dejar fuera a nadie.",
+    "owners": "Los propietarios siempre pueden entrar con un código por correo, así que una mala configuración del proveedor nunca te deja fuera. No afecta a quien tenga un correo fuera de un dominio verificado."
   }
 }

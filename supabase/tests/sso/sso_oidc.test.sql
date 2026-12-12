@@ -1,11 +1,12 @@
 -- #324 (ADR 0015) stage 1: single sign-on connection, domains, state and the sign-in decision.
 begin;
 \ir ../helpers/_setup.psql
-select plan(72);
+select plan(89);
 select tests.create_world();
 delete from app.sso_identities;
 delete from app.sso_domains;
 delete from app.sso_connections; -- the world's fixture rows
+delete from app.sso_sessions;
 create temp table st (k text primary key, v text);
 grant all on st to public;
 
@@ -208,6 +209,54 @@ select tests.as_user(tests.id('owner'));
 select api.delete_sso_connection(tests.id('org_a'));
 select tests.as_postgres();
 select is((select count(*)::int from vault.secrets where name = 'sso:' || tests.id('org_a')), 0, 'deleting the connection deletes its secret');
+
+
+-- Enforcement (#327)
+select tests.as_postgres();
+delete from app.org_entitlements where org_id = tests.id('org_a') and key = 'feature.sso';
+select tests.act_as('owner');
+select api.save_sso_connection(tests.id('org_a'), 'https://idp.example.test', 'cid', 'sec', true, 'staff');
+select tests.as_postgres();
+insert into app.memberships (org_id, user_id, role) values (tests.id('org_a'), tests.id('staff'), 'staff') on conflict do nothing;
+insert into app.sso_domains (org_id, domain, verified_at) values (tests.id('org_a'), 'test.local', now()) on conflict (org_id, domain) do update set verified_at = now();
+update app.sso_connections set issuer = 'https://idp.example.test', tested_at = null, enforced = false where org_id = tests.id('org_a');
+create function tests.hook(p_user text, p_method text) returns jsonb language sql as $$
+  select private.sso_access_token_hook(jsonb_build_object('user_id', tests.id(p_user), 'authentication_method', p_method, 'claims', jsonb_build_object('sub', 'x')))
+$$;
+select tests.act_as('owner');
+select throws_ok(format($$ select api.set_sso_enforced(%L, true) $$, tests.id('org_a')), 'P0001', 'not_tested', 'enforcement needs a test sign-in first');
+select tests.as_service();
+select api.sso_complete(tests.id('org_a'), 'https://idp.example.test', 'sub-owner2', 'owner@test.local', true, null);
+select tests.act_as('admin');
+select throws_ok(format($$ select api.set_sso_enforced(%L, true) $$, tests.id('org_a')), 'P0001', 'forbidden_role', 'an admin cannot require it');
+select tests.act_as('other_owner');
+select throws_ok(format($$ select api.set_sso_enforced(%L, true) $$, tests.id('org_a')), 'P0001', 'not_found', 'cross-tenant: org B cannot require it for org A');
+select tests.act_as('owner');
+select is(api.set_sso_enforced(tests.id('org_a'), true) #>> '{connection,enforced}', 'true', 'an owner who tested it can require it');
+select tests.as_postgres();
+delete from app.sso_sessions;
+select is(tests.hook('staff', 'password') -> 'error' ->> 'message', 'sso_required', 'a password sign-in is refused for a member on a verified domain');
+select is(tests.hook('staff', 'otp') -> 'error' ->> 'http_code', '403', 'so is an emailed code');
+select is(tests.hook('staff', 'recovery') -> 'error' ->> 'message', 'sso_required', 'and a recovery link');
+select is(tests.hook('staff', 'token_refresh') -> 'claims' ->> 'sub', 'x', 'a refresh of an existing session passes');
+select is(tests.hook('owner', 'otp') -> 'claims' ->> 'sub', 'x', 'owners always sign in by email code (break-glass)');
+select is(tests.hook('other_owner', 'password') -> 'claims' ->> 'sub', 'x', 'cross-tenant: a member of another org is untouched');
+select tests.as_service();
+select api.sso_complete(tests.id('org_a'), 'https://idp.example.test', 'sub-staff2', 'staff@test.local', true, null);
+select tests.as_postgres();
+select is(tests.hook('staff', 'password') -> 'error' ->> 'message', 'sso_required', 'an SSO sign-in does not open the door to a password sign-in method');
+select is(tests.hook('staff', 'magiclink') -> 'claims' ->> 'sub', 'x', 'the session SSO just accepted passes');
+select is(tests.hook('staff', 'magiclink') -> 'error' ->> 'message', 'sso_required', 'once');
+select tests.as_service();
+select api.sso_complete(tests.id('org_a'), 'https://idp.example.test', 'sub-staff2', 'staff@test.local', true, null);
+select tests.as_postgres();
+update app.sso_sessions set expires_at = now() - interval '1 second';
+select is(tests.hook('staff', 'otp') -> 'error' ->> 'message', 'sso_required', 'an expired marker does not count');
+update app.sso_domains set domain = 'elsewhere.test' where org_id = tests.id('org_a') and domain = 'test.local';
+select is(tests.hook('staff', 'password') -> 'claims' ->> 'sub', 'x', 'a member whose email is not on a verified domain is not required to use SSO');
+select tests.act_as('owner');
+select is(api.set_sso_enforced(tests.id('org_a'), false) #>> '{connection,enforced}', 'false', 'enforcement can be switched off');
+select is(api.remove_sso_domain(tests.id('org_a'), 'elsewhere.test') #>> '{connection,enforced}', 'false', 'removing the last verified domain keeps it off');
 
 select * from finish();
 rollback;

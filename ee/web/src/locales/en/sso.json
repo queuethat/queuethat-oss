@@ -74,12 +74,21 @@
     "not_a_member": "You have not been added to this organisation. Ask an owner to invite you.",
     "not_allowed": "This account cannot sign in with single sign-on.",
     "identity_mismatch": "This account is already linked to another identity. Ask an owner to remove you from the team and add you again.",
-    "org_suspended": "This organisation is suspended."
+    "org_suspended": "This organisation is suspended.",
+    "not_tested": "Sign in through your provider as an owner first.",
+    "sso_not_available": "Single sign-on needs an active connection and a verified domain."
   },
   "callback": {
     "title": "Signing you in",
     "working": "Signing you in",
     "failedTitle": "Single sign-on did not work",
     "back": "Back to sign in"
+  },
+  "enforce": {
+    "title": "Require single sign-on",
+    "label": "Require single sign-on for people on your verified domains",
+    "hint": "Staff and managers on those domains can no longer sign in with an email code or password. People already signed in stay signed in until their session ends.",
+    "notReady": "Verify a domain and sign in through your provider once as an owner first. That proves it works before you lock anyone out.",
+    "owners": "Owners can always sign in with an email code, so a broken provider setup never locks you out. Anyone whose email is not on a verified domain is not affected."
   }
 }

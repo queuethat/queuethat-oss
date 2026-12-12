@@ -1287,6 +1287,9 @@ export type Database = {
 "set_require_mfa":
 { Args: { "p_org_id": string,"p_required": boolean }; Returns: undefined
                            },
+"set_sso_enforced":
+{ Args: { "p_enforced": boolean,"p_org_id": string }; Returns: Json
+                           },
 "set_staff_alert_prefs":
 { Args: { "p_org_id": string,"p_scope": string,"p_types": (string)[] }; Returns: undefined
                            },
@@ -4164,6 +4167,20 @@ isOneToOne: true
       referencedRelation: "memberships"
       referencedColumns: ["org_id","user_id"]
     }
+                  ]
+                },"sso_sessions": {
+                  Row: {
+                    "expires_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "expires_at": string,"user_id": string
+                  }
+                  Update: {
+                    "expires_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
                   ]
                 },"sso_states": {
                   Row: {
