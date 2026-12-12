@@ -337,7 +337,7 @@ comment on function api.sso_verify_domain(uuid, text, text[]) is
 -- custom_access_token hook, enabled in config.toml); it refuses every other way of starting a session.
 -- api.sso_complete leaves a two-minute marker for the user, which the SSO session's own token issuance consumes.
 create table app.sso_sessions (
-  user_id uuid primary key references auth.users (id) on delete cascade,
+  user_id uuid primary key, -- no foreign key: a cascade key to auth.users would hold a login back from the org purge
   expires_at timestamptz not null
 );
 comment on table app.sso_sessions is 'One-time marker (30 seconds) that api.sso_complete just accepted this user, consumed by private.sso_access_token_hook.';

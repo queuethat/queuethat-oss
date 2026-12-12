@@ -25,6 +25,7 @@ global_tables:
   - app.consent_texts # published opt-in copy, identical for every tenant and append-only
   - app.sms_footers # opt-out wording per locale, identical for every tenant and written only by migrations
   - app.sms_guard_terms # the SMS blocklist, identical for every tenant and written only by migrations
+  - app.sso_sessions # per-user one-time marker (30 s), not tenant data; closed to every client role
   - app.template_catalog # setup templates, identical for every tenant, versions immutable and written only by migrations
 
 tables:
