@@ -13,6 +13,7 @@ import { useState, type FormEvent } from 'react';
 import { useTranslation } from '../../../lib/translation.tsx';
 import { useCurrentOrg } from '../../auth/current.ts';
 import { publicFinderUrl } from '../poster/url.ts';
+import { ImportCard } from './ImportCard.tsx';
 import {
   finderQuery,
   isPublicSlug,
@@ -50,6 +51,7 @@ export function FinderPage() {
         canEdit={canEdit}
       />
       <LocationsCard orgId={org.id} locations={finder.data.locations} canEdit={canEdit} />
+      {canEdit ? <ImportCard orgId={org.id} locations={finder.data.locations} /> : null}
     </div>
   );
 }

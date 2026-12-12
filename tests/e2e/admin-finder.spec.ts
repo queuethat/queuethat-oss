@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { demo } from '../fixtures/demo.ts';
 import { expect, expectNoSeriousA11yViolations, test } from './fixtures.ts';
 import { ownerOfNewBusiness, readAs, signInTo } from './support/accounts.ts';
 
@@ -62,5 +63,70 @@ test.describe('as an owner', () => {
     ).toBeVisible();
     const [orgs] = await readAs(email, ['organizations?select=public_slug']);
     expect(orgs).toEqual([{ public_slug: null }]);
+  });
+});
+
+test.describe('CSV import', () => {
+  test.use({ staffUser: null });
+
+  test("dry run, then apply: updates by slug, adds new, refuses another org's slug", async ({
+    devices,
+  }) => {
+    const { staff } = devices;
+    const { email, slug: ownSlug } = await ownerOfNewBusiness();
+    const added = `e2e-import-${randomUUID().slice(0, 8)}`;
+    const csv = [
+      'name,slug,tz,city,postal_code,lat,lng,listed',
+      `Main renamed,${ownSlug},,Winnipeg,R3C,49.9,-97.1,yes`,
+      `Second shop,${added},America/Winnipeg,Brandon,R7A,49.8,-99.9,no`,
+      `Not ours,${demo.locationSlug},America/Winnipeg,,,,,`,
+      'No zone,,,,,,,',
+    ].join('\n');
+    await signInTo(staff, email, '/admin/finder');
+    await staff.getByLabel('CSV file').setInputFiles({
+      name: 'locations.csv',
+      mimeType: 'text/csv',
+      buffer: Buffer.from(csv),
+    });
+    await expect(
+      staff.getByText('2 to add, 1 to update, 1 with problems (skipped).'),
+    ).toBeVisible();
+    await expect(staff.getByTestId('import-plan')).toContainText(
+      'A new location needs a time zone',
+    );
+    await expectNoSeriousA11yViolations(staff);
+    // Dry run: nothing changed yet.
+    const [before] = await readAs(email, ['locations?select=slug']);
+    expect(before).toHaveLength(1);
+
+    await staff.getByRole('button', { name: 'Apply 3 rows' }).click();
+    await expect(staff.getByText('Done: 2 saved, 1 not saved.')).toBeVisible();
+    await expect(
+      staff.getByText(/Line 4 not saved: that slug belongs to a location of another organization/),
+    ).toBeVisible();
+
+    const [after] = await readAs(email, [
+      'locations?select=name,slug,city,postal_code,lat,lng,listed&order=name',
+    ]);
+    expect(after).toEqual([
+      {
+        name: 'Main renamed',
+        slug: ownSlug,
+        city: 'Winnipeg',
+        postal_code: 'R3C',
+        lat: 49.9,
+        lng: -97.1,
+        listed: true,
+      },
+      {
+        name: 'Second shop',
+        slug: added,
+        city: 'Brandon',
+        postal_code: 'R7A',
+        lat: 49.8,
+        lng: -99.9,
+        listed: false,
+      },
+    ]);
   });
 });
