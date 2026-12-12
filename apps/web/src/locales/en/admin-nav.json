@@ -77,7 +77,8 @@
     "requests": "Data requests",
     "privacy": "Privacy",
     "events": "Events",
-    "widget": "Website widget"
+    "widget": "Website widget",
+    "finder": "Location finder"
   },
   "help": "Help"
 }

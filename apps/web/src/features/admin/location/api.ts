@@ -7,6 +7,12 @@ import { supabase } from '../../../lib/supabase.ts';
 export interface LocationSettings {
   name: string;
   address: string;
+  /** Address parts for the location finder (#139); empty when not set. */
+  city: string;
+  region: string;
+  postalCode: string;
+  /** Shown on the organization's location finder. */
+  listed: boolean;
   contact: string;
   tz: string;
   /** Local time a new service day starts, as `HH:MM`. */
@@ -65,7 +71,7 @@ export const locationSettingsQuery = (locationId: string) =>
         .schema('app')
         .from('locations')
         .select(
-          'slug, name, address, contact, tz, day_boundary, display_names_enabled, country_code, onsite_code_required, onsite_code_rotate_minutes, print_paper_mm, print_footer, announce_locales, announce_voice_prefs, announce_repeat, status_labels, lat, lng, geofence_m, review_request_enabled, review_url, review_delay_minutes',
+          'slug, name, address, city, region, postal_code, listed, contact, tz, day_boundary, display_names_enabled, country_code, onsite_code_required, onsite_code_rotate_minutes, print_paper_mm, print_footer, announce_locales, announce_voice_prefs, announce_repeat, status_labels, lat, lng, geofence_m, review_request_enabled, review_url, review_delay_minutes',
         )
         .eq('id', locationId)
         .single();
@@ -73,6 +79,10 @@ export const locationSettingsQuery = (locationId: string) =>
       const settings: LocationSettings = {
         name: data.name,
         address: data.address ?? '',
+        city: data.city ?? '',
+        region: data.region ?? '',
+        postalCode: data.postal_code ?? '',
+        listed: data.listed,
         contact: data.contact ?? '',
         tz: data.tz,
         // Postgres renders the interval as HH:MM:SS; the time input wants HH:MM.
@@ -128,6 +138,10 @@ export function useSaveLocationSettings(locationId: string) {
         .update({
           name: settings.name.trim(),
           address: settings.address.trim() || null,
+          city: settings.city.trim() || null,
+          region: settings.region.trim() || null,
+          postal_code: settings.postalCode.trim() || null,
+          listed: settings.listed,
           contact: settings.contact.trim() || null,
           tz: settings.tz,
           day_boundary: settings.dayBoundary,
