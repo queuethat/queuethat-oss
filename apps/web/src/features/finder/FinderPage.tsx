@@ -228,7 +228,9 @@ function LocationCard({
             live.eta_high,
             i18n.getFixedT(null, 'eta') as Translate,
           ),
-          t('finder.waiting', { count: live.waiting_count ?? 0 }),
+          (live.waiting_count ?? 0) > 0
+            ? t('finder.waiting', { count: live.waiting_count ?? 0 })
+            : null,
         ]
           .filter(Boolean)
           .join(', ')
