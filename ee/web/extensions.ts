@@ -4,7 +4,11 @@ import { domainsAdminPages, domainsRedirects } from './src/domains/extensions.ts
 import { reportPages, reportRedirects, reportsNavStrings } from './src/reports/extension.ts';
 import { integrationAdminPages, integrationRedirects } from './src/integrations/extensions.ts';
 import { crmAdminPages, crmRedirects, crmSlots } from './src/crm/extensions.ts';
-import { paymentsSlots } from './src/payments/extensions.ts';
+import {
+  paymentsAdminPages,
+  paymentsNavStrings,
+  paymentsSlots,
+} from './src/payments/extensions.ts';
 import { calendarBanners, calendarSlots } from './src/calendar/extensions.ts';
 import { rolesAdminPages, rolesNavStrings, rolesRedirects } from './src/roles/extensions.ts';
 import { ssoAdminPages, ssoNavStrings, ssoSlots } from './src/sso/extensions.ts';
@@ -31,6 +35,7 @@ export const extensions: WebExtensions = {
     ...rolesAdminPages,
     ...shiftsAdminPages,
     ...ssoAdminPages,
+    ...paymentsAdminPages,
   ],
   banners: [...calendarBanners],
   slots: { ...crmSlots, ...templatesSlots, ...paymentsSlots, ...calendarSlots, ...ssoSlots },
@@ -49,13 +54,21 @@ export const extensions: WebExtensions = {
     if (ns === 'calendar-sync' && lng === 'es')
       return (await import('./src/locales/es/calendar-sync.json')).default;
     if (ns === 'sso' && lng === 'es') return (await import('./src/locales/es/sso.json')).default;
+    if (ns === 'payments-connect' && lng === 'es')
+      return (await import('./src/locales/es/payments-connect.json')).default;
     if (lng !== 'en') return undefined;
     if (ns === 'gbp') return (await import('./src/locales/en/gbp.json')).default;
     // Sidebar labels of the pages in this folder.
     if (ns === 'admin-nav')
       return {
         items: { google: 'Google listing', domains: 'Custom domains' },
-        ee: { ...rolesNavStrings, ...shiftsNavStrings, ...reportsNavStrings, ...ssoNavStrings },
+        ee: {
+          ...rolesNavStrings,
+          ...shiftsNavStrings,
+          ...reportsNavStrings,
+          ...ssoNavStrings,
+          ...paymentsNavStrings,
+        },
       };
     if (ns === 'crm') return (await import('./src/locales/en/crm.json')).default;
     if (ns === 'admin-reports')
@@ -70,6 +83,8 @@ export const extensions: WebExtensions = {
     if (ns === 'calendar-sync')
       return (await import('./src/locales/en/calendar-sync.json')).default;
     if (ns === 'sso') return (await import('./src/locales/en/sso.json')).default;
+    if (ns === 'payments-connect')
+      return (await import('./src/locales/en/payments-connect.json')).default;
     if (ns === 'shifts') return (await import('./src/locales/en/shifts.json')).default;
     if (ns === 'planning') return (await import('./src/locales/en/planning.json')).default;
     return undefined;

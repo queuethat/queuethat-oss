@@ -6,6 +6,7 @@ import type adminTemplates from './locales/en/admin-templates.json';
 import type calendarSync from './locales/en/calendar-sync.json';
 import type crm from './locales/en/crm.json';
 import type gbp from './locales/en/gbp.json';
+import type paymentsConnect from './locales/en/payments-connect.json';
 import type paymentsDesk from './locales/en/payments-desk.json';
 import type planning from './locales/en/planning.json';
 import type shifts from './locales/en/shifts.json';
@@ -19,6 +20,7 @@ declare module '@app/extensions/types.ts' {
     'admin-templates': typeof adminTemplates;
     'admin-domains': typeof adminDomains;
     'admin-roles': typeof adminRoles;
+    'payments-connect': typeof paymentsConnect;
     'payments-desk': typeof paymentsDesk;
     planning: typeof planning;
     shifts: typeof shifts;

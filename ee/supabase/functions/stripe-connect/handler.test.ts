@@ -5,7 +5,7 @@ import { createStripeConnectHandler, DbError, type StripeConnectDeps } from './h
 
 const ORG = '6f1c1f0e-8d5a-4c55-9a1e-2b9f3c4d5e6f';
 const ACCT = 'acct_1AbCdEfGhIjK';
-const CONFIG = { clientId: 'ca_test_1', secretKey: 'sk_test_1', redirectUri: 'https://app.example.test/admin/stripe-connect', live: false };
+const CONFIG = { clientId: 'ca_test_1', secretKey: 'sk_test_1', redirectUri: 'https://app.example.test/admin/x/stripe-connect', live: false };
 
 function setup(over: Partial<StripeConnectDeps> = {}, stripe: (url: string, init?: RequestInit) => Response = () => new Response('{}', { status: 400 })) {
   const calls: Array<{ url: string; auth: string | null; body: string }> = [];

@@ -1,0 +1,40 @@
+{
+  "title": "Stripe payments",
+  "loading": "Loading your payment setup",
+  "intro": "Connect your own Stripe account so deposits and no-show fees from your guests go straight to you. QueueThat never holds your money.",
+  "card": { "title": "Your Stripe account" },
+  "status": {
+    "none": "Not connected",
+    "ready": "Connected",
+    "needs_action": "Needs attention",
+    "revoked": "Disconnected"
+  },
+  "hint": {
+    "none": "Connect Stripe to take deposits and card holds when guests book. Payments are made in your account's currency.",
+    "ready": "Guests pay into your Stripe account in {{currency}}. Payouts, refunds on the Stripe dashboard and disputes are yours to manage there.",
+    "needs_action": "Stripe has not finished checking your account, so it cannot take payments yet. Finish setup in your Stripe dashboard, then it turns on by itself.",
+    "revoked": "Access was removed, so booking no longer asks for payment. Connect again to turn it back on."
+  },
+  "connect": "Connect Stripe",
+  "reconnect": "Connect again",
+  "connecting": "Opening Stripe",
+  "finishing": "Finishing the connection",
+  "readOnly": "Only an owner or admin can change this.",
+  "disconnect": {
+    "action": "Disconnect",
+    "title": "Disconnect Stripe?",
+    "body": "Booking stops asking guests for deposits and card holds. Payments already made stay in your Stripe account, and you can connect again later.",
+    "confirm": "Disconnect",
+    "cancel": "Keep connected"
+  },
+  "errors": {
+    "failed": "Something went wrong. Try again in a moment.",
+    "permission_denied": "Only an owner or admin can connect payments.",
+    "not_found": "That connection link expired. Start again.",
+    "account_in_use": "That Stripe account is already connected to another business.",
+    "stripe_refused": "Stripe did not accept the connection. Start again.",
+    "not_configured": "Stripe payments are not set up on this service.",
+    "not_authenticated": "Sign in again to continue.",
+    "invalid_input": "Something went wrong. Try again in a moment."
+  }
+}

@@ -27,7 +27,7 @@ async function rpc<T>(call: PromiseLike<{ data: unknown; error: { message: strin
 
 Deno.serve(observe.serve(createStripeConnectHandler({
   config: clientId && secretKey
-    ? { clientId, secretKey, redirectUri: `${env('PUBLIC_URL').replace(/\/+$/, '')}/admin/stripe-connect`, live: Deno.env.get('PAYMENTS_LIVE') === 'true' }
+    ? { clientId, secretKey, redirectUri: `${env('PUBLIC_URL').replace(/\/+$/, '')}/admin/x/stripe-connect`, live: Deno.env.get('PAYMENTS_LIVE') === 'true' }
     : null,
   async userId(jwt) {
     const { data, error } = await admin.auth.getUser(jwt);
