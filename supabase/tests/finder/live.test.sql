@@ -1,7 +1,7 @@
 -- #141 location finder: api.get_org_live, the live status of the cards a guest is looking at.
 begin;
 \ir ../helpers/_setup.psql
-select plan(18);
+select plan(19);
 select tests.create_world();
 
 update app.organizations set public_slug = 'acme' where id = tests.id('org_a');
@@ -79,6 +79,10 @@ select tests.id('org_a'), tests.id('loc_a'), d, '08:00', '20:00' from generate_s
 select tests.as_anon();
 select ok((select next_slot_at > now() and next_slot_at < now() + interval '8 days'
            from api.get_org_live('acme', array[tests.id('loc_a')])), 'the next bookable slot is within 7 days');
+
+select tests.as_postgres();
+select is(private.location_next_slot(tests.id('loc_a'), now() - interval '1 second'), null,
+  'past its time budget the slot search gives up with null');
 
 -- No bookable services: no slot.
 select tests.as_postgres();

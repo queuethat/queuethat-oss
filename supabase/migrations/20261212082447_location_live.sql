@@ -12,6 +12,8 @@
 -- private.location_open_at / location_next_change, accepting from queue_not_accepting_reason plus the
 -- hourly online ceiling (as get_location_wait), the wait from private.queue_eta, and the next slot from
 -- private.available_slots, which already subtracts time blocks (so imported calendar busy time counts).
+-- Cost (security review): the next slot is searched day by day and stops at the first day with one, over
+-- at most 5 bookable services per location, inside a 1.5 s budget per call; anon's role timeout caps the rest.
 
 create type api.location_live as (
   location_id uuid,
@@ -28,8 +30,52 @@ create type api.location_live as (
 );
 grant usage on type api.location_live to anon, authenticated, service_role;
 
+create function private.location_next_slot(p_location_id uuid, p_deadline timestamptz) returns timestamptz
+language plpgsql stable set search_path = '' as $$
+declare
+  l app.locations;
+  today date;
+  d date;
+  v_month date;
+  v_full boolean;
+  v_next timestamptz;
+begin
+  select * into l from app.locations where id = p_location_id;
+  if l.id is null then return null; end if;
+  today := (now() at time zone private.zone(l.tz))::date;
+  -- Day by day, stopping at the first day with a free slot: the usual answer costs one day of slots.
+  for d in select gs::date from generate_series(today, today + 7, interval '1 day') gs loop
+    if clock_timestamp() > p_deadline then
+      return null;
+    end if;
+    -- The month hook is asked once per month, as api.get_available_slots does.
+    if v_month is distinct from date_trunc('month', d)::date then
+      v_month := date_trunc('month', d)::date;
+      v_full := private.ext_booking_month_full(l.id, v_month);
+    end if;
+    continue when v_full;
+    select min(s.slot_start) into v_next
+    from (select sv.id from app.services sv
+          join app.booking_policies bp on bp.service_id = sv.id and bp.bookable
+          where sv.location_id = l.id and sv.active
+          order by sv.sort_order, sv.name, sv.id
+          limit 5) sv
+    cross join lateral private.available_slots(sv.id, d, d) s
+    where s.remaining > 0 and s.slot_start > now();
+    if v_next is not null then
+      return v_next;
+    end if;
+  end loop;
+  return null;
+end $$;
+revoke all on function private.location_next_slot(uuid, timestamptz) from public, anon, authenticated;
+comment on function private.location_next_slot(uuid, timestamptz) is
+  'The earliest free slot at the location in the next 7 local days over its first 5 bookable active '
+  'services (by sort order), skipping months private.ext_booking_month_full closes; null when there is '
+  'none, or when p_deadline passes first (a cost bound for the public finder: the booking page is the authority).';
+
 create function api.get_org_live(p_org_slug text, p_location_ids uuid[]) returns setof api.location_live
-language plpgsql stable security definer set search_path = '' set statement_timeout = '3s' as $$
+language plpgsql stable security definer set search_path = '' as $$
 declare
   o app.organizations := private.org_by_public_slug(p_org_slug);
 begin
@@ -48,7 +94,7 @@ begin
          case when not coalesce(qs.accepting, false) then coalesce(qs.first_reason, 'closed') end,
          coalesce(qs.waiting, 0),
          best.eta_state, best.eta_low, best.eta_high,
-         slot.next_at,
+         private.location_next_slot(l.id, now() + interval '1.5 seconds'),
          now()
   from app.locations l
   -- Lines: any accepting, the waiting total, and why the first line refuses when none accepts.
@@ -77,18 +123,6 @@ begin
     order by e.eta_low is null, e.eta_low, x.sort_order, x.name
     limit 1
   ) best on true
-  -- The earliest bookable slot in the next 7 local days, over every bookable service; a month the
-  -- deployment closed to bookings (private.ext_booking_month_full) is skipped as get_available_slots does.
-  left join lateral (
-    select min(s.slot_start) as next_at
-    from app.services sv
-    join app.booking_policies bp on bp.service_id = sv.id and bp.bookable
-    cross join lateral private.available_slots(
-      sv.id, (now() at time zone private.zone(l.tz))::date, (now() at time zone private.zone(l.tz))::date + 7) s
-    where sv.location_id = l.id and sv.active and s.remaining > 0 and s.slot_start > now()
-      and not private.ext_booking_month_full(
-        l.id, date_trunc('month', (s.slot_start at time zone private.zone(l.tz))::date)::date)
-  ) slot on true
   where l.org_id = o.id and l.listed and l.id = any (p_location_ids)
   order by l.name, l.id;
 end $$;
@@ -100,8 +134,9 @@ comment on function api.get_org_live(text, uuid[]) is
   'closes by its hours; null when it never changes within 14 days), accepting (any line takes online '
   'joins now) with not_accepting_reason from the first line when none does (queue_not_accepting_reason '
   'values, or online_full), the total waiting, the ETA on the quickest accepting line (eta_state and '
-  'range as get_location_wait; null when none accepts), next_slot_at (the earliest bookable slot in the '
-  'next 7 local days, null when none) and the server time. Ids of other organizations, unlisted or '
+  'range as get_location_wait; null when none accepts), next_slot_at (private.location_next_slot: the '
+  'earliest free slot in the next 7 local days over the first 5 bookable services; null when none, or '
+  'when the call''s 1.5 s slot budget ran out) and the server time. Ids of other organizations, unlisted or '
   'unknown locations are ignored. Counts and ranges only, no guest data. Raises invalid_input for a '
   'null list or more than 20 ids, not_found as api.get_org_directory.';
 
