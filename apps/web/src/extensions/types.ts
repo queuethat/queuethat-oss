@@ -101,6 +101,12 @@ export interface ExtensionSlotProps {
     feature: 'api' | 'integrations' | 'customRoles' | 'reports' | 'rollup' | 'queues';
     limit: number | undefined;
   };
+  /**
+   * On the member's own Calendar page (`/admin/account/calendar`), above the feed link: for example
+   * connecting their outside calendar so its busy time blocks their bookings. The page's own query
+   * string (an OAuth return's `code` and `state`) is the component's to read.
+   */
+  'account.calendar': Record<string, never>;
   /** At the top of the Integrations page, above the channel cards. */
   'integrations.top': { orgId: string; role: string };
   /** One more item in the "how guests hear from you" list on the go-live screen. */

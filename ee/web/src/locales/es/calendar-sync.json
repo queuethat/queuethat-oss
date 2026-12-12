@@ -1,0 +1,46 @@
+{
+  "title": "Bloquear mi tiempo ocupado",
+  "intro": "Conecta tu calendario de Google u Outlook. El tiempo ocupado allí oculta tus horas reservables aquí, y tus citas aparecen en ese calendario solo con el nombre del cliente y el servicio.",
+  "connecting": "Conectando tu calendario…",
+  "connected": "Tu calendario está conectado. El tiempo ocupado se revisa en unos minutos.",
+  "connect": {
+    "google": "Conectar Google Calendar",
+    "microsoft": "Conectar calendario de Outlook"
+  },
+  "provider": { "google": "Google Calendar", "microsoft": "Calendario de Outlook" },
+  "status": {
+    "synced": "Conectado · tiempo ocupado revisado {{time}}",
+    "pending": "Conectado · primera revisión en unos minutos"
+  },
+  "write": {
+    "label": "Añadir mis citas a este calendario",
+    "hint": "Nombre del cliente y el servicio. Nunca teléfonos ni correos."
+  },
+  "busy": {
+    "choose": "Elegir calendarios ocupados",
+    "loading": "Cargando tus calendarios…",
+    "legend": "El tiempo ocupado en estos calendarios bloquea tus citas",
+    "primary": "{{name}} (principal)",
+    "save": "Guardar calendarios"
+  },
+  "reauth": {
+    "body": "Este calendario dejó de responder, así que su tiempo ocupado ya no bloquea tus citas. Vuelve a conectarlo para arreglarlo.",
+    "action": "Volver a conectar"
+  },
+  "disconnect": {
+    "trigger": "Desconectar",
+    "title": "¿Desconectar este calendario?",
+    "body": "Su tiempo ocupado deja de bloquear tus citas y las nuevas citas ya no se añaden. Los eventos ya añadidos se quedan en tu calendario.",
+    "confirm": "Desconectar",
+    "keep": "Mantenerlo"
+  },
+  "banner": {
+    "body": "Tu calendario necesita volver a conectarse: su tiempo ocupado no está bloqueando tus citas.",
+    "action": "Volver a conectar el calendario"
+  },
+  "error": {
+    "cancelled": "Se canceló la conexión. No se guardó nada.",
+    "refused": "El proveedor del calendario rechazó la conexión. Inténtalo de nuevo.",
+    "unknown": "Algo salió mal. Inténtalo de nuevo."
+  }
+}

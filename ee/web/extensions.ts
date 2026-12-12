@@ -5,6 +5,7 @@ import { reportPages, reportRedirects, reportsNavStrings } from './src/reports/e
 import { integrationAdminPages, integrationRedirects } from './src/integrations/extensions.ts';
 import { crmAdminPages, crmRedirects, crmSlots } from './src/crm/extensions.ts';
 import { paymentsSlots } from './src/payments/extensions.ts';
+import { calendarBanners, calendarSlots } from './src/calendar/extensions.ts';
 import { rolesAdminPages, rolesNavStrings, rolesRedirects } from './src/roles/extensions.ts';
 import { shiftsAdminPages, shiftsNavStrings, shiftsRedirects } from './src/shifts/extensions.ts';
 import {
@@ -29,8 +30,8 @@ export const extensions: WebExtensions = {
     ...rolesAdminPages,
     ...shiftsAdminPages,
   ],
-  banners: [],
-  slots: { ...crmSlots, ...templatesSlots, ...paymentsSlots },
+  banners: [...calendarBanners],
+  slots: { ...crmSlots, ...templatesSlots, ...paymentsSlots, ...calendarSlots },
   redirects: [
     ...crmRedirects,
     ...templatesRedirects,
@@ -43,6 +44,8 @@ export const extensions: WebExtensions = {
   localeOverrides: async (lng, ns) => {
     if (ns === 'admin-nav' && lng === 'de')
       return { items: { google: 'Google-Eintrag', domains: 'Eigene Domains' } };
+    if (ns === 'calendar-sync' && lng === 'es')
+      return (await import('./src/locales/es/calendar-sync.json')).default;
     if (lng !== 'en') return undefined;
     if (ns === 'gbp') return (await import('./src/locales/en/gbp.json')).default;
     // Sidebar labels of the pages in this folder.
@@ -61,6 +64,8 @@ export const extensions: WebExtensions = {
     if (ns === 'admin-roles') return (await import('./src/locales/en/admin-roles.json')).default;
     if (ns === 'payments-desk')
       return (await import('./src/locales/en/payments-desk.json')).default;
+    if (ns === 'calendar-sync')
+      return (await import('./src/locales/en/calendar-sync.json')).default;
     if (ns === 'shifts') return (await import('./src/locales/en/shifts.json')).default;
     if (ns === 'planning') return (await import('./src/locales/en/planning.json')).default;
     return undefined;

@@ -353,6 +353,11 @@ begin
   insert into app.calendar_feeds (id, org_id, user_id, token_hash)
   values (tests.new_id('calendar_feed_a'), tests.id('org_a'), tests.id('staff'), extensions.digest('fixture-feed', 'sha256'));
 
+  -- #282 outside busy time (owned by a made-up source)
+  insert into app.staff_busy (id, org_id, user_id, source_id, during)
+  values (tests.new_id('staff_busy_a'), tests.id('org_a'), tests.id('staff'), gen_random_uuid(),
+          tstzrange('2027-01-04 15:00Z', '2027-01-04 16:00Z'));
+
   -- S3 (#24) visits
   perform private.set_actor('system', null);
   perform tests.new_visit('visit_a', 'queue_a');
@@ -387,6 +392,16 @@ begin
                                 guest_name, source, idempotency_key)
   values (tests.new_id('appointment_a'), tests.id('org_a'), tests.id('loc_a'), tests.id('service_a'), tests.id('queue_a'),
           '2026-12-21 15:00Z', '2026-12-21 15:20Z', '2026-12-21', 'Ann', 'staff', gen_random_uuid());
+
+  -- #282 calendar sync
+  insert into app.calendar_connections (id, org_id, user_id, provider)
+  values (tests.new_id('calendar_connection_a'), tests.id('org_a'), tests.id('staff'), 'google');
+  insert into app.calendar_watches (id, org_id, connection_id, calendar_id, channel_id, token_hash, expires_at)
+  values (tests.new_id('calendar_watch_a'), tests.id('org_a'), tests.id('calendar_connection_a'), 'primary', 'fixture-channel',
+          extensions.digest('fixture-channel-token', 'sha256'), now() + interval '7 days');
+  insert into app.calendar_events (id, org_id, connection_id, appointment_id, status)
+  values (tests.new_id('calendar_event_a'), tests.id('org_a'), tests.id('calendar_connection_a'), tests.id('appointment_a'), 'synced');
+
   -- 4-APT1 (#385) appointment series
   insert into app.appointment_series (id, org_id, location_id, service_id, rule, idempotency_key)
   values (tests.new_id('series_a'), tests.id('org_a'), tests.id('loc_a'), tests.id('service_a'),
