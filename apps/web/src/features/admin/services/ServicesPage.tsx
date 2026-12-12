@@ -18,6 +18,7 @@ import {
   type ServiceQueue,
   type ServiceRow,
   type ServiceSettings,
+  unservableServicesQuery,
 } from './api.ts';
 
 const KNOWN_ERRORS = ['permission_denied', 'video_link_invalid'];
@@ -125,6 +126,7 @@ function ServiceList({
   const change = useChangeService(scope);
   const { location } = useCurrentLocation();
   const resources = useQuery({ ...countersQuery(scope.locationId) }).data ?? [];
+  const unservable = useQuery({ ...unservableServicesQuery(scope.locationId) }).data ?? [];
   // 'new', a service id, or null: which form is open.
   const [editing, setEditing] = useState<string | null>(null);
   const failure = change.error
@@ -221,6 +223,7 @@ function ServiceList({
                 service={service}
                 resources={resources}
                 queues={queues}
+                unservable={unservable.includes(service.id)}
                 canManage={canManage}
                 pending={change.isPending}
                 onEdit={() => open(service.id)}
@@ -242,6 +245,7 @@ function ServiceSummary({
   service,
   resources,
   queues,
+  unservable,
   canManage,
   pending,
   onEdit,
@@ -252,6 +256,8 @@ function ServiceSummary({
   service: ServiceRow;
   resources: CounterRow[];
   queues: ServiceQueue[];
+  /** Nobody can serve it under the "who can serve" and skills lists (#303). */
+  unservable: boolean;
   canManage: boolean;
   pending: boolean;
   onEdit: () => void;
@@ -280,6 +286,15 @@ function ServiceSummary({
               ? t('services.offeredBy', { names: offeredBy.join(', ') })
               : t('services.offeredByNone')}
           </p>
+          {unservable ? (
+            <p
+              role="status"
+              className="rounded-lg bg-warning-soft p-2 text-sm"
+              data-testid="unservable-service"
+            >
+              {t('services.unservable')}
+            </p>
+          ) : null}
           {servedBy.length > 0 ? (
             <p className="text-sm text-muted">
               {t('services.servedBy', { names: servedBy.join(', ') })}

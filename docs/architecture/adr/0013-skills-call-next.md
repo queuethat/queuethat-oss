@@ -52,3 +52,21 @@ between staff, interface rule 2).
 - `private.waiting_since` is the one place that says when a guest last entered the line.
 - `api.service_target_stats` reports, per service with a target, guests called and the share called
   within it.
+
+## Warning when skills leave a service with nobody (#303)
+
+Admins can combine "who can serve" (on the service) with skills (on the resource) so that no active
+resource can serve a service; its guests then wait forever. Two ways to say so:
+
+**(1) A security-invoker view, `app.unservable_services` (chosen).** The database owns the rule and
+lists the flagged services; the Services and Counters pages read it like any other table, under the
+caller's RLS, so there is no new entry point and no signature to keep stable. It mirrors
+`private.visit_eligible` one resource at a time (mapping list, then skills, active and not archived
+only). A service nothing restricts is never flagged, so a new location with no resources stays quiet.
+
+**(2) Compute it in the admin pages from both lists.** Needs no migration, but re-derives the
+eligibility rule in TypeScript and drifts when it changes (interface rule 2).
+
+The view treats each resource alone. A person working at a counter is checked against both at call
+time, so a service can still be unservable for that pair while the view finds each of them able; the
+warning errs toward silence rather than a false alarm.

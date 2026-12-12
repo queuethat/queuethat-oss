@@ -1775,6 +1775,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "services"
       referencedColumns: ["org_id","id"]
+    },{
+      foreignKeyName: "appointment_day_counts_org_id_service_id_fkey"
+      columns: ["org_id","service_id"]
+isOneToOne: false
+      referencedRelation: "unservable_services"
+      referencedColumns: ["org_id","service_id"]
     }
                   ]
                 },"appointment_events": {
@@ -1853,6 +1859,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "services"
       referencedColumns: ["org_id","id"]
+    },{
+      foreignKeyName: "appointment_series_org_id_service_id_fkey"
+      columns: ["org_id","service_id"]
+isOneToOne: false
+      referencedRelation: "unservable_services"
+      referencedColumns: ["org_id","service_id"]
     }
                   ]
                 },"appointment_slot_counts": {
@@ -1873,6 +1885,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "services"
       referencedColumns: ["org_id","id"]
+    },{
+      foreignKeyName: "appointment_slot_counts_org_id_service_id_fkey"
+      columns: ["org_id","service_id"]
+isOneToOne: false
+      referencedRelation: "unservable_services"
+      referencedColumns: ["org_id","service_id"]
     }
                   ]
                 },"appointments": {
@@ -1917,6 +1935,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "services"
       referencedColumns: ["org_id","id"]
+    },{
+      foreignKeyName: "appointments_org_id_service_id_fkey"
+      columns: ["org_id","service_id"]
+isOneToOne: false
+      referencedRelation: "unservable_services"
+      referencedColumns: ["org_id","service_id"]
     },{
       foreignKeyName: "appointments_org_id_staff_user_id_fkey"
       columns: ["org_id","staff_user_id"]
@@ -2014,6 +2038,12 @@ isOneToOne: false
       referencedRelation: "services"
       referencedColumns: ["org_id","id"]
     },{
+      foreignKeyName: "availability_rules_org_id_service_id_fkey"
+      columns: ["org_id","service_id"]
+isOneToOne: false
+      referencedRelation: "unservable_services"
+      referencedColumns: ["org_id","service_id"]
+    },{
       foreignKeyName: "availability_rules_org_id_staff_user_id_fkey"
       columns: ["org_id","staff_user_id"]
 isOneToOne: false
@@ -2071,6 +2101,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "services"
       referencedColumns: ["org_id","id"]
+    },{
+      foreignKeyName: "booking_policies_org_id_service_id_fkey"
+      columns: ["org_id","service_id"]
+isOneToOne: false
+      referencedRelation: "unservable_services"
+      referencedColumns: ["org_id","service_id"]
     }
                   ]
                 },"business_hours": {
@@ -2223,6 +2259,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "services"
       referencedColumns: ["org_id","id"]
+    },{
+      foreignKeyName: "capacity_rules_org_id_service_id_fkey"
+      columns: ["org_id","service_id"]
+isOneToOne: false
+      referencedRelation: "unservable_services"
+      referencedColumns: ["org_id","service_id"]
     }
                   ]
                 },"channel_limits": {
@@ -2515,6 +2557,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "services"
       referencedColumns: ["org_id","location_id","id"]
+    },{
+      foreignKeyName: "events_org_id_location_id_service_id_fkey"
+      columns: ["org_id","location_id","service_id"]
+isOneToOne: false
+      referencedRelation: "unservable_services"
+      referencedColumns: ["org_id","location_id","service_id"]
     }
                   ]
                 },"form_responses": {
@@ -2585,6 +2633,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "services"
       referencedColumns: ["org_id","location_id","id"]
+    },{
+      foreignKeyName: "form_targets_org_id_location_id_service_id_fkey"
+      columns: ["org_id","location_id","service_id"]
+isOneToOne: false
+      referencedRelation: "unservable_services"
+      referencedColumns: ["org_id","location_id","service_id"]
     }
                   ]
                 },"form_versions": {
@@ -2977,6 +3031,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "services"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "journey_steps_service_id_fkey"
+      columns: ["service_id"]
+isOneToOne: false
+      referencedRelation: "unservable_services"
+      referencedColumns: ["service_id"]
     }
                   ]
                 },"journeys": {
@@ -3383,6 +3443,12 @@ isOneToOne: false
 isOneToOne: true
       referencedRelation: "services"
       referencedColumns: ["org_id","id"]
+    },{
+      foreignKeyName: "payment_policies_org_id_service_id_fkey"
+      columns: ["org_id","service_id"]
+isOneToOne: true
+      referencedRelation: "unservable_services"
+      referencedColumns: ["org_id","service_id"]
     }
                   ]
                 },"payments": {
@@ -3611,6 +3677,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "services"
       referencedColumns: ["org_id","location_id","id"]
+    },{
+      foreignKeyName: "queue_services_org_id_location_id_service_id_fkey"
+      columns: ["org_id","location_id","service_id"]
+isOneToOne: false
+      referencedRelation: "unservable_services"
+      referencedColumns: ["org_id","location_id","service_id"]
     }
                   ]
                 },"queues": {
@@ -3715,6 +3787,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "services"
       referencedColumns: ["org_id","location_id","id"]
+    },{
+      foreignKeyName: "resource_skills_org_id_location_id_service_id_fkey"
+      columns: ["org_id","location_id","service_id"]
+isOneToOne: false
+      referencedRelation: "unservable_services"
+      referencedColumns: ["org_id","location_id","service_id"]
     }
                   ]
                 },"retention_runs": {
@@ -3768,6 +3846,12 @@ isOneToOne: false
       referencedRelation: "services"
       referencedColumns: ["org_id","location_id","id"]
     },{
+      foreignKeyName: "routing_rules_org_id_location_id_service_id_fkey"
+      columns: ["org_id","location_id","service_id"]
+isOneToOne: false
+      referencedRelation: "unservable_services"
+      referencedColumns: ["org_id","location_id","service_id"]
+    },{
       foreignKeyName: "routing_rules_org_id_location_id_target_queue_id_fkey"
       columns: ["org_id","location_id","target_queue_id"]
 isOneToOne: false
@@ -3799,6 +3883,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "services"
       referencedColumns: ["org_id","location_id","id"]
+    },{
+      foreignKeyName: "service_resources_org_id_location_id_service_id_fkey"
+      columns: ["org_id","location_id","service_id"]
+isOneToOne: false
+      referencedRelation: "unservable_services"
+      referencedColumns: ["org_id","location_id","service_id"]
     }
                   ]
                 },"services": {
@@ -3825,6 +3915,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "services"
       referencedColumns: ["org_id","id"]
+    },{
+      foreignKeyName: "services_org_id_merged_into_id_fkey"
+      columns: ["org_id","merged_into_id"]
+isOneToOne: false
+      referencedRelation: "unservable_services"
+      referencedColumns: ["org_id","service_id"]
     }
                   ]
                 },"signage_slides": {
@@ -3877,6 +3973,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "services"
       referencedColumns: ["org_id","id"]
+    },{
+      foreignKeyName: "slot_waitlist_org_id_service_id_fkey"
+      columns: ["org_id","service_id"]
+isOneToOne: false
+      referencedRelation: "unservable_services"
+      referencedColumns: ["org_id","service_id"]
     }
                   ]
                 },"slug_redirects": {
@@ -4486,6 +4588,12 @@ isOneToOne: false
       referencedRelation: "services"
       referencedColumns: ["org_id","location_id","id"]
     },{
+      foreignKeyName: "visits_org_id_location_id_service_id_fkey"
+      columns: ["org_id","location_id","service_id"]
+isOneToOne: false
+      referencedRelation: "unservable_services"
+      referencedColumns: ["org_id","location_id","service_id"]
+    },{
       foreignKeyName: "visits_org_id_priority_class_id_fkey"
       columns: ["org_id","priority_class_id"]
 isOneToOne: false
@@ -4649,12 +4757,32 @@ isOneToOne: false
       referencedRelation: "services"
       referencedColumns: ["org_id","location_id","id"]
     },{
+      foreignKeyName: "visits_org_id_location_id_service_id_fkey"
+      columns: ["org_id","location_id","service_id"]
+isOneToOne: false
+      referencedRelation: "unservable_services"
+      referencedColumns: ["org_id","location_id","service_id"]
+    },{
       foreignKeyName: "visits_org_id_priority_class_id_fkey"
       columns: ["org_id","priority_class_id"]
 isOneToOne: false
       referencedRelation: "priority_classes"
       referencedColumns: ["org_id","id"]
     }
+                  ]
+                },"unservable_services": {
+                  Row: {
+                    "location_id": string,"org_id": string,"service_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                           "location_id"?: string | null,"org_id"?: string | null,"service_id"?: string | null
+                         }
+                        Update: {
+                           "location_id"?: string | null,"org_id"?: string | null,"service_id"?: string | null
+                         }
+                        Relationships: [
+                    
                   ]
                 }
           }
