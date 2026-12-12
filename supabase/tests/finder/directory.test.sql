@@ -1,7 +1,7 @@
 -- #137/#138 location finder: org public slug, redirects, location address parts and api.get_org_directory.
 begin;
 \ir ../helpers/_setup.psql
-select plan(26);
+select plan(28);
 select tests.create_world();
 
 -- A second listed location and an unlisted back office for org A; org B has its own finder.
@@ -83,6 +83,20 @@ select tests.as_postgres();
 select is((select array_agg(old_slug order by old_slug) from app.org_slug_redirects where org_id = tests.id('org_a')),
   array['acme-co', 'old-org-a'], 'the slug in use is no longer a redirect');
 
+-- Renaming in a loop keeps only the five most recent former slugs.
+select tests.as_user(tests.id('admin'));
+do $$ begin
+  for n in 1..7 loop
+    update app.organizations set public_slug = 'acme-' || n where id = tests.id('org_a');
+  end loop;
+end $$;
+select tests.as_postgres();
+select is((select array_agg(old_slug order by old_slug) from app.org_slug_redirects where org_id = tests.id('org_a')),
+  array['acme-2', 'acme-3', 'acme-4', 'acme-5', 'acme-6'], 'only the five most recent former slugs are kept');
+select throws_ok($$ insert into app.organizations (name, public_slug) values ('Squatter', 'acme-6') $$,
+  'P0001', 'slug_taken', 'a new org cannot be created with another org''s former slug');
+update app.organizations set public_slug = 'acme' where id = tests.id('org_a');
+
 -- Switched off, suspended or pending deletion: not_found.
 update app.organizations set status = 'suspended' where id = tests.id('org_a');
 select tests.as_anon();
@@ -90,11 +104,11 @@ select throws_ok($$ select * from api.get_org_directory('acme') $$, 'P0001', 'no
 select tests.as_postgres();
 update app.organizations set status = 'pending_deletion' where id = tests.id('org_a');
 select tests.as_anon();
-select throws_ok($$ select * from api.get_org_directory('acme-co') $$, 'P0001', 'not_found', 'an org pending deletion is not_found, by a former slug too');
+select throws_ok($$ select * from api.get_org_directory('acme-7') $$, 'P0001', 'not_found', 'an org pending deletion is not_found, by a former slug too');
 select tests.as_postgres();
 update app.organizations set status = 'active', public_slug = null where id = tests.id('org_a');
 select tests.as_anon();
-select throws_ok($$ select * from api.get_org_directory('acme-co') $$, 'P0001', 'not_found', 'clearing the slug switches the finder off, old slugs too');
+select throws_ok($$ select * from api.get_org_directory('acme-7') $$, 'P0001', 'not_found', 'clearing the slug switches the finder off, old slugs too');
 
 select * from finish();
 rollback;
