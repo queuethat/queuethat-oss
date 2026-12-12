@@ -87,7 +87,7 @@
   "enforce": {
     "title": "Require single sign-on",
     "label": "Require single sign-on for people on your verified domains",
-    "hint": "Staff and managers on those domains can no longer sign in with an email code or password. People already signed in stay signed in until their session ends.",
+    "hint": "Staff and managers on those domains can no longer sign in with an email code or password. Switching it on signs those people out once.",
     "notReady": "Verify a domain and sign in through your provider once as an owner first. That proves it works before you lock anyone out.",
     "owners": "Owners can always sign in with an email code, so a broken provider setup never locks you out. Anyone whose email is not on a verified domain is not affected."
   }

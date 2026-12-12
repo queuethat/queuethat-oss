@@ -36,7 +36,7 @@ OpenID Connect provider). Owners set it up under Admin, Single sign-on. Design a
 
 With "Require single sign-on" on, staff and managers whose email is on a verified domain can no longer sign in
 with an email code, a recovery link or a password. **Owners always can** (email code), so a broken provider
-setup never locks you out. People already signed in stay signed in until their session ends. It needs the
+setup never locks you out. Switching it on signs those people out once; they come back through the provider. A member who has signed in through the provider stays covered if they change their email. It needs the
 Test sign-in first and a verified domain.
 
 It works through the Auth hook `private.sso_access_token_hook`. It is enabled in `supabase/config.toml` and on
@@ -63,4 +63,5 @@ sign-in by a non-owner on the domain, which must answer 403 `sso_required`.
 - One provider per organisation. No SAML, SCIM, group-to-role mapping or back-channel logout.
 - Someone who controls a verified domain's provider can sign in any existing account on that domain, including
   a person who is also in another organisation. Verify only domains you own.
-- Turning enforcement on does not end sessions that already exist.
+- Someone who owns any organisation is never required to use SSO, in any organisation they belong to.
+- Supabase multi-factor step-up is not available to people SSO is required of.

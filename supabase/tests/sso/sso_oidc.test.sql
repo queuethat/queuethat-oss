@@ -1,7 +1,7 @@
 -- #324 (ADR 0015) stage 1: single sign-on connection, domains, state and the sign-in decision.
 begin;
 \ir ../helpers/_setup.psql
-select plan(89);
+select plan(91);
 select tests.create_world();
 delete from app.sso_identities;
 delete from app.sso_domains;
@@ -252,6 +252,13 @@ select api.sso_complete(tests.id('org_a'), 'https://idp.example.test', 'sub-staf
 select tests.as_postgres();
 update app.sso_sessions set expires_at = now() - interval '1 second';
 select is(tests.hook('staff', 'otp') -> 'error' ->> 'message', 'sso_required', 'an expired marker does not count');
+update auth.users set email = 'staff@moved.example' where id = tests.id('staff');
+select is(tests.hook('staff', 'password') -> 'error' ->> 'message', 'sso_required', 'changing the email address does not escape a member who signed in through the provider');
+delete from app.sso_identities where user_id = tests.id('staff');
+update auth.users set email = 'staff@test.local' where id = tests.id('staff');
+insert into app.memberships (org_id, user_id, role) values (tests.id('org_b'), tests.id('staff'), 'owner');
+select is(tests.hook('staff', 'password') -> 'claims' ->> 'sub', 'x', 'an owner of any org keeps email sign-in everywhere');
+delete from app.memberships where user_id = tests.id('staff') and org_id = tests.id('org_b');
 update app.sso_domains set domain = 'elsewhere.test' where org_id = tests.id('org_a') and domain = 'test.local';
 select is(tests.hook('staff', 'password') -> 'claims' ->> 'sub', 'x', 'a member whose email is not on a verified domain is not required to use SSO');
 select tests.act_as('owner');

@@ -103,16 +103,16 @@ answers with a redirect or a generic "no single sign-on for this address", and i
 ## Enforcement and break-glass
 
 An owner can switch on "require SSO". Then password, emailed-code and recovery sign-in are refused for
-non-owner members whose email is on a verified domain of that org. **Owners are exempt**: they keep their
+non-owner members whose email is on a verified domain of that org. **Owners (of any org) are exempt**: they keep their
 email-code sign-in, so a broken provider never locks an org out. It can only be switched on after an owner's
 successful SSO sign-in (`tested_at`) and with a verified domain.
 
 Mechanism (spike result, checked against the local Auth server): the Auth `custom_access_token` hook
 `private.sso_access_token_hook` runs on every new session. It returns a 403 `sso_required` for a user
-`private.sso_enforced_for` names, unless `api.sso_complete` accepted that user in the last two minutes
+`private.sso_enforced_for` names, unless `api.sso_complete` accepted that user in the last 30 seconds
 (`app.sso_sessions` marker, consumed once) and the grant is `magiclink` or `otp` (the hand-off token). Observed
 `authentication_method` values: `password`, `otp` (emailed code), `magiclink`, `token_refresh`; refresh always
-passes, so enforcement does not end sessions that already exist. The hook must be enabled: `config.toml` does it
+passes, so a refresh never needs the provider. Switching enforcement on ends the existing sessions of the members it covers once. The hook must be enabled: `config.toml` does it
 locally and for self-hosting; hosted projects set it under Authentication, Hooks (see `docs/ops/pilot-deploy.md`).
 Without the hook, enforcement is not applied, so the setup page cannot be trusted alone: the guide says so.
 

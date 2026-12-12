@@ -340,7 +340,7 @@ create table app.sso_sessions (
   user_id uuid primary key references auth.users (id) on delete cascade,
   expires_at timestamptz not null
 );
-comment on table app.sso_sessions is 'One-time marker (2 minutes) that api.sso_complete just accepted this user, consumed by private.sso_access_token_hook.';
+comment on table app.sso_sessions is 'One-time marker (30 seconds) that api.sso_complete just accepted this user, consumed by private.sso_access_token_hook.';
 alter table app.sso_sessions enable row level security;
 create policy sso_sessions_select on app.sso_sessions for select to authenticated using (false);
 revoke all on app.sso_sessions from public, anon, authenticated;
@@ -348,13 +348,17 @@ grant all on app.sso_sessions to service_role;
 
 create function private.sso_enforced_for(p_user_id uuid) returns boolean
 language sql stable security definer set search_path = '' as $$
-  select exists (
+  -- owners of any org are exempt (break-glass); a member is covered by an org's rule when their email is on its
+  -- verified domain or they have signed in through its provider (so changing the email does not escape it)
+  select not exists (select 1 from app.memberships o where o.user_id = p_user_id and o.role = 'owner')
+    and exists (
     select 1
     from app.memberships m
     join app.sso_connections c on c.org_id = m.org_id and c.enforced and c.status = 'active'
-    join auth.users u on u.id = m.user_id
-    join app.sso_domains d on d.org_id = m.org_id and d.verified_at is not null and d.domain = split_part(lower(u.email), '@', 2)
-    where m.user_id = p_user_id and m.role <> 'owner'
+    where m.user_id = p_user_id
+      and (exists (select 1 from app.sso_identities i where i.org_id = m.org_id and i.user_id = m.user_id)
+        or exists (select 1 from auth.users u join app.sso_domains d on d.org_id = m.org_id and d.verified_at is not null
+                   and d.domain = split_part(lower(u.email), '@', 2) where u.id = m.user_id))
   )
 $$;
 comment on function private.sso_enforced_for(uuid) is
@@ -379,7 +383,7 @@ begin
 end $$;
 comment on function private.sso_access_token_hook(jsonb) is
   'Supabase Auth custom_access_token hook. Refuses (403 sso_required) a new session for a user private.sso_enforced_for '
-  'names unless api.sso_complete accepted them in the last two minutes. Refresh-token grants always pass. Needs '
+  'names unless api.sso_complete accepted them in the last 30 seconds. Refresh-token grants always pass. Needs '
   '[auth.hook.custom_access_token] pointing here (config.toml; hosted projects set it in the dashboard).';
 revoke all on function private.sso_access_token_hook(jsonb) from public, anon, authenticated;
 grant usage on schema private to supabase_auth_admin;
@@ -399,6 +403,11 @@ begin
     end if;
   end if;
   update app.sso_connections set enforced = coalesce(p_enforced, false), updated_at = now() where org_id = p_org_id;
+  if coalesce(p_enforced, false) and not c.enforced then
+    -- sessions opened by password or emailed code before now must not outlive the rule
+    delete from auth.sessions s where private.sso_enforced_for(s.user_id)
+      and exists (select 1 from app.memberships m where m.user_id = s.user_id and m.org_id = p_org_id);
+  end if;
   return private.sso_settings_json(p_org_id);
 end $$;
 comment on function api.set_sso_enforced(uuid, boolean) is
@@ -487,7 +496,7 @@ begin
 
   insert into app.sso_identities (org_id, issuer, subject, user_id) values (p_org_id, p_issuer, p_subject, v_user)
   on conflict (org_id, issuer, subject) do update set last_login_at = now();
-  insert into app.sso_sessions (user_id, expires_at) values (v_user, now() + interval '2 minutes')
+  insert into app.sso_sessions (user_id, expires_at) values (v_user, now() + interval '30 seconds')
   on conflict (user_id) do update set expires_at = excluded.expires_at;
   -- an owner who can sign in through the connection has tested it
   if m.role = 'owner' then
