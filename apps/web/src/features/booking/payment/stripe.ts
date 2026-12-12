@@ -27,7 +27,7 @@ export interface StripeJs {
 
 declare global {
   interface Window {
-    Stripe?: (publishableKey: string) => StripeJs;
+    Stripe?: (publishableKey: string, options?: { stripeAccount: string }) => StripeJs;
   }
 }
 
@@ -50,9 +50,17 @@ function loadScript(): Promise<void> {
   return loading;
 }
 
-/** Loads Stripe.js and returns a client for the publishable key. */
-export async function loadStripe(publishableKey: string): Promise<StripeJs> {
+/**
+ * Loads Stripe.js and returns a client for the publishable key. For a payment made on a business's
+ * connected account (direct charges) pass its id so the Payment Element talks to that account.
+ */
+export async function loadStripe(
+  publishableKey: string,
+  stripeAccount?: string | null,
+): Promise<StripeJs> {
   await loadScript();
   if (!window.Stripe) throw new Error('stripe_unavailable');
-  return window.Stripe(publishableKey);
+  return stripeAccount
+    ? window.Stripe(publishableKey, { stripeAccount })
+    : window.Stripe(publishableKey);
 }

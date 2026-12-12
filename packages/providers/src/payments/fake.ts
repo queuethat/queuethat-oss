@@ -13,6 +13,7 @@ export const FAKE_WEBHOOK_TOLERANCE_SECONDS = 300;
 interface Intent {
   id: string;
   amountMinor: number;
+  account?: string;
   state: 'held' | 'captured' | 'released' | 'refunded';
   refundedMinor: number;
 }
@@ -21,6 +22,10 @@ export class FakePaymentProvider implements PaymentProvider {
   readonly providerName = 'fake';
   private intents = new Map<string, Intent>();
   private byKey = new Map<string, string>();
+  /** The connected account each intent was created on, for tests. */
+  accountOf(intentId: string): string | undefined {
+    return this.intents.get(intentId)?.account;
+  }
 
   constructor(
     private readonly webhookSecret = 'fake_whsec',
@@ -50,8 +55,9 @@ export class FakePaymentProvider implements PaymentProvider {
     intentId: string,
     amountMinor?: number,
     _idempotencyKey?: string,
+    account?: string,
   ): Promise<PaymentResult> {
-    const intent = this.mustGet(intentId);
+    const intent = this.mustGet(intentId, account);
     if (intent.state === 'released') throw new PaymentError('intent_released', false);
     if (amountMinor !== undefined && amountMinor > intent.amountMinor)
       throw new PaymentError('amount_too_large', false);
@@ -59,14 +65,23 @@ export class FakePaymentProvider implements PaymentProvider {
     return { intentId, status: 'captured', amountMinor: amountMinor ?? intent.amountMinor };
   }
 
-  async release(intentId: string, _idempotencyKey?: string): Promise<PaymentResult> {
-    const intent = this.mustGet(intentId);
+  async release(
+    intentId: string,
+    _idempotencyKey?: string,
+    account?: string,
+  ): Promise<PaymentResult> {
+    const intent = this.mustGet(intentId, account);
     if (intent.state === 'held') intent.state = 'released';
     return { intentId, status: 'released' };
   }
 
-  async refund(intentId: string, amountMinor: number | undefined, idempotencyKey: string) {
-    const intent = this.mustGet(intentId);
+  async refund(
+    intentId: string,
+    amountMinor: number | undefined,
+    idempotencyKey: string,
+    account?: string,
+  ) {
+    const intent = this.mustGet(intentId, account);
     const refund = this.byKey.get(idempotencyKey);
     if (intent.state !== 'captured' && !refund) throw new PaymentError('not_refundable', false);
     const amount = amountMinor ?? intent.amountMinor - intent.refundedMinor;
@@ -104,19 +119,29 @@ export class FakePaymentProvider implements PaymentProvider {
     });
   }
 
-  private open(input: { amountMinor: number; idempotencyKey: string }, state: Intent['state']) {
+  private open(
+    input: { amountMinor: number; idempotencyKey: string; account?: string },
+    state: Intent['state'],
+  ) {
     const existing = this.byKey.get(input.idempotencyKey);
     const id = existing ?? `fake_pi_${crypto.randomUUID()}`;
     if (!existing) {
       this.byKey.set(input.idempotencyKey, id);
-      this.intents.set(id, { id, amountMinor: input.amountMinor, state, refundedMinor: 0 });
+      this.intents.set(id, {
+        id,
+        amountMinor: input.amountMinor,
+        account: input.account,
+        state,
+        refundedMinor: 0,
+      });
     }
     return { intentId: id, clientSecret: `${id}_secret` };
   }
 
-  private mustGet(intentId: string): Intent {
+  private mustGet(intentId: string, account?: string): Intent {
     const intent = this.intents.get(intentId);
-    if (!intent) throw new PaymentError('unknown_intent', false);
+    // Like Stripe, an intent is invisible from any account but its own.
+    if (!intent || intent.account !== account) throw new PaymentError('unknown_intent', false);
     return intent;
   }
 }

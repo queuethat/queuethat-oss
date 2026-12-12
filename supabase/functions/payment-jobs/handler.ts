@@ -24,6 +24,8 @@ export interface StoredPayment {
   amount_minor: number;
   currency: string;
   org_id: string;
+  /** Connected account the payment was created on; null = the deployment's own account. */
+  stripe_account: string | null;
 }
 
 export type PaymentReport =
@@ -46,10 +48,13 @@ function json(status: number, body: unknown): Response {
 async function perform(job: PaymentJob, p: StoredPayment, provider: PaymentProvider): Promise<PaymentResult> {
   // The job id is the idempotency key, so the provider sees one effect however often this runs.
   const key = job.id;
-  if (job.action === 'release') return provider.release(need(p.intent_id), key);
-  if (job.action === 'refund') return provider.refund(need(p.intent_id), job.amount_minor ?? undefined, key);
+  // Every call goes to the account the payment was created on, so a reconnect can't move a refund.
+  const account = p.stripe_account ?? undefined;
+  if (job.action === 'release') return provider.release(need(p.intent_id), key, account);
+  if (job.action === 'refund') return provider.refund(need(p.intent_id), job.amount_minor ?? undefined, key, account);
   if (p.kind === 'card_on_file') {
     return provider.chargeSavedCard({
+      ...(account ? { account } : {}),
       orgId: p.org_id,
       paymentMethodId: need(p.payment_method_id),
       customerId: need(p.customer_id),
@@ -58,7 +63,7 @@ async function perform(job: PaymentJob, p: StoredPayment, provider: PaymentProvi
       idempotencyKey: key,
     });
   }
-  return provider.capture(need(p.intent_id), job.amount_minor ?? undefined, key);
+  return provider.capture(need(p.intent_id), job.amount_minor ?? undefined, key, account);
 }
 
 function need(value: string | null): string {

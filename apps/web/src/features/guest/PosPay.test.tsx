@@ -22,6 +22,7 @@ const info = (o: Record<string, unknown> = {}) => ({
   releaseAfter: 'served',
   clientSecret: 'cs_1',
   publishableKey: '',
+  stripeAccount: null,
   ...o,
 });
 

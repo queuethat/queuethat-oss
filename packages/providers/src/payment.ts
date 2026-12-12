@@ -35,6 +35,11 @@ export class PaymentError extends Error {
 }
 
 interface MoneyInput {
+  /**
+   * Connected Stripe account (`acct_...`) the money belongs to. When set, every provider call for it
+   * is made on that account (direct charges); absent keeps the single-account behaviour.
+   */
+  account?: string;
   orgId: string;
   amountMinor: number;
   currency: string;
@@ -51,12 +56,14 @@ export interface PaymentProvider {
   createDeposit(i: MoneyInput): Promise<{ intentId: string; clientSecret: string }>;
   /** Saves a card for later off-session use (SetupIntent), for appointments too far out to hold. */
   saveCard(i: {
+    account?: string;
     orgId: string;
     refId: string;
     idempotencyKey: string;
   }): Promise<{ setupIntentId: string; clientSecret: string }>;
   /** Charges a saved card off-session (no-show fee). A card that needs the guest present fails non-retryably. */
   chargeSavedCard(i: {
+    account?: string;
     orgId: string;
     paymentMethodId: string;
     customerId: string;
@@ -65,14 +72,20 @@ export interface PaymentProvider {
     idempotencyKey: string;
   }): Promise<PaymentResult>;
   /** Charges a hold, or part of it. Above the authorised amount throws a non-retryable PaymentError. */
-  capture(intentId: string, amountMinor?: number, idempotencyKey?: string): Promise<PaymentResult>;
+  capture(
+    intentId: string,
+    amountMinor?: number,
+    idempotencyKey?: string,
+    account?: string,
+  ): Promise<PaymentResult>;
   /** Drops a hold without charging. Releasing twice is a no-op. */
-  release(intentId: string, idempotencyKey?: string): Promise<PaymentResult>;
+  release(intentId: string, idempotencyKey?: string, account?: string): Promise<PaymentResult>;
   /** Refunds all (`undefined`) or part of a succeeded payment. */
   refund(
     intentId: string,
     amountMinor: number | undefined,
     idempotencyKey: string,
+    account?: string,
   ): Promise<PaymentResult>;
   /** Verifies the provider's signature and returns the events in a webhook request. Throws on a bad or stale signature. */
   parseWebhook(req: Request): Promise<PaymentEvent[]>;

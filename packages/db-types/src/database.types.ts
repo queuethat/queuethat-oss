@@ -3532,14 +3532,14 @@ isOneToOne: true
                   ]
                 },"payments": {
                   Row: {
-                    "amount_minor": number,"appointment_id": string | null,"cancel_cutoff_hours": number,"created_at": string,"currency": string,"customer_id": string | null,"id": string,"idempotency_key": string,"intent_id": string | null,"kind": string,"location_id": string,"org_id": string,"payment_method_id": string | null,"provider": string,"refunded_minor": number,"release_after": string,"setup_intent_id": string | null,"status": string,"updated_at": string,"visit_id": string | null
+                    "amount_minor": number,"appointment_id": string | null,"cancel_cutoff_hours": number,"created_at": string,"currency": string,"customer_id": string | null,"id": string,"idempotency_key": string,"intent_id": string | null,"kind": string,"location_id": string,"org_id": string,"payment_method_id": string | null,"provider": string,"refunded_minor": number,"release_after": string,"setup_intent_id": string | null,"status": string,"stripe_account": string | null,"updated_at": string,"visit_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount_minor": number,"appointment_id"?: string | null,"cancel_cutoff_hours"?: number,"created_at"?: string,"currency": string,"customer_id"?: string | null,"id"?: string,"idempotency_key": string,"intent_id"?: string | null,"kind": string,"location_id": string,"org_id": string,"payment_method_id"?: string | null,"provider": string,"refunded_minor"?: number,"release_after"?: string,"setup_intent_id"?: string | null,"status"?: string,"updated_at"?: string,"visit_id"?: string | null
+                    "amount_minor": number,"appointment_id"?: string | null,"cancel_cutoff_hours"?: number,"created_at"?: string,"currency": string,"customer_id"?: string | null,"id"?: string,"idempotency_key": string,"intent_id"?: string | null,"kind": string,"location_id": string,"org_id": string,"payment_method_id"?: string | null,"provider": string,"refunded_minor"?: number,"release_after"?: string,"setup_intent_id"?: string | null,"status"?: string,"stripe_account"?: string | null,"updated_at"?: string,"visit_id"?: string | null
                   }
                   Update: {
-                    "amount_minor"?: number,"appointment_id"?: string | null,"cancel_cutoff_hours"?: number,"created_at"?: string,"currency"?: string,"customer_id"?: string | null,"id"?: string,"idempotency_key"?: string,"intent_id"?: string | null,"kind"?: string,"location_id"?: string,"org_id"?: string,"payment_method_id"?: string | null,"provider"?: string,"refunded_minor"?: number,"release_after"?: string,"setup_intent_id"?: string | null,"status"?: string,"updated_at"?: string,"visit_id"?: string | null
+                    "amount_minor"?: number,"appointment_id"?: string | null,"cancel_cutoff_hours"?: number,"created_at"?: string,"currency"?: string,"customer_id"?: string | null,"id"?: string,"idempotency_key"?: string,"intent_id"?: string | null,"kind"?: string,"location_id"?: string,"org_id"?: string,"payment_method_id"?: string | null,"provider"?: string,"refunded_minor"?: number,"release_after"?: string,"setup_intent_id"?: string | null,"status"?: string,"stripe_account"?: string | null,"updated_at"?: string,"visit_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -3662,14 +3662,14 @@ isOneToOne: false
                   ]
                 },"provider_settings": {
                   Row: {
-                    "channel": string,"config": NonNullable<Json>,"enabled": boolean,"endpoint_id": string,"id": string,"messaging_campaign_ref": string | null,"mode": string,"org_id": string,"provider": string,"secret_hints": NonNullable<Json>,"secret_ids": NonNullable<Json>,"updated_at": string,"verified_at": string | null,"version": number
+                    "channel": string,"config": NonNullable<Json>,"enabled": boolean,"endpoint_id": string,"id": string,"messaging_campaign_ref": string | null,"mode": string,"org_id": string,"provider": string,"secret_hints": NonNullable<Json>,"secret_ids": NonNullable<Json>,"stripe_account": string | null,"updated_at": string,"verified_at": string | null,"version": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "channel": string,"config"?: NonNullable<Json>,"enabled"?: boolean,"endpoint_id"?: string,"id"?: string,"messaging_campaign_ref"?: string | null,"mode": string,"org_id": string,"provider": string,"secret_hints"?: NonNullable<Json>,"secret_ids"?: NonNullable<Json>,"updated_at"?: string,"verified_at"?: string | null,"version"?: number
+                    "channel": string,"config"?: NonNullable<Json>,"enabled"?: boolean,"endpoint_id"?: string,"id"?: string,"messaging_campaign_ref"?: string | null,"mode": string,"org_id": string,"provider": string,"secret_hints"?: NonNullable<Json>,"secret_ids"?: NonNullable<Json>,"stripe_account"?: string | null,"updated_at"?: string,"verified_at"?: string | null,"version"?: number
                   }
                   Update: {
-                    "channel"?: string,"config"?: NonNullable<Json>,"enabled"?: boolean,"endpoint_id"?: string,"id"?: string,"messaging_campaign_ref"?: string | null,"mode"?: string,"org_id"?: string,"provider"?: string,"secret_hints"?: NonNullable<Json>,"secret_ids"?: NonNullable<Json>,"updated_at"?: string,"verified_at"?: string | null,"version"?: number
+                    "channel"?: string,"config"?: NonNullable<Json>,"enabled"?: boolean,"endpoint_id"?: string,"id"?: string,"messaging_campaign_ref"?: string | null,"mode"?: string,"org_id"?: string,"provider"?: string,"secret_hints"?: NonNullable<Json>,"secret_ids"?: NonNullable<Json>,"stripe_account"?: string | null,"updated_at"?: string,"verified_at"?: string | null,"version"?: number
                   }
                   Relationships: [
                     {
