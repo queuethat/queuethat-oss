@@ -503,3 +503,20 @@ api.link_visit_guest
 # #277 video link host check (reads the operator host list; not anon)
 private.video_link_ok
 api.job_stats
+
+# #282 calendar sync
+private.drop_calendar_connection
+private.kick_calendar_sync
+private.mark_calendar_events
+api.begin_calendar_connect
+api.update_calendar_connection
+api.disconnect_calendar
+api.finish_calendar_connect
+api.calendar_credentials
+api.claim_calendar_work
+api.report_calendar_sync
+api.report_calendar_event
+api.save_calendar_watch
+api.calendar_push
+ops.kick_calendar_sync_if_due
+ops.sweep_calendar_secrets

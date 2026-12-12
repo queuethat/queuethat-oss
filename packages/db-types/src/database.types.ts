@@ -80,6 +80,9 @@ export type Database = {
 "attach_payment_intent":
 { Args: { "p_intent_id": string,"p_payment_id": string,"p_setup_intent_id": string }; Returns: undefined
                            },
+"begin_calendar_connect":
+{ Args: { "p_org_id": string,"p_provider": Database["app"]['Enums']["calendar_provider"] }; Returns: string
+                           },
 "begin_data_export":
 { Args: { "p_format": string,"p_idempotency_key": string }; Returns: Database["api"]['CompositeTypes']["export_ticket"]
                           SetofOptions: {
@@ -133,6 +136,9 @@ export type Database = {
         isOneToOne: true
         isSetofReturn: false
       } },
+"calendar_credentials":
+{ Args: { "p_id": string,"p_user_id": string }; Returns: Json
+                           },
 "calendar_feed_events":
 { Args: { "p_token": string }; Returns: Database["api"]['CompositeTypes']["appointment_row"][]
                           SetofOptions: {
@@ -141,6 +147,9 @@ export type Database = {
         isOneToOne: false
         isSetofReturn: true
       } },
+"calendar_push":
+{ Args: { "p_channel_id": string,"p_token": string }; Returns: boolean
+                           },
 "call_next":
 { Args: { "p_counter_id": string,"p_idempotency_key": string,"p_mode"?: string,"p_queue_id": string }; Returns: Database["api"]['CompositeTypes']["visit_row"]
                           SetofOptions: {
@@ -162,6 +171,9 @@ export type Database = {
                            },
 "cancel_series_from":
 { Args: { "p_from": string,"p_idempotency_key": string,"p_series_id": string }; Returns: number
+                           },
+"claim_calendar_work":
+{ Args: { "p_lease_seconds": number,"p_limit": number }; Returns: Json
                            },
 "claim_integration_jobs":
 { Args: { "p_lease_seconds": number,"p_limit": number }; Returns: Database["api"]['CompositeTypes']["integration_job"][]
@@ -310,6 +322,9 @@ export type Database = {
 "device_heartbeat":
 { Args: { "p_app_version": string,"p_disconnects"?: number }; Returns: undefined
                            },
+"disconnect_calendar":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
 "display_onsite_code":
 { Args: { "p_location_id": string }; Returns: Database["api"]['CompositeTypes']["onsite_code"]
                           SetofOptions: {
@@ -412,6 +427,9 @@ export type Database = {
         isOneToOne: true
         isSetofReturn: false
       } },
+"finish_calendar_connect":
+{ Args: { "p_refresh_token": string,"p_state": string,"p_user_id": string }; Returns: string
+                           },
 "get_appointment":
 { Args: { "p_token": string }; Returns: Database["app"]['Enums']["appointment_status"]
                           SetofOptions: {
@@ -1001,6 +1019,12 @@ export type Database = {
         isOneToOne: true
         isSetofReturn: false
       } },
+"report_calendar_event":
+{ Args: { "p_id": string,"p_result": Json }; Returns: undefined
+                           },
+"report_calendar_sync":
+{ Args: { "p_id": string,"p_result": Json }; Returns: undefined
+                           },
 "report_incident":
 { Args: { "p_data_categories"?: (string)[],"p_description"?: string,"p_detected_at"?: string,"p_idempotency_key"?: string,"p_kind": string,"p_notify_platform"?: boolean,"p_org_id": string,"p_title": string }; Returns: string
                            },
@@ -1082,6 +1106,9 @@ export type Database = {
         isOneToOne: false
         isSetofReturn: true
       } },
+"save_calendar_watch":
+{ Args: { "p_calendar_id": string,"p_channel_id": string,"p_connection_id": string,"p_expires_at": string,"p_resource_id": string,"p_token": string }; Returns: undefined
+                           },
 "save_form_draft":
 { Args: { "p_fields": Json,"p_form_id": string,"p_location_id": string,"p_name": string,"p_org_id": string,"p_purpose_text": string,"p_retention_days": number }; Returns: string
                            },
@@ -1424,6 +1451,9 @@ export type Database = {
                            },
 "unsubscribe_outbox":
 { Args: { "p_outbox_id": string }; Returns: undefined
+                           },
+"update_calendar_connection":
+{ Args: { "p_busy_calendar_ids": (string)[],"p_id": string,"p_write_events": boolean }; Returns: undefined
                            },
 "update_incident_log_entry":
 { Args: { "p_actions_taken"?: string,"p_description"?: string,"p_id": string,"p_people_affected"?: number,"p_regulator_notified"?: string }; Returns: undefined
@@ -2063,6 +2093,52 @@ isOneToOne: false
       referencedColumns: ["org_id","id"]
     }
                   ]
+                },"calendar_connections": {
+                  Row: {
+                    "busy_calendar_ids": (string)[],"created_at": string,"error_code": string | null,"id": string,"last_synced_at": string | null,"lease_id": string | null,"locked_until": string | null,"org_id": string,"provider": Database["app"]['Enums']["calendar_provider"],"refresh_secret_id": string | null,"status": string,"sync_due_at": string,"user_id": string,"write_events": boolean
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "busy_calendar_ids"?: (string)[],"created_at"?: string,"error_code"?: string | null,"id"?: string,"last_synced_at"?: string | null,"lease_id"?: string | null,"locked_until"?: string | null,"org_id": string,"provider": Database["app"]['Enums']["calendar_provider"],"refresh_secret_id"?: string | null,"status"?: string,"sync_due_at"?: string,"user_id": string,"write_events"?: boolean
+                  }
+                  Update: {
+                    "busy_calendar_ids"?: (string)[],"created_at"?: string,"error_code"?: string | null,"id"?: string,"last_synced_at"?: string | null,"lease_id"?: string | null,"locked_until"?: string | null,"org_id"?: string,"provider"?: Database["app"]['Enums']["calendar_provider"],"refresh_secret_id"?: string | null,"status"?: string,"sync_due_at"?: string,"user_id"?: string,"write_events"?: boolean
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "calendar_connections_org_id_user_id_fkey"
+      columns: ["org_id","user_id"]
+isOneToOne: false
+      referencedRelation: "memberships"
+      referencedColumns: ["org_id","user_id"]
+    }
+                  ]
+                },"calendar_events": {
+                  Row: {
+                    "appointment_id": string,"attempts": number,"connection_id": string,"error": string | null,"external_id": string | null,"id": string,"lease_id": string | null,"locked_until": string | null,"next_attempt_at": string,"org_id": string,"status": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "appointment_id": string,"attempts"?: number,"connection_id": string,"error"?: string | null,"external_id"?: string | null,"id"?: string,"lease_id"?: string | null,"locked_until"?: string | null,"next_attempt_at"?: string,"org_id": string,"status"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "appointment_id"?: string,"attempts"?: number,"connection_id"?: string,"error"?: string | null,"external_id"?: string | null,"id"?: string,"lease_id"?: string | null,"locked_until"?: string | null,"next_attempt_at"?: string,"org_id"?: string,"status"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "calendar_events_org_id_appointment_id_fkey"
+      columns: ["org_id","appointment_id"]
+isOneToOne: false
+      referencedRelation: "appointments"
+      referencedColumns: ["org_id","id"]
+    },{
+      foreignKeyName: "calendar_events_org_id_connection_id_fkey"
+      columns: ["org_id","connection_id"]
+isOneToOne: false
+      referencedRelation: "calendar_connections"
+      referencedColumns: ["org_id","id"]
+    }
+                  ]
                 },"calendar_feeds": {
                   Row: {
                     "created_at": string,"id": string,"include_guest_names": boolean,"last_accessed_at": string | null,"org_id": string,"revoked_at": string | null,"token_hash": string,"user_id": string
@@ -2081,6 +2157,46 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "memberships"
       referencedColumns: ["org_id","user_id"]
+    }
+                  ]
+                },"calendar_oauth_states": {
+                  Row: {
+                    "expires_at": string,"org_id": string,"provider": Database["app"]['Enums']["calendar_provider"],"state_hash": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "expires_at": string,"org_id": string,"provider": Database["app"]['Enums']["calendar_provider"],"state_hash": string,"user_id": string
+                  }
+                  Update: {
+                    "expires_at"?: string,"org_id"?: string,"provider"?: Database["app"]['Enums']["calendar_provider"],"state_hash"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "calendar_oauth_states_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"calendar_watches": {
+                  Row: {
+                    "calendar_id": string,"channel_id": string,"connection_id": string,"expires_at": string,"id": string,"org_id": string,"resource_id": string | null,"token_hash": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "calendar_id": string,"channel_id": string,"connection_id": string,"expires_at": string,"id"?: string,"org_id": string,"resource_id"?: string | null,"token_hash": string
+                  }
+                  Update: {
+                    "calendar_id"?: string,"channel_id"?: string,"connection_id"?: string,"expires_at"?: string,"id"?: string,"org_id"?: string,"resource_id"?: string | null,"token_hash"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "calendar_watches_org_id_connection_id_fkey"
+      columns: ["org_id","connection_id"]
+isOneToOne: false
+      referencedRelation: "calendar_connections"
+      referencedColumns: ["org_id","id"]
     }
                   ]
                 },"capacity_rules": {
@@ -4551,7 +4667,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "actor_kind": "staff"|"guest"|"device"|"system"|"platform"|"api_key","appointment_status": "booked"|"cancelled"|"checked_in"|"no_show"|"completed"|"offered"|"pending_payment","assignment_strategy": "none"|"round_robin"|"least_busy","availability_kind": "unavailable"|"extra","capacity_scope": "slot"|"day","contact_channel": "phone"|"email"|"telegram","device_kind": "display"|"kiosk","event_status": "scheduled"|"cancelled","intake_field_type": "text"|"select"|"checkbox"|"phone"|"number"|"date","intake_sensitivity": "normal"|"personal"|"sensitive","intake_visibility": "guest"|"staff_only","join_restriction": "none"|"onsite_code"|"geofence","member_role": "staff"|"manager"|"admin"|"owner","message_category": "transactional"|"marketing","notification_channel": "push"|"email"|"sms"|"whatsapp"|"console"|"telegram"|"wallet"|"apns","notification_status": "queued"|"claimed"|"sent"|"failed"|"dead"|"suppressed","org_status": "active"|"suspended"|"pending_deletion","payment_status": "created"|"held"|"captured"|"released"|"failed","priority_condition": "source"|"intake_answer","resource_kind": "counter"|"desk"|"room"|"table"|"chair"|"staff","signage_kind": "image"|"text","single_active_scope": "off"|"location"|"org","support_scope": "read"|"act","waitlist_status": "waiting"|"offered"|"claimed"|"expired"|"cancelled"
+            "actor_kind": "staff"|"guest"|"device"|"system"|"platform"|"api_key","appointment_status": "booked"|"cancelled"|"checked_in"|"no_show"|"completed"|"offered"|"pending_payment","assignment_strategy": "none"|"round_robin"|"least_busy","availability_kind": "unavailable"|"extra","calendar_provider": "google"|"microsoft","capacity_scope": "slot"|"day","contact_channel": "phone"|"email"|"telegram","device_kind": "display"|"kiosk","event_status": "scheduled"|"cancelled","intake_field_type": "text"|"select"|"checkbox"|"phone"|"number"|"date","intake_sensitivity": "normal"|"personal"|"sensitive","intake_visibility": "guest"|"staff_only","join_restriction": "none"|"onsite_code"|"geofence","member_role": "staff"|"manager"|"admin"|"owner","message_category": "transactional"|"marketing","notification_channel": "push"|"email"|"sms"|"whatsapp"|"console"|"telegram"|"wallet"|"apns","notification_status": "queued"|"claimed"|"sent"|"failed"|"dead"|"suppressed","org_status": "active"|"suspended"|"pending_deletion","payment_status": "created"|"held"|"captured"|"released"|"failed","priority_condition": "source"|"intake_answer","resource_kind": "counter"|"desk"|"room"|"table"|"chair"|"staff","signage_kind": "image"|"text","single_active_scope": "off"|"location"|"org","support_scope": "read"|"act","waitlist_status": "waiting"|"offered"|"claimed"|"expired"|"cancelled"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -4671,7 +4787,7 @@ export const Constants = {
           }
         },"app": {
           Enums: {
-            "actor_kind": ["staff", "guest", "device", "system", "platform", "api_key"],"appointment_status": ["booked", "cancelled", "checked_in", "no_show", "completed", "offered", "pending_payment"],"assignment_strategy": ["none", "round_robin", "least_busy"],"availability_kind": ["unavailable", "extra"],"capacity_scope": ["slot", "day"],"contact_channel": ["phone", "email", "telegram"],"device_kind": ["display", "kiosk"],"event_status": ["scheduled", "cancelled"],"intake_field_type": ["text", "select", "checkbox", "phone", "number", "date"],"intake_sensitivity": ["normal", "personal", "sensitive"],"intake_visibility": ["guest", "staff_only"],"join_restriction": ["none", "onsite_code", "geofence"],"member_role": ["staff", "manager", "admin", "owner"],"message_category": ["transactional", "marketing"],"notification_channel": ["push", "email", "sms", "whatsapp", "console", "telegram", "wallet", "apns"],"notification_status": ["queued", "claimed", "sent", "failed", "dead", "suppressed"],"org_status": ["active", "suspended", "pending_deletion"],"payment_status": ["created", "held", "captured", "released", "failed"],"priority_condition": ["source", "intake_answer"],"resource_kind": ["counter", "desk", "room", "table", "chair", "staff"],"signage_kind": ["image", "text"],"single_active_scope": ["off", "location", "org"],"support_scope": ["read", "act"],"waitlist_status": ["waiting", "offered", "claimed", "expired", "cancelled"]
+            "actor_kind": ["staff", "guest", "device", "system", "platform", "api_key"],"appointment_status": ["booked", "cancelled", "checked_in", "no_show", "completed", "offered", "pending_payment"],"assignment_strategy": ["none", "round_robin", "least_busy"],"availability_kind": ["unavailable", "extra"],"calendar_provider": ["google", "microsoft"],"capacity_scope": ["slot", "day"],"contact_channel": ["phone", "email", "telegram"],"device_kind": ["display", "kiosk"],"event_status": ["scheduled", "cancelled"],"intake_field_type": ["text", "select", "checkbox", "phone", "number", "date"],"intake_sensitivity": ["normal", "personal", "sensitive"],"intake_visibility": ["guest", "staff_only"],"join_restriction": ["none", "onsite_code", "geofence"],"member_role": ["staff", "manager", "admin", "owner"],"message_category": ["transactional", "marketing"],"notification_channel": ["push", "email", "sms", "whatsapp", "console", "telegram", "wallet", "apns"],"notification_status": ["queued", "claimed", "sent", "failed", "dead", "suppressed"],"org_status": ["active", "suspended", "pending_deletion"],"payment_status": ["created", "held", "captured", "released", "failed"],"priority_condition": ["source", "intake_answer"],"resource_kind": ["counter", "desk", "room", "table", "chair", "staff"],"signage_kind": ["image", "text"],"single_active_scope": ["off", "location", "org"],"support_scope": ["read", "act"],"waitlist_status": ["waiting", "offered", "claimed", "expired", "cancelled"]
           }
         }
 } as const

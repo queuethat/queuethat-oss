@@ -390,6 +390,16 @@ begin
                                 guest_name, source, idempotency_key)
   values (tests.new_id('appointment_a'), tests.id('org_a'), tests.id('loc_a'), tests.id('service_a'), tests.id('queue_a'),
           '2026-12-21 15:00Z', '2026-12-21 15:20Z', '2026-12-21', 'Ann', 'staff', gen_random_uuid());
+
+  -- #282 calendar sync
+  insert into app.calendar_connections (id, org_id, user_id, provider)
+  values (tests.new_id('calendar_connection_a'), tests.id('org_a'), tests.id('staff'), 'google');
+  insert into app.calendar_watches (id, org_id, connection_id, calendar_id, channel_id, token_hash, expires_at)
+  values (tests.new_id('calendar_watch_a'), tests.id('org_a'), tests.id('calendar_connection_a'), 'primary', 'fixture-channel',
+          extensions.digest('fixture-channel-token', 'sha256'), now() + interval '7 days');
+  insert into app.calendar_events (id, org_id, connection_id, appointment_id, status)
+  values (tests.new_id('calendar_event_a'), tests.id('org_a'), tests.id('calendar_connection_a'), tests.id('appointment_a'), 'synced');
+
   -- 4-APT1 (#385) appointment series
   insert into app.appointment_series (id, org_id, location_id, service_id, rule, idempotency_key)
   values (tests.new_id('series_a'), tests.id('org_a'), tests.id('loc_a'), tests.id('service_a'),

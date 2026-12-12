@@ -38,19 +38,28 @@ refused at booking time.
   refresh token is a Vault secret; the row holds its id, never the token. Members read their own
   row's non-secret columns. Creating one is gated by the `feature.integrations` entitlement.
 - Busy calendars: the member picks calendar ids; only start and end come back (Google free/busy,
-  Graph `calendarView` with `$select=start,end,showAs,isAllDay`). No titles are ever requested.
+  Graph `calendarView` with `$select=start,end,showAs,isCancelled`). No titles are ever requested.
 - Write-back: a trigger on `app.appointments` queues a job per connected member when a booking is
   created, moved, reassigned or cancelled. The worker writes "first name · service" and the time,
   nothing else (no phone, email, notes or form answers), with a deterministic event id so a retry
   never duplicates.
 - Push: Google `events.watch` channels and Graph subscriptions point at the `calendar-push` Edge
   Function. It verifies the channel token (stored as sha256) and marks the connection due; the sync
-  runs within a minute. Every 5 minutes a reconciliation pass syncs connections that have not synced
-  for 15 minutes and renews channels that expire within a day.
+  runs within a minute. A pg_cron job every minute starts the worker while anything is due: busy time
+  older than 15 minutes, channels that expire within a day, pending writes. A push request checks at
+  most 10 channels, so an anonymous caller cannot make one request cost much database work.
 - Token refresh failure sets `status = 'reauth_required'`, deletes that connection's busy rows (so
   booking falls back to QueueThat availability) and stops writes; the staff screen shows a reconnect
   prompt. Disconnect revokes at the provider where possible, deletes the Vault secret, busy rows,
-  links and jobs.
+  links and jobs. A Google grant shared with the same member's connection in another organisation is
+  not revoked.
+- Claims are leases: each claimed row gets a fresh lease id, and a report must echo it. A booking
+  change clears the lease, so a slow run cannot overwrite a newer edit with an older result.
+- OAuth uses PKCE (S256) on top of the single-use state; the verifier is an HMAC of the state under
+  a server-only key, so nothing extra is stored.
+- Every claim re-checks the organisation's entitlement and status: a downgraded or suspended
+  organisation stops syncing without touching its rows. An hourly job deletes Vault secrets named
+  `calendar:*` that no connection references, which covers organisation purges that bypass triggers.
 
 ## Open core boundary
 
