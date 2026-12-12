@@ -27,3 +27,11 @@ export function telegramJoinUrl(
   const payload = queues.length === 1 ? slug : `${slug}_${keyword}`;
   return `https://t.me/${bot}?start=${payload}`;
 }
+
+/** The organization's location finder address, `/find/{publicSlug}`, on the same base as the join page. */
+export function publicFinderUrl(
+  publicSlug: string,
+  base: string = appConfig().publicUrl || window.location.origin,
+): string {
+  return new URL(`/find/${encodeURIComponent(publicSlug)}`, base).href;
+}

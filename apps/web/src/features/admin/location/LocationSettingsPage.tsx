@@ -74,6 +74,7 @@ function LocationSettingsForm({
     key: Exclude<
       keyof LocationSettings,
       | 'displayNamesEnabled'
+      | 'listed'
       | 'country'
       | 'onsiteCodeRequired'
       | 'onsiteCodeRotateMinutes'
@@ -98,6 +99,9 @@ function LocationSettingsForm({
   const fields = {
     name: text('name'),
     address: text('address'),
+    city: text('city'),
+    region: text('region'),
+    postalCode: text('postalCode'),
     contact: text('contact'),
     tz: text('tz'),
     dayBoundary: text('dayBoundary'),
@@ -196,6 +200,36 @@ function LocationSettingsForm({
                 autoComplete="street-address"
                 maxLength={300}
                 {...fields.address}
+              />
+              <div className="grid gap-3 sm:grid-cols-3">
+                <Input
+                  label={t('location.city')}
+                  autoComplete="address-level2"
+                  maxLength={120}
+                  {...fields.city}
+                />
+                <Input
+                  label={t('location.region')}
+                  autoComplete="address-level1"
+                  maxLength={120}
+                  {...fields.region}
+                />
+                <Input
+                  label={t('location.postalCode')}
+                  autoComplete="postal-code"
+                  maxLength={20}
+                  {...fields.postalCode}
+                />
+              </div>
+              <Checkbox
+                label={t('location.listed')}
+                hint={t('location.listedHint')}
+                checked={settings.listed}
+                disabled={readOnly}
+                onChange={(event) => {
+                  save.reset();
+                  setSettings((s) => ({ ...s, listed: event.target.checked }));
+                }}
               />
               <Input
                 label={t('location.contact')}

@@ -85,6 +85,11 @@
     "copyLink": "Copy join link",
     "copied": "Join link copied.",
     "address": "Street address",
+    "city": "City or town",
+    "region": "Province or state",
+    "postalCode": "Postal code",
+    "listed": "Show on the location finder",
+    "listedHint": "Guests see this location on your organization’s finder page. Its own join and booking links work either way.",
     "contact": "Contact for customers",
     "contactHint": "A phone number or email shown on the join page.",
     "timeZone": "Time zone",
@@ -193,7 +198,8 @@
     "keyword_invalid": "That text-to-join word is reserved or not allowed.",
     "status_labels_invalid": "A word under \"What guests see\" was refused. Labels can't contain links, phone numbers, email addresses or promotional words.",
     "invalid_url": "Use the write-a-review link from Google, Yelp, Facebook, Tripadvisor or Trustpilot. Redirect and short links from other sites are not accepted.",
-    "video_link_invalid": "Use the meeting link itself from Google Meet, Zoom, Teams, Webex or Whereby (for example https://meet.google.com/abc-defg-hij)."
+    "video_link_invalid": "Use the meeting link itself from Google Meet, Zoom, Teams, Webex or Whereby (for example https://meet.google.com/abc-defg-hij).",
+    "slug_taken": "That address is taken, or was used by another organization. Try another."
   },
   "queues": {
     "title": "Queues",
@@ -1093,5 +1099,74 @@
     },
     "readOnly": "Only admins and owners can change this.",
     "error": "Couldn't save. Try again."
+  },
+  "finder": {
+    "title": "Location finder",
+    "description": "One page where guests find your nearest location, see the wait and join or book.",
+    "readOnly": "Only admins and owners can change the location finder.",
+    "loading": "Loading the location finder",
+    "failed": "The location finder settings could not be loaded. Reload the page to try again.",
+    "address": "Finder address",
+    "offExplain": "The finder is off. Choose an address to turn it on.",
+    "onExplain_one": "The finder is on and shows {{count}} location.",
+    "onExplain_other": "The finder is on and shows {{count}} locations.",
+    "slug": "Address",
+    "slugHint": "Lowercase letters, numbers and hyphens. Guests open /find/ followed by this.",
+    "slugInvalid": "Use 2 to 64 lowercase letters, numbers and single hyphens.",
+    "turnOn": "Turn on the finder",
+    "rename": "Change address",
+    "renameHint": "The old address keeps working, so printed links don't break.",
+    "copy": "Copy link",
+    "copied": "Link copied",
+    "turnOff": "Turn off",
+    "turnOffTitle": "Turn off the location finder?",
+    "turnOffDescription": "Guests who open the finder link, including printed ones, will see that it was not found. You can turn it back on later.",
+    "turnOffConfirm": "Turn off the finder",
+    "cancel": "Cancel",
+    "locations": "Locations on the finder",
+    "locationsHint": "Untick a location to hide it from the finder, such as a back office. Its own join and booking links keep working. Guests sort by distance only for locations with a position (set it on the location's settings page).",
+    "noCity": "No city set",
+    "noPosition": "No position",
+    "listedFailed": "That change was not saved. Try again.",
+    "import": {
+      "title": "Import locations from a spreadsheet",
+      "explain": "Add or update up to {{max}} locations at once from a CSV file. A row whose slug matches one of your locations updates it; any other row adds a location. Nothing is deleted. You check every row before anything changes.",
+      "template": "Download a template",
+      "choose": "CSV file",
+      "summary": "{{create}} to add, {{update}} to update, {{errors}} with problems (skipped).",
+      "line": "Line {{line}}: {{name}}",
+      "action": {
+        "create": "Add",
+        "update": "Update",
+        "error": "Problem"
+      },
+      "apply_one": "Apply {{count}} row",
+      "apply_other": "Apply {{count}} rows",
+      "done": "Done: {{ok}} saved, {{failed}} not saved.",
+      "failedLine": "Line {{line}} not saved: {{reason}}",
+      "fileError": {
+        "empty": "The file has no rows under its header.",
+        "no_name_column": "The file needs a name column.",
+        "unknown_columns": "The file has columns the import doesn't know: {{detail}}. Use the template's column names.",
+        "too_many_rows": "The file has more than {{max}} rows. Split it into smaller files."
+      },
+      "rowError": {
+        "name_missing": "Name is missing.",
+        "slug_invalid": "The slug must be lowercase letters, numbers and single hyphens.",
+        "slug_repeated": "This slug is already used on an earlier line.",
+        "tz_missing": "A new location needs a time zone (tz), like America/Winnipeg.",
+        "tz_invalid": "Unknown time zone.",
+        "country_invalid": "Country must be a two-letter code, like CA.",
+        "position_invalid": "lat and lng must both be numbers in range, or both blank.",
+        "listed_invalid": "listed must be yes or no.",
+        "too_long": "A value is too long."
+      },
+      "applyError": {
+        "limitReached": "your plan allows no more locations.",
+        "slug_taken": "that slug belongs to a location of another organization.",
+        "invalid_timezone": "unknown time zone.",
+        "other": "the database refused this row. Check its values."
+      }
+    }
   }
 }

@@ -508,6 +508,7 @@ api.job_stats
 private.track_org_public_slug
 private.org_by_public_slug
 api.get_org_directory  anon
+api.get_org_live  anon
 
 # #282 calendar sync
 private.drop_calendar_connection
