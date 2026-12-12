@@ -1,6 +1,8 @@
 import { errorCode } from '@qm/domain';
 import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '../../../lib/supabase.ts';
+import { asLimitReached } from '../limits.ts';
+import type { PlannedRow } from './csv.ts';
 
 /** The same format the database checks on `organizations.public_slug`. */
 export const PUBLIC_SLUG_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -109,5 +111,78 @@ export function useSetListed(orgId: string) {
       if (data.length === 0) throw new Error('permission_denied');
     },
     onSettled: () => queryClient.invalidateQueries({ queryKey: key(orgId) }),
+  });
+}
+
+/** One applied row: done, or the error code the database gave. */
+export interface ImportResult {
+  line: number;
+  ok: boolean;
+  error?: string;
+}
+
+/**
+ * Applies a dry-run plan row by row (#140). An update changes only the columns the file has; a new
+ * location goes through api.create_location, so plan limits and slug rules hold, then gets its other
+ * columns. Rows with errors are skipped; nothing is deleted. Stops at the location limit.
+ */
+export function useApplyImport(orgId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (rows: PlannedRow[]): Promise<ImportResult[]> => {
+      const results: ImportResult[] = [];
+      let limitReached = false;
+      for (const row of rows) {
+        if (row.action === 'error') continue;
+        if (limitReached && row.action === 'create') {
+          results.push({ line: row.line, ok: false, error: 'limitReached' });
+          continue;
+        }
+        const { name, slug, tz, ...rest } = row.values;
+        let id = row.locationId;
+        if (row.action === 'create') {
+          const created = await supabase.rpc('create_location', {
+            p_org_id: orgId,
+            p_name: name,
+            p_tz: tz!,
+            p_slug: slug,
+          });
+          if (created.error) {
+            const limit = asLimitReached(created.error);
+            limitReached ||= !!limit;
+            results.push({
+              line: row.line,
+              ok: false,
+              error: limit ? 'limitReached' : errorCode(created.error),
+            });
+            continue;
+          }
+          id = created.data.location_id!;
+        }
+        const changes = row.action === 'update' ? { name, ...(tz ? { tz } : {}), ...rest } : rest;
+        if (Object.keys(changes).length > 0) {
+          const { data, error } = await supabase
+            .schema('app')
+            .from('locations')
+            .update(changes)
+            .eq('id', id!)
+            .select('id');
+          if (error || data.length === 0) {
+            results.push({
+              line: row.line,
+              ok: false,
+              error: error ? errorCode(error) : 'permission_denied',
+            });
+            continue;
+          }
+        }
+        results.push({ line: row.line, ok: true });
+      }
+      return results;
+    },
+    onSettled: async () => {
+      await queryClient.invalidateQueries({ queryKey: key(orgId) });
+      await queryClient.invalidateQueries({ queryKey: ['auth', 'locations'] });
+    },
   });
 }
