@@ -1,0 +1,40 @@
+{
+  "title": "Pagos con Stripe",
+  "loading": "Cargando la configuración de pagos",
+  "intro": "Conecta tu propia cuenta de Stripe para que los depósitos y las tarifas por no presentarse de tus clientes vayan directo a ti. QueueThat nunca retiene tu dinero.",
+  "card": { "title": "Tu cuenta de Stripe" },
+  "status": {
+    "none": "No conectada",
+    "ready": "Conectada",
+    "needs_action": "Requiere atención",
+    "revoked": "Desconectada"
+  },
+  "hint": {
+    "none": "Conecta Stripe para cobrar depósitos y retenciones de tarjeta al reservar. Los pagos se hacen en la moneda de tu cuenta.",
+    "ready": "Los clientes pagan en tu cuenta de Stripe en {{currency}}. Los pagos a tu banco, los reembolsos desde el panel de Stripe y las disputas los gestionas allí.",
+    "needs_action": "Stripe aún no ha terminado de revisar tu cuenta, así que todavía no puede cobrar. Termina la configuración en tu panel de Stripe y se activará sola.",
+    "revoked": "Se quitó el acceso, así que las reservas ya no piden pago. Conecta de nuevo para volver a activarlo."
+  },
+  "connect": "Conectar Stripe",
+  "reconnect": "Conectar de nuevo",
+  "connecting": "Abriendo Stripe",
+  "finishing": "Terminando la conexión",
+  "readOnly": "Solo un propietario o administrador puede cambiar esto.",
+  "disconnect": {
+    "action": "Desconectar",
+    "title": "¿Desconectar Stripe?",
+    "body": "Las reservas dejan de pedir depósitos y retenciones de tarjeta. Los pagos ya hechos siguen en tu cuenta de Stripe y puedes conectar de nuevo más tarde.",
+    "confirm": "Desconectar",
+    "cancel": "Mantener conectada"
+  },
+  "errors": {
+    "failed": "Algo salió mal. Inténtalo de nuevo en un momento.",
+    "permission_denied": "Solo un propietario o administrador puede conectar los pagos.",
+    "not_found": "Ese enlace de conexión caducó. Empieza de nuevo.",
+    "account_in_use": "Esa cuenta de Stripe ya está conectada a otro negocio.",
+    "stripe_refused": "Stripe no aceptó la conexión. Empieza de nuevo.",
+    "not_configured": "Los pagos con Stripe no están configurados en este servicio.",
+    "not_authenticated": "Inicia sesión de nuevo para continuar.",
+    "invalid_input": "Algo salió mal. Inténtalo de nuevo en un momento."
+  }
+}
