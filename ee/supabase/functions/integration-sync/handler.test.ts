@@ -81,3 +81,21 @@ Deno.test('a vendor failure keeps its short code and retry flag', async () => {
   assert.deepEqual(await res.json(), { claimed: 1, delivered: 0, failed: 1 });
   assert.deepEqual(reports[0][1], { status: 'failed', error: 'unauthorized', retryable: false });
 });
+
+Deno.test('each job reaches the adapter with only its own org tokens (clover and square side by side)', async () => {
+  const seen: Array<[string, string, string | undefined]> = [];
+  const mk = (provider: string): IntegrationAdapter => ({
+    provider,
+    async sync(j) { seen.push([provider, j.org_id, j.secrets.access_token]); return { status: 'delivered' }; },
+  });
+  const handler = createIntegrationSyncHandler({
+    adapters: { square: mk('square'), clover: mk('clover') }, secret: KEY,
+    claim: async () => [
+      job({ id: 'j1', org_id: 'org-a', provider: 'clover', secrets: { access_token: 'tok-a' } }),
+      job({ id: 'j2', org_id: 'org-b', provider: 'square', secrets: { access_token: 'tok-b' } }),
+    ],
+    report: async () => {}, saveTokens: async () => {},
+  });
+  await handler(call());
+  assert.deepEqual(seen, [['clover', 'org-a', 'tok-a'], ['square', 'org-b', 'tok-b']]);
+});
