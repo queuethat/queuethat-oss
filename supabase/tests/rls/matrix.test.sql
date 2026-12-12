@@ -2,7 +2,7 @@
 -- Source: supabase/tests/rls/matrix.yaml
 begin;
 \ir ../helpers/_setup.psql
-select plan(4033);
+select plan(4065);
 
 select tests.create_world();
 
@@ -3595,6 +3595,38 @@ select is(tests.probe('staff', 'with x as (delete from app.integration_oauth_sta
 select is(tests.probe('display', 'with x as (delete from app.integration_oauth_states where org_id = tests.id(''org_a'') returning 1) select count(*) from x'), 'deny', 'app.integration_oauth_states delete as display: deny');
 select is(tests.probe('kiosk', 'with x as (delete from app.integration_oauth_states where org_id = tests.id(''org_a'') returning 1) select count(*) from x'), 'deny', 'app.integration_oauth_states delete as kiosk: deny');
 select is(tests.probe('other_owner', 'with x as (delete from app.integration_oauth_states where org_id = tests.id(''org_a'') returning 1) select count(*) from x'), 'deny', 'app.integration_oauth_states delete as other_owner: deny');
+select is(tests.probe('anon', 'select count(*) from app.payment_connect_states where org_id = tests.id(''org_a'')'), 'deny', 'app.payment_connect_states select as anon: deny');
+select is(tests.probe('owner', 'select count(*) from app.payment_connect_states where org_id = tests.id(''org_a'')'), 'deny', 'app.payment_connect_states select as owner: deny');
+select is(tests.probe('admin', 'select count(*) from app.payment_connect_states where org_id = tests.id(''org_a'')'), 'deny', 'app.payment_connect_states select as admin: deny');
+select is(tests.probe('manager', 'select count(*) from app.payment_connect_states where org_id = tests.id(''org_a'')'), 'deny', 'app.payment_connect_states select as manager: deny');
+select is(tests.probe('staff', 'select count(*) from app.payment_connect_states where org_id = tests.id(''org_a'')'), 'deny', 'app.payment_connect_states select as staff: deny');
+select is(tests.probe('display', 'select count(*) from app.payment_connect_states where org_id = tests.id(''org_a'')'), 'deny', 'app.payment_connect_states select as display: deny');
+select is(tests.probe('kiosk', 'select count(*) from app.payment_connect_states where org_id = tests.id(''org_a'')'), 'deny', 'app.payment_connect_states select as kiosk: deny');
+select is(tests.probe('other_owner', 'select count(*) from app.payment_connect_states where org_id = tests.id(''org_a'')'), 'deny', 'app.payment_connect_states select as other_owner: deny');
+select is(tests.probe('anon', 'with x as (insert into app.payment_connect_states (state_hash, org_id, user_id, expires_at) values (''\x01'', tests.id(''org_a''), tests.id(''org_a''), now()) returning 1) select count(*) from x'), 'deny', 'app.payment_connect_states insert as anon: deny');
+select is(tests.probe('owner', 'with x as (insert into app.payment_connect_states (state_hash, org_id, user_id, expires_at) values (''\x01'', tests.id(''org_a''), tests.id(''org_a''), now()) returning 1) select count(*) from x'), 'deny', 'app.payment_connect_states insert as owner: deny');
+select is(tests.probe('admin', 'with x as (insert into app.payment_connect_states (state_hash, org_id, user_id, expires_at) values (''\x01'', tests.id(''org_a''), tests.id(''org_a''), now()) returning 1) select count(*) from x'), 'deny', 'app.payment_connect_states insert as admin: deny');
+select is(tests.probe('manager', 'with x as (insert into app.payment_connect_states (state_hash, org_id, user_id, expires_at) values (''\x01'', tests.id(''org_a''), tests.id(''org_a''), now()) returning 1) select count(*) from x'), 'deny', 'app.payment_connect_states insert as manager: deny');
+select is(tests.probe('staff', 'with x as (insert into app.payment_connect_states (state_hash, org_id, user_id, expires_at) values (''\x01'', tests.id(''org_a''), tests.id(''org_a''), now()) returning 1) select count(*) from x'), 'deny', 'app.payment_connect_states insert as staff: deny');
+select is(tests.probe('display', 'with x as (insert into app.payment_connect_states (state_hash, org_id, user_id, expires_at) values (''\x01'', tests.id(''org_a''), tests.id(''org_a''), now()) returning 1) select count(*) from x'), 'deny', 'app.payment_connect_states insert as display: deny');
+select is(tests.probe('kiosk', 'with x as (insert into app.payment_connect_states (state_hash, org_id, user_id, expires_at) values (''\x01'', tests.id(''org_a''), tests.id(''org_a''), now()) returning 1) select count(*) from x'), 'deny', 'app.payment_connect_states insert as kiosk: deny');
+select is(tests.probe('other_owner', 'with x as (insert into app.payment_connect_states (state_hash, org_id, user_id, expires_at) values (''\x01'', tests.id(''org_a''), tests.id(''org_a''), now()) returning 1) select count(*) from x'), 'deny', 'app.payment_connect_states insert as other_owner: deny');
+select is(tests.probe('anon', 'with x as (update app.payment_connect_states set user_id = user_id where org_id = tests.id(''org_a'') returning 1) select count(*) from x'), 'deny', 'app.payment_connect_states update as anon: deny');
+select is(tests.probe('owner', 'with x as (update app.payment_connect_states set user_id = user_id where org_id = tests.id(''org_a'') returning 1) select count(*) from x'), 'deny', 'app.payment_connect_states update as owner: deny');
+select is(tests.probe('admin', 'with x as (update app.payment_connect_states set user_id = user_id where org_id = tests.id(''org_a'') returning 1) select count(*) from x'), 'deny', 'app.payment_connect_states update as admin: deny');
+select is(tests.probe('manager', 'with x as (update app.payment_connect_states set user_id = user_id where org_id = tests.id(''org_a'') returning 1) select count(*) from x'), 'deny', 'app.payment_connect_states update as manager: deny');
+select is(tests.probe('staff', 'with x as (update app.payment_connect_states set user_id = user_id where org_id = tests.id(''org_a'') returning 1) select count(*) from x'), 'deny', 'app.payment_connect_states update as staff: deny');
+select is(tests.probe('display', 'with x as (update app.payment_connect_states set user_id = user_id where org_id = tests.id(''org_a'') returning 1) select count(*) from x'), 'deny', 'app.payment_connect_states update as display: deny');
+select is(tests.probe('kiosk', 'with x as (update app.payment_connect_states set user_id = user_id where org_id = tests.id(''org_a'') returning 1) select count(*) from x'), 'deny', 'app.payment_connect_states update as kiosk: deny');
+select is(tests.probe('other_owner', 'with x as (update app.payment_connect_states set user_id = user_id where org_id = tests.id(''org_a'') returning 1) select count(*) from x'), 'deny', 'app.payment_connect_states update as other_owner: deny');
+select is(tests.probe('anon', 'with x as (delete from app.payment_connect_states where org_id = tests.id(''org_a'') returning 1) select count(*) from x'), 'deny', 'app.payment_connect_states delete as anon: deny');
+select is(tests.probe('owner', 'with x as (delete from app.payment_connect_states where org_id = tests.id(''org_a'') returning 1) select count(*) from x'), 'deny', 'app.payment_connect_states delete as owner: deny');
+select is(tests.probe('admin', 'with x as (delete from app.payment_connect_states where org_id = tests.id(''org_a'') returning 1) select count(*) from x'), 'deny', 'app.payment_connect_states delete as admin: deny');
+select is(tests.probe('manager', 'with x as (delete from app.payment_connect_states where org_id = tests.id(''org_a'') returning 1) select count(*) from x'), 'deny', 'app.payment_connect_states delete as manager: deny');
+select is(tests.probe('staff', 'with x as (delete from app.payment_connect_states where org_id = tests.id(''org_a'') returning 1) select count(*) from x'), 'deny', 'app.payment_connect_states delete as staff: deny');
+select is(tests.probe('display', 'with x as (delete from app.payment_connect_states where org_id = tests.id(''org_a'') returning 1) select count(*) from x'), 'deny', 'app.payment_connect_states delete as display: deny');
+select is(tests.probe('kiosk', 'with x as (delete from app.payment_connect_states where org_id = tests.id(''org_a'') returning 1) select count(*) from x'), 'deny', 'app.payment_connect_states delete as kiosk: deny');
+select is(tests.probe('other_owner', 'with x as (delete from app.payment_connect_states where org_id = tests.id(''org_a'') returning 1) select count(*) from x'), 'deny', 'app.payment_connect_states delete as other_owner: deny');
 select is(tests.probe('anon', 'select count(*) from app.calendar_connections where id = tests.id(''calendar_connection_a'')'), 'deny', 'app.calendar_connections select as anon: deny');
 select is(tests.probe('owner', 'select count(*) from app.calendar_connections where id = tests.id(''calendar_connection_a'')'), 'deny', 'app.calendar_connections select as owner: deny');
 select is(tests.probe('admin', 'select count(*) from app.calendar_connections where id = tests.id(''calendar_connection_a'')'), 'deny', 'app.calendar_connections select as admin: deny');

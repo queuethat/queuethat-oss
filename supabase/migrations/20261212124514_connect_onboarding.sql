@@ -12,6 +12,7 @@ create table app.payment_connect_states (
   expires_at timestamptz not null
 );
 alter table app.payment_connect_states enable row level security;
+create policy payment_connect_states_select on app.payment_connect_states for select to authenticated using (false);
 revoke all on app.payment_connect_states from public, anon, authenticated;
 comment on table app.payment_connect_states is
   'One-time OAuth states for connecting a Stripe account (only the hash is kept). No client access: api.begin_payment_connect writes it, api.consume_payment_connect_state spends it.';
