@@ -1,6 +1,7 @@
 import type { Database } from '@qm/db-types';
 import { queryOptions } from '@tanstack/react-query';
 import { appConfig } from '../../lib/config.ts';
+import { storagePath } from '../branding/api.ts';
 import { guestRpc } from '../guest/client.ts';
 
 export type Directory = Database['api']['CompositeTypes']['org_directory'];
@@ -26,9 +27,7 @@ export const directoryQuery = (orgSlug: string) =>
       const data = await guestRpc('get_org_directory', { p_org_slug: orgSlug });
       return {
         ...data,
-        logo_url: data.logo_url?.startsWith('/storage/')
-          ? appConfig().supabaseUrl + data.logo_url
-          : null,
+        logo_url: storagePath(data.logo_url) ? appConfig().supabaseUrl + data.logo_url : null,
         locations: (data.locations ?? []) as FinderLocation[],
       };
     },

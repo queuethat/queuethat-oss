@@ -42,6 +42,12 @@ export function FinderPage({ orgSlug }: { orgSlug: string }) {
   const [here, setHere] = useState<Point | null>(null);
   const [geo, setGeo] = useState<Geo>('idle');
   const [text, setText] = useState('');
+  // The list filters as the guest types; the live read waits for a pause, so typing is not a burst of calls.
+  const [settled, setSettled] = useState('');
+  useEffect(() => {
+    const timer = setTimeout(() => setSettled(text), 300);
+    return () => clearTimeout(timer);
+  }, [text]);
   const [shown, setShown] = useState(PAGE);
   const search = useRef<HTMLInputElement>(null);
 
@@ -58,7 +64,15 @@ export function FinderPage({ orgSlug }: { orgSlug: string }) {
     [locations, text, here],
   );
   const visible = list.slice(0, shown);
-  const ids = visible.slice(0, LIVE_IDS).map((l) => l.id);
+  const settledIds = useMemo(
+    () =>
+      byDistance(matchText(locations ?? [], settled), here)
+        .slice(0, Math.min(shown, LIVE_IDS))
+        .map((l) => l.id),
+    [locations, settled, here, shown],
+  );
+  // Sorted in the key: re-sorting the same cards (sharing a position) reuses the answer.
+  const ids = useMemo(() => [...settledIds].sort(), [settledIds]);
   const live = useLiveQuery({
     topic: null,
     queryKey: ['finder', 'live', orgSlug, ids],
