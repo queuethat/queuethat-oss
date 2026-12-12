@@ -902,6 +902,31 @@ tables:
     insert: (state_hash, org_id, channel, user_id, expires_at) values ('\x01', tests.id('org_a'), 'pos', tests.id('org_a'), now())
     allow: {}
 
+  app.calendar_connections: # #282: a member sees their own connection (the fixture belongs to staff); written only by the calendar RPCs
+    where: id = tests.id('calendar_connection_a')
+    update: write_events = write_events
+    insert: (org_id, user_id, provider) values (tests.id('org_a'), tests.id('manager'), 'microsoft')
+    allow:
+      select: [staff]
+
+  app.calendar_watches: # #282: push channels, service role only
+    where: id = tests.id('calendar_watch_a')
+    update: expires_at = expires_at
+    insert: (org_id, connection_id, calendar_id, channel_id, token_hash, expires_at) values (tests.id('org_a'), tests.id('calendar_connection_a'), 'x', 'x', '\x01', now())
+    allow: {}
+
+  app.calendar_events: # #282: write-back state, service role only
+    where: id = tests.id('calendar_event_a')
+    update: status = status
+    insert: (org_id, connection_id, appointment_id) values (tests.id('org_a'), tests.id('calendar_connection_a'), tests.id('appointment_a'))
+    allow: {}
+
+  app.calendar_oauth_states: # #282: written only by api.begin_calendar_connect
+    where: org_id = tests.id('org_a')
+    update: provider = provider
+    insert: (state_hash, org_id, user_id, provider, expires_at) values ('\x01', tests.id('org_a'), tests.id('staff'), 'google', now())
+    allow: {}
+
   app.report_definitions:
     where: org_id = tests.id('org_a')
     update: name = name
