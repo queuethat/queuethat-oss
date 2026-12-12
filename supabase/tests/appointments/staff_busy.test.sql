@@ -51,8 +51,8 @@ $$;
 select tests.new_id('src_ada');
 select tests.new_id('src_ada_b');
 
-select is((select free_staff from tests.slots('svc_open') where slot_start = (select slot from ctx)),
-  array[tests.id('ada'), tests.id('ben')], 'before: Ada and Ben can both take 09:00');
+select is((select array(select unnest(free_staff) order by 1) from tests.slots('svc_open') where slot_start = (select slot from ctx)),
+  array(select unnest(array[tests.id('ada'), tests.id('ben')]) order by 1), 'before: Ada and Ben can both take 09:00');
 
 -- Ada is busy 08:45-09:15 in org A: overlaps 09:00, not 09:30.
 select is(tests.busy('ada', 'org_a', 'src_ada', -15, 15), 1, 'replace_staff_busy stores one range');

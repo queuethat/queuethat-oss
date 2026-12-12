@@ -29,6 +29,7 @@ alter table app.staff_busy enable row level security;
 -- a member sees their own busy ranges; nobody writes them through the API
 create policy staff_busy_select on app.staff_busy for select to authenticated
   using (user_id = (select auth.uid()));
+revoke insert, update, delete, truncate on app.staff_busy from authenticated;
 grant select on app.staff_busy to authenticated;
 grant all on app.staff_busy to service_role;
 
