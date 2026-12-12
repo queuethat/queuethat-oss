@@ -22,7 +22,7 @@ const ev = (type: string, object: Record<string, unknown>, extra: Record<string,
 function setup(over: Partial<ConnectWebhookDeps> = {}) {
   const log = {
     recorded: [] as string[], applied: [] as Array<[string, unknown]>, disconnected: [] as string[],
-    disputes: [] as DisputeArgs[], processed: [] as Array<[number, string | undefined]>,
+    disputes: [] as DisputeArgs[], refreshed: [] as Array<[string, boolean, string]>, processed: [] as Array<[number, string | undefined]>,
   };
   const seen = new Set<string>();
   const handler = createConnectWebhookHandler({
@@ -32,6 +32,7 @@ function setup(over: Partial<ConnectWebhookDeps> = {}) {
     async markProcessed(id, error) { log.processed.push([id, error]); },
     async apply(account, e) { log.applied.push([account, e]); return 'applied'; },
     async disconnect(account) { log.disconnected.push(account); return 1; },
+    async refresh(account, enabled, currency) { log.refreshed.push([account, enabled, currency]); return 1; },
     async dispute(d) { log.disputes.push(d); return 'recorded'; },
     ...over,
   });
@@ -133,4 +134,11 @@ Deno.test('a body over the cap is refused even when streamed without a length', 
   const big = new Request('https://x.test', { method: 'POST', body: 'x'.repeat(1024 * 1024 + 1) });
   big.headers.delete('content-length');
   assert.equal((await handler(big)).status, 413);
+});
+
+Deno.test('account.updated refreshes whether the account can take charges, for the sending account only', async () => {
+  const { handler, log } = setup();
+  await handler(signed(ev('account.updated', { id: 'acct_1Forged0000', charges_enabled: true, default_currency: 'CAD' })));
+  await handler(signed(ev('account.updated', { id: ACCT, charges_enabled: false, default_currency: 'nonsense1' })));
+  assert.deepEqual(log.refreshed, [[ACCT, true, 'cad']]);
 });
