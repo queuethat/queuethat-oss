@@ -3662,14 +3662,14 @@ isOneToOne: false
                   ]
                 },"provider_settings": {
                   Row: {
-                    "channel": string,"config": NonNullable<Json>,"enabled": boolean,"endpoint_id": string,"id": string,"messaging_campaign_ref": string | null,"mode": string,"org_id": string,"provider": string,"secret_hints": NonNullable<Json>,"secret_ids": NonNullable<Json>,"updated_at": string,"verified_at": string | null,"version": number
+                    "channel": string,"config": NonNullable<Json>,"enabled": boolean,"endpoint_id": string,"id": string,"messaging_campaign_ref": string | null,"mode": string,"org_id": string,"provider": string,"secret_hints": NonNullable<Json>,"secret_ids": NonNullable<Json>,"stripe_account": string | null,"updated_at": string,"verified_at": string | null,"version": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "channel": string,"config"?: NonNullable<Json>,"enabled"?: boolean,"endpoint_id"?: string,"id"?: string,"messaging_campaign_ref"?: string | null,"mode": string,"org_id": string,"provider": string,"secret_hints"?: NonNullable<Json>,"secret_ids"?: NonNullable<Json>,"updated_at"?: string,"verified_at"?: string | null,"version"?: number
+                    "channel": string,"config"?: NonNullable<Json>,"enabled"?: boolean,"endpoint_id"?: string,"id"?: string,"messaging_campaign_ref"?: string | null,"mode": string,"org_id": string,"provider": string,"secret_hints"?: NonNullable<Json>,"secret_ids"?: NonNullable<Json>,"stripe_account"?: string | null,"updated_at"?: string,"verified_at"?: string | null,"version"?: number
                   }
                   Update: {
-                    "channel"?: string,"config"?: NonNullable<Json>,"enabled"?: boolean,"endpoint_id"?: string,"id"?: string,"messaging_campaign_ref"?: string | null,"mode"?: string,"org_id"?: string,"provider"?: string,"secret_hints"?: NonNullable<Json>,"secret_ids"?: NonNullable<Json>,"updated_at"?: string,"verified_at"?: string | null,"version"?: number
+                    "channel"?: string,"config"?: NonNullable<Json>,"enabled"?: boolean,"endpoint_id"?: string,"id"?: string,"messaging_campaign_ref"?: string | null,"mode"?: string,"org_id"?: string,"provider"?: string,"secret_hints"?: NonNullable<Json>,"secret_ids"?: NonNullable<Json>,"stripe_account"?: string | null,"updated_at"?: string,"verified_at"?: string | null,"version"?: number
                   }
                   Relationships: [
                     {

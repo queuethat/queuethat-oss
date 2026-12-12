@@ -1,15 +1,14 @@
 -- Connect S1 (#329): a payment is stamped with the org's connected Stripe account, once, by the database.
 begin;
 \ir ../helpers/_setup.psql
-select plan(11);
+select plan(15);
 select tests.create_world();
 
 select tests.as_postgres();
 select is((select stripe_account from app.payments where id = tests.id('payment_a')), null,
   'no account configured: the payment uses the deployment''s own account (null)');
 
-update app.provider_settings
-  set config = jsonb_build_object('stripe_account', 'acct_1OrgAaaaaaaa')
+update app.provider_settings set stripe_account = 'acct_1OrgAaaaaaaa'
   where org_id = tests.id('org_a') and channel = 'payments';
 select is(private.org_payment_account(tests.id('org_a')), 'acct_1OrgAaaaaaaa', 'the setting names the account');
 select is(private.org_payment_account(tests.id('org_b')), null, 'another org has none');
@@ -31,10 +30,23 @@ select throws_ok($$ update app.payments set stripe_account = null where id = tes
 select lives_ok($$ update app.payments set status = 'succeeded' where id = tests.id('pay_acct') $$, 'other columns still update');
 
 -- Reconnecting to another account does not move an existing payment.
-update app.provider_settings set config = jsonb_build_object('stripe_account', 'acct_1OrgA2bbbbbb')
+update app.provider_settings set stripe_account = 'acct_1OrgA2bbbbbb'
   where org_id = tests.id('org_a') and channel = 'payments';
 select is((select stripe_account from app.payments where id = tests.id('pay_acct')), 'acct_1OrgAaaaaaaa',
   'a reconnect leaves the earlier payment on its account');
+
+-- An org admin cannot choose the account through the settings RPC, nor read the column.
+update app.provider_settings set stripe_account = 'acct_1OrgAaaaaaaa' where org_id = tests.id('org_a') and channel = 'payments';
+select tests.act_as('owner');
+select lives_ok($$ select api.set_provider_settings(tests.id('org_a'), 'payments', 'stripe', 'own',
+  '{"stripe_account":"acct_1Hostile0000"}', '{}', gen_random_uuid()) $$, 'an owner can save payments settings');
+select tests.as_postgres();
+select is(private.org_payment_account(tests.id('org_a')), 'acct_1OrgAaaaaaaa', 'but a stripe_account in config changes nothing');
+select tests.act_as('owner');
+select throws_ok($$ select stripe_account from app.provider_settings $$, '42501', null, 'and no client role can read the column');
+select tests.as_postgres();
+select throws_ok($$ update app.provider_settings set stripe_account = 'bad' where org_id = tests.id('org_a') and channel = 'payments' $$,
+  '23514', null, 'a malformed account id is refused by the table');
 
 -- Switched off with an account still named: no new payment may fall back to the platform key.
 update app.provider_settings set enabled = false where org_id = tests.id('org_a') and channel = 'payments';

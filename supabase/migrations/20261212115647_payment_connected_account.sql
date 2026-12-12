@@ -1,10 +1,17 @@
 -- Connect S1 (#329): a payment remembers the connected Stripe account it was created on, so every later
 -- call (capture, release, refund, no-show fee) goes to the same account even if the org reconnects.
--- The account is read from the org's own payments provider setting inside the database: no caller,
--- guest or Edge Function chooses it, and once set it never changes.
+-- The account lives in its own column on the org's payments provider setting, not in the free-form
+-- config an org admin can edit: api.set_provider_settings never touches it and no client role can read or
+-- write it. Only a later definer function (the connect callback) will set it. No caller, guest or Edge
+-- Function chooses it for a payment, and once stamped on a payment it never changes.
 --   * null keeps the single-account behaviour (self-host with its own key, local fakes).
 --   * an org whose setting names an account but is switched off cannot start new payments: they would
 --     otherwise fall through to the platform key.
+
+alter table app.provider_settings add column stripe_account text
+  check (stripe_account ~ '^acct_[A-Za-z0-9]{8,64}$');
+comment on column app.provider_settings.stripe_account is
+  'Connected Stripe account the org takes guest payments on (payments channel). No client grant: written only by definer functions.';
 
 alter table app.payments add column stripe_account text
   check (stripe_account ~ '^acct_[A-Za-z0-9]{8,64}$');
@@ -17,12 +24,12 @@ declare
   s app.provider_settings;
 begin
   select * into s from app.provider_settings x where x.org_id = p_org_id and x.channel = 'payments';
-  if not found or coalesce(s.config ->> 'stripe_account', '') = '' then return null; end if;
-  if not s.enabled then raise exception 'payments_not_connected'; end if;
-  return s.config ->> 'stripe_account';
+  if not found or s.stripe_account is null then return null; end if;
+  if not s.enabled or s.provider <> 'stripe' then raise exception 'payments_not_connected'; end if;
+  return s.stripe_account;
 end $$;
 comment on function private.org_payment_account(uuid) is
-  'The connected Stripe account id in the org''s payments setting, or null when none is configured. Raises payments_not_connected when an account is configured but the setting is switched off.';
+  'The connected Stripe account id stored on the org''s payments setting, or null when none is connected. Raises payments_not_connected when an account is stored but the setting is switched off or no longer the stripe provider.';
 revoke all on function private.org_payment_account(uuid) from public, anon, authenticated;
 
 create function private.payment_set_account() returns trigger
