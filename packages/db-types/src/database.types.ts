@@ -41,6 +41,9 @@ export type Database = {
         isOneToOne: true
         isSetofReturn: false
       } },
+"apply_connect_event":
+{ Args: { "p_account": string,"p_amount_minor": number,"p_customer_id": string,"p_meta_org": string,"p_object_id": string,"p_payment_method_id": string,"p_type": string }; Returns: string
+                           },
 "apply_delivery_status":
 { Args: { "p_error_code"?: string,"p_org_id": string,"p_provider": string,"p_provider_message_id": string,"p_status": string }; Returns: boolean
                            },
@@ -330,6 +333,9 @@ export type Database = {
                            },
 "disconnect_calendar":
 { Args: { "p_id": string }; Returns: undefined
+                           },
+"disconnect_payment_account":
+{ Args: { "p_account": string }; Returns: number
                            },
 "display_onsite_code":
 { Args: { "p_location_id": string }; Returns: Database["api"]['CompositeTypes']["onsite_code"]
@@ -991,6 +997,9 @@ export type Database = {
         isOneToOne: true
         isSetofReturn: false
       } },
+"record_payment_dispute":
+{ Args: { "p_account": string,"p_amount_minor": number,"p_dispute_id": string,"p_intent_id": string,"p_reason": string,"p_status": string }; Returns: string
+                           },
 "record_payment_event":
 { Args: { "p_amount_minor": number,"p_at": string,"p_event_id": string,"p_provider": string,"p_provider_hold_id": string,"p_type": string }; Returns: string
                            },
@@ -3408,6 +3417,32 @@ isOneToOne: false
                   Relationships: [
                     {
       foreignKeyName: "pay_codes_org_id_payment_id_fkey"
+      columns: ["org_id","payment_id"]
+isOneToOne: false
+      referencedRelation: "payments"
+      referencedColumns: ["org_id","id"]
+    }
+                  ]
+                },"payment_disputes": {
+                  Row: {
+                    "amount_minor": number,"created_at": string,"id": string,"location_id": string,"org_id": string,"payment_id": string,"provider_dispute_id": string,"reason": string | null,"status": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_minor": number,"created_at"?: string,"id"?: string,"location_id": string,"org_id": string,"payment_id": string,"provider_dispute_id": string,"reason"?: string | null,"status"?: string | null
+                  }
+                  Update: {
+                    "amount_minor"?: number,"created_at"?: string,"id"?: string,"location_id"?: string,"org_id"?: string,"payment_id"?: string,"provider_dispute_id"?: string,"reason"?: string | null,"status"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "payment_disputes_org_id_location_id_fkey"
+      columns: ["org_id","location_id"]
+isOneToOne: false
+      referencedRelation: "locations"
+      referencedColumns: ["org_id","id"]
+    },{
+      foreignKeyName: "payment_disputes_org_id_payment_id_fkey"
       columns: ["org_id","payment_id"]
 isOneToOne: false
       referencedRelation: "payments"

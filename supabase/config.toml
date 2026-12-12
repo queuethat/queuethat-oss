@@ -517,6 +517,10 @@ verify_jwt = true
 # Telegram posts updates with no Supabase key; the X-Telegram-Bot-Api-Secret-Token header is the gate.
 verify_jwt = false
 
+[functions.stripe-connect-webhook]
+# Stripe posts events from connected accounts with no Supabase key; the Stripe-Signature HMAC is the gate.
+verify_jwt = false
+
 [functions.payment-webhook]
 # Stripe posts with no Supabase key; the Stripe-Signature HMAC is the gate and is checked before any write.
 verify_jwt = false

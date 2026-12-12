@@ -29,6 +29,7 @@ export {
 } from './payment.ts';
 export { FakePaymentProvider } from './payments/fake.ts';
 export { StripePaymentProvider, type StripeOptions } from './payments/stripe.ts';
+export { verifyStripeSignature } from './payments/signature.ts';
 export {
   isPushEndpoint,
   MAX_PUSH_PAYLOAD_BYTES,
