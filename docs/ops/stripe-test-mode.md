@@ -5,6 +5,8 @@ with `fetch`. Only test mode is supported until phase 3: constructing it with an
 throws unless `PAYMENTS_LIVE=true`. CI never touches the network; it runs the same contract suite
 against `FakePaymentProvider` and against Stripe-shaped HTTP fixtures.
 
+Each business connecting its own Stripe account (Connect) is covered in [stripe-connect.md](stripe-connect.md); live keys still require `PAYMENTS_LIVE=true`.
+
 ## Local setup
 1. Create a free Stripe account and copy the **test** secret key (`sk_test_...`).
 2. Forward webhooks to the local `payment-webhook` function (2B-V2):
