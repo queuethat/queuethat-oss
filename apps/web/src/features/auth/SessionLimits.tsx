@@ -40,7 +40,7 @@ export function SessionLimits() {
   const navigate = useNavigate();
   const { t } = useTranslation('common');
   const [warning, setWarning] = useState(false);
-  const lastActive = useRef(Date.now());
+  const lastActive = useRef(0);
   const signedIn = !!useSession().data;
   const had = useRef(false);
   const signedInRef = useRef(false);
@@ -51,6 +51,7 @@ export function SessionLimits() {
 
   useEffect(() => {
     let last = 0;
+    lastActive.current = Date.now();
     const toSignIn = () => void navigate({ to: '/auth/sign-in' });
     const touch = () => {
       lastActive.current = Date.now();

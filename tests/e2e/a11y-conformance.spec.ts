@@ -10,7 +10,7 @@ import { newCode, pair, servePairDevice } from './support/pairing.ts';
 test.use({ staffUser: 'owner' });
 
 async function violations(page: Page): Promise<string[]> {
-  await page.waitForTimeout(500);
+  await page.locator('main, [role="main"]').first().waitFor();
   const r = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
     .analyze();

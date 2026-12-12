@@ -1,5 +1,5 @@
 import { BigButton, Card, StatusPill, TicketNumber } from '@qm/ui';
-import { type KeyboardEvent, type ReactNode, useEffect, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { useTranslation } from '../../lib/translation.tsx';
 import type { AlertSound } from '../../lib/sound.ts';
 
@@ -77,38 +77,41 @@ export function CalledTakeover({
     // to where it was when the guest dismisses it.
     const before = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     dismiss.current?.focus();
-    return () => before?.focus();
-  }, [showing]);
-
-  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key === 'Escape') {
-      setDismissed(callCount);
-      return;
-    }
-    if (event.key !== 'Tab') return;
-    const focusable = [
-      ...(box.current?.querySelectorAll<HTMLElement>(
-        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
-      ) ?? []),
-    ];
-    const first = focusable[0];
-    const last = focusable[focusable.length - 1];
-    if (!first || !last) return;
-    const at = document.activeElement;
-    if (event.shiftKey && (at === first || !box.current?.contains(at))) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && (at === last || !box.current?.contains(at))) {
-      event.preventDefault();
-      first.focus();
-    }
-  };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setDismissed(callCount);
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      const focusable = [
+        ...(box.current?.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ) ?? []),
+      ];
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (!first || !last) return;
+      const at = document.activeElement;
+      const inside = box.current?.contains(at);
+      if (event.shiftKey && (at === first || !inside)) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (at === last || !inside)) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      before?.focus();
+    };
+  }, [showing, callCount]);
 
   if (!showing) return <>{children}</>;
   return (
     <div
       ref={box}
-      onKeyDown={onKeyDown}
       role="alertdialog"
       aria-modal="true"
       aria-labelledby="called-title"
