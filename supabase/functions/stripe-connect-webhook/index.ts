@@ -44,6 +44,13 @@ Deno.serve(
       if (error) throw new Error('disconnect_payment_account');
       return Number(data);
     },
+    async refresh(account, chargesEnabled, currency) {
+      const { data, error } = await api.rpc('refresh_payment_account', {
+        p_account: account, p_charges_enabled: chargesEnabled, p_currency: currency,
+      });
+      if (error) throw new Error('refresh_payment_account');
+      return Number(data);
+    },
     async dispute(d) {
       const { data, error } = await api.rpc('record_payment_dispute', {
         p_account: d.account, p_dispute_id: d.disputeId, p_intent_id: d.intentId,

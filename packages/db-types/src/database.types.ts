@@ -105,6 +105,9 @@ export type Database = {
               "amount_minor": number,"currency": string,"intent_id": string,"kind": string,"org_id": string,"payment_id": string,"ref_id": string
             }[]
                            },
+"begin_payment_connect":
+{ Args: { "p_org_id": string }; Returns: string
+                           },
 "begin_pos_payment":
 { Args: { "p_provider": string,"p_token": string }; Returns: {
               "amount_minor": number,"cancel_cutoff_hours": number,"currency": string,"intent_id": string,"kind": string,"org_id": string,"payment_id": string,"ref_id": string,"release_after": string
@@ -224,6 +227,9 @@ export type Database = {
         isOneToOne: true
         isSetofReturn: false
       } },
+"consume_payment_connect_state":
+{ Args: { "p_state": string }; Returns: string
+                           },
 "contact_support":
 { Args: { "p_context"?: Json,"p_message": string,"p_org_id": string,"p_subject": string }; Returns: string
                            },
@@ -959,6 +965,9 @@ export type Database = {
         isOneToOne: false
         isSetofReturn: true
       } },
+"payment_account_to_disconnect":
+{ Args: { "p_org_id": string }; Returns: string
+                           },
 "peak_heatmap":
 { Args: { "p_location_id": string,"p_target_util"?: number,"p_weeks"?: number }; Returns: Database["api"]['CompositeTypes']["heatmap_cell"][]
                           SetofOptions: {
@@ -1029,6 +1038,9 @@ export type Database = {
       } },
 "redeliver_webhook":
 { Args: { "p_delivery_id": string }; Returns: undefined
+                           },
+"refresh_payment_account":
+{ Args: { "p_account": string,"p_charges_enabled": boolean,"p_currency": string }; Returns: number
                            },
 "register_device":
 { Args: { "p_auth_user_id": string,"p_device_id": string }; Returns: undefined
@@ -1156,6 +1168,9 @@ export type Database = {
       } },
 "save_integration_tokens":
 { Args: { "p_channel": string,"p_config": Json,"p_org_id": string,"p_secrets": Json,"p_verified": boolean }; Returns: undefined
+                           },
+"save_payment_account":
+{ Args: { "p_account": string,"p_charges_enabled": boolean,"p_currency": string,"p_org_id": string }; Returns: undefined
                            },
 "save_sso_connection":
 { Args: { "p_allow_unverified_email"?: boolean,"p_client_id": string,"p_client_secret": string,"p_default_role": string,"p_issuer": string,"p_jit_enabled": boolean,"p_org_id": string }; Returns: Json
@@ -3421,6 +3436,26 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "payments"
       referencedColumns: ["org_id","id"]
+    }
+                  ]
+                },"payment_connect_states": {
+                  Row: {
+                    "expires_at": string,"org_id": string,"state_hash": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "expires_at": string,"org_id": string,"state_hash": string,"user_id": string
+                  }
+                  Update: {
+                    "expires_at"?: string,"org_id"?: string,"state_hash"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "payment_connect_states_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
     }
                   ]
                 },"payment_disputes": {

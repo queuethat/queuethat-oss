@@ -30,7 +30,7 @@ apps/web/src>`. A feature's strings are a namespace file in `ee/web/src/locales/
 ## What is here
 
 - `integrations/`: the HubSpot and Square sync adapters (see `docs/integrations/`).
-- `supabase/functions/`: `hubspot-oauth`, `square-oauth`, `integration-sync` and `sso-oidc` (single sign-on, ADR 0015;
+- `supabase/functions/`: `hubspot-oauth`, `square-oauth`, `stripe-connect`, `integration-sync` and `sso-oidc` (single sign-on, ADR 0015;
   environment: `SSO_APP_URL` the app origin, `SSO_REDIRECT_URI` this function's `/callback` URL registered with each provider,
   optional `SSO_CLIENT_IP_HEADER` default `x-real-ip`; `SSO_ALLOW_INSECURE_LOCAL=true` only for a local mock provider). `supabase/config.toml`
   points each at its entry point here; a build without `ee/` removes those three blocks. The

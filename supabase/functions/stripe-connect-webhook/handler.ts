@@ -38,6 +38,8 @@ export interface ConnectWebhookDeps {
   apply(account: string, event: ParsedPaymentEvent): Promise<string>;
   /** api.disconnect_payment_account */
   disconnect(account: string): Promise<number>;
+  /** api.refresh_payment_account */
+  refresh(account: string, chargesEnabled: boolean, currency: string): Promise<number>;
   /** api.record_payment_dispute */
   dispute(args: DisputeArgs): Promise<string>;
   log?(line: string): void;
@@ -118,7 +120,8 @@ export function createConnectWebhookHandler(deps: ConnectWebhookDeps): (req: Req
     const parsed = parseStripePaymentEvent(event);
     const obj = event.data?.object ?? {};
     const isDispute = type === 'charge.dispute.created';
-    if (!parsed && type !== 'account.application.deauthorized' && !isDispute) return json(200, { status: 'ok' });
+    const isUpdate = type === 'account.updated';
+    if (!parsed && type !== 'account.application.deauthorized' && !isDispute && !isUpdate) return json(200, { status: 'ok' });
 
     try {
       // Apply first. Every step is idempotent (forward-only payment states, one dispute row per id, a
@@ -130,6 +133,10 @@ export function createConnectWebhookHandler(deps: ConnectWebhookDeps): (req: Req
         if (result === 'org_mismatch') log(`connect ${type}: metadata org differs from the payment's org, ignored`);
       } else if (type === 'account.application.deauthorized') {
         await deps.disconnect(account);
+      } else if (isUpdate) {
+        // Only for the account that sent it: the event's own id, not the object's, names the account.
+        const currency = typeof obj.default_currency === 'string' ? obj.default_currency.toLowerCase() : '';
+        if (/^[a-z]{3}$/.test(currency)) await deps.refresh(account, obj.charges_enabled === true, currency);
       } else {
         const intentId = str(obj.payment_intent);
         const disputeId = str(obj.id);

@@ -332,6 +332,12 @@ api.apply_payment_event
 api.apply_connect_event
 api.disconnect_payment_account
 api.record_payment_dispute
+api.begin_payment_connect
+api.consume_payment_connect_state
+api.save_payment_account
+api.refresh_payment_account
+api.payment_account_to_disconnect
+private.payment_policy_currency
 private.enqueue_usage_alert
 
 # 3-EM2 (#348)

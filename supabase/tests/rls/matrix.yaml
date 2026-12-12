@@ -917,6 +917,12 @@ tables:
     insert: (state_hash, org_id, channel, user_id, expires_at) values ('\x01', tests.id('org_a'), 'pos', tests.id('org_a'), now())
     allow: {}
 
+  app.payment_connect_states: # written only by api.begin_payment_connect
+    where: org_id = tests.id('org_a')
+    update: user_id = user_id
+    insert: (state_hash, org_id, user_id, expires_at) values ('\x01', tests.id('org_a'), tests.id('org_a'), now())
+    allow: {}
+
   app.calendar_connections: # #282: a member sees their own connection (the fixture belongs to staff); written only by the calendar RPCs
     where: id = tests.id('calendar_connection_a')
     update: write_events = write_events
