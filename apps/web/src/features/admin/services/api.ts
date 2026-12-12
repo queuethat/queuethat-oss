@@ -46,7 +46,7 @@ export const NEW_SERVICE: ServiceSettings = {
   videoLink: '',
 };
 
-const SERVICES_KEY = ['admin', 'services'];
+export const SERVICES_KEY = ['admin', 'services'];
 
 /**
  * The location's services and its queues, read under RLS (A6, #46; location-level services, #75).
@@ -111,6 +111,25 @@ async function fetchLocationServices(locationId: string) {
     services: rows,
   };
 }
+
+/**
+ * Ids of the location's active services that no active resource can serve under both the service's
+ * "who can serve" list and the resources' skills (#303). The database owns the rule
+ * (`app.unservable_services`); screens only show the warning.
+ */
+export const unservableServicesQuery = (locationId: string) =>
+  queryOptions({
+    queryKey: [...SERVICES_KEY, 'unservable', locationId],
+    queryFn: async (): Promise<string[]> => {
+      const { data, error } = await supabase
+        .schema('app')
+        .from('unservable_services')
+        .select('service_id')
+        .eq('location_id', locationId);
+      if (error) throw error;
+      return data.map((r) => r.service_id).filter((id): id is string => id !== null);
+    },
+  });
 
 /** One queue and the location's services, so the queue page can tick what it offers. */
 export const queueServicesQuery = (queueId: string) =>

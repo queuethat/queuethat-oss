@@ -15,7 +15,7 @@ import { useTranslation } from '../../../lib/translation.tsx';
 import { ScreenEmpty } from '../../../components/ScreenEmpty.tsx';
 import { useCurrentLocation, useCurrentOrg } from '../../auth/current.ts';
 import { canManageQueues } from '../queues/api.ts';
-import { locationServicesQuery } from '../services/api.ts';
+import { locationServicesQuery, unservableServicesQuery } from '../services/api.ts';
 import { membersQuery } from '../team/api.ts';
 import {
   countersQuery,
@@ -39,6 +39,15 @@ export function CountersPage() {
     orgId: location?.org_id ?? '',
     locationId: location?.id ?? '',
   });
+  // Services that skills and "who can serve" lists leave with nobody (#303).
+  const services = useQuery({ ...locationServicesQuery(location?.id ?? ''), enabled: !!location });
+  const unservable = useQuery({
+    ...unservableServicesQuery(location?.id ?? ''),
+    enabled: !!location,
+  });
+  const unservableNames = (services.data?.services ?? [])
+    .filter((s) => unservable.data?.includes(s.id))
+    .map((s) => s.name);
   // 'new', a counter id, or null: which form is open.
   const [editing, setEditing] = useState<string | null>(null);
   if (!location || !query.data) return <Skeleton label={t('counters.loading')} rows={2} />;
@@ -68,6 +77,15 @@ export function CountersPage() {
       <p role="alert" className="font-medium text-danger-strong empty:hidden">
         {failure ? t(failure as 'errors.unknown') : null}
       </p>
+      {unservableNames.length > 0 ? (
+        <p
+          role="status"
+          className="rounded-lg bg-warning-soft p-3"
+          data-testid="unservable-services"
+        >
+          {t('counters.unservable', { names: unservableNames.join(', ') })}
+        </p>
+      ) : null}
       {editing === 'new' ? (
         <ResourceForm
           initial={NEW_RESOURCE}

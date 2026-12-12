@@ -1,6 +1,7 @@
 import { errorCode } from '@qm/domain';
 import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '../../../lib/supabase.ts';
+import { SERVICES_KEY } from '../services/api.ts';
 
 export const RESOURCE_KINDS = ['counter', 'desk', 'room', 'table', 'chair', 'staff'] as const;
 export type ResourceKind = (typeof RESOURCE_KINDS)[number];
@@ -114,7 +115,12 @@ export function useChangeCounter(location: { orgId: string; locationId: string }
       if (change.kind !== 'archive')
         await setSkills(location, data[0]!.id, change.settings.skillIds);
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: countersKey(location.locationId) }),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: countersKey(location.locationId) }),
+        // Skills change which services have someone to serve them (#303).
+        queryClient.invalidateQueries({ queryKey: SERVICES_KEY }),
+      ]),
   });
 }
 
