@@ -934,6 +934,30 @@ tables:
     insert: (state_hash, org_id, user_id, provider, expires_at) values ('\x01', tests.id('org_a'), tests.id('staff'), 'google', now())
     allow: {}
 
+  app.sso_connections: # #324: read through api.sso_settings, written only by the sso RPCs
+    where: org_id = tests.id('org_a')
+    update: status = status
+    insert: (org_id, issuer, client_id) values (tests.id('org_a'), 'https://x.example.test', 'x')
+    allow: {}
+
+  app.sso_domains: # #324
+    where: id = tests.id('sso_domain_a')
+    update: domain = domain
+    insert: (org_id, domain) values (tests.id('org_a'), 'x.example.test')
+    allow: {}
+
+  app.sso_identities: # #324: written only by api.sso_complete
+    where: org_id = tests.id('org_a')
+    update: subject = subject
+    insert: (org_id, issuer, subject, user_id) values (tests.id('org_a'), 'https://x.example.test', 'x', tests.id('manager'))
+    allow: {}
+
+  app.sso_states: # #324: one-time sign-in state, service role only
+    where: org_id = tests.id('org_a')
+    update: nonce = nonce
+    insert: (state_hash, org_id, nonce, expires_at) values ('\x03', tests.id('org_a'), 'x', now())
+    allow: {}
+
   app.report_definitions:
     where: org_id = tests.id('org_a')
     update: name = name

@@ -526,3 +526,17 @@ api.save_calendar_watch
 api.calendar_push
 ops.kick_calendar_sync_if_due
 ops.sweep_calendar_secrets
+
+# #324 OIDC single sign-on
+private.drop_sso_connection
+private.sso_settings_json
+api.sso_settings
+api.save_sso_connection
+api.delete_sso_connection
+api.add_sso_domain
+api.remove_sso_domain
+api.sso_find
+api.sso_begin
+api.sso_take_state
+api.sso_mark_domain_verified
+api.sso_complete
