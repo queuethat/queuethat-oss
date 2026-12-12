@@ -53,10 +53,9 @@ Deno.test('only POST is accepted', async () => {
   assert.equal((await handler(new Request('https://x.test', { method: 'GET' }))).status, 405);
 });
 
-Deno.test('a payment event is applied under the account that sent it, once', async () => {
+Deno.test('a payment event is applied under the account that sent it', async () => {
   const { handler, log } = setup();
   const e = ev('payment_intent.succeeded', { id: 'pi_1', metadata: { org_id: '6f1c1f0e-8d5a-4c55-9a1e-2b9f3c4d5e6f' } });
-  assert.equal((await handler(signed(e))).status, 200);
   assert.equal((await handler(signed(e))).status, 200);
   assert.equal(log.applied.length, 1);
   assert.equal(log.applied[0]![0], ACCT);
@@ -107,8 +106,31 @@ Deno.test('a dispute is recorded with its codes only', async () => {
   assert.deepEqual(log.disputes, [{ account: ACCT, disputeId: 'dp_1', intentId: 'pi_1', amountMinor: 2500, reason: 'fraudulent', status: 'needs_response' }]);
 });
 
-Deno.test('a failure while applying is stored on the event and answered 200', async () => {
-  const { handler, log } = setup({ async apply() { throw new Error('apply_connect_event'); } });
-  assert.equal((await handler(signed(ev('payment_intent.succeeded', { id: 'pi_1' })))).status, 200);
-  assert.deepEqual(log.processed, [[1, 'apply_connect_event']]);
+Deno.test('a failure while applying answers 500, leaves no event row, and the retry applies it', async () => {
+  let fail = true;
+  const { handler, log } = setup({
+    async apply(account, e) { if (fail) throw new Error('apply_connect_event'); log.applied.push([account, e]); return 'applied'; },
+  });
+  const e = ev('payment_intent.succeeded', { id: 'pi_1' });
+  assert.equal((await handler(signed(e))).status, 500);
+  assert.deepEqual(log.recorded, []);
+  fail = false;
+  assert.equal((await handler(signed(e))).status, 200);
+  assert.equal(log.applied.length, 1);
+  assert.deepEqual(log.recorded, ['evt_payment_intent.succeeded']);
+});
+
+Deno.test('a replay of an applied event applies idempotently and writes no second audit row', async () => {
+  const { handler, log } = setup();
+  const e = ev('payment_intent.succeeded', { id: 'pi_1' });
+  await handler(signed(e));
+  await handler(signed(e));
+  assert.equal(log.processed.length, 1);
+});
+
+Deno.test('a body over the cap is refused even when streamed without a length', async () => {
+  const { handler } = setup();
+  const big = new Request('https://x.test', { method: 'POST', body: 'x'.repeat(1024 * 1024 + 1) });
+  big.headers.delete('content-length');
+  assert.equal((await handler(big)).status, 413);
 });
