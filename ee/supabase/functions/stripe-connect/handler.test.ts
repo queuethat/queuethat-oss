@@ -15,7 +15,7 @@ function setup(over: Partial<StripeConnectDeps> = {}, stripe: (url: string, init
     config: CONFIG,
     async userId(jwt) { return jwt === 'good' ? 'user-1' : null; },
     async begin(_jwt, orgId) { if (orgId !== ORG) throw new DbError('not_found'); return 'state-1'; },
-    async consume(state, userId) { if (state !== 'state-1' || userId !== 'user-1') throw new DbError('not_found'); return ORG; },
+    async consume(jwt, state) { if (state !== 'state-1' || jwt !== 'good') throw new DbError('not_found'); return ORG; },
     async save(...a) { saved.push(a); },
     async accountOf() { return ACCT; },
     async disconnected(a) { disconnected.push(a); },

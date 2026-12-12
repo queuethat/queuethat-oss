@@ -52,24 +52,26 @@ comment on function api.begin_payment_connect(uuid) is
   'not_authenticated, not_found for a non-member, permission_denied below admin, or the reason code of '
   'private.ext_payment_connect_refusal.';
 
-create function api.consume_payment_connect_state(p_state text, p_user_id uuid) returns uuid
+create function api.consume_payment_connect_state(p_state text) returns uuid
 language plpgsql volatile security definer set search_path = '' as $$
 declare
+  uid uuid := (select auth.uid());
   st app.payment_connect_states;
 begin
+  if uid is null then raise exception 'not_authenticated'; end if;
   delete from app.payment_connect_states where state_hash = extensions.digest(coalesce(p_state, ''), 'sha256')
   returning * into st;
-  -- unknown, expired, used, someone else's, or the user lost their admin role meanwhile: all answer alike
-  if not found or st.expires_at < now() or st.user_id is distinct from p_user_id
-     or not exists (select 1 from app.memberships m where m.user_id = p_user_id and m.org_id = st.org_id
-                    and m.role >= 'admin' and m.location_ids is null) then
+  -- unknown, expired, used, someone else's, or the caller lost admin rights meanwhile: all answer alike
+  if not found or st.expires_at < now() or st.user_id is distinct from uid
+     or not private.is_org_admin_unrestricted(st.org_id) then
     raise exception 'not_found';
   end if;
   return st.org_id;
 end $$;
-comment on function api.consume_payment_connect_state(text, uuid) is
-  'Service role only (stripe-connect): spends a one-time state for the user the Edge Function authenticated and '
-  'returns the org it was minted for. Raises not_found for an unknown, expired, used or foreign state.';
+comment on function api.consume_payment_connect_state(text) is
+  'Owner or admin (called with the user''s own JWT by stripe-connect): spends a one-time state minted for the caller and '
+  'returns the org it was minted for. The same role, MFA and org-status rules as api.begin_payment_connect apply. '
+  'Raises not_authenticated, or not_found for an unknown, expired, used or foreign state.';
 
 create function api.save_payment_account(p_org_id uuid, p_account text, p_charges_enabled boolean, p_currency text)
 returns void
@@ -88,7 +90,7 @@ begin
             jsonb_build_object('charges_enabled', p_charges_enabled, 'currency', p_currency),
             p_account, p_charges_enabled, case when p_charges_enabled then now() end)
     on conflict (org_id, channel) do update
-      set provider = 'stripe', stripe_account = excluded.stripe_account, config = excluded.config,
+      set provider = 'stripe', mode = 'own', stripe_account = excluded.stripe_account, config = excluded.config,
           enabled = excluded.enabled, verified_at = excluded.verified_at,
           version = app.provider_settings.version + 1, updated_at = now();
   exception when unique_violation then
@@ -115,7 +117,7 @@ begin
       enabled = p_charges_enabled,
       verified_at = case when p_charges_enabled then coalesce(verified_at, now()) else null end,
       version = version + 1, updated_at = now()
-  where channel = 'payments' and stripe_account = p_account;
+  where channel = 'payments' and stripe_account = p_account and coalesce((config ->> 'revoked')::boolean, false) is false;
   get diagnostics n = row_count;
   return n;
 end $$;
@@ -124,21 +126,42 @@ comment on function api.refresh_payment_account(text, boolean, text) is
   'charges and its default currency. Payments switch off when it cannot and back on when it can again. Returns the '
   'number of settings changed. Raises invalid_input.';
 
-create function api.payment_account_to_disconnect(p_org_id uuid, p_user_id uuid) returns text
+create function api.payment_account_to_disconnect(p_org_id uuid) returns text
 language plpgsql stable security definer set search_path = '' as $$
 declare
   v text;
 begin
-  if not exists (select 1 from app.memberships m where m.user_id = p_user_id and m.org_id = p_org_id
-                 and m.role >= 'admin' and m.location_ids is null) then
+  if (select auth.uid()) is null then raise exception 'not_authenticated'; end if;
+  if not private.is_org_admin_unrestricted(p_org_id) then
     raise exception 'permission_denied' using errcode = '42501';
   end if;
   select s.stripe_account into v from app.provider_settings s where s.org_id = p_org_id and s.channel = 'payments';
   return v;
 end $$;
-comment on function api.payment_account_to_disconnect(uuid, uuid) is
-  'Service role only (stripe-connect): the org''s connected Stripe account for an owner or admin the Edge Function '
-  'authenticated, or null when none. Raises permission_denied below admin.';
+comment on function api.payment_account_to_disconnect(uuid) is
+  'Owner or admin (called with the user''s own JWT by stripe-connect): the org''s connected Stripe account, or null when '
+  'none. The same role, MFA and org-status rules as api.begin_payment_connect apply. Raises not_authenticated or permission_denied.';
+
+-- redefines api.disconnect_payment_account from 20261212123744_connect_payment_events.sql
+-- Adds a revoked marker, so a late account.updated cannot switch payments back on for a revoked connection.
+create or replace function api.disconnect_payment_account(p_account text) returns int
+language plpgsql volatile security definer set search_path = '' as $$
+declare
+  n int;
+begin
+  if p_account is null or p_account !~ '^acct_[A-Za-z0-9]{8,64}$' then raise exception 'invalid_input'; end if;
+  -- The account stays on the row: payments already made on it keep their account for later refunds and events.
+  update app.provider_settings set enabled = false, verified_at = null, version = version + 1, updated_at = now(),
+         config = config || '{"revoked": true}'
+  where channel = 'payments' and stripe_account = p_account and enabled;
+  get diagnostics n = row_count;
+  return n;
+end $$;
+comment on function api.disconnect_payment_account(text) is
+  'Service role only (stripe-connect-webhook, stripe-connect): the business revoked access in Stripe, or an admin '
+  'disconnected, so payments are switched off for the org that held that account (new paid bookings stop; see '
+  'private.payments_connected) and the setting is marked revoked. Returns how many settings changed; repeating is a '
+  'no-op (0). Raises invalid_input for a malformed account.';
 
 -- A policy's currency must be the connected account's own, or the charge would be converted by the business's bank.
 create function private.payment_policy_currency() returns trigger
@@ -158,10 +181,10 @@ revoke all on function private.payment_policy_currency() from public, anon, auth
 create trigger payment_policy_currency before insert or update on app.payment_policies
   for each row execute function private.payment_policy_currency();
 
-revoke all on function api.consume_payment_connect_state(text, uuid), api.save_payment_account(uuid, text, boolean, text),
-  api.refresh_payment_account(text, boolean, text), api.payment_account_to_disconnect(uuid, uuid)
+revoke all on function api.save_payment_account(uuid, text, boolean, text), api.refresh_payment_account(text, boolean, text)
   from public, anon, authenticated;
-grant execute on function api.consume_payment_connect_state(text, uuid), api.save_payment_account(uuid, text, boolean, text),
-  api.refresh_payment_account(text, boolean, text), api.payment_account_to_disconnect(uuid, uuid) to service_role;
-revoke all on function api.begin_payment_connect(uuid) from public, anon;
-grant execute on function api.begin_payment_connect(uuid) to authenticated, service_role;
+grant execute on function api.save_payment_account(uuid, text, boolean, text), api.refresh_payment_account(text, boolean, text) to service_role;
+revoke all on function api.begin_payment_connect(uuid), api.consume_payment_connect_state(text), api.payment_account_to_disconnect(uuid)
+  from public, anon;
+grant execute on function api.begin_payment_connect(uuid), api.consume_payment_connect_state(text), api.payment_account_to_disconnect(uuid)
+  to authenticated;

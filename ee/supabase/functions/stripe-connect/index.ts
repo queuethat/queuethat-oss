@@ -34,11 +34,11 @@ Deno.serve(observe.serve(createStripeConnectHandler({
     return error ? null : data.user?.id ?? null;
   },
   begin: (jwt, orgId) => rpc<string>(asCaller(jwt).schema('api').rpc('begin_payment_connect', { p_org_id: orgId })),
-  consume: (state, userId) => rpc<string>(admin.schema('api').rpc('consume_payment_connect_state', { p_state: state, p_user_id: userId })),
+  consume: (jwt, state) => rpc<string>(asCaller(jwt).schema('api').rpc('consume_payment_connect_state', { p_state: state })),
   async save(orgId, account, chargesEnabled, currency) {
     await rpc(admin.schema('api').rpc('save_payment_account', { p_org_id: orgId, p_account: account, p_charges_enabled: chargesEnabled, p_currency: currency }));
   },
-  accountOf: (orgId, userId) => rpc<string | null>(admin.schema('api').rpc('payment_account_to_disconnect', { p_org_id: orgId, p_user_id: userId })),
+  accountOf: (jwt, orgId) => rpc<string | null>(asCaller(jwt).schema('api').rpc('payment_account_to_disconnect', { p_org_id: orgId })),
   async disconnected(account) {
     await rpc(admin.schema('api').rpc('disconnect_payment_account', { p_account: account }));
   },

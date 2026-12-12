@@ -32,12 +32,12 @@ export interface StripeConnectDeps {
   userId(jwt: string): Promise<string | null>;
   /** api.begin_payment_connect as the caller. */
   begin(jwt: string, orgId: string): Promise<string>;
-  /** api.consume_payment_connect_state: the org the state was minted for. */
-  consume(state: string, userId: string): Promise<string>;
+  /** api.consume_payment_connect_state as the caller: the org the state was minted for. */
+  consume(jwt: string, state: string): Promise<string>;
   /** api.save_payment_account */
   save(orgId: string, account: string, chargesEnabled: boolean, currency: string): Promise<void>;
-  /** api.payment_account_to_disconnect */
-  accountOf(orgId: string, userId: string): Promise<string | null>;
+  /** api.payment_account_to_disconnect as the caller. */
+  accountOf(jwt: string, orgId: string): Promise<string | null>;
   /** api.disconnect_payment_account */
   disconnected(account: string): Promise<void>;
   fetch?: typeof fetch;
@@ -100,7 +100,7 @@ export function createStripeConnectHandler(deps: StripeConnectDeps): (req: Reque
         body.state.length <= 200 &&
         body.code.length <= 500
       ) {
-        const orgId = await deps.consume(body.state, uid);
+        const orgId = await deps.consume(jwt, body.state);
         const token = await post('https://connect.stripe.com/oauth/token', cfg.secretKey, {
           grant_type: 'authorization_code',
           code: body.code,
@@ -121,7 +121,7 @@ export function createStripeConnectHandler(deps: StripeConnectDeps): (req: Reque
         return json(200, { ok: true, charges_enabled: chargesEnabled, currency });
       }
       if (body?.action === 'disconnect' && typeof body.org_id === 'string' && UUID.test(body.org_id)) {
-        const account = await deps.accountOf(body.org_id, uid);
+        const account = await deps.accountOf(jwt, body.org_id);
         if (!account) return json(200, { ok: true });
         const res = await post('https://connect.stripe.com/oauth/deauthorize', cfg.secretKey, {
           client_id: cfg.clientId,

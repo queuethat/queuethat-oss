@@ -228,7 +228,7 @@ export type Database = {
         isSetofReturn: false
       } },
 "consume_payment_connect_state":
-{ Args: { "p_state": string,"p_user_id": string }; Returns: string
+{ Args: { "p_state": string }; Returns: string
                            },
 "contact_support":
 { Args: { "p_context"?: Json,"p_message": string,"p_org_id": string,"p_subject": string }; Returns: string
@@ -966,7 +966,7 @@ export type Database = {
         isSetofReturn: true
       } },
 "payment_account_to_disconnect":
-{ Args: { "p_org_id": string,"p_user_id": string }; Returns: string
+{ Args: { "p_org_id": string }; Returns: string
                            },
 "peak_heatmap":
 { Args: { "p_location_id": string,"p_target_util"?: number,"p_weeks"?: number }; Returns: Database["api"]['CompositeTypes']["heatmap_cell"][]
