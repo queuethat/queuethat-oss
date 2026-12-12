@@ -22,6 +22,7 @@ const info = {
   releaseAfter: 'served',
   clientSecret: 'cs_1',
   publishableKey: '',
+  stripeAccount: null,
 };
 
 function setup() {

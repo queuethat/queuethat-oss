@@ -44,7 +44,7 @@ export default function PaymentStep({
     if (!live || !target.current) return;
     let cancelled = false;
     let element: ReturnType<StripeElements['create']> | undefined;
-    loadStripe(info.publishableKey)
+    loadStripe(info.publishableKey, info.stripeAccount)
       .then((client) => {
         if (cancelled || !target.current) return;
         stripe.current = client;
@@ -60,7 +60,7 @@ export default function PaymentStep({
       cancelled = true;
       element?.destroy();
     };
-  }, [live, info.publishableKey, info.clientSecret]);
+  }, [live, info.publishableKey, info.stripeAccount, info.clientSecret]);
 
   async function pay() {
     if (!stripe.current || !elements.current || phase === 'paying') return;

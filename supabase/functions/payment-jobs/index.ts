@@ -37,7 +37,7 @@ Deno.serve(createPaymentJobsHandler({
   },
   async payment(id) {
     const { data, error } = await client.schema('app').from('payments')
-      .select('kind, intent_id, customer_id, payment_method_id, amount_minor, currency, org_id').eq('id', id).maybeSingle();
+      .select('kind, intent_id, customer_id, payment_method_id, amount_minor, currency, org_id, stripe_account').eq('id', id).maybeSingle();
     if (error) throw new Error('payment lookup');
     return data as StoredPayment | null;
   },

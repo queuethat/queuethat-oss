@@ -12,6 +12,12 @@ export function supabaseDeps(
     auth: { persistSession: false, autoRefreshToken: false },
   });
   const api = client.schema('api');
+  // The connected account is stamped on the payment row by the database; read it from there.
+  const accountOf = async (paymentId: string): Promise<string | null> => {
+    const { data, error } = await client.schema('app').from('payments').select('stripe_account').eq('id', paymentId).single();
+    if (error || !data) throw new Error('payment_account');
+    return (data.stripe_account as string | null) ?? null;
+  };
   return {
     async isCustomDomain(host) {
       const { data, error } = await api.rpc('resolve_custom_domain', { p_host: host });
@@ -27,10 +33,11 @@ export function supabaseDeps(
       const row = Array.isArray(data) ? data[0] : data;
       // begin_payment's signature stays as #364 shipped it; the policy snapshot is read off the payment.
       const { data: snapshot, error: snapshotError } = await client
-        .schema('app').from('payments').select('cancel_cutoff_hours, release_after').eq('id', row.payment_id).single();
+        .schema('app').from('payments').select('cancel_cutoff_hours, release_after, stripe_account').eq('id', row.payment_id).single();
       if (snapshotError || !snapshot) throw new Error('payment_snapshot');
       return {
         cancel_cutoff_hours: Number(snapshot.cancel_cutoff_hours), release_after: snapshot.release_after,
+        stripe_account: (snapshot.stripe_account as string | null) ?? null,
         payment_id: row.payment_id, org_id: row.org_id, kind: row.kind, amount_minor: Number(row.amount_minor),
         currency: row.currency, ref_id: row.ref_id,
       };
@@ -43,7 +50,7 @@ export function supabaseDeps(
       return {
         payment_id: row.payment_id, org_id: row.org_id, kind: row.kind, amount_minor: Number(row.amount_minor),
         currency: row.currency, ref_id: row.ref_id, cancel_cutoff_hours: Number(row.cancel_cutoff_hours),
-        release_after: row.release_after,
+        release_after: row.release_after, stripe_account: await accountOf(row.payment_id),
       };
     },
     async beginPosByCode(code, provider) {
@@ -54,7 +61,7 @@ export function supabaseDeps(
       return {
         payment_id: row.payment_id, org_id: row.org_id, kind: row.kind, amount_minor: Number(row.amount_minor),
         currency: row.currency, ref_id: row.ref_id, cancel_cutoff_hours: Number(row.cancel_cutoff_hours),
-        release_after: row.release_after,
+        release_after: row.release_after, stripe_account: await accountOf(row.payment_id),
       };
     },
     async attach(paymentId, intentId, setupIntentId) {

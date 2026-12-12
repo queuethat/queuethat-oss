@@ -123,6 +123,25 @@ runPaymentContract('stripe (recorded-shape HTTP fixtures)', (): PaymentHarness =
   },
 }));
 
+describe('FakePaymentProvider accounts', () => {
+  it('keeps an intent private to the account it was created on', async () => {
+    const provider = new FakePaymentProvider('whsec', () => NOW);
+    const account = 'acct_1AbCdEfGhIjK';
+    const a = await provider.createHold({
+      orgId: 'o',
+      amountMinor: 2500,
+      currency: 'usd',
+      refId: 'r',
+      idempotencyKey: 'acct',
+      account,
+    });
+    await expect(provider.release(a.intentId, 'rel-x')).rejects.toThrow();
+    await expect(provider.release(a.intentId, 'rel-y', account)).resolves.toMatchObject({
+      status: 'released',
+    });
+  });
+});
+
 describe('StripePaymentProvider', () => {
   it('sends manual-capture PaymentIntents with the idempotency key and no card data', async () => {
     const api = fakeStripeApi();
@@ -177,6 +196,54 @@ describe('StripePaymentProvider', () => {
       'true',
       'pm_1',
     ]);
+  });
+
+  it('sends Stripe-Account on every call for a connected account, and on none without one', async () => {
+    const api = fakeStripeApi();
+    const p = stripeProvider(api);
+    const account = 'acct_1AbCdEfGhIjK';
+    const base = { orgId: 'o', amountMinor: 2500, currency: 'usd', refId: 'r' };
+    const hold = await p.createHold({ ...base, idempotencyKey: 'h', account });
+    await p.capture(hold.intentId, 1000, 'c', account);
+    const other = await p.createHold({ ...base, idempotencyKey: 'h2', account });
+    await p.release(other.intentId, 'r2', account);
+    const dep = await p.createDeposit({ ...base, idempotencyKey: 'd', account });
+    await p.refund(dep.intentId, 500, 'rf', account);
+    await p.saveCard({ orgId: 'o', refId: 'r', idempotencyKey: 'sc', account });
+    await p.chargeSavedCard({
+      orgId: 'o',
+      paymentMethodId: 'pm',
+      customerId: 'cus',
+      amountMinor: 300,
+      currency: 'usd',
+      idempotencyKey: 'ns',
+      account,
+    });
+    expect(api.calls).toHaveLength(9);
+    for (const c of api.calls) expect(c.headers.get('stripe-account')).toBe(account);
+
+    const plain = fakeStripeApi();
+    const q = stripeProvider(plain);
+    await q.createDeposit({ ...base, idempotencyKey: 'x' });
+    expect(plain.calls[0]!.headers.has('stripe-account')).toBe(false);
+  });
+
+  it('refuses a malformed connected account before any request', async () => {
+    const api = fakeStripeApi();
+    const p = stripeProvider(api);
+    for (const account of ['', 'acct_', 'sk_live_x', 'acct_1\r\nX-Evil: 1', 'ACCT_1AbCdEfGh']) {
+      await expect(
+        p.createDeposit({
+          orgId: 'o',
+          amountMinor: 1,
+          currency: 'usd',
+          refId: 'r',
+          idempotencyKey: 'k',
+          account,
+        }),
+      ).rejects.toMatchObject({ code: 'invalid_account', retryable: false });
+    }
+    expect(api.calls).toHaveLength(0);
   });
 
   it('retries 5xx, 429 and network errors but not 4xx', async () => {

@@ -15,6 +15,8 @@ export interface PaymentIntentInfo {
   clientSecret: string;
   /** Empty with the fake provider: no card can be collected. */
   publishableKey: string;
+  /** The business's connected Stripe account the card is charged on, or null. */
+  stripeAccount: string | null;
 }
 
 /**
@@ -68,5 +70,6 @@ async function post(
     releaseAfter: String(body.release_after),
     clientSecret: String(body.client_secret),
     publishableKey: String(body.publishable_key ?? ''),
+    stripeAccount: typeof body.stripe_account === 'string' ? body.stripe_account : null,
   };
 }
