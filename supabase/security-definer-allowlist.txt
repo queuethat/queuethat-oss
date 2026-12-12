@@ -503,3 +503,8 @@ api.link_visit_guest
 # #277 video link host check (reads the operator host list; not anon)
 private.video_link_ok
 api.job_stats
+
+# #136 location finder: org public slug redirects (trigger) and the public directory (anon)
+private.track_org_public_slug
+private.org_by_public_slug
+api.get_org_directory  anon

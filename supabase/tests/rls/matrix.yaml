@@ -138,6 +138,13 @@ tables:
     allow:
       select: [owner, admin]
 
+  app.org_slug_redirects: # #137: written only by the public_slug trigger
+    where: old_slug = 'old-org-a'
+    update: old_slug = old_slug
+    insert: (old_slug, org_id) values ('another-old-org', tests.id('org_a'))
+    allow:
+      select: [owner, admin]
+
   # ---------------------------------------------------------------- S2 (#23) queues
   app.queues:
     where: id = tests.id('queue_a')

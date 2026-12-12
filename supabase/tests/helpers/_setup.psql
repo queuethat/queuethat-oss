@@ -242,6 +242,8 @@ begin
   values (tests.new_id('exception_a'), tests.id('org_a'), tests.id('loc_a'), '2026-12-25', true);
   insert into app.slug_redirects (old_slug, org_id, location_id)
   values ('old-location-a', tests.id('org_a'), tests.id('loc_a'));
+  -- #137 location finder: a former public slug of org A
+  insert into app.org_slug_redirects (old_slug, org_id) values ('old-org-a', tests.id('org_a'));
 
   -- D1 (#48) devices
   insert into app.device_pairing_codes (id, org_id, location_id, kind, code_hash, expires_at)
