@@ -12,6 +12,7 @@ values (tests.id('org_a'), tests.id('loc_a'), 1, '09:00', '12:00');
 update app.booking_policies set slot_minutes = 30, slot_offset_minutes = 0, min_notice_minutes = 60
 where service_id = tests.id('service_a');
 delete from app.payment_jobs;
+delete from app.payment_disputes;
 delete from app.payments;
 
 create temp table ctx as

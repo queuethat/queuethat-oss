@@ -6,6 +6,7 @@ select tests.create_world();
 
 select tests.as_postgres();
 delete from app.payment_jobs;
+delete from app.payment_disputes;
 delete from app.payments;
 select tests.new_visit('visit_pos', 'queue_a');
 alter table app.visits disable trigger guard_visit;
