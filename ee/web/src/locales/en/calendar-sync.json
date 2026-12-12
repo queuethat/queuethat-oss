@@ -1,0 +1,43 @@
+{
+  "title": "Block my busy time",
+  "intro": "Connect your Google or Outlook calendar. Busy time there hides your bookable times here, and your bookings appear in that calendar with the guest's first name and the service only.",
+  "connecting": "Connecting your calendar…",
+  "connected": "Your calendar is connected. Busy time is checked within a few minutes.",
+  "connect": { "google": "Connect Google Calendar", "microsoft": "Connect Outlook calendar" },
+  "provider": { "google": "Google Calendar", "microsoft": "Outlook calendar" },
+  "status": {
+    "synced": "Connected · busy time checked {{time}}",
+    "pending": "Connected · first check in a few minutes"
+  },
+  "write": {
+    "label": "Add my bookings to this calendar",
+    "hint": "Guest's first name and the service. Never phone numbers or emails."
+  },
+  "busy": {
+    "choose": "Choose busy calendars",
+    "loading": "Loading your calendars…",
+    "legend": "Busy time in these calendars blocks your bookings",
+    "primary": "{{name}} (main)",
+    "save": "Save calendars"
+  },
+  "reauth": {
+    "body": "This calendar stopped answering, so its busy time no longer blocks your bookings. Reconnect it to fix that.",
+    "action": "Reconnect"
+  },
+  "disconnect": {
+    "trigger": "Disconnect",
+    "title": "Disconnect this calendar?",
+    "body": "Its busy time stops blocking your bookings and new bookings are no longer added. Events already added stay in your calendar.",
+    "confirm": "Disconnect",
+    "keep": "Keep it"
+  },
+  "banner": {
+    "body": "Your calendar needs reconnecting: its busy time is not blocking your bookings.",
+    "action": "Reconnect calendar"
+  },
+  "error": {
+    "cancelled": "Connecting was cancelled. Nothing was saved.",
+    "refused": "The calendar provider refused the connection. Try again.",
+    "unknown": "Something went wrong. Try again."
+  }
+}
