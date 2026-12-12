@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-QueueThat-EE
 // integration-sync entry point. The logic and its contract are in handler.ts.
 import { createClient } from '@supabase/supabase-js';
-import { hubspotAdapter, squareAdapter } from '../../../integrations/index.ts';
+import { cloverAdapter, hubspotAdapter, squareAdapter } from '../../../integrations/index.ts';
 import { logInfo } from '../../../../supabase/functions/_shared/log.ts';
 import { createIntegrationSyncHandler, type IntegrationReport } from './handler.ts';
 
@@ -16,7 +16,7 @@ const api = createClient(env('SUPABASE_URL'), env('SUPABASE_SERVICE_ROLE_KEY'), 
 }).schema('api');
 
 Deno.serve(createIntegrationSyncHandler({
-  adapters: { square: squareAdapter(), hubspot: hubspotAdapter() },
+  adapters: { square: squareAdapter(), clover: cloverAdapter(), hubspot: hubspotAdapter() },
   secret: env('DISPATCH_SECRET'),
   async claim(limit, leaseSeconds) {
     const { data, error } = await api.rpc('claim_integration_jobs', { p_limit: limit, p_lease_seconds: leaseSeconds });

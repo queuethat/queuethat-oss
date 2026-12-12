@@ -81,3 +81,42 @@ Deno.test('a vendor failure keeps its short code and retry flag', async () => {
   assert.deepEqual(await res.json(), { claimed: 1, delivered: 0, failed: 1 });
   assert.deepEqual(reports[0][1], { status: 'failed', error: 'unauthorized', retryable: false });
 });
+
+Deno.test('each job reaches the adapter with only its own org tokens (clover and square side by side)', async () => {
+  const seen: Array<[string, string, string | undefined]> = [];
+  const mk = (provider: string): IntegrationAdapter => ({
+    provider,
+    async sync(j) { seen.push([provider, j.org_id, j.secrets.access_token]); return { status: 'delivered' }; },
+  });
+  const handler = createIntegrationSyncHandler({
+    adapters: { square: mk('square'), clover: mk('clover') }, secret: KEY,
+    claim: async () => [
+      job({ id: 'j1', org_id: 'org-a', provider: 'clover', secrets: { access_token: 'tok-a' } }),
+      job({ id: 'j2', org_id: 'org-b', provider: 'square', secrets: { access_token: 'tok-b' } }),
+    ],
+    report: async () => {}, saveTokens: async () => {},
+  });
+  await handler(call());
+  assert.deepEqual(seen, [['clover', 'org-a', 'tok-a'], ['square', 'org-b', 'tok-b']]);
+});
+
+Deno.test('a later job in the batch gets the tokens an earlier job refreshed (single-use refresh tokens)', async () => {
+  const used: Array<string | undefined> = [];
+  const adapter: IntegrationAdapter = {
+    provider: 'clover',
+    async sync(j) {
+      used.push(j.secrets.refresh_token);
+      return j.id === 'j1'
+        ? { status: 'delivered', refreshed: { secrets: { access_token: 'n', refresh_token: 'r2' }, config: {} } }
+        : { status: 'delivered' };
+    },
+  };
+  const mk = (id: string, org: string) => job({ id, org_id: org, provider: 'clover', secrets: { access_token: 'o', refresh_token: 'r1' } });
+  const handler = createIntegrationSyncHandler({
+    adapters: { clover: adapter }, secret: KEY,
+    claim: async () => [mk('j1', 'org-a'), mk('j2', 'org-a'), mk('j3', 'org-b')],
+    report: async () => {}, saveTokens: async () => {},
+  });
+  await handler(call());
+  assert.deepEqual(used, ['r1', 'r2', 'r1']);
+});

@@ -5,7 +5,7 @@
 //
 // POST (Authorization: Bearer <user JWT>)
 //   { action: "start", org_id }           -> 200 { url }   send the admin to Square
-//   { action: "finish", state, code }     -> 200 { ok: true }   tokens are in Vault, the connection is verified
+//   { action: "finish", state, code, merchant_id? } -> 200 { ok: true }   tokens are in Vault, the connection is verified
 //   400 invalid_input | 401 not_authenticated | 403 permission_denied | 404 not_found | 502 vendor_refused
 import type { RefreshedTokens } from '../../../integrations/index.ts';
 
@@ -26,7 +26,8 @@ export interface IntegrationOAuthDeps {
   /** The connection this function serves; a state minted for another one is refused. */
   expect: { channel: string; provider: string };
   authorizeUrl(config: Record<string, unknown>, state: string): string;
-  exchange(config: Record<string, unknown>, secrets: Record<string, string>, code: string): Promise<RefreshedTokens | null>;
+  /** `merchantId` is the optional `merchant_id` the vendor sent with the code (Clover); other vendors ignore it. */
+  exchange(config: Record<string, unknown>, secrets: Record<string, string>, code: string, merchantId?: string): Promise<RefreshedTokens | null>;
   /** api.save_integration_tokens with p_verified = true */
   save(orgId: string, tokens: RefreshedTokens): Promise<void>;
   log?(line: string): void;
@@ -69,7 +70,8 @@ export function createIntegrationOAuthHandler(deps: IntegrationOAuthDeps): (req:
         const c = await deps.consume(body.state, uid);
         // A state minted for another vendor must not send that vendor's client secret here.
         if (c.channel !== deps.expect.channel || c.provider !== deps.expect.provider) return json(404, { error: 'not_found' });
-        const tokens = await deps.exchange(c.config, c.secrets, body.code);
+        const merchantId = typeof body.merchant_id === 'string' && body.merchant_id.length <= 64 ? body.merchant_id : undefined;
+        const tokens = await deps.exchange(c.config, c.secrets, body.code, merchantId);
         if (!tokens) return json(502, { error: 'vendor_refused' });
         await deps.save(c.org_id, tokens);
         return json(200, { ok: true });
@@ -77,7 +79,7 @@ export function createIntegrationOAuthHandler(deps: IntegrationOAuthDeps): (req:
       return json(400, { error: 'invalid_input' });
     } catch (e) {
       const code = e instanceof DbError ? Object.keys(STATUS).find((k) => e.message.includes(k)) : undefined;
-      if (!code) deps.log?.('square-oauth failed');
+      if (!code) deps.log?.('integration-oauth failed');
       return json(code ? STATUS[code] : 500, { error: code ?? 'internal' });
     }
   };

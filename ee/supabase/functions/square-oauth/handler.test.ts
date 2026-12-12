@@ -86,3 +86,12 @@ Deno.test('malformed bodies are invalid_input', async () => {
   assert.equal((await handler(post({ action: 'finish', state: 5 }))).status, 400);
   assert.equal((await handler(post('nope'))).status, 400);
 });
+
+Deno.test('finish passes the vendor merchant_id to the exchange only when it is a short string', async () => {
+  const seen: Array<string | undefined> = [];
+  const { handler } = setup({ exchange: async (_c, _s, _code, merchantId) => { seen.push(merchantId); return { secrets: { access_token: 't' }, config: {} }; } });
+  await handler(post({ action: 'finish', state: `state-for-${ORG}`, code: 'good', merchant_id: 'MERCH12345678' }));
+  await handler(post({ action: 'finish', state: `state-for-${ORG}x`, code: 'good', merchant_id: 'x'.repeat(65) }));
+  await handler(post({ action: 'finish', state: `state-for-${ORG}y`, code: 'good', merchant_id: 5 }));
+  assert.deepEqual(seen, ['MERCH12345678', undefined, undefined]);
+});

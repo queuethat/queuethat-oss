@@ -34,15 +34,27 @@ function json(status: number, body: unknown): Response {
   return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 }
 
-async function runOne(job: IntegrationJob, deps: IntegrationSyncDeps): Promise<'delivered' | 'failed'> {
+/** Tokens refreshed earlier in this batch, by org and channel: a later job must not replay a spent refresh token. */
+type Refreshed = Map<string, RefreshedTokens>;
+
+async function runOne(job: IntegrationJob, deps: IntegrationSyncDeps, seen: Refreshed): Promise<'delivered' | 'failed'> {
   const adapter = Object.hasOwn(deps.adapters, job.provider) ? deps.adapters[job.provider] : undefined;
   let report: IntegrationReport;
   if (!adapter) {
     report = { status: 'failed', error: 'no_adapter', retryable: false };
   } else {
     try {
-      const r = await adapter.sync(job);
-      if (r.refreshed) await deps.saveTokens(job.org_id, job.channel, r.refreshed);
+      const key = `${job.org_id}:${job.channel}`;
+      const newer = seen.get(key);
+      const r = await adapter.sync(
+        newer
+          ? { ...job, secrets: { ...job.secrets, ...newer.secrets }, config: { ...job.config, ...newer.config } }
+          : job,
+      );
+      if (r.refreshed) {
+        await deps.saveTokens(job.org_id, job.channel, r.refreshed);
+        seen.set(key, r.refreshed);
+      }
       report = r.status === 'delivered' ? { status: 'delivered' } : { status: 'failed', error: r.error, retryable: r.retryable };
     } catch {
       // Nothing from the exception: vendor errors can carry customer data.
@@ -61,7 +73,8 @@ export function createIntegrationSyncHandler(deps: IntegrationSyncDeps): (req: R
     if (!constantTimeEqual(given, deps.secret)) return json(401, { error: 'unauthorized' });
     const jobs = await deps.claim(BATCH, LEASE_SECONDS);
     const tally = { claimed: jobs.length, delivered: 0, failed: 0 };
-    for (const job of jobs) tally[await runOne(job, deps)]++;
+    const seen: Refreshed = new Map();
+    for (const job of jobs) tally[await runOne(job, deps, seen)]++;
     return json(200, tally);
   };
 }
