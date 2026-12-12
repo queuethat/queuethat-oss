@@ -70,13 +70,48 @@ export function CalledTakeover({
     navigator.vibrate?.([400, 200, 400, 200, 400]);
   }, [called, callCount, sound]);
 
+  const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (showing) dismiss.current?.focus();
-  }, [showing]);
+    if (!showing) return;
+    // The takeover is aria-modal, so keyboard focus stays inside it (WCAG 2.4.3) and goes back
+    // to where it was when the guest dismisses it.
+    const before = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    dismiss.current?.focus();
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setDismissed(callCount);
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      const focusable = [
+        ...(box.current?.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ) ?? []),
+      ];
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (!first || !last) return;
+      const at = document.activeElement;
+      const inside = box.current?.contains(at);
+      if (event.shiftKey && (at === first || !inside)) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (at === last || !inside)) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      before?.focus();
+    };
+  }, [showing, callCount]);
 
   if (!showing) return <>{children}</>;
   return (
     <div
+      ref={box}
       role="alertdialog"
       aria-modal="true"
       aria-labelledby="called-title"
