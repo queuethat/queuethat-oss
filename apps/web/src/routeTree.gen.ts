@@ -15,6 +15,7 @@ import { Route as AdminRouteRouteImport } from './routes/admin/route'
 import { Route as AuthRouteRouteImport } from './routes/auth/route'
 import { Route as BRouteRouteImport } from './routes/b/route'
 import { Route as DisplayRouteImport } from './routes/display'
+import { Route as FindRouteRouteImport } from './routes/find/route'
 import { Route as KioskRouteImport } from './routes/kiosk'
 import { Route as ORouteRouteImport } from './routes/o/route'
 import { Route as OnboardingRouteRouteImport } from './routes/onboarding/route'
@@ -73,6 +74,7 @@ import { Route as BLocationSlugRouteImport } from './routes/b/$locationSlug'
 import { Route as DevInboxRouteImport } from './routes/dev/inbox'
 import { Route as DevUiRouteImport } from './routes/dev/ui'
 import { Route as DisplayCounterRouteImport } from './routes/display_.counter'
+import { Route as FindOrgSlugRouteImport } from './routes/find/$orgSlug'
 import { Route as OTokenRouteImport } from './routes/o/$token'
 import { Route as OnboardingIndexRouteImport } from './routes/onboarding/index'
 import { Route as PayCodeRouteImport } from './routes/pay/$code'
@@ -129,6 +131,11 @@ const BRouteRoute = BRouteRouteImport.update({
 const DisplayRoute = DisplayRouteImport.update({
   id: '/display',
   path: '/display',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FindRouteRoute = FindRouteRouteImport.update({
+  id: '/find',
+  path: '/find',
   getParentRoute: () => rootRouteImport,
 } as any)
 const KioskRoute = KioskRouteImport.update({
@@ -421,6 +428,11 @@ const DisplayCounterRoute = DisplayCounterRouteImport.update({
   path: '/display/counter',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FindOrgSlugRoute = FindOrgSlugRouteImport.update({
+  id: '/$orgSlug',
+  path: '/$orgSlug',
+  getParentRoute: () => FindRouteRoute,
+} as any)
 const OTokenRoute = OTokenRouteImport.update({
   id: '/$token',
   path: '/$token',
@@ -567,6 +579,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRouteRouteWithChildren
   '/auth': typeof AuthRouteRouteWithChildren
   '/b': typeof BRouteRouteWithChildren
+  '/find': typeof FindRouteRouteWithChildren
   '/o': typeof ORouteRouteWithChildren
   '/onboarding': typeof OnboardingRouteRouteWithChildren
   '/pay': typeof PayRouteRouteWithChildren
@@ -624,6 +637,7 @@ export interface FileRoutesByFullPath {
   '/dev/inbox': typeof DevInboxRoute
   '/dev/ui': typeof DevUiRoute
   '/display/counter': typeof DisplayCounterRoute
+  '/find/$orgSlug': typeof FindOrgSlugRoute
   '/o/$token': typeof OTokenRoute
   '/pay/$code': typeof PayCodeRoute
   '/q/$locationSlug': typeof QLocationSlugRoute
@@ -658,6 +672,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/a': typeof ARouteRouteWithChildren
   '/b': typeof BRouteRouteWithChildren
+  '/find': typeof FindRouteRouteWithChildren
   '/o': typeof ORouteRouteWithChildren
   '/pay': typeof PayRouteRouteWithChildren
   '/q': typeof QRouteRouteWithChildren
@@ -713,6 +728,7 @@ export interface FileRoutesByTo {
   '/dev/inbox': typeof DevInboxRoute
   '/dev/ui': typeof DevUiRoute
   '/display/counter': typeof DisplayCounterRoute
+  '/find/$orgSlug': typeof FindOrgSlugRoute
   '/o/$token': typeof OTokenRoute
   '/pay/$code': typeof PayCodeRoute
   '/q/$locationSlug': typeof QLocationSlugRoute
@@ -750,6 +766,7 @@ export interface FileRoutesById {
   '/admin': typeof AdminRouteRouteWithChildren
   '/auth': typeof AuthRouteRouteWithChildren
   '/b': typeof BRouteRouteWithChildren
+  '/find': typeof FindRouteRouteWithChildren
   '/o': typeof ORouteRouteWithChildren
   '/onboarding': typeof OnboardingRouteRouteWithChildren
   '/pay': typeof PayRouteRouteWithChildren
@@ -807,6 +824,7 @@ export interface FileRoutesById {
   '/dev/inbox': typeof DevInboxRoute
   '/dev/ui': typeof DevUiRoute
   '/display_/counter': typeof DisplayCounterRoute
+  '/find/$orgSlug': typeof FindOrgSlugRoute
   '/o/$token': typeof OTokenRoute
   '/pay/$code': typeof PayCodeRoute
   '/q/$locationSlug': typeof QLocationSlugRoute
@@ -845,6 +863,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/auth'
     | '/b'
+    | '/find'
     | '/o'
     | '/onboarding'
     | '/pay'
@@ -902,6 +921,7 @@ export interface FileRouteTypes {
     | '/dev/inbox'
     | '/dev/ui'
     | '/display/counter'
+    | '/find/$orgSlug'
     | '/o/$token'
     | '/pay/$code'
     | '/q/$locationSlug'
@@ -936,6 +956,7 @@ export interface FileRouteTypes {
     | '/'
     | '/a'
     | '/b'
+    | '/find'
     | '/o'
     | '/pay'
     | '/q'
@@ -991,6 +1012,7 @@ export interface FileRouteTypes {
     | '/dev/inbox'
     | '/dev/ui'
     | '/display/counter'
+    | '/find/$orgSlug'
     | '/o/$token'
     | '/pay/$code'
     | '/q/$locationSlug'
@@ -1027,6 +1049,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/auth'
     | '/b'
+    | '/find'
     | '/o'
     | '/onboarding'
     | '/pay'
@@ -1084,6 +1107,7 @@ export interface FileRouteTypes {
     | '/dev/inbox'
     | '/dev/ui'
     | '/display_/counter'
+    | '/find/$orgSlug'
     | '/o/$token'
     | '/pay/$code'
     | '/q/$locationSlug'
@@ -1121,6 +1145,7 @@ export interface RootRouteChildren {
   AdminRouteRoute: typeof AdminRouteRouteWithChildren
   AuthRouteRoute: typeof AuthRouteRouteWithChildren
   BRouteRoute: typeof BRouteRouteWithChildren
+  FindRouteRoute: typeof FindRouteRouteWithChildren
   ORouteRoute: typeof ORouteRouteWithChildren
   OnboardingRouteRoute: typeof OnboardingRouteRouteWithChildren
   PayRouteRoute: typeof PayRouteRouteWithChildren
@@ -1180,6 +1205,13 @@ declare module '@tanstack/react-router' {
       path: '/display'
       fullPath: '/display'
       preLoaderRoute: typeof DisplayRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/find': {
+      id: '/find'
+      path: '/find'
+      fullPath: '/find'
+      preLoaderRoute: typeof FindRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/kiosk': {
@@ -1588,6 +1620,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DisplayCounterRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/find/$orgSlug': {
+      id: '/find/$orgSlug'
+      path: '/$orgSlug'
+      fullPath: '/find/$orgSlug'
+      preLoaderRoute: typeof FindOrgSlugRouteImport
+      parentRoute: typeof FindRouteRoute
+    }
     '/o/$token': {
       id: '/o/$token'
       path: '/$token'
@@ -1944,6 +1983,18 @@ const BRouteRouteChildren: BRouteRouteChildren = {
 const BRouteRouteWithChildren =
   BRouteRoute._addFileChildren(BRouteRouteChildren)
 
+interface FindRouteRouteChildren {
+  FindOrgSlugRoute: typeof FindOrgSlugRoute
+}
+
+const FindRouteRouteChildren: FindRouteRouteChildren = {
+  FindOrgSlugRoute: FindOrgSlugRoute,
+}
+
+const FindRouteRouteWithChildren = FindRouteRoute._addFileChildren(
+  FindRouteRouteChildren,
+)
+
 interface ORouteRouteChildren {
   OTokenRoute: typeof OTokenRoute
 }
@@ -2032,6 +2083,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRouteRoute: AdminRouteRouteWithChildren,
   AuthRouteRoute: AuthRouteRouteWithChildren,
   BRouteRoute: BRouteRouteWithChildren,
+  FindRouteRoute: FindRouteRouteWithChildren,
   ORouteRoute: ORouteRouteWithChildren,
   OnboardingRouteRoute: OnboardingRouteRouteWithChildren,
   PayRouteRoute: PayRouteRouteWithChildren,

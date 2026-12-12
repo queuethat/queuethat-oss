@@ -44,7 +44,9 @@ export type GuestFn =
   | 'guest_join_waitlist'
   | 'guest_claim_offer'
   | 'guest_leave_waitlist'
-  | 'guest_get_waitlist';
+  | 'guest_get_waitlist'
+  | 'get_org_directory'
+  | 'get_org_live';
 
 export { RpcError } from './rpcError.ts';
 

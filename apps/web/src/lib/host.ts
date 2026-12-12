@@ -8,7 +8,7 @@ import { appConfig } from './config.ts';
  */
 
 /** Guest surfaces that work on a custom host. Everything else belongs to the main host. */
-const GUEST_PREFIXES = ['/q', '/v', '/a', '/b', '/o', '/w', '/u'];
+const GUEST_PREFIXES = ['/q', '/v', '/a', '/b', '/o', '/w', '/u', '/find'];
 
 export function isGuestPath(pathname: string): boolean {
   return GUEST_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));

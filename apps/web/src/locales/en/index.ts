@@ -34,6 +34,7 @@ import eta from './eta.ts';
 import guest from './guest.json';
 import guestChat from './guest-chat.json';
 import guestFeedback from './guest-feedback.json';
+import guestFinder from './guest-finder.json';
 import guestInfo from './guest-info.json';
 import guestIntake from './guest-intake.json';
 import guestJoin from './guest-join.json';
@@ -58,6 +59,7 @@ export const en = {
   guest: { ...guest, ...guestJoin, ...guestStatus },
   'guest-chat': guestChat,
   'guest-feedback': guestFeedback,
+  'guest-finder': guestFinder,
   'guest-intake': guestIntake,
   'guest-join': guestJoin,
   'guest-party': guestParty,
