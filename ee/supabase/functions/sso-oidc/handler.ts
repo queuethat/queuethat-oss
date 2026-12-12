@@ -11,6 +11,9 @@
 // GET /callback?code&state
 //     verifies the ID token, asks api.sso_complete, then 302 to <app>/auth/sso#token_hash=...&type=magiclink
 //     (fragment, never the query; the SPA exchanges it with verifyOtp).
+// POST /verify-domain  { org_id, domain }   (Authorization: Bearer <owner's JWT>)
+//     200 { verified: boolean }: reads the TXT record _queuethat-sso.<domain> and lets api.sso_verify_domain decide.
+//     400 invalid_input | 401 not_authenticated | 403 permission_denied | 404 not_found | 429 rate_limited
 // Error codes (the closed list the SPA translates): no_sso invalid_state provider_unavailable
 // provider_denied token_invalid email_missing email_not_verified domain_not_verified not_a_member
 // not_allowed identity_mismatch org_suspended rate_limited failed.
@@ -50,6 +53,12 @@ export interface SsoDeps {
   magicToken(email: string): Promise<string>;
   /** api.hit_rate_limit: true while within the limit. */
   hit(key: string, limit: number, windowSeconds: number): Promise<boolean>;
+  /** api.add_sso_domain as the caller (owners only, idempotent): proves the caller may act for the org. Throws DbError. */
+  ownerClaims(jwt: string, orgId: string, domain: string): Promise<void>;
+  /** TXT strings published at a name (chunks of one record joined); empty when there are none. */
+  lookupTxt(name: string): Promise<string[]>;
+  /** api.sso_verify_domain (service role). */
+  verifyDomain(orgId: string, domain: string, values: string[]): Promise<boolean>;
   /** Hash of the caller's network address, for rate-limit keys. */
   clientKey(req: Request): Promise<string>;
   log?(line: string, cause?: unknown): void;
@@ -214,7 +223,53 @@ export function createSsoHandler(deps: SsoDeps): (req: Request) => Promise<Respo
     }
   }
 
+  const CORS = {
+    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  };
+  const json = (status: number, body: unknown) =>
+    new Response(JSON.stringify(body), { status, headers: { ...CORS, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+  const DOMAIN = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/;
+
+  async function verifyDomain(req: Request): Promise<Response> {
+    const jwt = /^Bearer (.+)$/.exec(req.headers.get('authorization') ?? '')?.[1];
+    if (!jwt) return json(401, { error: 'not_authenticated' });
+    let body: { org_id?: unknown; domain?: unknown };
+    try {
+      body = await req.json();
+    } catch {
+      return json(400, { error: 'invalid_input' });
+    }
+    const domain = typeof body.domain === 'string' ? body.domain.trim().toLowerCase() : '';
+    if (typeof body.org_id !== 'string' || !UUID.test(body.org_id) || domain.length > 253 || !DOMAIN.test(domain)) return json(400, { error: 'invalid_input' });
+    if (!(await deps.hit(`sso-verify:${await deps.clientKey(req)}`, 30, 600))) return json(429, { error: 'rate_limited' });
+    try {
+      await deps.ownerClaims(jwt, body.org_id.toLowerCase(), domain);
+    } catch (e) {
+      const known = ['not_authenticated', 'not_found', 'permission_denied', 'forbidden_role', 'invalid_input', 'domain_taken'].find((k) => e instanceof DbError && e.message.includes(k));
+      if (!known) deps.log?.('sso verify-domain failed', e);
+      return json(known === 'not_authenticated' ? 401 : known === 'not_found' ? 404 : known === 'invalid_input' || known === 'domain_taken' ? 400 : 403, { error: known === 'forbidden_role' ? 'permission_denied' : known ?? 'failed' });
+    }
+    let values: string[] = [];
+    try {
+      values = await deps.lookupTxt(`_queuethat-sso.${domain}`);
+    } catch {
+      // no record, or the resolver is down: both read as "not verified yet"
+    }
+    return json(200, { verified: await deps.verifyDomain(body.org_id.toLowerCase(), domain, values) });
+  }
+
   return async (req) => {
+    if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
+    if (req.method === 'POST' && new URL(req.url).pathname.replace(/\/+$/, '').endsWith('/verify-domain')) {
+      try {
+        return await verifyDomain(req);
+      } catch (e) {
+        deps.log?.('sso error', e);
+        return json(500, { error: 'failed' });
+      }
+    }
     if (req.method !== 'GET') return new Response(null, { status: 405, headers: { Allow: 'GET' } });
     const url = new URL(req.url);
     const route = url.pathname.replace(/\/+$/, '').split('/').pop();

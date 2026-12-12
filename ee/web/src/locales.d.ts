@@ -9,6 +9,7 @@ import type gbp from './locales/en/gbp.json';
 import type paymentsDesk from './locales/en/payments-desk.json';
 import type planning from './locales/en/planning.json';
 import type shifts from './locales/en/shifts.json';
+import type sso from './locales/en/sso.json';
 
 declare module '@app/extensions/types.ts' {
   interface ExtensionLocaleResources {
@@ -23,5 +24,6 @@ declare module '@app/extensions/types.ts' {
     shifts: typeof shifts;
     gbp: typeof gbp;
     'calendar-sync': typeof calendarSync;
+    sso: typeof sso;
   }
 }

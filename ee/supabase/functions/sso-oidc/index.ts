@@ -62,6 +62,15 @@ Deno.serve(observe.serve(createSsoHandler({
     if (error || !data.properties?.hashed_token) throw new Error('generate_link');
     return data.properties.hashed_token;
   },
+  async ownerClaims(jwt, orgId, domain) {
+    const caller = createClient(env('SUPABASE_URL'), env('SUPABASE_ANON_KEY'), { ...noSession, global: { headers: { Authorization: `Bearer ${jwt}` } } });
+    const { error } = await caller.schema('api').rpc('add_sso_domain', { p_org_id: orgId, p_domain: domain });
+    if (error) throw new DbError(error.message);
+  },
+  async lookupTxt(name) {
+    return (await Deno.resolveDns(name, 'TXT')).map((chunks) => chunks.join(''));
+  },
+  verifyDomain: (orgId, domain, values) => rpc<boolean>('sso_verify_domain', { p_org_id: orgId, p_domain: domain, p_txt_values: values }),
   async hit(key, limit, windowSeconds) {
     // Fail closed: if the limiter is down we cannot tell a flood from a sign-in.
     const { data, error } = await api.rpc('hit_rate_limit', { p_key: key, p_limit: limit, p_window_seconds: windowSeconds });

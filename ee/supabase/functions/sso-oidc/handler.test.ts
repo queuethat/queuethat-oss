@@ -16,13 +16,14 @@ const jwk = { ...(await exportJWK(publicKey)), kid: 'k1', alg: 'RS256', use: 'si
 
 interface World {
   deps: SsoDeps;
-  calls: { createUser: string[]; complete: unknown[]; token: { form: URLSearchParams; headers: Record<string, string> }[] };
+  calls: { txt: string[]; createUser: string[]; complete: unknown[]; token: { form: URLSearchParams; headers: Record<string, string> }[] };
   claims: Record<string, unknown>;
   sign(over?: { key?: CryptoKey; kid?: string; alg?: string; exp?: string | number }): Promise<string>;
   discovery: Record<string, unknown>;
   tokenStatus: { value: number };
   complete: { fn: () => Promise<Completion> };
   limited: { value: boolean };
+  txt: { values: string[] };
 }
 
 function world(): World {
@@ -30,7 +31,8 @@ function world(): World {
   const bindings = new Map<string, boolean>();
   let lastBinding = '';
   const claims: Record<string, unknown> = { sub: 'sub-1', email: 'Ann@Uni.Test', email_verified: true };
-  const calls: World['calls'] = { createUser: [], complete: [], token: [] };
+  const txt = { values: ['queuethat-sso=tok'] };
+  const calls: World['calls'] = { txt: [], createUser: [], complete: [], token: [] };
   const discovery: Record<string, unknown> = {
     issuer: ISSUER, authorization_endpoint: `${ISSUER}/authorize`, token_endpoint: `${ISSUER}/token`, jwks_uri: `${ISSUER}/jwks`,
     code_challenge_methods_supported: ['S256'],
@@ -40,7 +42,7 @@ function world(): World {
   const complete = { fn: async (): Promise<Completion> => ({ status: 'ok', user_id: 'u1', email: 'ann@uni.test', role: 'staff', created_membership: false }) };
   let lastNonce = '';
   const w = {
-    calls, claims, discovery, tokenStatus, limited, complete,
+    calls, claims, discovery, txt, tokenStatus, limited, complete,
     async sign(over: { key?: CryptoKey; kid?: string; alg?: string; exp?: string | number } = {}) {
       return await new SignJWT({ ...claims, nonce: (claims.nonce as string | undefined) ?? lastNonce })
         .setProtectedHeader({ alg: over.alg ?? 'RS256', kid: over.kid ?? 'k1' })
@@ -78,6 +80,12 @@ function world(): World {
     async complete(a) { calls.complete.push(a); return await complete.fn(); },
     async createUser(email) { calls.createUser.push(email); return 'new-user'; },
     async magicToken(email) { return 'hash-for-' + email; },
+    async ownerClaims(jwt, orgId) {
+      if (jwt !== 'owner-jwt') throw new DbError('P0001 permission_denied');
+      if (orgId !== ORG) throw new DbError('P0001 not_found');
+    },
+    async lookupTxt(name) { calls.txt.push(name); return txt.values; },
+    async verifyDomain(_o, _d, values) { return values.includes('queuethat-sso=tok'); },
     async hit() { return !limited.value; },
     async clientKey() { return 'net'; },
   };
@@ -313,4 +321,33 @@ Deno.test('an authorization endpoint on another domain is never redirected to', 
 Deno.test('only the email claim names the user, ASCII only', async (t) => {
   await t.step('preferred_username is not used', () => refused((w) => { delete w.claims.email; w.claims.preferred_username = 'ann@uni.test'; }, 'email_missing'));
   await t.step('a lookalike letter is refused', () => refused((w) => { w.claims.email = 'ann@K\u212Aouni.test'; }, 'email_missing'));
+});
+
+const post = (h: (r: Request) => Promise<Response>, body: unknown, auth = 'Bearer owner-jwt') =>
+  h(new Request('https://api.example.test/functions/v1/sso-oidc/verify-domain', { method: 'POST', headers: { Authorization: auth }, body: JSON.stringify(body) }));
+
+Deno.test('verify-domain: the owner triggers a DNS check; the database decides', async () => {
+  const w = world();
+  const h = createSsoHandler(w.deps);
+  const ok = await post(h, { org_id: ORG, domain: 'Uni.Test' });
+  assertEquals(await ok.json(), { verified: true });
+  assertEquals(w.calls.txt, ['_queuethat-sso.uni.test']);
+  w.txt.values = ['something else'];
+  assertEquals(await (await post(h, { org_id: ORG, domain: 'uni.test' })).json(), { verified: false });
+  w.txt.values = [];
+  assertEquals(await (await post(h, { org_id: ORG, domain: 'uni.test' })).json(), { verified: false });
+});
+
+Deno.test('verify-domain: refusals', async () => {
+  const w = world();
+  const h = createSsoHandler(w.deps);
+  assertEquals((await post(h, { org_id: ORG, domain: 'uni.test' }, 'x')).status, 401);
+  assertEquals((await post(h, { org_id: ORG, domain: 'uni.test' }, 'Bearer not-owner')).status, 403);
+  assertEquals((await post(h, { org_id: '22222222-2222-4222-8222-222222222222', domain: 'uni.test' })).status, 404);
+  assertEquals((await post(h, { org_id: ORG, domain: 'not a domain' })).status, 400);
+  assertEquals((await post(h, { org_id: 'x', domain: 'uni.test' })).status, 400);
+  assertEquals(w.calls.txt.length, 0, 'DNS is only asked after the owner check');
+  w.limited.value = true;
+  assertEquals((await post(h, { org_id: ORG, domain: 'uni.test' })).status, 429);
+  assertEquals((await h(new Request('https://x.test/sso-oidc/verify-domain', { method: 'OPTIONS' }))).status, 204);
 });
