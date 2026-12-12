@@ -2,7 +2,7 @@
 -- Source: supabase/tests/rls/matrix.yaml
 begin;
 \ir ../helpers/_setup.psql
-select plan(3649);
+select plan(3681);
 
 select tests.create_world();
 
@@ -3211,6 +3211,38 @@ select is(tests.probe('staff', 'with x as (delete from app.calendar_feeds where 
 select is(tests.probe('display', 'with x as (delete from app.calendar_feeds where id = tests.id(''calendar_feed_a'') returning 1) select count(*) from x'), 'deny', 'app.calendar_feeds delete as display: deny');
 select is(tests.probe('kiosk', 'with x as (delete from app.calendar_feeds where id = tests.id(''calendar_feed_a'') returning 1) select count(*) from x'), 'deny', 'app.calendar_feeds delete as kiosk: deny');
 select is(tests.probe('other_owner', 'with x as (delete from app.calendar_feeds where id = tests.id(''calendar_feed_a'') returning 1) select count(*) from x'), 'deny', 'app.calendar_feeds delete as other_owner: deny');
+select is(tests.probe('anon', 'select count(*) from app.staff_busy where id = tests.id(''staff_busy_a'')'), 'deny', 'app.staff_busy select as anon: deny');
+select is(tests.probe('owner', 'select count(*) from app.staff_busy where id = tests.id(''staff_busy_a'')'), 'deny', 'app.staff_busy select as owner: deny');
+select is(tests.probe('admin', 'select count(*) from app.staff_busy where id = tests.id(''staff_busy_a'')'), 'deny', 'app.staff_busy select as admin: deny');
+select is(tests.probe('manager', 'select count(*) from app.staff_busy where id = tests.id(''staff_busy_a'')'), 'deny', 'app.staff_busy select as manager: deny');
+select is(tests.probe('staff', 'select count(*) from app.staff_busy where id = tests.id(''staff_busy_a'')'), 'allow', 'app.staff_busy select as staff: allow');
+select is(tests.probe('display', 'select count(*) from app.staff_busy where id = tests.id(''staff_busy_a'')'), 'deny', 'app.staff_busy select as display: deny');
+select is(tests.probe('kiosk', 'select count(*) from app.staff_busy where id = tests.id(''staff_busy_a'')'), 'deny', 'app.staff_busy select as kiosk: deny');
+select is(tests.probe('other_owner', 'select count(*) from app.staff_busy where id = tests.id(''staff_busy_a'')'), 'deny', 'app.staff_busy select as other_owner: deny');
+select is(tests.probe('anon', 'with x as (insert into app.staff_busy (org_id, user_id, source_id, during) values (tests.id(''org_a''), tests.id(''staff''), gen_random_uuid(), tstzrange(''2027-01-04 17:00Z'', ''2027-01-04 18:00Z'')) returning 1) select count(*) from x'), 'deny', 'app.staff_busy insert as anon: deny');
+select is(tests.probe('owner', 'with x as (insert into app.staff_busy (org_id, user_id, source_id, during) values (tests.id(''org_a''), tests.id(''staff''), gen_random_uuid(), tstzrange(''2027-01-04 17:00Z'', ''2027-01-04 18:00Z'')) returning 1) select count(*) from x'), 'deny', 'app.staff_busy insert as owner: deny');
+select is(tests.probe('admin', 'with x as (insert into app.staff_busy (org_id, user_id, source_id, during) values (tests.id(''org_a''), tests.id(''staff''), gen_random_uuid(), tstzrange(''2027-01-04 17:00Z'', ''2027-01-04 18:00Z'')) returning 1) select count(*) from x'), 'deny', 'app.staff_busy insert as admin: deny');
+select is(tests.probe('manager', 'with x as (insert into app.staff_busy (org_id, user_id, source_id, during) values (tests.id(''org_a''), tests.id(''staff''), gen_random_uuid(), tstzrange(''2027-01-04 17:00Z'', ''2027-01-04 18:00Z'')) returning 1) select count(*) from x'), 'deny', 'app.staff_busy insert as manager: deny');
+select is(tests.probe('staff', 'with x as (insert into app.staff_busy (org_id, user_id, source_id, during) values (tests.id(''org_a''), tests.id(''staff''), gen_random_uuid(), tstzrange(''2027-01-04 17:00Z'', ''2027-01-04 18:00Z'')) returning 1) select count(*) from x'), 'deny', 'app.staff_busy insert as staff: deny');
+select is(tests.probe('display', 'with x as (insert into app.staff_busy (org_id, user_id, source_id, during) values (tests.id(''org_a''), tests.id(''staff''), gen_random_uuid(), tstzrange(''2027-01-04 17:00Z'', ''2027-01-04 18:00Z'')) returning 1) select count(*) from x'), 'deny', 'app.staff_busy insert as display: deny');
+select is(tests.probe('kiosk', 'with x as (insert into app.staff_busy (org_id, user_id, source_id, during) values (tests.id(''org_a''), tests.id(''staff''), gen_random_uuid(), tstzrange(''2027-01-04 17:00Z'', ''2027-01-04 18:00Z'')) returning 1) select count(*) from x'), 'deny', 'app.staff_busy insert as kiosk: deny');
+select is(tests.probe('other_owner', 'with x as (insert into app.staff_busy (org_id, user_id, source_id, during) values (tests.id(''org_a''), tests.id(''staff''), gen_random_uuid(), tstzrange(''2027-01-04 17:00Z'', ''2027-01-04 18:00Z'')) returning 1) select count(*) from x'), 'deny', 'app.staff_busy insert as other_owner: deny');
+select is(tests.probe('anon', 'with x as (update app.staff_busy set during = during where id = tests.id(''staff_busy_a'') returning 1) select count(*) from x'), 'deny', 'app.staff_busy update as anon: deny');
+select is(tests.probe('owner', 'with x as (update app.staff_busy set during = during where id = tests.id(''staff_busy_a'') returning 1) select count(*) from x'), 'deny', 'app.staff_busy update as owner: deny');
+select is(tests.probe('admin', 'with x as (update app.staff_busy set during = during where id = tests.id(''staff_busy_a'') returning 1) select count(*) from x'), 'deny', 'app.staff_busy update as admin: deny');
+select is(tests.probe('manager', 'with x as (update app.staff_busy set during = during where id = tests.id(''staff_busy_a'') returning 1) select count(*) from x'), 'deny', 'app.staff_busy update as manager: deny');
+select is(tests.probe('staff', 'with x as (update app.staff_busy set during = during where id = tests.id(''staff_busy_a'') returning 1) select count(*) from x'), 'deny', 'app.staff_busy update as staff: deny');
+select is(tests.probe('display', 'with x as (update app.staff_busy set during = during where id = tests.id(''staff_busy_a'') returning 1) select count(*) from x'), 'deny', 'app.staff_busy update as display: deny');
+select is(tests.probe('kiosk', 'with x as (update app.staff_busy set during = during where id = tests.id(''staff_busy_a'') returning 1) select count(*) from x'), 'deny', 'app.staff_busy update as kiosk: deny');
+select is(tests.probe('other_owner', 'with x as (update app.staff_busy set during = during where id = tests.id(''staff_busy_a'') returning 1) select count(*) from x'), 'deny', 'app.staff_busy update as other_owner: deny');
+select is(tests.probe('anon', 'with x as (delete from app.staff_busy where id = tests.id(''staff_busy_a'') returning 1) select count(*) from x'), 'deny', 'app.staff_busy delete as anon: deny');
+select is(tests.probe('owner', 'with x as (delete from app.staff_busy where id = tests.id(''staff_busy_a'') returning 1) select count(*) from x'), 'deny', 'app.staff_busy delete as owner: deny');
+select is(tests.probe('admin', 'with x as (delete from app.staff_busy where id = tests.id(''staff_busy_a'') returning 1) select count(*) from x'), 'deny', 'app.staff_busy delete as admin: deny');
+select is(tests.probe('manager', 'with x as (delete from app.staff_busy where id = tests.id(''staff_busy_a'') returning 1) select count(*) from x'), 'deny', 'app.staff_busy delete as manager: deny');
+select is(tests.probe('staff', 'with x as (delete from app.staff_busy where id = tests.id(''staff_busy_a'') returning 1) select count(*) from x'), 'deny', 'app.staff_busy delete as staff: deny');
+select is(tests.probe('display', 'with x as (delete from app.staff_busy where id = tests.id(''staff_busy_a'') returning 1) select count(*) from x'), 'deny', 'app.staff_busy delete as display: deny');
+select is(tests.probe('kiosk', 'with x as (delete from app.staff_busy where id = tests.id(''staff_busy_a'') returning 1) select count(*) from x'), 'deny', 'app.staff_busy delete as kiosk: deny');
+select is(tests.probe('other_owner', 'with x as (delete from app.staff_busy where id = tests.id(''staff_busy_a'') returning 1) select count(*) from x'), 'deny', 'app.staff_busy delete as other_owner: deny');
 select is(tests.probe('anon', 'select count(*) from app.api_keys where id = tests.id(''api_key_a'')'), 'deny', 'app.api_keys select as anon: deny');
 select is(tests.probe('owner', 'select count(*) from app.api_keys where id = tests.id(''api_key_a'')'), 'allow', 'app.api_keys select as owner: allow');
 select is(tests.probe('admin', 'select count(*) from app.api_keys where id = tests.id(''api_key_a'')'), 'allow', 'app.api_keys select as admin: allow');
