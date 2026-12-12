@@ -1,9 +1,10 @@
-# Accessibility statement (draft)
+# Accessibility statement (template)
 
-**Status: draft. Not published until the audit in `kiosk-audit.md` is signed off.**
+Copy this for your installation, fill in the contact line, and publish it. The product's own
+self-assessment is in `conformance-report.md`; the kiosk audit is in `kiosk-audit.md`.
 
-We want everyone to be able to join a queue. The self check-in kiosk aims to meet WCAG 2.1 level AA
-and the terminal clauses of EN 301 549.
+We want everyone to be able to join a queue. The web app and the self check-in kiosk aim to meet
+WCAG 2.2 level AA and the relevant clauses of EN 301 549.
 
 ## What the kiosk offers
 - An **Accessibility** button on every screen: high contrast, text at twice the size.

@@ -81,6 +81,22 @@ describe('SessionLimits', () => {
     expect(m.rpc).toHaveBeenCalledTimes(2);
   });
 
+  it('warns two minutes before the idle limit and any activity dismisses it', async () => {
+    mount();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(27 * 60_000);
+    });
+    expect(document.querySelector('dialog[open]')).toBeNull();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(2 * 60_000);
+    });
+    expect(document.querySelector('dialog')?.textContent).toContain('Stay signed in');
+    await act(async () => {
+      window.dispatchEvent(new Event('keydown'));
+    });
+    expect(document.querySelector('dialog[open]')).toBeNull();
+  });
+
   it('does nothing while signed out', () => {
     queryClient.setQueryData(sessionQuery.queryKey, null);
     render(
