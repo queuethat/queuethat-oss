@@ -106,6 +106,7 @@ const GROUPS: { id: GroupId; entries: Entry[] }[] = [
       { to: '/admin/branding', key: 'branding', icon: iconPencil },
       { to: '/admin/wording', key: 'wording', icon: iconPencil, adminOnly: true },
       { to: '/admin/widget', key: 'widget', icon: iconQr },
+      { to: '/admin/finder', key: 'finder', icon: iconQr, adminOnly: true },
       { to: '/admin/devices', key: 'devices', icon: iconMonitor },
       { to: '/admin/signage', key: 'signage', icon: iconMonitor },
       { to: '/admin/blocks', key: 'blocks', icon: iconShield },

@@ -41,6 +41,7 @@ import { Route as AdminEtaAccuracyRouteImport } from './routes/admin/eta-accurac
 import { Route as AdminEventsRouteImport } from './routes/admin/events'
 import { Route as AdminExportRouteImport } from './routes/admin/export'
 import { Route as AdminFeedbackRouteImport } from './routes/admin/feedback'
+import { Route as AdminFinderRouteImport } from './routes/admin/finder'
 import { Route as AdminFormsRouteImport } from './routes/admin/forms'
 import { Route as AdminHeatmapRouteImport } from './routes/admin/heatmap'
 import { Route as AdminHelpRouteImport } from './routes/admin/help'
@@ -258,6 +259,11 @@ const AdminExportRoute = AdminExportRouteImport.update({
 const AdminFeedbackRoute = AdminFeedbackRouteImport.update({
   id: '/feedback',
   path: '/feedback',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminFinderRoute = AdminFinderRouteImport.update({
+  id: '/finder',
+  path: '/finder',
   getParentRoute: () => AdminRouteRoute,
 } as any)
 const AdminFormsRoute = AdminFormsRouteImport.update({
@@ -587,6 +593,7 @@ export interface FileRoutesByFullPath {
   '/admin/events': typeof AdminEventsRoute
   '/admin/export': typeof AdminExportRoute
   '/admin/feedback': typeof AdminFeedbackRoute
+  '/admin/finder': typeof AdminFinderRoute
   '/admin/forms': typeof AdminFormsRoute
   '/admin/heatmap': typeof AdminHeatmapRoute
   '/admin/help': typeof AdminHelpRoute
@@ -675,6 +682,7 @@ export interface FileRoutesByTo {
   '/admin/events': typeof AdminEventsRoute
   '/admin/export': typeof AdminExportRoute
   '/admin/feedback': typeof AdminFeedbackRoute
+  '/admin/finder': typeof AdminFinderRoute
   '/admin/forms': typeof AdminFormsRoute
   '/admin/heatmap': typeof AdminHeatmapRoute
   '/admin/help': typeof AdminHelpRoute
@@ -768,6 +776,7 @@ export interface FileRoutesById {
   '/admin/events': typeof AdminEventsRoute
   '/admin/export': typeof AdminExportRoute
   '/admin/feedback': typeof AdminFeedbackRoute
+  '/admin/finder': typeof AdminFinderRoute
   '/admin/forms': typeof AdminFormsRoute
   '/admin/heatmap': typeof AdminHeatmapRoute
   '/admin/help': typeof AdminHelpRoute
@@ -862,6 +871,7 @@ export interface FileRouteTypes {
     | '/admin/events'
     | '/admin/export'
     | '/admin/feedback'
+    | '/admin/finder'
     | '/admin/forms'
     | '/admin/heatmap'
     | '/admin/help'
@@ -950,6 +960,7 @@ export interface FileRouteTypes {
     | '/admin/events'
     | '/admin/export'
     | '/admin/feedback'
+    | '/admin/finder'
     | '/admin/forms'
     | '/admin/heatmap'
     | '/admin/help'
@@ -1042,6 +1053,7 @@ export interface FileRouteTypes {
     | '/admin/events'
     | '/admin/export'
     | '/admin/feedback'
+    | '/admin/finder'
     | '/admin/forms'
     | '/admin/heatmap'
     | '/admin/help'
@@ -1350,6 +1362,13 @@ declare module '@tanstack/react-router' {
       path: '/feedback'
       fullPath: '/admin/feedback'
       preLoaderRoute: typeof AdminFeedbackRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/finder': {
+      id: '/admin/finder'
+      path: '/finder'
+      fullPath: '/admin/finder'
+      preLoaderRoute: typeof AdminFinderRouteImport
       parentRoute: typeof AdminRouteRoute
     }
     '/admin/forms': {
@@ -1786,6 +1805,7 @@ interface AdminRouteRouteChildren {
   AdminEventsRoute: typeof AdminEventsRoute
   AdminExportRoute: typeof AdminExportRoute
   AdminFeedbackRoute: typeof AdminFeedbackRoute
+  AdminFinderRoute: typeof AdminFinderRoute
   AdminFormsRoute: typeof AdminFormsRoute
   AdminHeatmapRoute: typeof AdminHeatmapRoute
   AdminHelpRoute: typeof AdminHelpRoute
@@ -1840,6 +1860,7 @@ const AdminRouteRouteChildren: AdminRouteRouteChildren = {
   AdminEventsRoute: AdminEventsRoute,
   AdminExportRoute: AdminExportRoute,
   AdminFeedbackRoute: AdminFeedbackRoute,
+  AdminFinderRoute: AdminFinderRoute,
   AdminFormsRoute: AdminFormsRoute,
   AdminHeatmapRoute: AdminHeatmapRoute,
   AdminHelpRoute: AdminHelpRoute,

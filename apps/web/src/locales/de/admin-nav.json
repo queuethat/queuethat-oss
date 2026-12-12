@@ -77,7 +77,8 @@
     "requests": "Datenanfragen",
     "privacy": "Datenschutz",
     "events": "Veranstaltungen",
-    "widget": "Website-Widget"
+    "widget": "Website-Widget",
+    "finder": "Standortfinder"
   },
   "help": "Hilfe"
 }
