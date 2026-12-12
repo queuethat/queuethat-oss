@@ -3831,6 +3831,26 @@ isOneToOne: true
       referencedColumns: ["org_id","user_id"]
     }
                   ]
+                },"staff_busy": {
+                  Row: {
+                    "during": unknown,"id": string,"org_id": string,"source_id": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "during": unknown,"id"?: string,"org_id": string,"source_id": string,"user_id": string
+                  }
+                  Update: {
+                    "during"?: unknown,"id"?: string,"org_id"?: string,"source_id"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "staff_busy_org_id_user_id_fkey"
+      columns: ["org_id","user_id"]
+isOneToOne: false
+      referencedRelation: "memberships"
+      referencedColumns: ["org_id","user_id"]
+    }
+                  ]
                 },"staff_presence": {
                   Row: {
                     "counter_id": string | null,"location_id": string,"org_id": string,"since": string,"status": string,"updated_at": string,"user_id": string

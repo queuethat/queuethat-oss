@@ -824,6 +824,13 @@ tables:
     allow:
       select: [staff]
 
+  app.staff_busy: # #282: a member sees only their own busy ranges (the fixture belongs to staff); written only by syncs
+    where: id = tests.id('staff_busy_a')
+    update: during = during
+    insert: (org_id, user_id, source_id, during) values (tests.id('org_a'), tests.id('staff'), gen_random_uuid(), tstzrange('2027-01-04 17:00Z', '2027-01-04 18:00Z'))
+    allow:
+      select: [staff]
+
   # ---------------------------------------------------------------- 2B-I1 (#306) API keys
   app.api_keys: # written only by create_api_key / revoke_api_key; secret_hash is not column-granted
     where: id = tests.id('api_key_a')

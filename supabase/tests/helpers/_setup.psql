@@ -351,6 +351,11 @@ begin
   insert into app.calendar_feeds (id, org_id, user_id, token_hash)
   values (tests.new_id('calendar_feed_a'), tests.id('org_a'), tests.id('staff'), extensions.digest('fixture-feed', 'sha256'));
 
+  -- #282 outside busy time (owned by a made-up source)
+  insert into app.staff_busy (id, org_id, user_id, source_id, during)
+  values (tests.new_id('staff_busy_a'), tests.id('org_a'), tests.id('staff'), gen_random_uuid(),
+          tstzrange('2027-01-04 15:00Z', '2027-01-04 16:00Z'));
+
   -- S3 (#24) visits
   perform private.set_actor('system', null);
   perform tests.new_visit('visit_a', 'queue_a');
