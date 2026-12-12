@@ -1,6 +1,7 @@
 import { errorCode } from '@qm/domain';
 import { Button, Card, Checkbox, ConfirmDestructive, Input, Spinner } from '@qm/ui';
 import { useState } from 'react';
+import { ExtensionSlot } from '../../../extensions/ExtensionSlot.tsx';
 import { useTranslation } from '../../../lib/translation.tsx';
 import { feedUrls, useCalendarFeeds, useCreateCalendarFeed, useRevokeCalendarFeed } from './api.ts';
 
@@ -41,6 +42,7 @@ export function CalendarFeedPage() {
     <div className="flex flex-col gap-4 pb-8">
       <h1 className="text-2xl font-semibold">{t('calendar.title')}</h1>
       <p className="text-muted">{t('calendar.intro')}</p>
+      <ExtensionSlot name="account.calendar" props={{}} />
 
       <Card className="flex flex-col gap-3">
         <Checkbox
