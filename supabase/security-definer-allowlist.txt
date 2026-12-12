@@ -329,6 +329,15 @@ ops.kick_reconcile_costs
 
 # 3-PAY4 (#365)
 api.apply_payment_event
+api.apply_connect_event
+api.disconnect_payment_account
+api.record_payment_dispute
+api.begin_payment_connect
+api.consume_payment_connect_state
+api.save_payment_account
+api.refresh_payment_account
+api.payment_account_to_disconnect
+private.payment_policy_currency
 private.enqueue_usage_alert
 
 # 3-EM2 (#348)
@@ -543,3 +552,7 @@ api.sso_complete
 private.sso_enforced_for
 private.sso_access_token_hook
 api.set_sso_enforced
+
+# Connect S1 (#329) payment account
+private.org_payment_account
+private.payment_set_account

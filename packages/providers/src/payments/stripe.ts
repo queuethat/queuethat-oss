@@ -11,6 +11,8 @@ import { STRIPE_WEBHOOK_TOLERANCE_SECONDS, verifyStripeSignature } from './signa
 
 export { STRIPE_WEBHOOK_TOLERANCE_SECONDS };
 const API = 'https://api.stripe.com/v1';
+/** A connected account id as Stripe issues them. */
+export const STRIPE_ACCOUNT = /^acct_[A-Za-z0-9]{8,64}$/;
 
 export interface StripeOptions {
   secretKey: string;
@@ -51,12 +53,18 @@ export class StripePaymentProvider implements PaymentProvider {
     return this.intent(input, {});
   }
 
-  async saveCard(input: { orgId: string; refId: string; idempotencyKey: string }) {
+  async saveCard(input: {
+    account?: string;
+    orgId: string;
+    refId: string;
+    idempotencyKey: string;
+  }) {
     const meta = { 'metadata[org_id]': input.orgId, 'metadata[ref_id]': input.refId };
     const customer = await this.post<{ id: string }>(
       '/customers',
       meta,
       `${input.idempotencyKey}:customer`,
+      input.account,
     );
     const setup = await this.post<{ id: string; client_secret: string }>(
       '/setup_intents',
@@ -67,11 +75,13 @@ export class StripePaymentProvider implements PaymentProvider {
         ...meta,
       },
       input.idempotencyKey,
+      input.account,
     );
     return { setupIntentId: setup.id, clientSecret: setup.client_secret };
   }
 
   async chargeSavedCard(input: {
+    account?: string;
     orgId: string;
     paymentMethodId: string;
     customerId: string;
@@ -91,25 +101,32 @@ export class StripePaymentProvider implements PaymentProvider {
         'metadata[org_id]': input.orgId,
       },
       input.idempotencyKey,
+      input.account,
     );
     return result(intent);
   }
 
-  async capture(intentId: string, amountMinor?: number, idempotencyKey?: string) {
+  async capture(intentId: string, amountMinor?: number, idempotencyKey?: string, account?: string) {
     const intent = await this.post<StripeIntent>(
       `/payment_intents/${encodeURIComponent(intentId)}/capture`,
       amountMinor === undefined ? {} : { amount_to_capture: String(amountMinor) },
       idempotencyKey,
+      account,
     );
     return result(intent, 'captured');
   }
 
-  async release(intentId: string, idempotencyKey?: string): Promise<PaymentResult> {
+  async release(
+    intentId: string,
+    idempotencyKey?: string,
+    account?: string,
+  ): Promise<PaymentResult> {
     try {
       await this.post(
         `/payment_intents/${encodeURIComponent(intentId)}/cancel`,
         {},
         idempotencyKey,
+        account,
       );
     } catch (err) {
       // Cancelling a cancelled intent is Stripe's `payment_intent_unexpected_state`: a no-op for us.
@@ -119,7 +136,12 @@ export class StripePaymentProvider implements PaymentProvider {
     return { intentId, status: 'released' };
   }
 
-  async refund(intentId: string, amountMinor: number | undefined, idempotencyKey: string) {
+  async refund(
+    intentId: string,
+    amountMinor: number | undefined,
+    idempotencyKey: string,
+    account?: string,
+  ) {
     const refund = await this.post<{ amount: number }>(
       '/refunds',
       {
@@ -127,6 +149,7 @@ export class StripePaymentProvider implements PaymentProvider {
         ...(amountMinor === undefined ? {} : { amount: String(amountMinor) }),
       },
       idempotencyKey,
+      account,
     );
     return { intentId, status: 'refunded', amountMinor: refund.amount } as PaymentResult;
   }
@@ -180,13 +203,19 @@ export class StripePaymentProvider implements PaymentProvider {
         ...extra,
       },
       input.idempotencyKey,
+      input.account,
     );
     return { intentId: intent.id, clientSecret: intent.client_secret };
   }
 
-  private post<T>(path: string, form: Record<string, string>, idempotencyKey?: string): Promise<T> {
+  private post<T>(
+    path: string,
+    form: Record<string, string>,
+    idempotencyKey?: string,
+    account?: string,
+  ): Promise<T> {
     return stripeRequest<T>(
-      { secretKey: this.opts.secretKey, fetch: this.doFetch },
+      { secretKey: this.opts.secretKey, fetch: this.doFetch, account },
       'POST',
       path,
       form,
@@ -200,13 +229,16 @@ export class StripePaymentProvider implements PaymentProvider {
  * is never retried, because a retry could repeat the effect.
  */
 export async function stripeRequest<T>(
-  o: { secretKey: string; fetch?: typeof fetch },
+  o: { secretKey: string; fetch?: typeof fetch; account?: string },
   method: 'GET' | 'POST',
   path: string,
   form: Record<string, string> = {},
   idempotencyKey?: string,
 ): Promise<T> {
   if (idempotencyKey === '') throw new PaymentError('invalid_idempotency_key', false);
+  // The account comes from our database, but a malformed one must never reach a header.
+  if (o.account !== undefined && !STRIPE_ACCOUNT.test(o.account))
+    throw new PaymentError('invalid_account', false);
   const retryable = method === 'GET' || idempotencyKey !== undefined;
   const res = await (o.fetch ?? fetch)(`${API}${path}`, {
     method,
@@ -215,6 +247,7 @@ export async function stripeRequest<T>(
       Authorization: `Bearer ${o.secretKey}`,
       'Content-Type': 'application/x-www-form-urlencoded',
       ...(idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {}),
+      ...(o.account ? { 'Stripe-Account': o.account } : {}),
     },
     ...(method === 'POST' ? { body: new URLSearchParams(form) } : {}),
   }).catch((cause) => {
@@ -252,6 +285,7 @@ class StripeError extends PaymentError {
 }
 
 interface MoneyInput {
+  account?: string;
   orgId: string;
   amountMinor: number;
   currency: string;

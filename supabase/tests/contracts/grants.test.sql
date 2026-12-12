@@ -24,7 +24,7 @@ select set_eq(
         'redeem_pairing_code', 'register_device', 'unsubscribe_outbox', 'issue_join_pass', 'hit_rate_limit', 'calendar_feed_events', 'org_purge_targets', 'mark_org_purged_externally',
         'dev_record_inbound', 'redeem_link_code', 'unlink_telegram_chat', 'process_telegram_message', 'process_voice_call', 'create_payment_hold', 'record_payment_event', 'claim_webhook_deliveries', 'report_webhook_result',
         'record_webhook_event', 'mark_webhook_processed', 'process_inbound_message', 'get_channel_config',
-        'get_webhook_secret', 'reserve_send', 'get_whatsapp_send', 'claim_payment_jobs', 'report_payment_result', 'apply_payment_event', 'begin_payment', 'begin_pos_payment', 'begin_pos_payment_by_code', 'attach_payment_intent', 'resolve_custom_domain', 'record_domain_check',
+        'get_webhook_secret', 'reserve_send', 'get_whatsapp_send', 'claim_payment_jobs', 'report_payment_result', 'apply_payment_event', 'apply_connect_event', 'save_payment_account', 'refresh_payment_account', 'disconnect_payment_account', 'record_payment_dispute', 'begin_payment', 'begin_pos_payment', 'begin_pos_payment_by_code', 'attach_payment_intent', 'resolve_custom_domain', 'record_domain_check',
         'apply_delivery_status', 'pending_price_reconciliation', 'apply_provider_price', 'suppress_by_message', 'guest_request_phone_code',
         'claim_integration_jobs', 'report_integration_result', 'consume_integration_state', 'save_integration_tokens', 'revoke_integration',
         'finish_calendar_connect', 'calendar_credentials', 'claim_calendar_work', 'report_calendar_sync', 'report_calendar_event',

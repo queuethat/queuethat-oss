@@ -8,13 +8,14 @@ import PaymentStep from './PaymentStep.tsx';
 const confirmPayment = vi.fn();
 const confirmSetup = vi.fn();
 const mount = vi.fn();
+const loadStripeSpy = vi.fn();
 vi.mock('./stripe.ts', () => ({
-  loadStripe: () =>
-    Promise.resolve({
+  loadStripe: (...args: unknown[]) =>
+    Promise.resolve(loadStripeSpy(...args)).then(() => ({
       elements: () => ({ create: () => ({ mount, destroy: () => {} }) }),
       confirmPayment: (...a: unknown[]) => confirmPayment(...a),
       confirmSetup: (...a: unknown[]) => confirmSetup(...a),
-    }),
+    })),
 }));
 
 const info = (o: Partial<PaymentIntentInfo> = {}): PaymentIntentInfo => ({
@@ -26,6 +27,7 @@ const info = (o: Partial<PaymentIntentInfo> = {}): PaymentIntentInfo => ({
   releaseAfter: 'served',
   clientSecret: 'cs_1',
   publishableKey: 'pk_test_1',
+  stripeAccount: null,
   ...o,
 });
 
@@ -42,6 +44,19 @@ describe('PaymentStep', () => {
     confirmPayment.mockReset().mockResolvedValue({});
     confirmSetup.mockReset().mockResolvedValue({});
     mount.mockReset();
+    loadStripeSpy.mockReset();
+  });
+
+  it("loads Stripe.js on the business's connected account when the payment has one", async () => {
+    setup(info({ stripeAccount: 'acct_1AbCdEfGhIjK' }));
+    await waitFor(() => expect(mount).toHaveBeenCalled());
+    expect(loadStripeSpy).toHaveBeenCalledWith('pk_test_1', 'acct_1AbCdEfGhIjK');
+  });
+
+  it('loads Stripe.js on the default account when it has none', async () => {
+    setup(info());
+    await waitFor(() => expect(mount).toHaveBeenCalled());
+    expect(loadStripeSpy).toHaveBeenCalledWith('pk_test_1', null);
   });
 
   it('shows the amount, what happens to it and the cancellation policy before any card is entered', async () => {

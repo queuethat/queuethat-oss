@@ -41,6 +41,9 @@ export type Database = {
         isOneToOne: true
         isSetofReturn: false
       } },
+"apply_connect_event":
+{ Args: { "p_account": string,"p_amount_minor": number,"p_customer_id": string,"p_meta_org": string,"p_object_id": string,"p_payment_method_id": string,"p_type": string }; Returns: string
+                           },
 "apply_delivery_status":
 { Args: { "p_error_code"?: string,"p_org_id": string,"p_provider": string,"p_provider_message_id": string,"p_status": string }; Returns: boolean
                            },
@@ -101,6 +104,9 @@ export type Database = {
 { Args: { "p_idempotency_key": string,"p_provider": string,"p_token": string }; Returns: {
               "amount_minor": number,"currency": string,"intent_id": string,"kind": string,"org_id": string,"payment_id": string,"ref_id": string
             }[]
+                           },
+"begin_payment_connect":
+{ Args: { "p_org_id": string }; Returns: string
                            },
 "begin_pos_payment":
 { Args: { "p_provider": string,"p_token": string }; Returns: {
@@ -221,6 +227,9 @@ export type Database = {
         isOneToOne: true
         isSetofReturn: false
       } },
+"consume_payment_connect_state":
+{ Args: { "p_state": string }; Returns: string
+                           },
 "contact_support":
 { Args: { "p_context"?: Json,"p_message": string,"p_org_id": string,"p_subject": string }; Returns: string
                            },
@@ -330,6 +339,9 @@ export type Database = {
                            },
 "disconnect_calendar":
 { Args: { "p_id": string }; Returns: undefined
+                           },
+"disconnect_payment_account":
+{ Args: { "p_account": string }; Returns: number
                            },
 "display_onsite_code":
 { Args: { "p_location_id": string }; Returns: Database["api"]['CompositeTypes']["onsite_code"]
@@ -953,6 +965,9 @@ export type Database = {
         isOneToOne: false
         isSetofReturn: true
       } },
+"payment_account_to_disconnect":
+{ Args: { "p_org_id": string }; Returns: string
+                           },
 "peak_heatmap":
 { Args: { "p_location_id": string,"p_target_util"?: number,"p_weeks"?: number }; Returns: Database["api"]['CompositeTypes']["heatmap_cell"][]
                           SetofOptions: {
@@ -991,6 +1006,9 @@ export type Database = {
         isOneToOne: true
         isSetofReturn: false
       } },
+"record_payment_dispute":
+{ Args: { "p_account": string,"p_amount_minor": number,"p_dispute_id": string,"p_intent_id": string,"p_reason": string,"p_status": string }; Returns: string
+                           },
 "record_payment_event":
 { Args: { "p_amount_minor": number,"p_at": string,"p_event_id": string,"p_provider": string,"p_provider_hold_id": string,"p_type": string }; Returns: string
                            },
@@ -1020,6 +1038,9 @@ export type Database = {
       } },
 "redeliver_webhook":
 { Args: { "p_delivery_id": string }; Returns: undefined
+                           },
+"refresh_payment_account":
+{ Args: { "p_account": string,"p_charges_enabled": boolean,"p_currency": string }; Returns: number
                            },
 "register_device":
 { Args: { "p_auth_user_id": string,"p_device_id": string }; Returns: undefined
@@ -1147,6 +1168,9 @@ export type Database = {
       } },
 "save_integration_tokens":
 { Args: { "p_channel": string,"p_config": Json,"p_org_id": string,"p_secrets": Json,"p_verified": boolean }; Returns: undefined
+                           },
+"save_payment_account":
+{ Args: { "p_account": string,"p_charges_enabled": boolean,"p_currency": string,"p_org_id": string }; Returns: undefined
                            },
 "save_sso_connection":
 { Args: { "p_allow_unverified_email"?: boolean,"p_client_id": string,"p_client_secret": string,"p_default_role": string,"p_issuer": string,"p_jit_enabled": boolean,"p_org_id": string }; Returns: Json
@@ -3414,6 +3438,52 @@ isOneToOne: false
       referencedColumns: ["org_id","id"]
     }
                   ]
+                },"payment_connect_states": {
+                  Row: {
+                    "expires_at": string,"org_id": string,"state_hash": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "expires_at": string,"org_id": string,"state_hash": string,"user_id": string
+                  }
+                  Update: {
+                    "expires_at"?: string,"org_id"?: string,"state_hash"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "payment_connect_states_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"payment_disputes": {
+                  Row: {
+                    "amount_minor": number,"created_at": string,"id": string,"location_id": string,"org_id": string,"payment_id": string,"provider_dispute_id": string,"reason": string | null,"status": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_minor": number,"created_at"?: string,"id"?: string,"location_id": string,"org_id": string,"payment_id": string,"provider_dispute_id": string,"reason"?: string | null,"status"?: string | null
+                  }
+                  Update: {
+                    "amount_minor"?: number,"created_at"?: string,"id"?: string,"location_id"?: string,"org_id"?: string,"payment_id"?: string,"provider_dispute_id"?: string,"reason"?: string | null,"status"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "payment_disputes_org_id_location_id_fkey"
+      columns: ["org_id","location_id"]
+isOneToOne: false
+      referencedRelation: "locations"
+      referencedColumns: ["org_id","id"]
+    },{
+      foreignKeyName: "payment_disputes_org_id_payment_id_fkey"
+      columns: ["org_id","payment_id"]
+isOneToOne: false
+      referencedRelation: "payments"
+      referencedColumns: ["org_id","id"]
+    }
+                  ]
                 },"payment_events": {
                   Row: {
                     "org_id": string,"payload_minimal": NonNullable<Json>,"provider": string,"provider_event_id": string,"received_at": string,"type": string
@@ -3532,14 +3602,14 @@ isOneToOne: true
                   ]
                 },"payments": {
                   Row: {
-                    "amount_minor": number,"appointment_id": string | null,"cancel_cutoff_hours": number,"created_at": string,"currency": string,"customer_id": string | null,"id": string,"idempotency_key": string,"intent_id": string | null,"kind": string,"location_id": string,"org_id": string,"payment_method_id": string | null,"provider": string,"refunded_minor": number,"release_after": string,"setup_intent_id": string | null,"status": string,"updated_at": string,"visit_id": string | null
+                    "amount_minor": number,"appointment_id": string | null,"cancel_cutoff_hours": number,"created_at": string,"currency": string,"customer_id": string | null,"id": string,"idempotency_key": string,"intent_id": string | null,"kind": string,"location_id": string,"org_id": string,"payment_method_id": string | null,"provider": string,"refunded_minor": number,"release_after": string,"setup_intent_id": string | null,"status": string,"stripe_account": string | null,"updated_at": string,"visit_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount_minor": number,"appointment_id"?: string | null,"cancel_cutoff_hours"?: number,"created_at"?: string,"currency": string,"customer_id"?: string | null,"id"?: string,"idempotency_key": string,"intent_id"?: string | null,"kind": string,"location_id": string,"org_id": string,"payment_method_id"?: string | null,"provider": string,"refunded_minor"?: number,"release_after"?: string,"setup_intent_id"?: string | null,"status"?: string,"updated_at"?: string,"visit_id"?: string | null
+                    "amount_minor": number,"appointment_id"?: string | null,"cancel_cutoff_hours"?: number,"created_at"?: string,"currency": string,"customer_id"?: string | null,"id"?: string,"idempotency_key": string,"intent_id"?: string | null,"kind": string,"location_id": string,"org_id": string,"payment_method_id"?: string | null,"provider": string,"refunded_minor"?: number,"release_after"?: string,"setup_intent_id"?: string | null,"status"?: string,"stripe_account"?: string | null,"updated_at"?: string,"visit_id"?: string | null
                   }
                   Update: {
-                    "amount_minor"?: number,"appointment_id"?: string | null,"cancel_cutoff_hours"?: number,"created_at"?: string,"currency"?: string,"customer_id"?: string | null,"id"?: string,"idempotency_key"?: string,"intent_id"?: string | null,"kind"?: string,"location_id"?: string,"org_id"?: string,"payment_method_id"?: string | null,"provider"?: string,"refunded_minor"?: number,"release_after"?: string,"setup_intent_id"?: string | null,"status"?: string,"updated_at"?: string,"visit_id"?: string | null
+                    "amount_minor"?: number,"appointment_id"?: string | null,"cancel_cutoff_hours"?: number,"created_at"?: string,"currency"?: string,"customer_id"?: string | null,"id"?: string,"idempotency_key"?: string,"intent_id"?: string | null,"kind"?: string,"location_id"?: string,"org_id"?: string,"payment_method_id"?: string | null,"provider"?: string,"refunded_minor"?: number,"release_after"?: string,"setup_intent_id"?: string | null,"status"?: string,"stripe_account"?: string | null,"updated_at"?: string,"visit_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -3662,14 +3732,14 @@ isOneToOne: false
                   ]
                 },"provider_settings": {
                   Row: {
-                    "channel": string,"config": NonNullable<Json>,"enabled": boolean,"endpoint_id": string,"id": string,"messaging_campaign_ref": string | null,"mode": string,"org_id": string,"provider": string,"secret_hints": NonNullable<Json>,"secret_ids": NonNullable<Json>,"updated_at": string,"verified_at": string | null,"version": number
+                    "channel": string,"config": NonNullable<Json>,"enabled": boolean,"endpoint_id": string,"id": string,"messaging_campaign_ref": string | null,"mode": string,"org_id": string,"provider": string,"secret_hints": NonNullable<Json>,"secret_ids": NonNullable<Json>,"stripe_account": string | null,"updated_at": string,"verified_at": string | null,"version": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "channel": string,"config"?: NonNullable<Json>,"enabled"?: boolean,"endpoint_id"?: string,"id"?: string,"messaging_campaign_ref"?: string | null,"mode": string,"org_id": string,"provider": string,"secret_hints"?: NonNullable<Json>,"secret_ids"?: NonNullable<Json>,"updated_at"?: string,"verified_at"?: string | null,"version"?: number
+                    "channel": string,"config"?: NonNullable<Json>,"enabled"?: boolean,"endpoint_id"?: string,"id"?: string,"messaging_campaign_ref"?: string | null,"mode": string,"org_id": string,"provider": string,"secret_hints"?: NonNullable<Json>,"secret_ids"?: NonNullable<Json>,"stripe_account"?: string | null,"updated_at"?: string,"verified_at"?: string | null,"version"?: number
                   }
                   Update: {
-                    "channel"?: string,"config"?: NonNullable<Json>,"enabled"?: boolean,"endpoint_id"?: string,"id"?: string,"messaging_campaign_ref"?: string | null,"mode"?: string,"org_id"?: string,"provider"?: string,"secret_hints"?: NonNullable<Json>,"secret_ids"?: NonNullable<Json>,"updated_at"?: string,"verified_at"?: string | null,"version"?: number
+                    "channel"?: string,"config"?: NonNullable<Json>,"enabled"?: boolean,"endpoint_id"?: string,"id"?: string,"messaging_campaign_ref"?: string | null,"mode"?: string,"org_id"?: string,"provider"?: string,"secret_hints"?: NonNullable<Json>,"secret_ids"?: NonNullable<Json>,"stripe_account"?: string | null,"updated_at"?: string,"verified_at"?: string | null,"version"?: number
                   }
                   Relationships: [
                     {

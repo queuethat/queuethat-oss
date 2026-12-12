@@ -6,7 +6,7 @@ import { createPaymentIntentHandler, PlanError, type PaymentPlan } from './handl
 const PUBLIC = 'https://app.example.test';
 const PLAN: PaymentPlan = {
   payment_id: 'pay-1', org_id: 'org-1', kind: 'hold', amount_minor: 500, currency: 'usd', ref_id: 'ref-1',
-  cancel_cutoff_hours: 24, release_after: 'served',
+  cancel_cutoff_hours: 24, release_after: 'served', stripe_account: null,
 };
 
 function setup(plan: PaymentPlan | PlanError = PLAN, allow = true, verified: string[] = []) {
@@ -193,4 +193,19 @@ Deno.test('#62: domain lookups are limited per network and a refused origin is n
   const res = await handler(post({ token: 'tok-12345678', idempotency_key: 'k1' }, 'https://book.shop.test'));
   assert.equal(res.status, 403);
   assert.deepEqual(lookups, []);
+});
+
+Deno.test('Connect: a payment\'s connected account goes to the provider and the client, and the body cannot choose one', async () => {
+  const { handler, log } = setup({ ...PLAN, stripe_account: 'acct_1AbCdEfGhIjK' });
+  const res = await handler(post({ token: 'tok-12345678', idempotency_key: 'k1', account: 'acct_1Forged0000', stripe_account: 'acct_1Forged0000' }));
+  assert.equal(res.status, 200);
+  assert.equal((await res.json()).stripe_account, 'acct_1AbCdEfGhIjK');
+  assert.equal((log.created[0] as [string, { account?: string }])[1].account, 'acct_1AbCdEfGhIjK');
+});
+
+Deno.test('Connect: a payment with no connected account sends none and answers null', async () => {
+  const { handler, log } = setup();
+  const res = await handler(post({ token: 'tok-12345678', idempotency_key: 'k1', account: 'acct_1Forged0000' }));
+  assert.equal((await res.json()).stripe_account, null);
+  assert.equal('account' in (log.created[0] as [string, object])[1], false);
 });

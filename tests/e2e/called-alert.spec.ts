@@ -170,3 +170,36 @@ test('a guest who was called before turning on sound can still turn it on for a 
   await expect(takeover).toBeVisible({ timeout: 3_000 });
   expect(await beeps()).toBe(4);
 });
+
+test('the takeover keeps keyboard focus inside and Escape dismisses it', async ({ devices }) => {
+  const { guest } = devices;
+  const queue = await freshQueue();
+  const { token } = await rpc<{ token: string }>('join_queue', {
+    p_queue_id: queue.id,
+    p_service_id: null,
+    p_name: 'Kay',
+    p_phone_e164: null,
+    p_email: null,
+    p_party_size: 1,
+    p_locale: 'en',
+    p_idempotency_key: randomUUID(),
+    p_device_key: randomUUID().replaceAll('-', ''),
+  });
+  await guest.goto(`/v/${token}`);
+  await expect(guest.locator('[data-state="live"]')).toBeVisible({ timeout: LIVE_TIMEOUT_MS });
+  await rpc(
+    'call_next',
+    { p_queue_id: queue.id, p_counter_id: demo.counters.chair1, p_idempotency_key: randomUUID() },
+    await staffToken(),
+  );
+  const takeover = guest.getByRole('alertdialog', { name: "It's your turn" });
+  await expect(takeover).toBeVisible({ timeout: 3_000 });
+  for (let i = 0; i < 8; i++) {
+    await guest.keyboard.press('Tab');
+    expect(await takeover.evaluate((el) => el.contains(document.activeElement))).toBe(true);
+  }
+  await guest.keyboard.press('Shift+Tab');
+  expect(await takeover.evaluate((el) => el.contains(document.activeElement))).toBe(true);
+  await guest.keyboard.press('Escape');
+  await expect(takeover).toHaveCount(0);
+});

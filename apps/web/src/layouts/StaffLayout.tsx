@@ -29,6 +29,13 @@ export function StaffLayout({ area }: { area: 'staff' | 'admin' | 'onboarding' |
       placement={area === 'staff' ? 'top-on-phone' : 'bottom'}
     >
       <div className="layout-staff" data-layout={area}>
+        {/* WCAG 2.4.1: the header (location, account menu) is skipped on every page. */}
+        <a
+          href="#main-content"
+          className="fixed top-0 left-4 z-50 inline-flex min-h-target -translate-y-full items-center rounded-control bg-surface px-4 text-fg focus:translate-y-2 print:hidden"
+        >
+          {t('skip')}
+        </a>
         {Effects ? <Effects keepAwake={area === 'staff'} /> : null}
         {area === 'auth' ? null : <SessionLimits />}
         {area === 'auth' ? null : (
@@ -83,7 +90,7 @@ export function StaffLayout({ area }: { area: 'staff' | 'admin' | 'onboarding' |
             </AdminShell>
           </div>
         ) : (
-          <main>
+          <main id="main-content" tabIndex={-1} className="outline-none">
             <Outlet />
           </main>
         )}

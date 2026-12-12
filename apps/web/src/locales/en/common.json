@@ -1,4 +1,10 @@
 {
+  "skip": "Skip to page content",
+  "sessionWarning": {
+    "title": "Still there?",
+    "body": "You will be signed out in about 2 minutes because there has been no activity.",
+    "stay": "Stay signed in"
+  },
   "home": {
     "title": "Queue management",
     "staffSignIn": "Staff sign in"

@@ -446,6 +446,8 @@ begin
   values (tests.new_id('payment_a'), tests.id('org_a'), tests.id('loc_a'), tests.id('visit_a'), 'fake', 'pi_fixture', 'hold', 'authorized', 500, 'usd', 'fixture-pay');
   insert into app.payment_jobs (id, org_id, location_id, payment_id, action, dedupe_key)
   values (tests.new_id('payment_job_a'), tests.id('org_a'), tests.id('loc_a'), tests.id('payment_a'), 'release', 'fixture-job');
+  insert into app.payment_disputes (id, org_id, location_id, payment_id, provider_dispute_id, amount_minor)
+  values (tests.new_id('payment_dispute_a'), tests.id('org_a'), tests.id('loc_a'), tests.id('payment_a'), 'dp_fixture', 500);
 
   -- S4 (#25) messaging
   insert into app.guests (id, org_id, first_name) values (tests.new_id('guest_a'), tests.id('org_a'), 'Gina');

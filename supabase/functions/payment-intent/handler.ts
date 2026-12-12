@@ -5,7 +5,7 @@
 //
 // POST { token, idempotency_key }
 //   200 { payment_id, kind, amount_minor, currency, cancel_cutoff_hours, release_after, client_secret,
-//         publishable_key }  (the policy fields are what the guest sees before entering a card)
+//         publishable_key, stripe_account }  (stripe_account: connected account for Stripe.js, or null; the policy fields are what the guest sees before entering a card)
 // POST { token, pos: true }  (the guest's status page asking whether staff requested a counter payment)
 //   same answer with kind 'pos' and a charge that captures at once; 200 { none: true } when none is open
 //   (not a 409: the page asks every few seconds and a 4xx is logged by the browser each time)
@@ -26,6 +26,8 @@ export interface PaymentPlan {
   /** The policy snapshot stored on the payment, shown to the guest before they enter a card. */
   cancel_cutoff_hours: number;
   release_after: string;
+  /** Connected Stripe account the payment was stamped with by the database; null = the deployment's own account. */
+  stripe_account: string | null;
 }
 
 /** api.begin_payment refused with this database error code (not_found, payment_not_required). */
@@ -125,7 +127,13 @@ export function createPaymentIntentHandler(deps: PaymentIntentDeps): (req: Reque
         ? await deps.beginPos(token, deps.provider.providerName)
         : await deps.begin(token, deps.provider.providerName, key);
       // The payment id is the provider idempotency key: a retry after a crash gets the same intent.
-      const input = { orgId: plan.org_id, refId: plan.ref_id, idempotencyKey: plan.payment_id };
+      // The account is the database's, read off the payment: never anything the caller sent.
+      const input = {
+        orgId: plan.org_id,
+        refId: plan.ref_id,
+        idempotencyKey: plan.payment_id,
+        ...(plan.stripe_account ? { account: plan.stripe_account } : {}),
+      };
       const money = { ...input, amountMinor: plan.amount_minor, currency: plan.currency };
       let clientSecret: string;
       if (plan.kind === 'card_on_file') {
@@ -147,6 +155,7 @@ export function createPaymentIntentHandler(deps: PaymentIntentDeps): (req: Reque
         release_after: plan.release_after,
         client_secret: clientSecret,
         publishable_key: deps.publishableKey,
+        stripe_account: plan.stripe_account,
       });
     } catch (failure) {
       if (failure instanceof PlanError) {
