@@ -1,7 +1,7 @@
 -- #324 (ADR 0015) stage 1: single sign-on connection, domains, state and the sign-in decision.
 begin;
 \ir ../helpers/_setup.psql
-select plan(62);
+select plan(72);
 select tests.create_world();
 delete from app.sso_identities;
 delete from app.sso_domains;
@@ -53,7 +53,8 @@ select throws_ok(format($$ select api.add_sso_domain(%L, 'not a domain') $$, tes
 select is(api.sso_settings(tests.id('org_a')) #>> '{domains,0,txt_name}', '_queuethat-sso.test.local', 'the TXT record name is given');
 select tests.as_service();
 select is((select count(*)::int from api.sso_find('test.local', null)), 0, 'an unverified domain finds no connection');
-select ok(api.sso_mark_domain_verified(tests.id('org_a'), 'test.local'), 'the domain is marked verified');
+select is(api.sso_verify_domain(tests.id('org_a'), 'test.local', array['queuethat-sso=wrong']), false, 'a wrong TXT record does not verify');
+select ok(api.sso_verify_domain(tests.id('org_a'), 'test.local', array['queuethat-sso=' || (select verify_token from app.sso_domains where org_id = tests.id('org_a') and domain = 'test.local')]), 'the domain is marked verified');
 select is((select count(*)::int from api.sso_find('TEST.local', null)), 1, 'a verified domain finds the connection');
 select is((select client_secret from api.sso_find(null, tests.id('org_a'))), 'secret-1', 'the function reads the secret by org');
 select is((select count(*)::int from api.sso_find('other.example.test', null)), 0, 'an unknown domain finds nothing');
@@ -63,20 +64,26 @@ select throws_ok(format($$ select api.add_sso_domain(%L, 'test.local') $$, tests
 
 -- State
 select tests.as_service();
-insert into st select 'state', api.sso_begin(tests.id('org_a')) ->> 'state';
+insert into st select 'state', api.sso_begin(tests.id('org_a'), 'browser-secret-0123456789') ->> 'state';
 insert into st select 'nonce', nonce from app.sso_states where state_hash = extensions.digest((select v from st where k = 'state'), 'sha256');
-select is((select nonce from api.sso_take_state((select v from st where k = 'state'))), (select v from st where k = 'nonce'),
-  'a state returns its nonce');
-select is((select count(*)::int from api.sso_take_state((select v from st where k = 'state'))), 0, 'a state works once');
-select is((select count(*)::int from api.sso_take_state('nope')), 0, 'an unknown state is refused');
+insert into st select 'state2', api.sso_begin(tests.id('org_a'), 'browser-secret-0123456789') ->> 'state';
+select is((select nonce from api.sso_take_state((select v from st where k = 'state2'), 'another-browser-secret')), null,
+  'a state started in another browser gives no nonce');
+select is((select count(*)::int from api.sso_take_state((select v from st where k = 'state2'), 'browser-secret-0123456789')), 0,
+  'and is consumed by that attempt');
+select is((select nonce from api.sso_take_state((select v from st where k = 'state'), 'browser-secret-0123456789')), (select v from st where k = 'nonce'),
+  'a state returns its nonce to the browser that started it');
+select is((select count(*)::int from api.sso_take_state((select v from st where k = 'state'), 'browser-secret-0123456789')), 0, 'a state works once');
+select throws_ok(format($$ select api.sso_begin(%L, 'short') $$, tests.id('org_a')), 'P0001', 'invalid_input', 'a short browser secret is refused');
+select is((select count(*)::int from api.sso_take_state('nope', 'x')), 0, 'an unknown state is refused');
 select tests.as_postgres();
-insert into app.sso_states (state_hash, org_id, nonce, expires_at)
-values (extensions.digest('old', 'sha256'), tests.id('org_a'), 'n', now() - interval '1 second');
+insert into app.sso_states (state_hash, org_id, nonce, binding_hash, expires_at)
+values (extensions.digest('old', 'sha256'), tests.id('org_a'), 'n', extensions.digest('b', 'sha256'), now() - interval '1 second');
 select tests.as_service();
-select is((select count(*)::int from api.sso_take_state('old')), 0, 'an expired state is refused');
-select throws_ok(format($$ select api.sso_begin(%L) $$, tests.id('org_b')), 'P0001', 'not_found', 'no state for an org without a connection');
+select is((select nonce from api.sso_take_state('old', 'b')), null, 'an expired state gives no nonce');
+select throws_ok(format($$ select api.sso_begin(%L, 'browser-secret-0123456789') $$, tests.id('org_b')), 'P0001', 'not_found', 'no state for an org without a connection');
 select tests.as_user(tests.id('owner'));
-select throws_ok(format($$ select api.sso_begin(%L) $$, tests.id('org_a')), '42501', null, 'a signed-in user cannot start a sign-in');
+select throws_ok(format($$ select api.sso_begin(%L, 'browser-secret-0123456789') $$, tests.id('org_a')), '42501', null, 'a signed-in user cannot start a sign-in');
 select tests.as_anon();
 select throws_ok($$ select api.sso_complete(null, null, null, null, null, null) $$, '42501', null, 'anon cannot complete a sign-in');
 
@@ -93,7 +100,7 @@ select is((select count(*)::int from auth.users where email like '%evil.example'
 select tests.as_service();
 
 -- an existing member links by verified-domain email and keeps their role
-select is(api.sso_complete(tests.id('org_a'), 'https://idp.example.test', 'sub-staff', 'Staff@Test.Local', null, null) ->> 'role', 'staff',
+select is(api.sso_complete(tests.id('org_a'), 'https://idp.example.test', 'sub-staff', 'Staff@Test.Local', true, null) ->> 'role', 'staff',
   'an existing member signs in and keeps their role');
 select is((select count(*)::int from app.sso_identities where org_id = tests.id('org_a') and user_id = tests.id('staff')), 1,
   'the first sign-in links the provider identity');
@@ -105,6 +112,17 @@ select is((select tested_at is null from app.sso_connections where org_id = test
 select is(api.sso_complete(tests.id('org_a'), 'https://idp.example.test', 'sub-owner', 'owner@test.local', true, null) ->> 'role', 'owner',
   'an owner signs in');
 select is((select tested_at is not null from app.sso_connections where org_id = tests.id('org_a')), true, 'an owner''s sign-in marks the connection tested');
+
+-- a token without email_verified needs the connection's explicit trust
+select throws_ok(format($$ select api.sso_complete(%L, 'https://idp.example.test', 'sub-nv', 'owner@test.local', null, null) $$, tests.id('org_a')),
+  'P0001', 'email_not_verified', 'a token without email_verified is refused by default');
+select tests.as_user(tests.id('owner'));
+select api.save_sso_connection(tests.id('org_a'), 'https://idp.example.test', 'cid', null, true, 'staff', true);
+select tests.as_service();
+select is(api.sso_complete(tests.id('org_a'), 'https://idp.example.test', 'sub-owner', 'owner@test.local', null, null) ->> 'status', 'ok',
+  'it is accepted when the owner trusts the provider');
+select throws_ok(format($$ select api.sso_complete(%L, 'https://idp.example.test', 's', %L, true, null) $$, tests.id('org_a'), 'k' || chr(8490) || '@test.local'),
+  'P0001', 'invalid_input', 'a non-ASCII address is refused');
 
 -- just-in-time membership
 select is(api.sso_complete(tests.id('org_a'), 'https://idp.example.test', 'sub-new', 'newbie@test.local', true, null) ->> 'status', 'create_user',
@@ -127,6 +145,21 @@ select tests.as_service();
 select throws_ok(format($$ select api.sso_complete(%L, 'https://idp.example.test', 'sub-late', 'late@test.local', true, null) $$, tests.id('org_a')),
   'P0001', 'not_a_member', 'without JIT a non-member is refused');
 
+select throws_ok(format($$ select api.sso_complete(%L, 'https://idp.example.test', 'sub-ghost', 'ghost@test.local', true, null) $$, tests.id('org_a')),
+  'P0001', 'not_a_member', 'without JIT no account is asked for either');
+
+-- someone registered an address nobody proved they own (pre-hijacking)
+select tests.as_postgres();
+select tests.create_user('squat');
+update auth.users set email_confirmed_at = null, encrypted_password = 'attacker-chosen' where id = tests.id('squat');
+update app.sso_connections set jit_enabled = true where org_id = tests.id('org_a');
+select tests.as_service();
+select is(api.sso_complete(tests.id('org_a'), 'https://idp.example.test', 'sub-squat', 'squat@test.local', true, null) ->> 'status', 'create_user',
+  'an unconfirmed account on the address is not linked: a fresh one is created instead');
+select tests.as_postgres();
+select is((select count(*)::int from auth.users where id = tests.id('squat')), 0, 'and the unconfirmed account with its password is gone');
+select tests.as_service();
+
 -- operators and cross-tenant takeover
 select tests.as_postgres();
 create or replace function private.ext_sso_user_allowed(p_user_id uuid) returns boolean language sql stable set search_path = '' as $$ select p_user_id <> tests.id('manager') $$;
@@ -137,7 +170,7 @@ select tests.as_user(tests.id('other_owner'));
 select api.save_sso_connection(tests.id('org_b'), 'https://evil.example.test', 'cid', 'sec', true, 'staff');
 select api.add_sso_domain(tests.id('org_b'), 'evil.example');
 select tests.as_service();
-select api.sso_mark_domain_verified(tests.id('org_b'), 'evil.example');
+select api.sso_verify_domain(tests.id('org_b'), 'evil.example', array['queuethat-sso=' || (select verify_token from app.sso_domains where org_id = tests.id('org_b') and domain = 'evil.example')]);
 select throws_ok(format($$ select api.sso_complete(%L, 'https://evil.example.test', 'x', 'owner@test.local', true, null) $$, tests.id('org_b')),
   'P0001', 'domain_not_verified', 'cross-tenant: org B''s provider cannot sign in org A''s address');
 select is((select count(*)::int from app.memberships where org_id = tests.id('org_b') and user_id = tests.id('owner')), 0,

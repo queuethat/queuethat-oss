@@ -29,7 +29,7 @@ select set_eq(
         'claim_integration_jobs', 'report_integration_result', 'consume_integration_state', 'save_integration_tokens', 'revoke_integration',
         'finish_calendar_connect', 'calendar_credentials', 'claim_calendar_work', 'report_calendar_sync', 'report_calendar_event',
         'save_calendar_watch', 'calendar_push',
-        'sso_find', 'sso_begin', 'sso_take_state', 'sso_mark_domain_verified', 'sso_complete']
+        'sso_find', 'sso_begin', 'sso_take_state', 'sso_verify_domain', 'sso_complete']
   || tests.extension_closed_api_functions(),
   'only the dispatcher, health, pair-device, unsubscribe, join-pass, public-join, calendar-feed, purge-org, dev-simulator, link-code, webhook-delivery, provider-webhook, dispatcher-limit, payment-job, domain-check, delivery-status, calendar-sync and single-sign-on functions are closed to signed-in users');
 

@@ -538,5 +538,5 @@ api.remove_sso_domain
 api.sso_find
 api.sso_begin
 api.sso_take_state
-api.sso_mark_domain_verified
+api.sso_verify_domain
 api.sso_complete

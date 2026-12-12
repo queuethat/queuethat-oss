@@ -30,5 +30,5 @@ export function isBlockedAddress(ip: string): boolean {
   if (compat) return true;
   if (!v6.includes(':')) return true; // not an address we understand
   return v6 === '::' || v6 === '::1' || /^f[cd]/.test(v6) || /^fe[89abcdef]/.test(v6) || /^ff/.test(v6) ||
-    v6.startsWith('2001:db8') || v6.startsWith('64:ff9b') || v6.startsWith('::ffff:0:');
+    v6.startsWith('2001:db8') || /^2001:0{0,3}:/.test(v6) || v6.startsWith('64:ff9b:1:') || v6.startsWith('64:ff9b') || v6.startsWith('::ffff:0:');
 }

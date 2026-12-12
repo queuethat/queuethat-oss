@@ -24,6 +24,8 @@ export type Completion =
   | { status: 'ok'; user_id: string; email: string; role: string; created_membership: boolean };
 
 export interface SsoDeps {
+  /** Name of the cookie that binds a sign-in to the browser that started it (__Host- prefixed over https). */
+  cookieName: string;
   /** The SPA origin the browser is sent back to, e.g. https://app.example.com (no trailing slash). */
   appUrl: string;
   /** This function's /callback URL, registered with the provider. */
@@ -37,9 +39,9 @@ export interface SsoDeps {
   /** api.sso_find. Null when there is no active connection. */
   find(domain: string | null, orgId: string | null): Promise<Connection | null>;
   /** api.sso_begin. */
-  begin(orgId: string): Promise<{ state: string; nonce: string }>;
+  begin(orgId: string, binding: string): Promise<{ state: string; nonce: string }>;
   /** api.sso_take_state: consumes the state. */
-  takeState(state: string): Promise<{ org_id: string; nonce: string } | null>;
+  takeState(state: string, binding: string): Promise<{ org_id: string; nonce: string | null } | null>;
   /** api.sso_complete. Throws DbError with the SQL error text. */
   complete(a: { orgId: string; issuer: string; subject: string; email: string; emailVerified: boolean | null; newUserId: string | null }): Promise<Completion>;
   /** auth.admin.createUser with a confirmed email. Returns the new user id. */
@@ -56,7 +58,8 @@ export interface SsoDeps {
 const ALG = ['RS256', 'RS384', 'RS512', 'PS256', 'PS384', 'PS512', 'ES256', 'ES384', 'ES512', 'EdDSA'];
 const STATE = /^[0-9a-f]{48}$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const EMAIL = /^[^@\s]{1,128}@[^@\s]{1,253}$/;
+// ASCII only: a lookalike letter must not fold into a verified domain
+const EMAIL = /^[A-Za-z0-9._%+-]{1,128}@[A-Za-z0-9.-]{1,253}$/;
 const DB_ERRORS: Record<string, string> = {
   sso_not_available: 'no_sso', org_suspended: 'org_suspended', invalid_input: 'failed', email_not_verified: 'email_not_verified',
   domain_not_verified: 'domain_not_verified', user_disabled: 'not_allowed', operator_forbidden: 'not_allowed',
@@ -86,17 +89,26 @@ async function discover(deps: SsoDeps, issuer: string): Promise<Discovery> {
   if (Array.isArray(pk) && !pk.includes('S256')) throw new Error('no_pkce');
   const methods = doc.token_endpoint_auth_methods_supported;
   const basic = !Array.isArray(methods) || methods.includes('client_secret_basic') || !methods.includes('client_secret_post');
+  // The browser is sent to authorization_endpoint: it must be https and on the issuer's own domain, so a provider
+  // document cannot turn this function into a redirect to someone else's login page.
+  const auth = new URL(doc.authorization_endpoint);
+  const tail = (h: string) => h.split('.').slice(-2).join('.');
+  const local = /^(localhost|127\.0\.0\.1)$/.test(auth.hostname);
+  if ((auth.protocol !== 'https:' && !local) || tail(auth.hostname) !== tail(new URL(issuer).hostname)) throw new Error('foreign_authorization_endpoint');
   return { authorization_endpoint: doc.authorization_endpoint, token_endpoint: doc.token_endpoint, jwks_uri: doc.jwks_uri, basic };
 }
 
-function back(deps: SsoDeps, error?: string, fragment?: string): Response {
+function back(deps: SsoDeps, error?: string, fragment?: string, clearCookie = false): Response {
   const target = error ? `${deps.appUrl}/auth/sso?error=${error}` : `${deps.appUrl}/auth/sso#${fragment}`;
-  return new Response(null, { status: 302, headers: { Location: target, 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' } });
+  const headers = new Headers({ Location: target, 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' });
+  if (clearCookie) headers.append('Set-Cookie', `${deps.cookieName}=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax`);
+  return new Response(null, { status: 302, headers });
 }
 
 function claimEmail(c: Record<string, unknown>): string | null {
-  const email = typeof c.email === 'string' ? c.email : typeof c.preferred_username === 'string' ? c.preferred_username : null;
-  return email && EMAIL.test(email) ? email.trim() : null;
+  // Only the email claim: preferred_username is a login name some providers let people choose.
+  const email = typeof c.email === 'string' ? c.email.trim() : null;
+  return email && EMAIL.test(email) ? email : null;
 }
 
 /** The request handler. */
@@ -120,7 +132,8 @@ export function createSsoHandler(deps: SsoDeps): (req: Request) => Promise<Respo
       deps.log?.('sso discovery failed', e);
       return back(deps, 'provider_unavailable');
     }
-    const { state, nonce } = await deps.begin(conn.org_id);
+    const binding = crypto.randomUUID().replaceAll('-', '') + crypto.randomUUID().replaceAll('-', '');
+    const { state, nonce } = await deps.begin(conn.org_id, binding);
     const { challenge } = await pkce(deps.pkceKey, state);
     const auth = new URL(disc.authorization_endpoint);
     auth.searchParams.set('response_type', 'code');
@@ -132,15 +145,21 @@ export function createSsoHandler(deps: SsoDeps): (req: Request) => Promise<Respo
     auth.searchParams.set('code_challenge', challenge);
     auth.searchParams.set('code_challenge_method', 'S256');
     if (email !== null && org === null && EMAIL.test(email.trim())) auth.searchParams.set('login_hint', email.trim());
-    return new Response(null, { status: 302, headers: { Location: auth.toString(), 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' } });
+    const secure = deps.redirectUri.startsWith('https:') ? '; Secure' : '';
+    const headers = new Headers({ Location: auth.toString(), 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' });
+    headers.append('Set-Cookie', `${deps.cookieName}=${binding}; Path=/; Max-Age=600; HttpOnly; SameSite=Lax${secure}`);
+    return new Response(null, { status: 302, headers });
   }
 
   async function callback(url: URL, req: Request): Promise<Response> {
     if (!(await deps.hit(`sso:${await deps.clientKey(req)}`, 20, 600))) return back(deps, 'rate_limited');
     const state = url.searchParams.get('state') ?? '';
     // consume the state first: whatever happens next, this attempt cannot be replayed
-    const taken = STATE.test(state) ? await deps.takeState(state) : null;
-    if (!taken) return back(deps, 'invalid_state');
+    const binding = req.headers.get('cookie')?.split(';').map((c) => c.trim()).find((c) => c.startsWith(`${deps.cookieName}=`))?.slice(deps.cookieName.length + 1) ?? '';
+    const taken = STATE.test(state) ? await deps.takeState(state, binding) : null;
+    // a state that is unknown, used, expired or started in another browser looks the same
+    if (!taken || taken.nonce === null) return back(deps, 'invalid_state');
+    const nonce = taken.nonce;
     if (url.searchParams.has('error')) return back(deps, 'provider_denied');
     const code = url.searchParams.get('code') ?? '';
     if (code === '' || code.length > 2048) return back(deps, 'token_invalid');
@@ -166,7 +185,7 @@ export function createSsoHandler(deps: SsoDeps): (req: Request) => Promise<Respo
       const { payload } = await jwtVerify(res.body.id_token, createLocalJWKSet(jwks as never), {
         issuer: conn.issuer, audience: conn.client_id, algorithms: ALG, requiredClaims: ['sub', 'exp', 'iat'],
       });
-      if (payload.nonce !== taken.nonce) return back(deps, 'token_invalid');
+      if (payload.nonce !== nonce) return back(deps, 'token_invalid');
       if (Array.isArray(payload.aud) && payload.aud.length > 1 && payload.azp !== conn.client_id) return back(deps, 'token_invalid');
       if (typeof payload.sub !== 'string' || payload.sub.length > 255) return back(deps, 'token_invalid');
       claims = payload as Record<string, unknown>;

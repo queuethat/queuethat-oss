@@ -26,7 +26,9 @@ interface World {
 }
 
 function world(): World {
-  const states = new Map<string, { org_id: string; nonce: string }>();
+  const states = new Map<string, { org_id: string; nonce: string; binding: string }>();
+  const bindings = new Map<string, boolean>();
+  let lastBinding = '';
   const claims: Record<string, unknown> = { sub: 'sub-1', email: 'Ann@Uni.Test', email_verified: true };
   const calls: World['calls'] = { createUser: [], complete: [], token: [] };
   const discovery: Record<string, unknown> = {
@@ -47,7 +49,7 @@ function world(): World {
     },
   } as unknown as World;
   w.deps = {
-    appUrl: APP, redirectUri: REDIRECT, pkceKey: 'pkce-key',
+    appUrl: APP, redirectUri: REDIRECT, pkceKey: 'pkce-key', cookieName: '__Host-sso',
     async getJson(url) {
       if (url === `${ISSUER}/.well-known/openid-configuration`) return discovery;
       if (url === `${ISSUER}/jwks`) return { keys: [jwk] };
@@ -61,16 +63,17 @@ function world(): World {
       if (domain === 'uni.test' || orgId === ORG) return { org_id: ORG, issuer: ISSUER, client_id: CLIENT, client_secret: 's e/c' };
       return null;
     },
-    async begin(orgId) {
+    async begin(orgId, binding) {
+      bindings.set(lastBinding = binding, true);
       const state = crypto.randomUUID().replaceAll('-', '') + crypto.randomUUID().replaceAll('-', '').slice(0, 16);
       lastNonce = 'nonce-' + state.slice(0, 8);
-      states.set(state, { org_id: orgId, nonce: lastNonce });
+      states.set(state, { org_id: orgId, nonce: lastNonce, binding });
       return { state, nonce: lastNonce };
     },
-    async takeState(state) {
+    async takeState(state, binding) {
       const s = states.get(state) ?? null;
       states.delete(state);
-      return s;
+      return s ? { org_id: s.org_id, nonce: s.binding === binding ? s.nonce : null } : null;
     },
     async complete(a) { calls.complete.push(a); return await complete.fn(); },
     async createUser(email) { calls.createUser.push(email); return 'new-user'; },
@@ -81,12 +84,16 @@ function world(): World {
   return w;
 }
 
-const get = (h: (r: Request) => Promise<Response>, path: string) => h(new Request(`https://api.example.test/functions/v1/sso-oidc/${path}`));
+const jar = { value: '' };
+const get = (h: (r: Request) => Promise<Response>, path: string) =>
+  h(new Request(`https://api.example.test/functions/v1/sso-oidc/${path}`, { headers: jar.value ? { cookie: `__Host-sso=${jar.value}` } : {} }));
 const loc = (r: Response) => r.headers.get('location') ?? '';
 
 async function begin(w: World, h: (r: Request) => Promise<Response>) {
+  jar.value = '';
   const res = await get(h, 'start?email=ann%40uni.test');
   assertEquals(res.status, 302);
+  jar.value = /__Host-sso=([0-9a-f]+)/.exec(res.headers.get('set-cookie') ?? '')?.[1] ?? '';
   const url = new URL(loc(res));
   return { url, state: url.searchParams.get('state')! };
 }
@@ -277,4 +284,33 @@ Deno.test('safe fetch: https only, public addresses only, no redirects, capped b
   await assertRejects(() => big.getJson('https://idp.example.test/x'), Error, 'too_large');
   const local = createSafeFetch({ allowInsecureLocal: true, resolve, fetch: fake(() => Response.json({ ok: true })) });
   assertEquals(await local.getJson('http://localhost:54999/x'), { ok: true });
+});
+
+Deno.test('the sign-in is bound to the browser that started it', async () => {
+  const w = world();
+  const h = createSsoHandler(w.deps);
+  const start = await get(h, 'start?email=ann%40uni.test');
+  const cookie = start.headers.get('set-cookie') ?? '';
+  assert(/^__Host-sso=[0-9a-f]{64}; Path=\/; Max-Age=600; HttpOnly; SameSite=Lax; Secure$/.test(cookie), cookie);
+  const state = new URL(loc(start)).searchParams.get('state')!;
+  jar.value = 'cookie-of-another-browser';
+  assertEquals(loc(await get(h, `callback?code=abc&state=${state}`)), `${APP}/auth/sso?error=invalid_state`);
+  jar.value = '';
+  assertEquals(loc(await get(h, `callback?code=abc&state=${state}`)), `${APP}/auth/sso?error=invalid_state`);
+  assertEquals(w.calls.complete.length, 0);
+});
+
+Deno.test('an authorization endpoint on another domain is never redirected to', async () => {
+  const w = world();
+  w.discovery.authorization_endpoint = 'https://phish.example/login';
+  assertEquals(loc(await get(createSsoHandler(w.deps), 'start?org=' + ORG)), `${APP}/auth/sso?error=provider_unavailable`);
+  w.discovery.authorization_endpoint = 'http://idp.example.test/authorize';
+  assertEquals(loc(await get(createSsoHandler(w.deps), 'start?org=' + ORG)), `${APP}/auth/sso?error=provider_unavailable`);
+  w.discovery.authorization_endpoint = 'https://login.idp.example.test/authorize';
+  assert(loc(await get(createSsoHandler(w.deps), 'start?org=' + ORG)).startsWith('https://login.idp.example.test/authorize'));
+});
+
+Deno.test('only the email claim names the user, ASCII only', async (t) => {
+  await t.step('preferred_username is not used', () => refused((w) => { delete w.claims.email; w.claims.preferred_username = 'ann@uni.test'; }, 'email_missing'));
+  await t.step('a lookalike letter is refused', () => refused((w) => { w.claims.email = 'ann@K\u212Aouni.test'; }, 'email_missing'));
 });

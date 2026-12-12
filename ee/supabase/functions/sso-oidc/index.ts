@@ -32,19 +32,20 @@ async function rpc<T>(name: string, args: Record<string, unknown>): Promise<T> {
 }
 
 Deno.serve(observe.serve(createSsoHandler({
+  cookieName: env('SSO_REDIRECT_URI').startsWith('https:') ? '__Host-sso' : 'sso',
   appUrl: env('SSO_APP_URL').replace(/\/+$/, ''),
   redirectUri: env('SSO_REDIRECT_URI'),
   // Already secret and server-only; a rotation only fails sign-ins started before it (states live minutes).
-  pkceKey: env('SUPABASE_SERVICE_ROLE_KEY'),
+  pkceKey: Deno.env.get('SSO_PKCE_KEY') ?? env('SUPABASE_SERVICE_ROLE_KEY'),
   getJson: net.getJson,
   postForm: net.postForm,
   async find(domain, orgId) {
     const rows = await rpc<{ org_id: string; issuer: string; client_id: string; client_secret: string }[]>('sso_find', { p_domain: domain, p_org_id: orgId });
     return rows[0] ?? null;
   },
-  begin: (orgId) => rpc('sso_begin', { p_org_id: orgId }),
-  async takeState(state) {
-    const rows = await rpc<{ org_id: string; nonce: string }[]>('sso_take_state', { p_state: state });
+  begin: (orgId, binding) => rpc('sso_begin', { p_org_id: orgId, p_binding: binding }),
+  async takeState(state, binding) {
+    const rows = await rpc<{ org_id: string; nonce: string | null }[]>('sso_take_state', { p_state: state, p_binding: binding });
     return rows[0] ?? null;
   },
   complete: (a) => rpc('sso_complete', {

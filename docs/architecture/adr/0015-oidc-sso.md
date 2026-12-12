@@ -57,6 +57,23 @@ addresses its organisation can prove it owns.
 8. **A successful sign-in by an owner is the test**: it sets `tested_at`, which enforcement needs.
 9. **The client secret lives in Vault**; tables hold its id only. The browser never sees it.
 
+## Hardening from the security review
+
+- **The sign-in is bound to the browser** that started it: `/start` sets an HttpOnly, SameSite=Lax cookie whose hash is stored
+  with the state, so a callback link forwarded to someone else is refused (login CSRF).
+- **`email_verified` must be true.** Providers that never send it (Microsoft Entra) need the owner to tick "trust this
+  provider's email addresses". Only the `email` claim names a user (never `preferred_username`), ASCII only.
+- **An unconfirmed account on the address is deleted, not linked**, so a password chosen by someone who registered the
+  address first never survives the real person's first SSO sign-in.
+- **The authorization endpoint must be https on the issuer's own domain**, so a provider document cannot redirect people
+  to another site from our domain.
+- **Domain proof is decided in the database**: the function reports the TXT values it saw, `api.sso_verify_domain` compares.
+
+Residual risks, accepted and documented for admins: (1) DNS rebinding between our address check and `fetch()` can still
+reach a private address with a blind request; the answer is never shown. Deployments should also deny private ranges at
+the network edge. (2) A verified-domain owner's provider can sign in any existing account on that domain, including a
+person who also belongs to other orgs with that address; this follows from "the domain owner vouches for its addresses".
+
 ## Session hand-off
 
 ```mermaid

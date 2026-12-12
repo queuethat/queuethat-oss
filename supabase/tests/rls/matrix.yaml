@@ -955,7 +955,7 @@ tables:
   app.sso_states: # #324: one-time sign-in state, service role only
     where: org_id = tests.id('org_a')
     update: nonce = nonce
-    insert: (state_hash, org_id, nonce, expires_at) values ('\x03', tests.id('org_a'), 'x', now())
+    insert: (state_hash, org_id, nonce, binding_hash, expires_at) values ('\x03', tests.id('org_a'), 'x', '\x05', now())
     allow: {}
 
   app.report_definitions:

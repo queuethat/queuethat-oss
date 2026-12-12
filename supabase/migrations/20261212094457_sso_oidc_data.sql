@@ -27,6 +27,9 @@ create table app.sso_connections (
   jit_enabled boolean not null default true,
   default_role app.member_role not null default 'staff' check (default_role in ('staff', 'manager')),
   enforced boolean not null default false,
+  -- Some providers (Microsoft Entra) never send email_verified. Off: such a token is refused. An owner turns it on
+  -- only for a provider where the org alone controls every address.
+  allow_unverified_email boolean not null default false,
   -- set the first time an owner signs in through this connection; enforcement needs it (stage 4)
   tested_at timestamptz,
   created_at timestamptz not null default now(),
@@ -91,8 +94,11 @@ create table app.sso_states (
   state_hash bytea primary key,
   org_id uuid not null references app.organizations (id) on delete cascade,
   nonce text not null,
+  -- sha256 of a random cookie value set by /start: only the browser that started the sign-in can finish it
+  binding_hash bytea not null,
   expires_at timestamptz not null
 );
+create index sso_states_expiry_idx on app.sso_states (expires_at);
 comment on table app.sso_states is 'One-time sign-in state for the sso-oidc function (#324): sha256 of the state, the nonce, 10 minutes.';
 alter table app.sso_states enable row level security;
 create policy sso_states_select on app.sso_states for select to authenticated using (false);
@@ -124,7 +130,7 @@ language sql stable security definer set search_path = '' as $$
   select jsonb_build_object(
     'connection', (select to_jsonb(c) from (
         select s.issuer, s.client_id, (s.client_secret_id is not null) as has_secret, s.status, s.jit_enabled,
-               s.default_role, s.enforced, s.tested_at
+               s.default_role, s.enforced, s.tested_at, s.allow_unverified_email
         from app.sso_connections s where s.org_id = p_org_id) c),
     'domains', coalesce((select jsonb_agg(jsonb_build_object(
         'domain', d.domain, 'verified', d.verified_at is not null,
@@ -147,7 +153,8 @@ comment on function api.sso_settings(uuid) is
   'permission_denied below admin.';
 
 create function api.save_sso_connection(p_org_id uuid, p_issuer text, p_client_id text, p_client_secret text,
-                                        p_jit_enabled boolean, p_default_role text) returns jsonb
+                                        p_jit_enabled boolean, p_default_role text,
+                                        p_allow_unverified_email boolean default false) returns jsonb
 language plpgsql volatile security definer set search_path = '' as $$
 declare
   c app.sso_connections;
@@ -167,8 +174,8 @@ begin
   if not found then
     if v_secret is null then raise exception 'invalid_input'; end if;
     begin
-      insert into app.sso_connections (org_id, issuer, client_id, jit_enabled, default_role)
-      values (p_org_id, v_issuer, v_client, coalesce(p_jit_enabled, true), v_role) returning * into c;
+      insert into app.sso_connections (org_id, issuer, client_id, jit_enabled, default_role, allow_unverified_email)
+      values (p_org_id, v_issuer, v_client, coalesce(p_jit_enabled, true), v_role, coalesce(p_allow_unverified_email, false)) returning * into c;
     exception when check_violation then raise exception 'invalid_input';
     end;
   else
@@ -177,6 +184,7 @@ begin
     begin
       update app.sso_connections set issuer = v_issuer, client_id = v_client,
         jit_enabled = coalesce(p_jit_enabled, jit_enabled), default_role = v_role, updated_at = now(),
+        allow_unverified_email = coalesce(p_allow_unverified_email, allow_unverified_email),
         tested_at = case when v_changed then null else tested_at end,
         enforced = case when v_changed then false else enforced end
       where org_id = p_org_id returning * into c;
@@ -194,9 +202,10 @@ begin
   end if;
   return private.sso_settings_json(p_org_id);
 end $$;
-comment on function api.save_sso_connection(uuid, text, text, text, boolean, text) is
+comment on function api.save_sso_connection(uuid, text, text, text, boolean, text, boolean) is
   'Owners only: creates or updates the org''s one OIDC connection and returns api.sso_settings. A secret is required '
-  'the first time and write-only afterwards (null keeps it). p_default_role is staff or manager. Changing the issuer, '
+  'the first time and write-only afterwards (null keeps it). p_default_role is staff or manager. '
+  'p_allow_unverified_email accepts tokens without an email_verified claim (off by default). Changing the issuer, '
   'client or secret clears the test and switches enforcement off; a new issuer drops the old provider identities. '
   'Creating is refused with feature_not_in_plan when the org''s plan lacks it; updating never is. Raises '
   'not_authenticated, not_found, permission_denied, forbidden_role (admins), invalid_input, org_suspended.';
@@ -271,7 +280,7 @@ comment on function api.sso_find(text, uuid) is
   'Service role only: the active connection for an org id, or for a verified email domain when the id is null, with the '
   'decrypted client secret. Empty when there is none, so an unknown domain and an unknown org look the same.';
 
-create function api.sso_begin(p_org_id uuid) returns jsonb
+create function api.sso_begin(p_org_id uuid, p_binding text) returns jsonb
 language plpgsql volatile security definer set search_path = '' as $$
 declare v_state text := encode(extensions.gen_random_bytes(24), 'hex'); v_nonce text := encode(extensions.gen_random_bytes(18), 'hex');
 begin
@@ -279,43 +288,54 @@ begin
     raise exception 'not_found';
   end if;
   delete from app.sso_states where expires_at < now();
-  insert into app.sso_states (state_hash, org_id, nonce, expires_at)
-  values (extensions.digest(v_state, 'sha256'), p_org_id, v_nonce, now() + interval '10 minutes');
+  if length(coalesce(p_binding, '')) < 16 then raise exception 'invalid_input'; end if;
+  insert into app.sso_states (state_hash, org_id, nonce, binding_hash, expires_at)
+  values (extensions.digest(v_state, 'sha256'), p_org_id, v_nonce, extensions.digest(p_binding, 'sha256'), now() + interval '10 minutes');
   return jsonb_build_object('state', v_state, 'nonce', v_nonce);
 end $$;
-comment on function api.sso_begin(uuid) is
-  'Service role only: stores a one-time sign-in state (valid 10 minutes, only its hash is kept) and returns {state, nonce}. '
-  'Raises not_found when the org has no active connection.';
+comment on function api.sso_begin(uuid, text) is
+  'Service role only: stores a one-time sign-in state (valid 10 minutes, only its hash is kept) bound to the browser '
+  'secret p_binding (min 16 characters) and returns {state, nonce}. Raises not_found when the org has no active '
+  'connection, invalid_input for a short binding.';
 
-create function api.sso_take_state(p_state text) returns table (org_id uuid, nonce text)
+create function api.sso_take_state(p_state text, p_binding text) returns table (org_id uuid, nonce text)
 language plpgsql volatile security definer set search_path = '' as $$
 begin
   return query
-    delete from app.sso_states s where s.state_hash = extensions.digest(coalesce(p_state, ''), 'sha256') and s.expires_at > now()
-    returning s.org_id, s.nonce;
+    delete from app.sso_states s where s.state_hash = extensions.digest(coalesce(p_state, ''), 'sha256')
+    returning s.org_id, case when s.expires_at > now() and s.binding_hash = extensions.digest(coalesce(p_binding, ''), 'sha256') then s.nonce end;
 end $$;
-comment on function api.sso_take_state(text) is
-  'Service role only: consumes a sign-in state and returns its org and nonce; empty for an unknown, used or expired state.';
+comment on function api.sso_take_state(text, text) is
+  'Service role only: consumes a sign-in state and returns its org and nonce; the nonce is null when the state expired or '
+  'the browser secret does not match (the state is consumed either way). Empty for an unknown or used state.';
 
-create function api.sso_mark_domain_verified(p_org_id uuid, p_domain text) returns boolean
+create function api.sso_verify_domain(p_org_id uuid, p_domain text, p_txt_values text[]) returns boolean
 language plpgsql volatile security definer set search_path = '' as $$
+declare d app.sso_domains;
 begin
+  select * into d from app.sso_domains where org_id = p_org_id and domain = lower(btrim(coalesce(p_domain, ''))) for update;
+  if not found then return false; end if;
+  if d.verified_at is not null then return true; end if;
+  -- the record the owner was shown; the function only reports what DNS said
+  if not exists (select 1 from unnest(coalesce(p_txt_values, '{}')) v where btrim(v, ' "') = 'queuethat-sso=' || d.verify_token) then
+    return false;
+  end if;
   begin
-    update app.sso_domains set verified_at = coalesce(verified_at, now())
-    where org_id = p_org_id and domain = lower(btrim(coalesce(p_domain, '')));
+    update app.sso_domains set verified_at = now() where id = d.id;
   exception when unique_violation then return false;
   end;
-  return found;
+  return true;
 end $$;
-comment on function api.sso_mark_domain_verified(uuid, text) is
-  'Service role only: marks a claimed domain verified after its TXT record was seen. False when the org has not '
-  'claimed it or another org verified it first.';
+comment on function api.sso_verify_domain(uuid, text, text[]) is
+  'Service role only: marks a claimed domain verified when p_txt_values (what DNS returned for _queuethat-sso.<domain>) '
+  'holds the org''s verification record. True when verified (also when it already was); false when the org has not '
+  'claimed the domain, the record is missing, or another org verified the domain first.';
 
 -- Extension point: a deployment can keep some accounts out of single sign-on (for example staff of the
 -- operator that runs the service). Nothing in this repository is refused.
 create function private.ext_sso_user_allowed(p_user_id uuid) returns boolean
 language sql stable set search_path = '' as $$ select true $$;
-revoke execute on function private.ext_sso_user_allowed(uuid) from public;
+revoke all on function private.ext_sso_user_allowed(uuid) from public, anon, authenticated;
 comment on function private.ext_sso_user_allowed(uuid) is
   'Extension hook: false keeps this account out of single sign-on, so api.sso_complete raises operator_forbidden. '
   'Called with an existing or just-created user, never with guest data. Returns true here.';
@@ -336,8 +356,10 @@ begin
   if exists (select 1 from app.organizations o where o.id = p_org_id and o.status <> 'active') then
     raise exception 'org_suspended';
   end if;
-  if coalesce(btrim(p_subject), '') = '' or v_email !~ '^[^@\s]+@[^@\s]+$' then raise exception 'invalid_input'; end if;
-  if p_email_verified is false then raise exception 'email_not_verified'; end if;
+  if coalesce(btrim(p_subject), '') = '' or btrim(coalesce(p_email, '')) !~ '^[A-Za-z0-9._%+-]{1,128}@[A-Za-z0-9.-]{1,253}$' then raise exception 'invalid_input'; end if;
+  if p_email_verified is false or (p_email_verified is null and not c.allow_unverified_email) then
+    raise exception 'email_not_verified';
+  end if;
   if not exists (select 1 from app.sso_domains d where d.org_id = p_org_id and d.verified_at is not null and d.domain = v_domain) then
     raise exception 'domain_not_verified';
   end if;
@@ -354,7 +376,16 @@ begin
       v_created := true;
     else
       select u.id into v_user from auth.users u where lower(u.email) = v_email and u.deleted_at is null limit 1;
-      if v_user is null then return jsonb_build_object('status', 'create_user'); end if;
+      if v_user is not null and not exists (select 1 from auth.users u where u.id = v_user and u.email_confirmed_at is not null) then
+        -- someone registered this address but nobody proved they own it (pre-hijacking): drop that account, its password with it
+        if exists (select 1 from app.memberships x where x.user_id = v_user) then raise exception 'user_disabled'; end if;
+        delete from auth.users where id = v_user;
+        v_user := null;
+      end if;
+      if v_user is null then
+        if not c.jit_enabled then raise exception 'not_a_member'; end if;
+        return jsonb_build_object('status', 'create_user');
+      end if;
     end if;
   end if;
 
@@ -393,15 +424,15 @@ comment on function api.sso_complete(uuid, text, text, text, boolean, uuid) is
   'default role when JIT is on. An owner''s success marks the connection tested. Raises sso_not_available, org_suspended, '
   'invalid_input, email_not_verified, domain_not_verified, user_disabled, operator_forbidden (an extension refused the account), identity_mismatch, not_a_member.';
 
-revoke all on function api.sso_settings(uuid), api.save_sso_connection(uuid, text, text, text, boolean, text),
+revoke all on function api.sso_settings(uuid), api.save_sso_connection(uuid, text, text, text, boolean, text, boolean),
   api.delete_sso_connection(uuid), api.add_sso_domain(uuid, text), api.remove_sso_domain(uuid, text),
-  api.sso_find(text, uuid), api.sso_begin(uuid), api.sso_take_state(text), api.sso_mark_domain_verified(uuid, text),
+  api.sso_find(text, uuid), api.sso_begin(uuid, text), api.sso_take_state(text, text), api.sso_verify_domain(uuid, text, text[]),
   api.sso_complete(uuid, text, text, text, boolean, uuid) from public, anon;
-grant execute on function api.sso_settings(uuid), api.save_sso_connection(uuid, text, text, text, boolean, text),
+grant execute on function api.sso_settings(uuid), api.save_sso_connection(uuid, text, text, text, boolean, text, boolean),
   api.delete_sso_connection(uuid), api.add_sso_domain(uuid, text), api.remove_sso_domain(uuid, text) to authenticated, service_role;
-revoke execute on function api.sso_find(text, uuid), api.sso_begin(uuid), api.sso_take_state(text),
-  api.sso_mark_domain_verified(uuid, text), api.sso_complete(uuid, text, text, text, boolean, uuid) from authenticated;
-grant execute on function api.sso_find(text, uuid), api.sso_begin(uuid), api.sso_take_state(text),
-  api.sso_mark_domain_verified(uuid, text), api.sso_complete(uuid, text, text, text, boolean, uuid) to service_role;
+revoke execute on function api.sso_find(text, uuid), api.sso_begin(uuid, text), api.sso_take_state(text, text),
+  api.sso_verify_domain(uuid, text, text[]), api.sso_complete(uuid, text, text, text, boolean, uuid) from authenticated;
+grant execute on function api.sso_find(text, uuid), api.sso_begin(uuid, text), api.sso_take_state(text, text),
+  api.sso_verify_domain(uuid, text, text[]), api.sso_complete(uuid, text, text, text, boolean, uuid) to service_role;
 
 notify pgrst, 'reload schema';
